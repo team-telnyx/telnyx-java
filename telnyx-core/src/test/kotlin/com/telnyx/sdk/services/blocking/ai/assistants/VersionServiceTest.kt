@@ -333,7 +333,7 @@ internal class VersionServiceTest {
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .ToolCallAudio
                                                                     .UnionMember0
-                                                                    .Value_
+                                                                    .ToolCallPredefinedMediaValue
                                                                     .TYPING
                                                             )
                                                             .volume(0.5)
@@ -565,7 +565,7 @@ internal class VersionServiceTest {
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .ToolCallAudio
                                                                     .UnionMember0
-                                                                    .Value_
+                                                                    .ToolCallPredefinedMediaValue
                                                                     .TYPING
                                                             )
                                                             .volume(0.5)
@@ -794,6 +794,12 @@ internal class VersionServiceTest {
                                             )
                                             .enabled(true)
                                             .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                            .addRedaction(
+                                                TelephonySettings.RecordingSettings.Redaction.PCI
+                                            )
+                                            .addRedaction(
+                                                TelephonySettings.RecordingSettings.Redaction.PII
+                                            )
                                             .stopOnConversationEnd(true)
                                             .build()
                                     )
@@ -1009,7 +1015,7 @@ internal class VersionServiceTest {
                                             .value(
                                                 InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                     .UnionMember0
-                                                    .Value_
+                                                    .ToolCallPredefinedMediaValue
                                                     .TYPING
                                             )
                                             .volume(0.5)

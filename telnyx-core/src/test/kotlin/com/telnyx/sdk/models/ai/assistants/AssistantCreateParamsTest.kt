@@ -226,7 +226,7 @@ internal class AssistantCreateParamsTest {
                                             .value(
                                                 InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                     .UnionMember0
-                                                    .Value_
+                                                    .ToolCallPredefinedMediaValue
                                                     .TYPING
                                             )
                                             .volume(0.5)
@@ -420,7 +420,7 @@ internal class AssistantCreateParamsTest {
                                             .value(
                                                 InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                     .UnionMember0
-                                                    .Value_
+                                                    .ToolCallPredefinedMediaValue
                                                     .TYPING
                                             )
                                             .volume(0.5)
@@ -615,6 +615,8 @@ internal class AssistantCreateParamsTest {
                             .channels(TelephonySettings.RecordingSettings.Channels.SINGLE)
                             .enabled(true)
                             .format(TelephonySettings.RecordingSettings.Format.WAV)
+                            .addRedaction(TelephonySettings.RecordingSettings.Redaction.PCI)
+                            .addRedaction(TelephonySettings.RecordingSettings.Redaction.PII)
                             .stopOnConversationEnd(true)
                             .build()
                     )
@@ -809,7 +811,8 @@ internal class AssistantCreateParamsTest {
                                     .PREDEFINED_MEDIA
                             )
                             .value(
-                                InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Value_
+                                InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                                    .ToolCallPredefinedMediaValue
                                     .TYPING
                             )
                             .volume(0.5)
@@ -1076,7 +1079,7 @@ internal class AssistantCreateParamsTest {
                                                 .value(
                                                     InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                         .UnionMember0
-                                                        .Value_
+                                                        .ToolCallPredefinedMediaValue
                                                         .TYPING
                                                 )
                                                 .volume(0.5)
@@ -1280,7 +1283,7 @@ internal class AssistantCreateParamsTest {
                                                 .value(
                                                     InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                         .UnionMember0
-                                                        .Value_
+                                                        .ToolCallPredefinedMediaValue
                                                         .TYPING
                                                 )
                                                 .volume(0.5)
@@ -1479,6 +1482,8 @@ internal class AssistantCreateParamsTest {
                                 .channels(TelephonySettings.RecordingSettings.Channels.SINGLE)
                                 .enabled(true)
                                 .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                .addRedaction(TelephonySettings.RecordingSettings.Redaction.PCI)
+                                .addRedaction(TelephonySettings.RecordingSettings.Redaction.PII)
                                 .stopOnConversationEnd(true)
                                 .build()
                         )
@@ -1676,7 +1681,7 @@ internal class AssistantCreateParamsTest {
                                 )
                                 .value(
                                     InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
-                                        .Value_
+                                        .ToolCallPredefinedMediaValue
                                         .TYPING
                                 )
                                 .volume(0.5)
@@ -1962,7 +1967,7 @@ internal class AssistantCreateParamsTest {
                                                 .value(
                                                     InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                         .UnionMember0
-                                                        .Value_
+                                                        .ToolCallPredefinedMediaValue
                                                         .TYPING
                                                 )
                                                 .volume(0.5)
@@ -2166,7 +2171,7 @@ internal class AssistantCreateParamsTest {
                                                 .value(
                                                     InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                         .UnionMember0
-                                                        .Value_
+                                                        .ToolCallPredefinedMediaValue
                                                         .TYPING
                                                 )
                                                 .volume(0.5)
@@ -2365,6 +2370,8 @@ internal class AssistantCreateParamsTest {
                                 .channels(TelephonySettings.RecordingSettings.Channels.SINGLE)
                                 .enabled(true)
                                 .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                .addRedaction(TelephonySettings.RecordingSettings.Redaction.PCI)
+                                .addRedaction(TelephonySettings.RecordingSettings.Redaction.PII)
                                 .stopOnConversationEnd(true)
                                 .build()
                         )
@@ -2562,7 +2569,7 @@ internal class AssistantCreateParamsTest {
                                 )
                                 .value(
                                     InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
-                                        .Value_
+                                        .ToolCallPredefinedMediaValue
                                         .TYPING
                                 )
                                 .volume(0.5)
@@ -2814,7 +2821,7 @@ internal class AssistantCreateParamsTest {
                                             .value(
                                                 InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                     .UnionMember0
-                                                    .Value_
+                                                    .ToolCallPredefinedMediaValue
                                                     .TYPING
                                             )
                                             .volume(0.5)
@@ -3008,7 +3015,7 @@ internal class AssistantCreateParamsTest {
                                             .value(
                                                 InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                     .UnionMember0
-                                                    .Value_
+                                                    .ToolCallPredefinedMediaValue
                                                     .TYPING
                                             )
                                             .volume(0.5)
@@ -3216,6 +3223,8 @@ internal class AssistantCreateParamsTest {
                             .channels(TelephonySettings.RecordingSettings.Channels.SINGLE)
                             .enabled(true)
                             .format(TelephonySettings.RecordingSettings.Format.WAV)
+                            .addRedaction(TelephonySettings.RecordingSettings.Redaction.PCI)
+                            .addRedaction(TelephonySettings.RecordingSettings.Redaction.PII)
                             .stopOnConversationEnd(true)
                             .build()
                     )
@@ -3415,7 +3424,8 @@ internal class AssistantCreateParamsTest {
                                     .PREDEFINED_MEDIA
                             )
                             .value(
-                                InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Value_
+                                InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                                    .ToolCallPredefinedMediaValue
                                     .TYPING
                             )
                             .volume(0.5)

@@ -13,10 +13,12 @@ internal class TranscriptionConfigTest {
     fun create() {
         val transcriptionConfig =
             TranscriptionConfig.builder()
+                .apiKeyRef("api_key_ref")
                 .language("language")
                 .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                 .build()
 
+        assertThat(transcriptionConfig.apiKeyRef()).contains("api_key_ref")
         assertThat(transcriptionConfig.language()).contains("language")
         assertThat(transcriptionConfig.model())
             .contains(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
@@ -27,6 +29,7 @@ internal class TranscriptionConfigTest {
         val jsonMapper = jsonMapper()
         val transcriptionConfig =
             TranscriptionConfig.builder()
+                .apiKeyRef("api_key_ref")
                 .language("language")
                 .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                 .build()

@@ -15,6 +15,7 @@ internal class SpeechToTextListProvidersResponseTest {
             SpeechToTextListProvidersResponse.builder()
                 .addData(
                     SpeechToTextListProvidersResponse.Data.builder()
+                        .community(true)
                         .hosted(true)
                         .model("deepgram/nova-3")
                         .provider("deepgram")
@@ -32,6 +33,7 @@ internal class SpeechToTextListProvidersResponseTest {
         assertThat(speechToTextListProvidersResponse.data())
             .containsExactly(
                 SpeechToTextListProvidersResponse.Data.builder()
+                    .community(true)
                     .hosted(true)
                     .model("deepgram/nova-3")
                     .provider("deepgram")
@@ -54,6 +56,7 @@ internal class SpeechToTextListProvidersResponseTest {
             SpeechToTextListProvidersResponse.builder()
                 .addData(
                     SpeechToTextListProvidersResponse.Data.builder()
+                        .community(true)
                         .hosted(true)
                         .model("deepgram/nova-3")
                         .provider("deepgram")

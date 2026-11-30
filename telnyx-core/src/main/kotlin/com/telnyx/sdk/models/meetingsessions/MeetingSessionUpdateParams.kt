@@ -37,7 +37,7 @@ private constructor(
     fun id(): Optional<String> = Optional.ofNullable(id)
 
     /**
-     * Updated display name for the bot.
+     * Updated display name for the bot. Must contain at least one non-whitespace character.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -118,7 +118,7 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Updated display name for the bot. */
+        /** Updated display name for the bot. Must contain at least one non-whitespace character. */
         fun botName(botName: String) = apply { body.botName(botName) }
 
         /**
@@ -306,7 +306,7 @@ private constructor(
         ) : this(botName, joinAt, mutableMapOf())
 
         /**
-         * Updated display name for the bot.
+         * Updated display name for the bot. Must contain at least one non-whitespace character.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -367,7 +367,9 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            /** Updated display name for the bot. */
+            /**
+             * Updated display name for the bot. Must contain at least one non-whitespace character.
+             */
             fun botName(botName: String) = botName(JsonField.of(botName))
 
             /**

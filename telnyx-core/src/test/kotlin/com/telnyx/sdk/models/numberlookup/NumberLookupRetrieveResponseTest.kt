@@ -22,6 +22,10 @@ internal class NumberLookupRetrieveResponseTest {
                                         .builder()
                                         .city("Anytown")
                                         .countryCode("US")
+                                        .deliveryPoint("SingleUnit")
+                                        .entityLinkedSince("2019-01-01")
+                                        .isActive(true)
+                                        .locationType("Address")
                                         .postalCode("90210")
                                         .stateCode("CA")
                                         .streetLine1("123 Main St")
@@ -29,9 +33,39 @@ internal class NumberLookupRetrieveResponseTest {
                                         .zip4("1234")
                                         .build()
                                 )
+                                .addAlternateName("J Doe")
+                                .carrier("Example Wireless")
                                 .confidenceScore(80.0)
+                                .countryCallingCode("1")
+                                .demographics(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.Demographics
+                                        .builder()
+                                        .ageRange("35-44")
+                                        .gender("Female")
+                                        .build()
+                                )
+                                .entityLinkedSince("2018-06-01")
+                                .entityType(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.EntityType
+                                        .PERSON
+                                )
                                 .errorCode(null)
+                                .firstName("Jane")
+                                .addIndustry("Telecommunications")
+                                .isCommercial(false)
+                                .isPrepaid(false)
+                                .isValid_(true)
+                                .lastName("Doe")
+                                .lineType(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.LineType.MOBILE
+                                )
+                                .middleName("A")
                                 .name("Jane Doe")
+                                .phoneNumber("+13129457420")
+                                .addWarning(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.Warning
+                                        .INVALID_INPUT
+                                )
                                 .build()
                         )
                         .callerName(
@@ -104,6 +138,10 @@ internal class NumberLookupRetrieveResponseTest {
                                 NumberLookupRetrieveResponse.Data.CallerIdentity.Address.builder()
                                     .city("Anytown")
                                     .countryCode("US")
+                                    .deliveryPoint("SingleUnit")
+                                    .entityLinkedSince("2019-01-01")
+                                    .isActive(true)
+                                    .locationType("Address")
                                     .postalCode("90210")
                                     .stateCode("CA")
                                     .streetLine1("123 Main St")
@@ -111,9 +149,38 @@ internal class NumberLookupRetrieveResponseTest {
                                     .zip4("1234")
                                     .build()
                             )
+                            .addAlternateName("J Doe")
+                            .carrier("Example Wireless")
                             .confidenceScore(80.0)
+                            .countryCallingCode("1")
+                            .demographics(
+                                NumberLookupRetrieveResponse.Data.CallerIdentity.Demographics
+                                    .builder()
+                                    .ageRange("35-44")
+                                    .gender("Female")
+                                    .build()
+                            )
+                            .entityLinkedSince("2018-06-01")
+                            .entityType(
+                                NumberLookupRetrieveResponse.Data.CallerIdentity.EntityType.PERSON
+                            )
                             .errorCode(null)
+                            .firstName("Jane")
+                            .addIndustry("Telecommunications")
+                            .isCommercial(false)
+                            .isPrepaid(false)
+                            .isValid_(true)
+                            .lastName("Doe")
+                            .lineType(
+                                NumberLookupRetrieveResponse.Data.CallerIdentity.LineType.MOBILE
+                            )
+                            .middleName("A")
                             .name("Jane Doe")
+                            .phoneNumber("+13129457420")
+                            .addWarning(
+                                NumberLookupRetrieveResponse.Data.CallerIdentity.Warning
+                                    .INVALID_INPUT
+                            )
                             .build()
                     )
                     .callerName(
@@ -189,6 +256,10 @@ internal class NumberLookupRetrieveResponseTest {
                                         .builder()
                                         .city("Anytown")
                                         .countryCode("US")
+                                        .deliveryPoint("SingleUnit")
+                                        .entityLinkedSince("2019-01-01")
+                                        .isActive(true)
+                                        .locationType("Address")
                                         .postalCode("90210")
                                         .stateCode("CA")
                                         .streetLine1("123 Main St")
@@ -196,9 +267,39 @@ internal class NumberLookupRetrieveResponseTest {
                                         .zip4("1234")
                                         .build()
                                 )
+                                .addAlternateName("J Doe")
+                                .carrier("Example Wireless")
                                 .confidenceScore(80.0)
+                                .countryCallingCode("1")
+                                .demographics(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.Demographics
+                                        .builder()
+                                        .ageRange("35-44")
+                                        .gender("Female")
+                                        .build()
+                                )
+                                .entityLinkedSince("2018-06-01")
+                                .entityType(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.EntityType
+                                        .PERSON
+                                )
                                 .errorCode(null)
+                                .firstName("Jane")
+                                .addIndustry("Telecommunications")
+                                .isCommercial(false)
+                                .isPrepaid(false)
+                                .isValid_(true)
+                                .lastName("Doe")
+                                .lineType(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.LineType.MOBILE
+                                )
+                                .middleName("A")
                                 .name("Jane Doe")
+                                .phoneNumber("+13129457420")
+                                .addWarning(
+                                    NumberLookupRetrieveResponse.Data.CallerIdentity.Warning
+                                        .INVALID_INPUT
+                                )
                                 .build()
                         )
                         .callerName(

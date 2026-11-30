@@ -44,6 +44,7 @@ import com.telnyx.sdk.services.blocking.DetailRecordService
 import com.telnyx.sdk.services.blocking.DialMetricService
 import com.telnyx.sdk.services.blocking.DialogflowConnectionService
 import com.telnyx.sdk.services.blocking.DirService
+import com.telnyx.sdk.services.blocking.DnsServerService
 import com.telnyx.sdk.services.blocking.DocumentLinkService
 import com.telnyx.sdk.services.blocking.DocumentService
 import com.telnyx.sdk.services.blocking.DynamicEmergencyAddressService
@@ -75,6 +76,7 @@ import com.telnyx.sdk.services.blocking.GlobalIpLatencyService
 import com.telnyx.sdk.services.blocking.GlobalIpProtocolService
 import com.telnyx.sdk.services.blocking.GlobalIpService
 import com.telnyx.sdk.services.blocking.GlobalIpUsageService
+import com.telnyx.sdk.services.blocking.IamService
 import com.telnyx.sdk.services.blocking.InboundChannelService
 import com.telnyx.sdk.services.blocking.InexplicitNumberOrderService
 import com.telnyx.sdk.services.blocking.InfringementClaimService
@@ -171,6 +173,7 @@ import com.telnyx.sdk.services.blocking.SiprecConnectorService
 import com.telnyx.sdk.services.blocking.SpeechToTextService
 import com.telnyx.sdk.services.blocking.SpendLimitService
 import com.telnyx.sdk.services.blocking.StorageService
+import com.telnyx.sdk.services.blocking.SttIntegrationService
 import com.telnyx.sdk.services.blocking.SubNumberOrderService
 import com.telnyx.sdk.services.blocking.SubNumberOrdersReportService
 import com.telnyx.sdk.services.blocking.TailscaleSubnetRouterService
@@ -886,6 +889,18 @@ interface TelnyxClient {
 
     fun meetingBot(): MeetingBotService
 
+    /** DNS servers resolve private names and forward queries through a Network. */
+    fun dnsServers(): DnsServerService
+
+    fun iam(): IamService
+
+    /**
+     * Register and manage speech-to-text (STT) engines you publish, and find the public engines
+     * other organizations published, so an AI Assistant, TeXML, Call Control or a WebSocket session
+     * can transcribe with one, using your own key for it, instead of a Telnyx-integrated vendor.
+     */
+    fun sttIntegrations(): SttIntegrationService
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -1555,5 +1570,18 @@ interface TelnyxClient {
         fun calendarConnections(): CalendarConnectionService.WithRawResponse
 
         fun meetingBot(): MeetingBotService.WithRawResponse
+
+        /** DNS servers resolve private names and forward queries through a Network. */
+        fun dnsServers(): DnsServerService.WithRawResponse
+
+        fun iam(): IamService.WithRawResponse
+
+        /**
+         * Register and manage speech-to-text (STT) engines you publish, and find the public engines
+         * other organizations published, so an AI Assistant, TeXML, Call Control or a WebSocket
+         * session can transcribe with one, using your own key for it, instead of a
+         * Telnyx-integrated vendor.
+         */
+        fun sttIntegrations(): SttIntegrationService.WithRawResponse
     }
 }

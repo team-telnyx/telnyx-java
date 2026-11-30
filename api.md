@@ -173,6 +173,8 @@ Methods:
 Methods:
 
 - <code title="get /ai/conversation_histories">client.ai().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AiService.kt">retrieveConversationHistories</a>(params)</code>
+- <code title="get /ai/sandbox-access">client.ai().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AiService.kt">retrieveSandboxAccess</a>()</code>
+- <code title="get /ai/sandbox-gpu-types">client.ai().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AiService.kt">retrieveSandboxGpuTypes</a>(params)</code>
 - <code title="post /ai/summarize">client.ai().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AiService.kt">summarize</a>(params)</code>
 
 ## Assistants
@@ -679,6 +681,48 @@ Methods:
 - <code title="get /ai/tests/test_framework/v1/scenarios/scenario-agent-progress">client.ai().tests().testFramework().v1().scenarios().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/tests/testframework/v1/ScenarioService.kt">retrieveScenarioAgentProgress</a>(params)</code>
 - <code title="post /ai/tests/test_framework/v1/scenarios/run_scenarios">client.ai().tests().testFramework().v1().scenarios().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/tests/testframework/v1/ScenarioService.kt">runScenarios</a>(params)</code>
 - <code title="post /ai/tests/test_framework/v1/scenarios/scenario-agent">client.ai().tests().testFramework().v1().scenarios().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/tests/testframework/v1/ScenarioService.kt">scenarioAgent</a>(params)</code>
+
+## Sandboxes
+
+Methods:
+
+- <code title="post /ai/sandboxes">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">create</a>(params)</code>
+- <code title="get /ai/sandboxes/{sandbox_id}">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">retrieve</a>(params)</code>
+- <code title="patch /ai/sandboxes/{sandbox_id}">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">update</a>(params)</code>
+- <code title="get /ai/sandboxes">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">list</a>(params)</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/logs">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">retrieveLogs</a>(params)</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/metrics">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">retrieveMetrics</a>(params)</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/wait">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">retrieveWait</a>(params)</code>
+- <code title="post /ai/sandboxes/{sandbox_id}/terminate">client.ai().sandboxes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/SandboxService.kt">terminate</a>(params)</code>
+
+### Execs
+
+Methods:
+
+- <code title="post /ai/sandboxes/{sandbox_id}/execs">client.ai().sandboxes().execs().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/ExecService.kt">create</a>(params)</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/execs/{exec_id}">client.ai().sandboxes().execs().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/ExecService.kt">retrieve</a>(params)</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/execs">client.ai().sandboxes().execs().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/ExecService.kt">list</a>(params)</code>
+- <code title="post /ai/sandboxes/{sandbox_id}/execs/{exec_id}/kill">client.ai().sandboxes().execs().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/ExecService.kt">kill</a>(params)</code>
+
+#### Stdin
+
+Methods:
+
+- <code title="post /ai/sandboxes/{sandbox_id}/execs/{exec_id}/stdin/close">client.ai().sandboxes().execs().stdin().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/execs/StdinService.kt">close</a>(params)</code>
+
+### Files
+
+Methods:
+
+- <code title="put /ai/sandboxes/{sandbox_id}/files">client.ai().sandboxes().files().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/FileService.kt">create</a>(params)</code>
+- <code title="get /ai/sandboxes/{sandbox_id}/files">client.ai().sandboxes().files().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/FileService.kt">list</a>(params)</code>
+- <code title="delete /ai/sandboxes/{sandbox_id}/files">client.ai().sandboxes().files().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/FileService.kt">deleteAll</a>(params)</code>
+
+### Stdin
+
+Methods:
+
+- <code title="post /ai/sandboxes/{sandbox_id}/stdin/close">client.ai().sandboxes().stdin().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/sandboxes/StdinService.kt">close</a>(params)</code>
 
 # AuditEvents
 
@@ -3293,7 +3337,9 @@ Methods:
 - <code title="get /meeting_sessions">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">list</a>(params)</code>
 - <code title="delete /meeting_sessions/{id}">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">delete</a>(params)</code>
 - <code title="delete /meeting_sessions/{id}/recording_media">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">deleteRecordingMedia</a>(params)</code>
+- <code title="delete /meeting_sessions/{id}/transcript">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">deleteTranscript</a>(params)</code>
 - <code title="get /meeting_sessions/{id}/events">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">retrieveEvents</a>(params)</code>
+- <code title="get /meeting_sessions/{id}/meeting">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">retrieveMeeting</a>(params)</code>
 - <code title="get /meeting_sessions/{id}/recordings">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">retrieveRecordings</a>(params)</code>
 - <code title="get /meeting_sessions/{id}/transcript">client.meetingSessions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingSessionService.kt">retrieveTranscript</a>(params)</code>
 
@@ -3641,3 +3687,133 @@ Methods:
 Methods:
 
 - <code title="get /meeting_bot/calendar/oauth_callback">client.meetingBot().calendar().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/meetingbot/CalendarService.kt">retrieveOAuthCallback</a>(params)</code>
+
+# DnsServers
+
+Methods:
+
+- <code title="post /dns_servers">client.dnsServers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/DnsServerService.kt">create</a>(params)</code>
+- <code title="get /dns_servers/{id}">client.dnsServers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/DnsServerService.kt">retrieve</a>(params)</code>
+- <code title="patch /dns_servers/{id}">client.dnsServers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/DnsServerService.kt">update</a>(params)</code>
+- <code title="get /dns_servers">client.dnsServers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/DnsServerService.kt">list</a>(params)</code>
+- <code title="delete /dns_servers/{id}">client.dnsServers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/DnsServerService.kt">delete</a>(params)</code>
+
+# Iam
+
+Methods:
+
+- <code title="post /iam/explain">client.iam().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/IamService.kt">explain</a>(params)</code>
+- <code title="get /iam/access_logs">client.iam().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/IamService.kt">retrieveAccessLogs</a>(params)</code>
+- <code title="post /iam/simulate">client.iam().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/IamService.kt">simulate</a>(params)</code>
+
+## Actions
+
+Methods:
+
+- <code title="get /iam/actions/{id}">client.iam().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ActionService.kt">retrieve</a>(params)</code>
+- <code title="get /iam/actions">client.iam().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ActionService.kt">list</a>(params)</code>
+
+## ApiKeys
+
+Methods:
+
+- <code title="get /iam/api_keys">client.iam().apiKeys().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ApiKeyService.kt">list</a>(params)</code>
+- <code title="delete /iam/api_keys/{id}">client.iam().apiKeys().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ApiKeyService.kt">delete</a>(params)</code>
+
+### Actions
+
+Methods:
+
+- <code title="post /iam/api_keys/{id}/actions/activate">client.iam().apiKeys().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/apikeys/ActionService.kt">activate</a>(params)</code>
+- <code title="post /iam/api_keys/{id}/actions/deactivate">client.iam().apiKeys().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/apikeys/ActionService.kt">deactivate</a>(params)</code>
+
+### Scopes
+
+Methods:
+
+- <code title="post /iam/api_keys/{id}/scopes">client.iam().apiKeys().scopes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/apikeys/ScopeService.kt">create</a>(params)</code>
+- <code title="put /iam/api_keys/{id}/scopes/{scope_id}">client.iam().apiKeys().scopes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/apikeys/ScopeService.kt">update</a>(params)</code>
+- <code title="get /iam/api_keys/{id}/scopes">client.iam().apiKeys().scopes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/apikeys/ScopeService.kt">list</a>(params)</code>
+- <code title="delete /iam/api_keys/{id}/scopes/{scope_id}">client.iam().apiKeys().scopes().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/apikeys/ScopeService.kt">delete</a>(params)</code>
+
+## Grants
+
+Methods:
+
+- <code title="post /iam/grants">client.iam().grants().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/GrantService.kt">create</a>(params)</code>
+- <code title="get /iam/grants">client.iam().grants().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/GrantService.kt">list</a>(params)</code>
+- <code title="delete /iam/grants/{id}">client.iam().grants().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/GrantService.kt">delete</a>(params)</code>
+
+## Roles
+
+Methods:
+
+- <code title="post /iam/roles">client.iam().roles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/RoleService.kt">create</a>(params)</code>
+- <code title="get /iam/roles/{id}">client.iam().roles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/RoleService.kt">retrieve</a>(params)</code>
+- <code title="patch /iam/roles/{id}">client.iam().roles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/RoleService.kt">update</a>(params)</code>
+- <code title="get /iam/roles">client.iam().roles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/RoleService.kt">list</a>(params)</code>
+- <code title="delete /iam/roles/{id}">client.iam().roles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/RoleService.kt">delete</a>(params)</code>
+
+### Statements
+
+Methods:
+
+- <code title="post /iam/roles/{role_id}/statements">client.iam().roles().statements().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/roles/StatementService.kt">create</a>(params)</code>
+- <code title="put /iam/roles/{role_id}/statements/{statement_id}">client.iam().roles().statements().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/roles/StatementService.kt">update</a>(params)</code>
+- <code title="get /iam/roles/{role_id}/statements">client.iam().roles().statements().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/roles/StatementService.kt">list</a>(params)</code>
+- <code title="delete /iam/roles/{role_id}/statements/{statement_id}">client.iam().roles().statements().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/roles/StatementService.kt">delete</a>(params)</code>
+
+## ServiceAccounts
+
+Methods:
+
+- <code title="post /iam/service_accounts">client.iam().serviceAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ServiceAccountService.kt">create</a>(params)</code>
+- <code title="get /iam/service_accounts/{id}">client.iam().serviceAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ServiceAccountService.kt">retrieve</a>(params)</code>
+- <code title="patch /iam/service_accounts/{id}">client.iam().serviceAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ServiceAccountService.kt">update</a>(params)</code>
+- <code title="get /iam/service_accounts">client.iam().serviceAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ServiceAccountService.kt">list</a>(params)</code>
+- <code title="delete /iam/service_accounts/{id}">client.iam().serviceAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/ServiceAccountService.kt">delete</a>(params)</code>
+
+### Actions
+
+Methods:
+
+- <code title="post /iam/service_accounts/{id}/actions/disable">client.iam().serviceAccounts().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/ActionService.kt">disable</a>(params)</code>
+- <code title="post /iam/service_accounts/{id}/actions/enable">client.iam().serviceAccounts().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/ActionService.kt">enable</a>(params)</code>
+
+### Tokens
+
+Methods:
+
+- <code title="post /iam/service_accounts/{id}/tokens">client.iam().serviceAccounts().tokens().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/TokenService.kt">create</a>(params)</code>
+- <code title="get /iam/service_accounts/{id}/tokens/{token_id}">client.iam().serviceAccounts().tokens().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/TokenService.kt">retrieve</a>(params)</code>
+- <code title="patch /iam/service_accounts/{id}/tokens/{token_id}">client.iam().serviceAccounts().tokens().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/TokenService.kt">update</a>(params)</code>
+- <code title="get /iam/service_accounts/{id}/tokens">client.iam().serviceAccounts().tokens().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/TokenService.kt">list</a>(params)</code>
+- <code title="delete /iam/service_accounts/{id}/tokens/{token_id}">client.iam().serviceAccounts().tokens().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/TokenService.kt">delete</a>(params)</code>
+
+#### Actions
+
+Methods:
+
+- <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/activate">client.iam().serviceAccounts().tokens().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/tokens/ActionService.kt">activate</a>(params)</code>
+- <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/deactivate">client.iam().serviceAccounts().tokens().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/tokens/ActionService.kt">deactivate</a>(params)</code>
+
+## Settings
+
+Methods:
+
+- <code title="get /iam/settings">client.iam().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/SettingService.kt">list</a>()</code>
+- <code title="patch /iam/settings">client.iam().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/SettingService.kt">patchAll</a>(params)</code>
+
+# SttIntegrations
+
+Methods:
+
+- <code title="post /stt_integrations">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">create</a>(params)</code>
+- <code title="get /stt_integrations/{id}">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">retrieve</a>(params)</code>
+- <code title="patch /stt_integrations/{id}">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">update</a>(params)</code>
+- <code title="get /stt_integrations">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">list</a>(params)</code>
+- <code title="delete /stt_integrations/{id}">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">delete</a>(params)</code>
+- <code title="post /stt_integrations/{id}/disable">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">disable</a>(params)</code>
+- <code title="post /stt_integrations/{id}/enable">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">enable</a>(params)</code>
+- <code title="put /stt_integrations/{id}">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">replace</a>(params)</code>
+- <code title="get /stt_integrations/discoverable">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">retrieveDiscoverable</a>(params)</code>

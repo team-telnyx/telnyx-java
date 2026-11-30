@@ -63,6 +63,20 @@ private constructor(
     fun name(): Optional<String> = body.name()
 
     /**
+     * Store fields of this server's tool results as dynamic variables, like a webhook tool's
+     * `store_fields_as_variables`. Each entry names the MCP tool, the dynamic variable, and a
+     * dot-separated path into the tool's JSON result (read from its text content). A missing path
+     * or a non-JSON result leaves the variable unset; the tool result the assistant receives is
+     * unchanged. Variable names starting with `telnyx_` are reserved. Applies to voice
+     * conversations.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun storeFieldsAsVariables(): Optional<List<McpStoreFieldMapping>> =
+        body.storeFieldsAsVariables()
+
+    /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -108,6 +122,15 @@ private constructor(
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _name(): JsonField<String> = body._name()
+
+    /**
+     * Returns the raw JSON value of [storeFieldsAsVariables].
+     *
+     * Unlike [storeFieldsAsVariables], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    fun _storeFieldsAsVariables(): JsonField<List<McpStoreFieldMapping>> =
+        body._storeFieldsAsVariables()
 
     /**
      * Returns the raw JSON value of [type].
@@ -245,6 +268,46 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
+
+        /**
+         * Store fields of this server's tool results as dynamic variables, like a webhook tool's
+         * `store_fields_as_variables`. Each entry names the MCP tool, the dynamic variable, and a
+         * dot-separated path into the tool's JSON result (read from its text content). A missing
+         * path or a non-JSON result leaves the variable unset; the tool result the assistant
+         * receives is unchanged. Variable names starting with `telnyx_` are reserved. Applies to
+         * voice conversations.
+         */
+        fun storeFieldsAsVariables(storeFieldsAsVariables: List<McpStoreFieldMapping>?) = apply {
+            body.storeFieldsAsVariables(storeFieldsAsVariables)
+        }
+
+        /**
+         * Alias for calling [Builder.storeFieldsAsVariables] with
+         * `storeFieldsAsVariables.orElse(null)`.
+         */
+        fun storeFieldsAsVariables(storeFieldsAsVariables: Optional<List<McpStoreFieldMapping>>) =
+            storeFieldsAsVariables(storeFieldsAsVariables.getOrNull())
+
+        /**
+         * Sets [Builder.storeFieldsAsVariables] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.storeFieldsAsVariables] with a well-typed
+         * `List<McpStoreFieldMapping>` value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun storeFieldsAsVariables(storeFieldsAsVariables: JsonField<List<McpStoreFieldMapping>>) =
+            apply {
+                body.storeFieldsAsVariables(storeFieldsAsVariables)
+            }
+
+        /**
+         * Adds a single [McpStoreFieldMapping] to [storeFieldsAsVariables].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addStoreFieldsAsVariable(storeFieldsAsVariable: McpStoreFieldMapping) = apply {
+            body.addStoreFieldsAsVariable(storeFieldsAsVariable)
+        }
 
         fun type(type: String) = apply { body.type(type) }
 
@@ -418,6 +481,7 @@ private constructor(
         private val apiKeyRef: JsonField<String>,
         private val createdAt: JsonField<OffsetDateTime>,
         private val name: JsonField<String>,
+        private val storeFieldsAsVariables: JsonField<List<McpStoreFieldMapping>>,
         private val type: JsonField<String>,
         private val url: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -436,9 +500,22 @@ private constructor(
             @ExcludeMissing
             createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("store_fields_as_variables")
+            @ExcludeMissing
+            storeFieldsAsVariables: JsonField<List<McpStoreFieldMapping>> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<String> = JsonMissing.of(),
             @JsonProperty("url") @ExcludeMissing url: JsonField<String> = JsonMissing.of(),
-        ) : this(id, allowedTools, apiKeyRef, createdAt, name, type, url, mutableMapOf())
+        ) : this(
+            id,
+            allowedTools,
+            apiKeyRef,
+            createdAt,
+            name,
+            storeFieldsAsVariables,
+            type,
+            url,
+            mutableMapOf(),
+        )
 
         /**
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -469,6 +546,20 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun name(): Optional<String> = name.getOptional("name")
+
+        /**
+         * Store fields of this server's tool results as dynamic variables, like a webhook tool's
+         * `store_fields_as_variables`. Each entry names the MCP tool, the dynamic variable, and a
+         * dot-separated path into the tool's JSON result (read from its text content). A missing
+         * path or a non-JSON result leaves the variable unset; the tool result the assistant
+         * receives is unchanged. Variable names starting with `telnyx_` are reserved. Applies to
+         * voice conversations.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun storeFieldsAsVariables(): Optional<List<McpStoreFieldMapping>> =
+            storeFieldsAsVariables.getOptional("store_fields_as_variables")
 
         /**
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -523,6 +614,17 @@ private constructor(
         @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
         /**
+         * Returns the raw JSON value of [storeFieldsAsVariables].
+         *
+         * Unlike [storeFieldsAsVariables], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("store_fields_as_variables")
+        @ExcludeMissing
+        fun _storeFieldsAsVariables(): JsonField<List<McpStoreFieldMapping>> =
+            storeFieldsAsVariables
+
+        /**
          * Returns the raw JSON value of [type].
          *
          * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
@@ -562,6 +664,7 @@ private constructor(
             private var apiKeyRef: JsonField<String> = JsonMissing.of()
             private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
+            private var storeFieldsAsVariables: JsonField<MutableList<McpStoreFieldMapping>>? = null
             private var type: JsonField<String> = JsonMissing.of()
             private var url: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -573,6 +676,7 @@ private constructor(
                 apiKeyRef = body.apiKeyRef
                 createdAt = body.createdAt
                 name = body.name
+                storeFieldsAsVariables = body.storeFieldsAsVariables.map { it.toMutableList() }
                 type = body.type
                 url = body.url
                 additionalProperties = body.additionalProperties.toMutableMap()
@@ -657,6 +761,50 @@ private constructor(
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
 
+            /**
+             * Store fields of this server's tool results as dynamic variables, like a webhook
+             * tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic
+             * variable, and a dot-separated path into the tool's JSON result (read from its text
+             * content). A missing path or a non-JSON result leaves the variable unset; the tool
+             * result the assistant receives is unchanged. Variable names starting with `telnyx_`
+             * are reserved. Applies to voice conversations.
+             */
+            fun storeFieldsAsVariables(storeFieldsAsVariables: List<McpStoreFieldMapping>?) =
+                storeFieldsAsVariables(JsonField.ofNullable(storeFieldsAsVariables))
+
+            /**
+             * Alias for calling [Builder.storeFieldsAsVariables] with
+             * `storeFieldsAsVariables.orElse(null)`.
+             */
+            fun storeFieldsAsVariables(
+                storeFieldsAsVariables: Optional<List<McpStoreFieldMapping>>
+            ) = storeFieldsAsVariables(storeFieldsAsVariables.getOrNull())
+
+            /**
+             * Sets [Builder.storeFieldsAsVariables] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.storeFieldsAsVariables] with a well-typed
+             * `List<McpStoreFieldMapping>` value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun storeFieldsAsVariables(
+                storeFieldsAsVariables: JsonField<List<McpStoreFieldMapping>>
+            ) = apply {
+                this.storeFieldsAsVariables = storeFieldsAsVariables.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [McpStoreFieldMapping] to [storeFieldsAsVariables].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addStoreFieldsAsVariable(storeFieldsAsVariable: McpStoreFieldMapping) = apply {
+                storeFieldsAsVariables =
+                    (storeFieldsAsVariables ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("storeFieldsAsVariables", it).add(storeFieldsAsVariable)
+                    }
+            }
+
             fun type(type: String) = type(JsonField.of(type))
 
             /**
@@ -710,6 +858,7 @@ private constructor(
                     apiKeyRef,
                     createdAt,
                     name,
+                    (storeFieldsAsVariables ?: JsonMissing.of()).map { it.toImmutable() },
                     type,
                     url,
                     additionalProperties.toMutableMap(),
@@ -737,6 +886,7 @@ private constructor(
             apiKeyRef()
             createdAt()
             name()
+            storeFieldsAsVariables().ifPresent { it.forEach { it.validate() } }
             type()
             url()
             validated = true
@@ -763,6 +913,8 @@ private constructor(
                 (if (apiKeyRef.asKnown().isPresent) 1 else 0) +
                 (if (createdAt.asKnown().isPresent) 1 else 0) +
                 (if (name.asKnown().isPresent) 1 else 0) +
+                (storeFieldsAsVariables.asKnown().getOrNull()?.sumOf { it.validity().toInt() }
+                    ?: 0) +
                 (if (type.asKnown().isPresent) 1 else 0) +
                 (if (url.asKnown().isPresent) 1 else 0)
 
@@ -777,6 +929,7 @@ private constructor(
                 apiKeyRef == other.apiKeyRef &&
                 createdAt == other.createdAt &&
                 name == other.name &&
+                storeFieldsAsVariables == other.storeFieldsAsVariables &&
                 type == other.type &&
                 url == other.url &&
                 additionalProperties == other.additionalProperties
@@ -789,6 +942,7 @@ private constructor(
                 apiKeyRef,
                 createdAt,
                 name,
+                storeFieldsAsVariables,
                 type,
                 url,
                 additionalProperties,
@@ -798,7 +952,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{id=$id, allowedTools=$allowedTools, apiKeyRef=$apiKeyRef, createdAt=$createdAt, name=$name, type=$type, url=$url, additionalProperties=$additionalProperties}"
+            "Body{id=$id, allowedTools=$allowedTools, apiKeyRef=$apiKeyRef, createdAt=$createdAt, name=$name, storeFieldsAsVariables=$storeFieldsAsVariables, type=$type, url=$url, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

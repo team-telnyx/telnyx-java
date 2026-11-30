@@ -258,6 +258,9 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.agentGateways()).isNotNull()
         assertThat(client.calendarConnections()).isNotNull()
         assertThat(client.meetingBot()).isNotNull()
+        assertThat(client.dnsServers()).isNotNull()
+        assertThat(client.iam()).isNotNull()
+        assertThat(client.sttIntegrations()).isNotNull()
     }
 
     @Test

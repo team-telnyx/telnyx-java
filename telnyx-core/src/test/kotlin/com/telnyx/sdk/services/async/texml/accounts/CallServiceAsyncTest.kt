@@ -135,6 +135,7 @@ internal class CallServiceAsyncTest {
                             )
                             .recordingTimeout(5L)
                             .recordingTrack(CallCallsParams.Body.WithUrl.RecordingTrack.INBOUND)
+                            .sendDigits("wwww1234#")
                             .sendRecordingUrl(false)
                             .sipAuthPassword("1234")
                             .sipAuthUsername("user")

@@ -192,6 +192,7 @@ internal class ActionServiceTest {
                             )
                             .transcription(
                                 TranscriptionConfig.builder()
+                                    .apiKeyRef("api_key_ref")
                                     .language("language")
                                     .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                                     .build()
@@ -234,6 +235,8 @@ internal class ActionServiceTest {
                                     .build()
                             )
                             .dtmfDetection(true)
+                            .addEvent("speaker-events")
+                            .addEvent("tokens-played")
                             .greeting("Hi! Ask me anything!")
                             .interruptible(ConversationRelayInterruptible.SPEECH)
                             .interruptibleGreeting(ConversationRelayInterruptible.DTMF)
@@ -313,6 +316,7 @@ internal class ActionServiceTest {
                             .timeout(15)
                             .build()
                     )
+                    .enableReconnect(true)
                     .preferredCodecs(
                         ActionAnswerParams.PreferredCodecs.G722_PCMU_PCMA_G729_OPUS_VP8_H264
                     )
@@ -546,6 +550,7 @@ internal class ActionServiceTest {
                     .sendPartialResults(true)
                     .transcription(
                         TranscriptionConfig.builder()
+                            .apiKeyRef("api_key_ref")
                             .language("language")
                             .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                             .build()
@@ -733,7 +738,7 @@ internal class ActionServiceTest {
                     .clientState("aGF2ZSBhIG5pY2UgZGF5ID1d")
                     .commandId("891510ac-f3e4-11e8-af5b-de00688a4901")
                     .connectorName("Default")
-                    .currency(ActionPayParams.Currency.USD_UPPERCASE)
+                    .currency("USD")
                     .description("Order 12345")
                     .interDigitTimeoutMillis(5000)
                     .language("en-US")
@@ -789,6 +794,11 @@ internal class ActionServiceTest {
                     .addValidCardType(ActionPayParams.ValidCardType.VISA)
                     .addValidCardType(ActionPayParams.ValidCardType.MASTERCARD)
                     .voice("female")
+                    .voiceSettings(
+                        ActionPayParams.VoiceSettings.builder()
+                            .apiKeyRef("my_elevenlabs_api_key")
+                            .build()
+                    )
                     .build()
             )
 
@@ -1017,6 +1027,7 @@ internal class ActionServiceTest {
                             )
                             .transcription(
                                 TranscriptionConfig.builder()
+                                    .apiKeyRef("api_key_ref")
                                     .language("language")
                                     .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                                     .build()
@@ -1073,6 +1084,7 @@ internal class ActionServiceTest {
                     .sendMessageHistoryUpdates(true)
                     .transcription(
                         TranscriptionConfig.builder()
+                            .apiKeyRef("api_key_ref")
                             .language("language")
                             .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                             .build()
@@ -1111,6 +1123,8 @@ internal class ActionServiceTest {
                         ActionStartConversationRelayParams.ConversationRelaySettings.builder()
                             .url("wss://example.com/conversation-relay")
                             .dtmfDetection(true)
+                            .addEvent("speaker-events")
+                            .addEvent("tokens-played")
                             .interruptible(ConversationRelayInterruptible.SPEECH)
                             .interruptibleGreeting(ConversationRelayInterruptible.DTMF)
                             .addLanguage(
@@ -1147,6 +1161,8 @@ internal class ActionServiceTest {
                             .build()
                     )
                     .dtmfDetection(true)
+                    .addEvent("speaker-events")
+                    .addEvent("tokens-played")
                     .greeting("Hi! Ask me anything!")
                     .interruptible(ConversationRelayInterruptible.SPEECH)
                     .interruptibleGreeting(ConversationRelayInterruptible.DTMF)
@@ -1407,6 +1423,7 @@ internal class ActionServiceTest {
                             .build()
                     )
                     .enableDialogflow(false)
+                    .enableReconnect(true)
                     .streamAuthToken("your-auth-token")
                     .streamBidirectionalCodec(StreamBidirectionalCodec.G722)
                     .streamBidirectionalMode(StreamBidirectionalMode.RTP)

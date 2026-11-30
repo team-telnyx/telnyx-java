@@ -16,7 +16,9 @@ import kotlin.jvm.optionals.getOrNull
  * the Meeting service continue returning temporary download links in data through this same
  * endpoint and session ID. Those recordings do not require Storage setup or migration. Refresh this
  * endpoint when a link expires. Select the download method from the returned fields, not the
- * platform alone.
+ * platform alone. Sessions created with recording_retention also return a retention object with the
+ * automatic deletion state. recording_export keeps reporting exported after the recording has been
+ * deleted; read retention.status.
  */
 class MeetingSessionRetrieveRecordingsParams
 private constructor(

@@ -176,7 +176,7 @@ private constructor(
      * `connection_channel_limit_exceeded`, `outbound_profile_daily_spend_limit_exceeded`,
      * `unverified_origination_number`, `unverified_destination_not_allowed`, `file_format_invalid`,
      * `file_download_failed`, `file_size_limit_exceeded`, `page_count_limit_exceeded`,
-     * `media_processing_exception`.
+     * `page_dimension_limit_exceeded`, `media_processing_exception`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -632,7 +632,8 @@ private constructor(
          * `outbound_profile_channel_limit_exceeded`, `connection_channel_limit_exceeded`,
          * `outbound_profile_daily_spend_limit_exceeded`, `unverified_origination_number`,
          * `unverified_destination_not_allowed`, `file_format_invalid`, `file_download_failed`,
-         * `file_size_limit_exceeded`, `page_count_limit_exceeded`, `media_processing_exception`.
+         * `file_size_limit_exceeded`, `page_count_limit_exceeded`, `page_dimension_limit_exceeded`,
+         * `media_processing_exception`.
          */
         fun failureReason(failureReason: String?) =
             failureReason(JsonField.ofNullable(failureReason))

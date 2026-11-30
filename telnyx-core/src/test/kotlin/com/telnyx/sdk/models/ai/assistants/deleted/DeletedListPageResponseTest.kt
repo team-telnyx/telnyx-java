@@ -316,7 +316,7 @@ internal class DeletedListPageResponseTest {
                                                             InferenceEmbeddingVoiceSettings
                                                                 .ToolCallAudio
                                                                 .UnionMember0
-                                                                .Value_
+                                                                .ToolCallPredefinedMediaValue
                                                                 .TYPING
                                                         )
                                                         .volume(0.5)
@@ -553,7 +553,7 @@ internal class DeletedListPageResponseTest {
                                                             InferenceEmbeddingVoiceSettings
                                                                 .ToolCallAudio
                                                                 .UnionMember0
-                                                                .Value_
+                                                                .ToolCallPredefinedMediaValue
                                                                 .TYPING
                                                         )
                                                         .volume(0.5)
@@ -778,6 +778,12 @@ internal class DeletedListPageResponseTest {
                                         )
                                         .enabled(true)
                                         .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                        .addRedaction(
+                                            TelephonySettings.RecordingSettings.Redaction.PCI
+                                        )
+                                        .addRedaction(
+                                            TelephonySettings.RecordingSettings.Redaction.PII
+                                        )
                                         .stopOnConversationEnd(true)
                                         .build()
                                 )
@@ -986,7 +992,7 @@ internal class DeletedListPageResponseTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)
@@ -1299,7 +1305,7 @@ internal class DeletedListPageResponseTest {
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
                                                             .UnionMember0
-                                                            .Value_
+                                                            .ToolCallPredefinedMediaValue
                                                             .TYPING
                                                     )
                                                     .volume(0.5)
@@ -1533,7 +1539,7 @@ internal class DeletedListPageResponseTest {
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
                                                             .UnionMember0
-                                                            .Value_
+                                                            .ToolCallPredefinedMediaValue
                                                             .TYPING
                                                     )
                                                     .volume(0.5)
@@ -1740,6 +1746,8 @@ internal class DeletedListPageResponseTest {
                                     .channels(TelephonySettings.RecordingSettings.Channels.SINGLE)
                                     .enabled(true)
                                     .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                    .addRedaction(TelephonySettings.RecordingSettings.Redaction.PCI)
+                                    .addRedaction(TelephonySettings.RecordingSettings.Redaction.PII)
                                     .stopOnConversationEnd(true)
                                     .build()
                             )
@@ -1943,7 +1951,7 @@ internal class DeletedListPageResponseTest {
                                     )
                                     .value(
                                         InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
-                                            .Value_
+                                            .ToolCallPredefinedMediaValue
                                             .TYPING
                                     )
                                     .volume(0.5)
@@ -2259,7 +2267,7 @@ internal class DeletedListPageResponseTest {
                                                             InferenceEmbeddingVoiceSettings
                                                                 .ToolCallAudio
                                                                 .UnionMember0
-                                                                .Value_
+                                                                .ToolCallPredefinedMediaValue
                                                                 .TYPING
                                                         )
                                                         .volume(0.5)
@@ -2496,7 +2504,7 @@ internal class DeletedListPageResponseTest {
                                                             InferenceEmbeddingVoiceSettings
                                                                 .ToolCallAudio
                                                                 .UnionMember0
-                                                                .Value_
+                                                                .ToolCallPredefinedMediaValue
                                                                 .TYPING
                                                         )
                                                         .volume(0.5)
@@ -2721,6 +2729,12 @@ internal class DeletedListPageResponseTest {
                                         )
                                         .enabled(true)
                                         .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                        .addRedaction(
+                                            TelephonySettings.RecordingSettings.Redaction.PCI
+                                        )
+                                        .addRedaction(
+                                            TelephonySettings.RecordingSettings.Redaction.PII
+                                        )
                                         .stopOnConversationEnd(true)
                                         .build()
                                 )
@@ -2929,7 +2943,7 @@ internal class DeletedListPageResponseTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)

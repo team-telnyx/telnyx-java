@@ -26,6 +26,12 @@ import kotlin.jvm.optionals.getOrNull
  * Use this endpoint to discover which (provider, model) combinations are available for the surface
  * you need, and which language codes each accepts. `auto` in a `languages` array indicates the
  * provider performs language detection.
+ *
+ * The list also includes the [community STT engines](/docs/voice/stt/community-engines) your
+ * organization can use: your own engines, including drafts, and every engine another organization
+ * has published. They are marked `community: true`, with one entry per model: `provider` is the
+ * engine's name and `model` is `<engine>/<model>`. Community engines are offered on `streaming`,
+ * `in_call` and `ai_assistant`, not `file_based`.
  */
 class SpeechToTextListProvidersParams
 private constructor(
@@ -36,10 +42,12 @@ private constructor(
 ) : Params {
 
     /**
-     * Filter to entries for a specific STT provider. The enum mirrors the providers advertised
-     * across the speech-to-text spec (including `google` and `telnyx`, which are accepted as
-     * WebSocket transcription engines). A provider that has no models currently registered for any
-     * service type will return an empty `data` array rather than an error.
+     * Filter to entries for a specific STT provider: a built-in provider, or the name of a
+     * community STT engine your organization can use. The built-in values mirror the providers
+     * advertised across the speech-to-text spec (including `google` and `telnyx`, which are
+     * accepted as WebSocket transcription engines). A provider that has no models currently
+     * registered for any service type, or a name that matches no engine you can use, returns an
+     * empty `data` array rather than an error.
      */
     fun provider(): Optional<Provider> = Optional.ofNullable(provider)
 
@@ -91,15 +99,25 @@ private constructor(
             }
 
         /**
-         * Filter to entries for a specific STT provider. The enum mirrors the providers advertised
-         * across the speech-to-text spec (including `google` and `telnyx`, which are accepted as
-         * WebSocket transcription engines). A provider that has no models currently registered for
-         * any service type will return an empty `data` array rather than an error.
+         * Filter to entries for a specific STT provider: a built-in provider, or the name of a
+         * community STT engine your organization can use. The built-in values mirror the providers
+         * advertised across the speech-to-text spec (including `google` and `telnyx`, which are
+         * accepted as WebSocket transcription engines). A provider that has no models currently
+         * registered for any service type, or a name that matches no engine you can use, returns an
+         * empty `data` array rather than an error.
          */
         fun provider(provider: Provider?) = apply { this.provider = provider }
 
         /** Alias for calling [Builder.provider] with `provider.orElse(null)`. */
         fun provider(provider: Optional<Provider>) = provider(provider.getOrNull())
+
+        /**
+         * Sets [provider] to an arbitrary [String].
+         *
+         * You should usually call [provider] with a well-typed [Provider] constant instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun provider(value: String) = provider(Provider.of(value))
 
         /**
          * Filter to entries that support the given service type. For backward compatibility with
@@ -239,10 +257,12 @@ private constructor(
             .build()
 
     /**
-     * Filter to entries for a specific STT provider. The enum mirrors the providers advertised
-     * across the speech-to-text spec (including `google` and `telnyx`, which are accepted as
-     * WebSocket transcription engines). A provider that has no models currently registered for any
-     * service type will return an empty `data` array rather than an error.
+     * Filter to entries for a specific STT provider: a built-in provider, or the name of a
+     * community STT engine your organization can use. The built-in values mirror the providers
+     * advertised across the speech-to-text spec (including `google` and `telnyx`, which are
+     * accepted as WebSocket transcription engines). A provider that has no models currently
+     * registered for any service type, or a name that matches no engine you can use, returns an
+     * empty `data` array rather than an error.
      */
     class Provider @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 

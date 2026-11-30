@@ -11,12 +11,12 @@ internal class AutorespConfigCreateParamsTest {
     fun create() {
         AutorespConfigCreateParams.builder()
             .profileId("profile_id")
-            .autoRespConfigCreate(
-                AutoRespConfigCreate.builder()
+            .messagingAutoRespConfigCreateSchema(
+                MessagingAutoRespConfigCreateSchema.builder()
                     .countryCode("US")
                     .addKeyword("keyword1")
                     .addKeyword("keyword2")
-                    .op(AutoRespConfigCreate.Op.START)
+                    .op(MessagingAutoRespConfigCreateSchema.Op.START)
                     .respText("Thank you for your message")
                     .build()
             )
@@ -28,12 +28,12 @@ internal class AutorespConfigCreateParamsTest {
         val params =
             AutorespConfigCreateParams.builder()
                 .profileId("profile_id")
-                .autoRespConfigCreate(
-                    AutoRespConfigCreate.builder()
+                .messagingAutoRespConfigCreateSchema(
+                    MessagingAutoRespConfigCreateSchema.builder()
                         .countryCode("US")
                         .addKeyword("keyword1")
                         .addKeyword("keyword2")
-                        .op(AutoRespConfigCreate.Op.START)
+                        .op(MessagingAutoRespConfigCreateSchema.Op.START)
                         .build()
                 )
                 .build()
@@ -48,12 +48,12 @@ internal class AutorespConfigCreateParamsTest {
         val params =
             AutorespConfigCreateParams.builder()
                 .profileId("profile_id")
-                .autoRespConfigCreate(
-                    AutoRespConfigCreate.builder()
+                .messagingAutoRespConfigCreateSchema(
+                    MessagingAutoRespConfigCreateSchema.builder()
                         .countryCode("US")
                         .addKeyword("keyword1")
                         .addKeyword("keyword2")
-                        .op(AutoRespConfigCreate.Op.START)
+                        .op(MessagingAutoRespConfigCreateSchema.Op.START)
                         .respText("Thank you for your message")
                         .build()
                 )
@@ -63,11 +63,11 @@ internal class AutorespConfigCreateParamsTest {
 
         assertThat(body)
             .isEqualTo(
-                AutoRespConfigCreate.builder()
+                MessagingAutoRespConfigCreateSchema.builder()
                     .countryCode("US")
                     .addKeyword("keyword1")
                     .addKeyword("keyword2")
-                    .op(AutoRespConfigCreate.Op.START)
+                    .op(MessagingAutoRespConfigCreateSchema.Op.START)
                     .respText("Thank you for your message")
                     .build()
             )
@@ -78,12 +78,12 @@ internal class AutorespConfigCreateParamsTest {
         val params =
             AutorespConfigCreateParams.builder()
                 .profileId("profile_id")
-                .autoRespConfigCreate(
-                    AutoRespConfigCreate.builder()
+                .messagingAutoRespConfigCreateSchema(
+                    MessagingAutoRespConfigCreateSchema.builder()
                         .countryCode("US")
                         .addKeyword("keyword1")
                         .addKeyword("keyword2")
-                        .op(AutoRespConfigCreate.Op.START)
+                        .op(MessagingAutoRespConfigCreateSchema.Op.START)
                         .build()
                 )
                 .build()
@@ -92,11 +92,11 @@ internal class AutorespConfigCreateParamsTest {
 
         assertThat(body)
             .isEqualTo(
-                AutoRespConfigCreate.builder()
+                MessagingAutoRespConfigCreateSchema.builder()
                     .countryCode("US")
                     .addKeyword("keyword1")
                     .addKeyword("keyword2")
-                    .op(AutoRespConfigCreate.Op.START)
+                    .op(MessagingAutoRespConfigCreateSchema.Op.START)
                     .build()
             )
     }

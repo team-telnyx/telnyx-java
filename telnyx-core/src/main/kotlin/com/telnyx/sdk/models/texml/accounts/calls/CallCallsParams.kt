@@ -532,6 +532,7 @@ private constructor(
             private val recordingStatusCallbackMethod: JsonField<RecordingStatusCallbackMethod>,
             private val recordingTimeout: JsonField<Long>,
             private val recordingTrack: JsonField<RecordingTrack>,
+            private val sendDigits: JsonField<String>,
             private val sendRecordingUrl: JsonField<Boolean>,
             private val sipAuthPassword: JsonField<String>,
             private val sipAuthUsername: JsonField<String>,
@@ -677,6 +678,9 @@ private constructor(
                 @JsonProperty("RecordingTrack")
                 @ExcludeMissing
                 recordingTrack: JsonField<RecordingTrack> = JsonMissing.of(),
+                @JsonProperty("SendDigits")
+                @ExcludeMissing
+                sendDigits: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("SendRecordingUrl")
                 @ExcludeMissing
                 sendRecordingUrl: JsonField<Boolean> = JsonMissing.of(),
@@ -781,6 +785,7 @@ private constructor(
                 recordingStatusCallbackMethod,
                 recordingTimeout,
                 recordingTrack,
+                sendDigits,
                 sendRecordingUrl,
                 sipAuthPassword,
                 sipAuthUsername,
@@ -1206,6 +1211,16 @@ private constructor(
              */
             fun recordingTrack(): Optional<RecordingTrack> =
                 recordingTrack.getOptional("RecordingTrack")
+
+            /**
+             * DTMF digits to send automatically after the called party answers, e.g. to reach an
+             * extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause), `W` (1s
+             * pause), `*`, `#`. Maximum 64 characters.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun sendDigits(): Optional<String> = sendDigits.getOptional("SendDigits")
 
             /**
              * Whether to send RecordingUrl in webhooks.
@@ -1816,6 +1831,16 @@ private constructor(
             fun _recordingTrack(): JsonField<RecordingTrack> = recordingTrack
 
             /**
+             * Returns the raw JSON value of [sendDigits].
+             *
+             * Unlike [sendDigits], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("SendDigits")
+            @ExcludeMissing
+            fun _sendDigits(): JsonField<String> = sendDigits
+
+            /**
              * Returns the raw JSON value of [sendRecordingUrl].
              *
              * Unlike [sendRecordingUrl], this method doesn't throw if the JSON field has an
@@ -2111,6 +2136,7 @@ private constructor(
                     JsonMissing.of()
                 private var recordingTimeout: JsonField<Long> = JsonMissing.of()
                 private var recordingTrack: JsonField<RecordingTrack> = JsonMissing.of()
+                private var sendDigits: JsonField<String> = JsonMissing.of()
                 private var sendRecordingUrl: JsonField<Boolean> = JsonMissing.of()
                 private var sipAuthPassword: JsonField<String> = JsonMissing.of()
                 private var sipAuthUsername: JsonField<String> = JsonMissing.of()
@@ -2186,6 +2212,7 @@ private constructor(
                     recordingStatusCallbackMethod = withUrl.recordingStatusCallbackMethod
                     recordingTimeout = withUrl.recordingTimeout
                     recordingTrack = withUrl.recordingTrack
+                    sendDigits = withUrl.sendDigits
                     sendRecordingUrl = withUrl.sendRecordingUrl
                     sipAuthPassword = withUrl.sipAuthPassword
                     sipAuthUsername = withUrl.sipAuthUsername
@@ -2950,6 +2977,24 @@ private constructor(
                     this.recordingTrack = recordingTrack
                 }
 
+                /**
+                 * DTMF digits to send automatically after the called party answers, e.g. to reach
+                 * an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+                 * `W` (1s pause), `*`, `#`. Maximum 64 characters.
+                 */
+                fun sendDigits(sendDigits: String) = sendDigits(JsonField.of(sendDigits))
+
+                /**
+                 * Sets [Builder.sendDigits] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.sendDigits] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun sendDigits(sendDigits: JsonField<String>) = apply {
+                    this.sendDigits = sendDigits
+                }
+
                 /** Whether to send RecordingUrl in webhooks. */
                 fun sendRecordingUrl(sendRecordingUrl: Boolean) =
                     sendRecordingUrl(JsonField.of(sendRecordingUrl))
@@ -3410,6 +3455,7 @@ private constructor(
                         recordingStatusCallbackMethod,
                         recordingTimeout,
                         recordingTrack,
+                        sendDigits,
                         sendRecordingUrl,
                         sipAuthPassword,
                         sipAuthUsername,
@@ -3493,6 +3539,7 @@ private constructor(
                 recordingStatusCallbackMethod().ifPresent { it.validate() }
                 recordingTimeout()
                 recordingTrack().ifPresent { it.validate() }
+                sendDigits()
                 sendRecordingUrl()
                 sipAuthPassword()
                 sipAuthUsername()
@@ -3574,6 +3621,7 @@ private constructor(
                     (recordingStatusCallbackMethod.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (recordingTimeout.asKnown().isPresent) 1 else 0) +
                     (recordingTrack.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (sendDigits.asKnown().isPresent) 1 else 0) +
                     (if (sendRecordingUrl.asKnown().isPresent) 1 else 0) +
                     (if (sipAuthPassword.asKnown().isPresent) 1 else 0) +
                     (if (sipAuthUsername.asKnown().isPresent) 1 else 0) +
@@ -6942,6 +6990,7 @@ private constructor(
                     recordingStatusCallbackMethod == other.recordingStatusCallbackMethod &&
                     recordingTimeout == other.recordingTimeout &&
                     recordingTrack == other.recordingTrack &&
+                    sendDigits == other.sendDigits &&
                     sendRecordingUrl == other.sendRecordingUrl &&
                     sipAuthPassword == other.sipAuthPassword &&
                     sipAuthUsername == other.sipAuthUsername &&
@@ -7010,6 +7059,7 @@ private constructor(
                     recordingStatusCallbackMethod,
                     recordingTimeout,
                     recordingTrack,
+                    sendDigits,
                     sendRecordingUrl,
                     sipAuthPassword,
                     sipAuthUsername,
@@ -7040,7 +7090,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "WithUrl{url=$url, applicationSid=$applicationSid, asyncAmd=$asyncAmd, asyncAmdStatusCallback=$asyncAmdStatusCallback, asyncAmdStatusCallbackMethod=$asyncAmdStatusCallbackMethod, callerId=$callerId, cancelPlaybackOnDetectMessageEnd=$cancelPlaybackOnDetectMessageEnd, cancelPlaybackOnMachineDetection=$cancelPlaybackOnMachineDetection, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, deepfakeDetectionCallbackMethod=$deepfakeDetectionCallbackMethod, deepfakeDetectionCallbackUrl=$deepfakeDetectionCallbackUrl, detectionMode=$detectionMode, fallbackUrl=$fallbackUrl, from=$from, machineDetection=$machineDetection, machineDetectionBeepMaxFrequency=$machineDetectionBeepMaxFrequency, machineDetectionBeepMinFrequency=$machineDetectionBeepMinFrequency, machineDetectionBeepMinToneDuration=$machineDetectionBeepMinToneDuration, machineDetectionBeepProfile=$machineDetectionBeepProfile, machineDetectionBeepSpectralConfirmation=$machineDetectionBeepSpectralConfirmation, machineDetectionBeepSpectralMinPurity=$machineDetectionBeepSpectralMinPurity, machineDetectionBeepSpectralRejectFaxCng=$machineDetectionBeepSpectralRejectFaxCng, machineDetectionBeepSpectralWindow=$machineDetectionBeepSpectralWindow, machineDetectionPromptEndTimeout=$machineDetectionPromptEndTimeout, machineDetectionSilenceTimeout=$machineDetectionSilenceTimeout, machineDetectionSpeechEndThreshold=$machineDetectionSpeechEndThreshold, machineDetectionSpeechThreshold=$machineDetectionSpeechThreshold, machineDetectionTimeout=$machineDetectionTimeout, mediaEncryption=$mediaEncryption, preferredCodecs=$preferredCodecs, record=$record, recordingChannels=$recordingChannels, recordingRedaction=$recordingRedaction, recordingStatusCallback=$recordingStatusCallback, recordingStatusCallbackEvent=$recordingStatusCallbackEvent, recordingStatusCallbackMethod=$recordingStatusCallbackMethod, recordingTimeout=$recordingTimeout, recordingTrack=$recordingTrack, sendRecordingUrl=$sendRecordingUrl, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipRegion=$sipRegion, statusCallback=$statusCallback, statusCallbackEvent=$statusCallbackEvent, statusCallbackMethod=$statusCallbackMethod, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallSid=$superviseCallSid, supervisingRole=$supervisingRole, texml=$texml, timeLimit=$timeLimit, timeout=$timeout, to=$to, trim=$trim, urlMethod=$urlMethod, additionalProperties=$additionalProperties}"
+                "WithUrl{url=$url, applicationSid=$applicationSid, asyncAmd=$asyncAmd, asyncAmdStatusCallback=$asyncAmdStatusCallback, asyncAmdStatusCallbackMethod=$asyncAmdStatusCallbackMethod, callerId=$callerId, cancelPlaybackOnDetectMessageEnd=$cancelPlaybackOnDetectMessageEnd, cancelPlaybackOnMachineDetection=$cancelPlaybackOnMachineDetection, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, deepfakeDetectionCallbackMethod=$deepfakeDetectionCallbackMethod, deepfakeDetectionCallbackUrl=$deepfakeDetectionCallbackUrl, detectionMode=$detectionMode, fallbackUrl=$fallbackUrl, from=$from, machineDetection=$machineDetection, machineDetectionBeepMaxFrequency=$machineDetectionBeepMaxFrequency, machineDetectionBeepMinFrequency=$machineDetectionBeepMinFrequency, machineDetectionBeepMinToneDuration=$machineDetectionBeepMinToneDuration, machineDetectionBeepProfile=$machineDetectionBeepProfile, machineDetectionBeepSpectralConfirmation=$machineDetectionBeepSpectralConfirmation, machineDetectionBeepSpectralMinPurity=$machineDetectionBeepSpectralMinPurity, machineDetectionBeepSpectralRejectFaxCng=$machineDetectionBeepSpectralRejectFaxCng, machineDetectionBeepSpectralWindow=$machineDetectionBeepSpectralWindow, machineDetectionPromptEndTimeout=$machineDetectionPromptEndTimeout, machineDetectionSilenceTimeout=$machineDetectionSilenceTimeout, machineDetectionSpeechEndThreshold=$machineDetectionSpeechEndThreshold, machineDetectionSpeechThreshold=$machineDetectionSpeechThreshold, machineDetectionTimeout=$machineDetectionTimeout, mediaEncryption=$mediaEncryption, preferredCodecs=$preferredCodecs, record=$record, recordingChannels=$recordingChannels, recordingRedaction=$recordingRedaction, recordingStatusCallback=$recordingStatusCallback, recordingStatusCallbackEvent=$recordingStatusCallbackEvent, recordingStatusCallbackMethod=$recordingStatusCallbackMethod, recordingTimeout=$recordingTimeout, recordingTrack=$recordingTrack, sendDigits=$sendDigits, sendRecordingUrl=$sendRecordingUrl, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipRegion=$sipRegion, statusCallback=$statusCallback, statusCallbackEvent=$statusCallbackEvent, statusCallbackMethod=$statusCallbackMethod, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallSid=$superviseCallSid, supervisingRole=$supervisingRole, texml=$texml, timeLimit=$timeLimit, timeout=$timeout, to=$to, trim=$trim, urlMethod=$urlMethod, additionalProperties=$additionalProperties}"
         }
 
         class WithTeXml
@@ -7085,6 +7135,7 @@ private constructor(
             private val recordingStatusCallbackMethod: JsonField<RecordingStatusCallbackMethod>,
             private val recordingTimeout: JsonField<Long>,
             private val recordingTrack: JsonField<RecordingTrack>,
+            private val sendDigits: JsonField<String>,
             private val sendRecordingUrl: JsonField<Boolean>,
             private val sipAuthPassword: JsonField<String>,
             private val sipAuthUsername: JsonField<String>,
@@ -7230,6 +7281,9 @@ private constructor(
                 @JsonProperty("RecordingTrack")
                 @ExcludeMissing
                 recordingTrack: JsonField<RecordingTrack> = JsonMissing.of(),
+                @JsonProperty("SendDigits")
+                @ExcludeMissing
+                sendDigits: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("SendRecordingUrl")
                 @ExcludeMissing
                 sendRecordingUrl: JsonField<Boolean> = JsonMissing.of(),
@@ -7334,6 +7388,7 @@ private constructor(
                 recordingStatusCallbackMethod,
                 recordingTimeout,
                 recordingTrack,
+                sendDigits,
                 sendRecordingUrl,
                 sipAuthPassword,
                 sipAuthUsername,
@@ -7760,6 +7815,16 @@ private constructor(
              */
             fun recordingTrack(): Optional<RecordingTrack> =
                 recordingTrack.getOptional("RecordingTrack")
+
+            /**
+             * DTMF digits to send automatically after the called party answers, e.g. to reach an
+             * extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause), `W` (1s
+             * pause), `*`, `#`. Maximum 64 characters.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun sendDigits(): Optional<String> = sendDigits.getOptional("SendDigits")
 
             /**
              * Whether to send RecordingUrl in webhooks.
@@ -8370,6 +8435,16 @@ private constructor(
             fun _recordingTrack(): JsonField<RecordingTrack> = recordingTrack
 
             /**
+             * Returns the raw JSON value of [sendDigits].
+             *
+             * Unlike [sendDigits], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("SendDigits")
+            @ExcludeMissing
+            fun _sendDigits(): JsonField<String> = sendDigits
+
+            /**
              * Returns the raw JSON value of [sendRecordingUrl].
              *
              * Unlike [sendRecordingUrl], this method doesn't throw if the JSON field has an
@@ -8665,6 +8740,7 @@ private constructor(
                     JsonMissing.of()
                 private var recordingTimeout: JsonField<Long> = JsonMissing.of()
                 private var recordingTrack: JsonField<RecordingTrack> = JsonMissing.of()
+                private var sendDigits: JsonField<String> = JsonMissing.of()
                 private var sendRecordingUrl: JsonField<Boolean> = JsonMissing.of()
                 private var sipAuthPassword: JsonField<String> = JsonMissing.of()
                 private var sipAuthUsername: JsonField<String> = JsonMissing.of()
@@ -8742,6 +8818,7 @@ private constructor(
                     recordingStatusCallbackMethod = withTeXml.recordingStatusCallbackMethod
                     recordingTimeout = withTeXml.recordingTimeout
                     recordingTrack = withTeXml.recordingTrack
+                    sendDigits = withTeXml.sendDigits
                     sendRecordingUrl = withTeXml.sendRecordingUrl
                     sipAuthPassword = withTeXml.sipAuthPassword
                     sipAuthUsername = withTeXml.sipAuthUsername
@@ -9510,6 +9587,24 @@ private constructor(
                     this.recordingTrack = recordingTrack
                 }
 
+                /**
+                 * DTMF digits to send automatically after the called party answers, e.g. to reach
+                 * an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+                 * `W` (1s pause), `*`, `#`. Maximum 64 characters.
+                 */
+                fun sendDigits(sendDigits: String) = sendDigits(JsonField.of(sendDigits))
+
+                /**
+                 * Sets [Builder.sendDigits] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.sendDigits] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun sendDigits(sendDigits: JsonField<String>) = apply {
+                    this.sendDigits = sendDigits
+                }
+
                 /** Whether to send RecordingUrl in webhooks. */
                 fun sendRecordingUrl(sendRecordingUrl: Boolean) =
                     sendRecordingUrl(JsonField.of(sendRecordingUrl))
@@ -9970,6 +10065,7 @@ private constructor(
                         recordingStatusCallbackMethod,
                         recordingTimeout,
                         recordingTrack,
+                        sendDigits,
                         sendRecordingUrl,
                         sipAuthPassword,
                         sipAuthUsername,
@@ -10053,6 +10149,7 @@ private constructor(
                 recordingStatusCallbackMethod().ifPresent { it.validate() }
                 recordingTimeout()
                 recordingTrack().ifPresent { it.validate() }
+                sendDigits()
                 sendRecordingUrl()
                 sipAuthPassword()
                 sipAuthUsername()
@@ -10134,6 +10231,7 @@ private constructor(
                     (recordingStatusCallbackMethod.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (recordingTimeout.asKnown().isPresent) 1 else 0) +
                     (recordingTrack.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (sendDigits.asKnown().isPresent) 1 else 0) +
                     (if (sendRecordingUrl.asKnown().isPresent) 1 else 0) +
                     (if (sipAuthPassword.asKnown().isPresent) 1 else 0) +
                     (if (sipAuthUsername.asKnown().isPresent) 1 else 0) +
@@ -13502,6 +13600,7 @@ private constructor(
                     recordingStatusCallbackMethod == other.recordingStatusCallbackMethod &&
                     recordingTimeout == other.recordingTimeout &&
                     recordingTrack == other.recordingTrack &&
+                    sendDigits == other.sendDigits &&
                     sendRecordingUrl == other.sendRecordingUrl &&
                     sipAuthPassword == other.sipAuthPassword &&
                     sipAuthUsername == other.sipAuthUsername &&
@@ -13570,6 +13669,7 @@ private constructor(
                     recordingStatusCallbackMethod,
                     recordingTimeout,
                     recordingTrack,
+                    sendDigits,
                     sendRecordingUrl,
                     sipAuthPassword,
                     sipAuthUsername,
@@ -13600,7 +13700,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "WithTeXml{texml=$texml, applicationSid=$applicationSid, asyncAmd=$asyncAmd, asyncAmdStatusCallback=$asyncAmdStatusCallback, asyncAmdStatusCallbackMethod=$asyncAmdStatusCallbackMethod, callerId=$callerId, cancelPlaybackOnDetectMessageEnd=$cancelPlaybackOnDetectMessageEnd, cancelPlaybackOnMachineDetection=$cancelPlaybackOnMachineDetection, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, deepfakeDetectionCallbackMethod=$deepfakeDetectionCallbackMethod, deepfakeDetectionCallbackUrl=$deepfakeDetectionCallbackUrl, detectionMode=$detectionMode, fallbackUrl=$fallbackUrl, from=$from, machineDetection=$machineDetection, machineDetectionBeepMaxFrequency=$machineDetectionBeepMaxFrequency, machineDetectionBeepMinFrequency=$machineDetectionBeepMinFrequency, machineDetectionBeepMinToneDuration=$machineDetectionBeepMinToneDuration, machineDetectionBeepProfile=$machineDetectionBeepProfile, machineDetectionBeepSpectralConfirmation=$machineDetectionBeepSpectralConfirmation, machineDetectionBeepSpectralMinPurity=$machineDetectionBeepSpectralMinPurity, machineDetectionBeepSpectralRejectFaxCng=$machineDetectionBeepSpectralRejectFaxCng, machineDetectionBeepSpectralWindow=$machineDetectionBeepSpectralWindow, machineDetectionPromptEndTimeout=$machineDetectionPromptEndTimeout, machineDetectionSilenceTimeout=$machineDetectionSilenceTimeout, machineDetectionSpeechEndThreshold=$machineDetectionSpeechEndThreshold, machineDetectionSpeechThreshold=$machineDetectionSpeechThreshold, machineDetectionTimeout=$machineDetectionTimeout, mediaEncryption=$mediaEncryption, preferredCodecs=$preferredCodecs, record=$record, recordingChannels=$recordingChannels, recordingRedaction=$recordingRedaction, recordingStatusCallback=$recordingStatusCallback, recordingStatusCallbackEvent=$recordingStatusCallbackEvent, recordingStatusCallbackMethod=$recordingStatusCallbackMethod, recordingTimeout=$recordingTimeout, recordingTrack=$recordingTrack, sendRecordingUrl=$sendRecordingUrl, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipRegion=$sipRegion, statusCallback=$statusCallback, statusCallbackEvent=$statusCallbackEvent, statusCallbackMethod=$statusCallbackMethod, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallSid=$superviseCallSid, supervisingRole=$supervisingRole, timeLimit=$timeLimit, timeout=$timeout, to=$to, trim=$trim, url=$url, urlMethod=$urlMethod, additionalProperties=$additionalProperties}"
+                "WithTeXml{texml=$texml, applicationSid=$applicationSid, asyncAmd=$asyncAmd, asyncAmdStatusCallback=$asyncAmdStatusCallback, asyncAmdStatusCallbackMethod=$asyncAmdStatusCallbackMethod, callerId=$callerId, cancelPlaybackOnDetectMessageEnd=$cancelPlaybackOnDetectMessageEnd, cancelPlaybackOnMachineDetection=$cancelPlaybackOnMachineDetection, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, deepfakeDetectionCallbackMethod=$deepfakeDetectionCallbackMethod, deepfakeDetectionCallbackUrl=$deepfakeDetectionCallbackUrl, detectionMode=$detectionMode, fallbackUrl=$fallbackUrl, from=$from, machineDetection=$machineDetection, machineDetectionBeepMaxFrequency=$machineDetectionBeepMaxFrequency, machineDetectionBeepMinFrequency=$machineDetectionBeepMinFrequency, machineDetectionBeepMinToneDuration=$machineDetectionBeepMinToneDuration, machineDetectionBeepProfile=$machineDetectionBeepProfile, machineDetectionBeepSpectralConfirmation=$machineDetectionBeepSpectralConfirmation, machineDetectionBeepSpectralMinPurity=$machineDetectionBeepSpectralMinPurity, machineDetectionBeepSpectralRejectFaxCng=$machineDetectionBeepSpectralRejectFaxCng, machineDetectionBeepSpectralWindow=$machineDetectionBeepSpectralWindow, machineDetectionPromptEndTimeout=$machineDetectionPromptEndTimeout, machineDetectionSilenceTimeout=$machineDetectionSilenceTimeout, machineDetectionSpeechEndThreshold=$machineDetectionSpeechEndThreshold, machineDetectionSpeechThreshold=$machineDetectionSpeechThreshold, machineDetectionTimeout=$machineDetectionTimeout, mediaEncryption=$mediaEncryption, preferredCodecs=$preferredCodecs, record=$record, recordingChannels=$recordingChannels, recordingRedaction=$recordingRedaction, recordingStatusCallback=$recordingStatusCallback, recordingStatusCallbackEvent=$recordingStatusCallbackEvent, recordingStatusCallbackMethod=$recordingStatusCallbackMethod, recordingTimeout=$recordingTimeout, recordingTrack=$recordingTrack, sendDigits=$sendDigits, sendRecordingUrl=$sendRecordingUrl, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipRegion=$sipRegion, statusCallback=$statusCallback, statusCallbackEvent=$statusCallbackEvent, statusCallbackMethod=$statusCallbackMethod, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallSid=$superviseCallSid, supervisingRole=$supervisingRole, timeLimit=$timeLimit, timeout=$timeout, to=$to, trim=$trim, url=$url, urlMethod=$urlMethod, additionalProperties=$additionalProperties}"
         }
 
         class ApplicationDefault
@@ -13644,6 +13744,7 @@ private constructor(
             private val recordingStatusCallbackMethod: JsonField<RecordingStatusCallbackMethod>,
             private val recordingTimeout: JsonField<Long>,
             private val recordingTrack: JsonField<RecordingTrack>,
+            private val sendDigits: JsonField<String>,
             private val sendRecordingUrl: JsonField<Boolean>,
             private val sipAuthPassword: JsonField<String>,
             private val sipAuthUsername: JsonField<String>,
@@ -13789,6 +13890,9 @@ private constructor(
                 @JsonProperty("RecordingTrack")
                 @ExcludeMissing
                 recordingTrack: JsonField<RecordingTrack> = JsonMissing.of(),
+                @JsonProperty("SendDigits")
+                @ExcludeMissing
+                sendDigits: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("SendRecordingUrl")
                 @ExcludeMissing
                 sendRecordingUrl: JsonField<Boolean> = JsonMissing.of(),
@@ -13893,6 +13997,7 @@ private constructor(
                 recordingStatusCallbackMethod,
                 recordingTimeout,
                 recordingTrack,
+                sendDigits,
                 sendRecordingUrl,
                 sipAuthPassword,
                 sipAuthUsername,
@@ -14310,6 +14415,16 @@ private constructor(
              */
             fun recordingTrack(): Optional<RecordingTrack> =
                 recordingTrack.getOptional("RecordingTrack")
+
+            /**
+             * DTMF digits to send automatically after the called party answers, e.g. to reach an
+             * extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause), `W` (1s
+             * pause), `*`, `#`. Maximum 64 characters.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun sendDigits(): Optional<String> = sendDigits.getOptional("SendDigits")
 
             /**
              * Whether to send RecordingUrl in webhooks.
@@ -14919,6 +15034,16 @@ private constructor(
             fun _recordingTrack(): JsonField<RecordingTrack> = recordingTrack
 
             /**
+             * Returns the raw JSON value of [sendDigits].
+             *
+             * Unlike [sendDigits], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("SendDigits")
+            @ExcludeMissing
+            fun _sendDigits(): JsonField<String> = sendDigits
+
+            /**
              * Returns the raw JSON value of [sendRecordingUrl].
              *
              * Unlike [sendRecordingUrl], this method doesn't throw if the JSON field has an
@@ -15215,6 +15340,7 @@ private constructor(
                     JsonMissing.of()
                 private var recordingTimeout: JsonField<Long> = JsonMissing.of()
                 private var recordingTrack: JsonField<RecordingTrack> = JsonMissing.of()
+                private var sendDigits: JsonField<String> = JsonMissing.of()
                 private var sendRecordingUrl: JsonField<Boolean> = JsonMissing.of()
                 private var sipAuthPassword: JsonField<String> = JsonMissing.of()
                 private var sipAuthUsername: JsonField<String> = JsonMissing.of()
@@ -15300,6 +15426,7 @@ private constructor(
                     recordingStatusCallbackMethod = applicationDefault.recordingStatusCallbackMethod
                     recordingTimeout = applicationDefault.recordingTimeout
                     recordingTrack = applicationDefault.recordingTrack
+                    sendDigits = applicationDefault.sendDigits
                     sendRecordingUrl = applicationDefault.sendRecordingUrl
                     sipAuthPassword = applicationDefault.sipAuthPassword
                     sipAuthUsername = applicationDefault.sipAuthUsername
@@ -16055,6 +16182,24 @@ private constructor(
                     this.recordingTrack = recordingTrack
                 }
 
+                /**
+                 * DTMF digits to send automatically after the called party answers, e.g. to reach
+                 * an extension behind an IVR. Allowed characters: `0-9`, `A-D`, `w` (0.5s pause),
+                 * `W` (1s pause), `*`, `#`. Maximum 64 characters.
+                 */
+                fun sendDigits(sendDigits: String) = sendDigits(JsonField.of(sendDigits))
+
+                /**
+                 * Sets [Builder.sendDigits] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.sendDigits] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun sendDigits(sendDigits: JsonField<String>) = apply {
+                    this.sendDigits = sendDigits
+                }
+
                 /** Whether to send RecordingUrl in webhooks. */
                 fun sendRecordingUrl(sendRecordingUrl: Boolean) =
                     sendRecordingUrl(JsonField.of(sendRecordingUrl))
@@ -16521,6 +16666,7 @@ private constructor(
                         recordingStatusCallbackMethod,
                         recordingTimeout,
                         recordingTrack,
+                        sendDigits,
                         sendRecordingUrl,
                         sipAuthPassword,
                         sipAuthUsername,
@@ -16604,6 +16750,7 @@ private constructor(
                 recordingStatusCallbackMethod().ifPresent { it.validate() }
                 recordingTimeout()
                 recordingTrack().ifPresent { it.validate() }
+                sendDigits()
                 sendRecordingUrl()
                 sipAuthPassword()
                 sipAuthUsername()
@@ -16685,6 +16832,7 @@ private constructor(
                     (recordingStatusCallbackMethod.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (recordingTimeout.asKnown().isPresent) 1 else 0) +
                     (recordingTrack.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (sendDigits.asKnown().isPresent) 1 else 0) +
                     (if (sendRecordingUrl.asKnown().isPresent) 1 else 0) +
                     (if (sipAuthPassword.asKnown().isPresent) 1 else 0) +
                     (if (sipAuthUsername.asKnown().isPresent) 1 else 0) +
@@ -20053,6 +20201,7 @@ private constructor(
                     recordingStatusCallbackMethod == other.recordingStatusCallbackMethod &&
                     recordingTimeout == other.recordingTimeout &&
                     recordingTrack == other.recordingTrack &&
+                    sendDigits == other.sendDigits &&
                     sendRecordingUrl == other.sendRecordingUrl &&
                     sipAuthPassword == other.sipAuthPassword &&
                     sipAuthUsername == other.sipAuthUsername &&
@@ -20121,6 +20270,7 @@ private constructor(
                     recordingStatusCallbackMethod,
                     recordingTimeout,
                     recordingTrack,
+                    sendDigits,
                     sendRecordingUrl,
                     sipAuthPassword,
                     sipAuthUsername,
@@ -20152,7 +20302,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "ApplicationDefault{applicationSid=$applicationSid, asyncAmd=$asyncAmd, asyncAmdStatusCallback=$asyncAmdStatusCallback, asyncAmdStatusCallbackMethod=$asyncAmdStatusCallbackMethod, callerId=$callerId, cancelPlaybackOnDetectMessageEnd=$cancelPlaybackOnDetectMessageEnd, cancelPlaybackOnMachineDetection=$cancelPlaybackOnMachineDetection, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, deepfakeDetectionCallbackMethod=$deepfakeDetectionCallbackMethod, deepfakeDetectionCallbackUrl=$deepfakeDetectionCallbackUrl, detectionMode=$detectionMode, fallbackUrl=$fallbackUrl, from=$from, machineDetection=$machineDetection, machineDetectionBeepMaxFrequency=$machineDetectionBeepMaxFrequency, machineDetectionBeepMinFrequency=$machineDetectionBeepMinFrequency, machineDetectionBeepMinToneDuration=$machineDetectionBeepMinToneDuration, machineDetectionBeepProfile=$machineDetectionBeepProfile, machineDetectionBeepSpectralConfirmation=$machineDetectionBeepSpectralConfirmation, machineDetectionBeepSpectralMinPurity=$machineDetectionBeepSpectralMinPurity, machineDetectionBeepSpectralRejectFaxCng=$machineDetectionBeepSpectralRejectFaxCng, machineDetectionBeepSpectralWindow=$machineDetectionBeepSpectralWindow, machineDetectionPromptEndTimeout=$machineDetectionPromptEndTimeout, machineDetectionSilenceTimeout=$machineDetectionSilenceTimeout, machineDetectionSpeechEndThreshold=$machineDetectionSpeechEndThreshold, machineDetectionSpeechThreshold=$machineDetectionSpeechThreshold, machineDetectionTimeout=$machineDetectionTimeout, mediaEncryption=$mediaEncryption, preferredCodecs=$preferredCodecs, record=$record, recordingChannels=$recordingChannels, recordingRedaction=$recordingRedaction, recordingStatusCallback=$recordingStatusCallback, recordingStatusCallbackEvent=$recordingStatusCallbackEvent, recordingStatusCallbackMethod=$recordingStatusCallbackMethod, recordingTimeout=$recordingTimeout, recordingTrack=$recordingTrack, sendRecordingUrl=$sendRecordingUrl, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipRegion=$sipRegion, statusCallback=$statusCallback, statusCallbackEvent=$statusCallbackEvent, statusCallbackMethod=$statusCallbackMethod, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallSid=$superviseCallSid, supervisingRole=$supervisingRole, texml=$texml, timeLimit=$timeLimit, timeout=$timeout, to=$to, trim=$trim, url=$url, urlMethod=$urlMethod, additionalProperties=$additionalProperties}"
+                "ApplicationDefault{applicationSid=$applicationSid, asyncAmd=$asyncAmd, asyncAmdStatusCallback=$asyncAmdStatusCallback, asyncAmdStatusCallbackMethod=$asyncAmdStatusCallbackMethod, callerId=$callerId, cancelPlaybackOnDetectMessageEnd=$cancelPlaybackOnDetectMessageEnd, cancelPlaybackOnMachineDetection=$cancelPlaybackOnMachineDetection, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, deepfakeDetectionCallbackMethod=$deepfakeDetectionCallbackMethod, deepfakeDetectionCallbackUrl=$deepfakeDetectionCallbackUrl, detectionMode=$detectionMode, fallbackUrl=$fallbackUrl, from=$from, machineDetection=$machineDetection, machineDetectionBeepMaxFrequency=$machineDetectionBeepMaxFrequency, machineDetectionBeepMinFrequency=$machineDetectionBeepMinFrequency, machineDetectionBeepMinToneDuration=$machineDetectionBeepMinToneDuration, machineDetectionBeepProfile=$machineDetectionBeepProfile, machineDetectionBeepSpectralConfirmation=$machineDetectionBeepSpectralConfirmation, machineDetectionBeepSpectralMinPurity=$machineDetectionBeepSpectralMinPurity, machineDetectionBeepSpectralRejectFaxCng=$machineDetectionBeepSpectralRejectFaxCng, machineDetectionBeepSpectralWindow=$machineDetectionBeepSpectralWindow, machineDetectionPromptEndTimeout=$machineDetectionPromptEndTimeout, machineDetectionSilenceTimeout=$machineDetectionSilenceTimeout, machineDetectionSpeechEndThreshold=$machineDetectionSpeechEndThreshold, machineDetectionSpeechThreshold=$machineDetectionSpeechThreshold, machineDetectionTimeout=$machineDetectionTimeout, mediaEncryption=$mediaEncryption, preferredCodecs=$preferredCodecs, record=$record, recordingChannels=$recordingChannels, recordingRedaction=$recordingRedaction, recordingStatusCallback=$recordingStatusCallback, recordingStatusCallbackEvent=$recordingStatusCallbackEvent, recordingStatusCallbackMethod=$recordingStatusCallbackMethod, recordingTimeout=$recordingTimeout, recordingTrack=$recordingTrack, sendDigits=$sendDigits, sendRecordingUrl=$sendRecordingUrl, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipRegion=$sipRegion, statusCallback=$statusCallback, statusCallbackEvent=$statusCallbackEvent, statusCallbackMethod=$statusCallbackMethod, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallSid=$superviseCallSid, supervisingRole=$supervisingRole, texml=$texml, timeLimit=$timeLimit, timeout=$timeout, to=$to, trim=$trim, url=$url, urlMethod=$urlMethod, additionalProperties=$additionalProperties}"
         }
     }
 

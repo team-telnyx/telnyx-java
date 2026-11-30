@@ -12,12 +12,12 @@ internal class AutorespConfigUpdateParamsTest {
         AutorespConfigUpdateParams.builder()
             .profileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .autorespCfgId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-            .autoRespConfigCreate(
-                AutoRespConfigCreate.builder()
+            .messagingAutoRespConfigCreateSchema(
+                MessagingAutoRespConfigCreateSchema.builder()
                     .countryCode("US")
                     .addKeyword("keyword1")
                     .addKeyword("keyword2")
-                    .op(AutoRespConfigCreate.Op.START)
+                    .op(MessagingAutoRespConfigCreateSchema.Op.START)
                     .respText("Thank you for your message")
                     .build()
             )
@@ -30,12 +30,12 @@ internal class AutorespConfigUpdateParamsTest {
             AutorespConfigUpdateParams.builder()
                 .profileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .autorespCfgId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .autoRespConfigCreate(
-                    AutoRespConfigCreate.builder()
+                .messagingAutoRespConfigCreateSchema(
+                    MessagingAutoRespConfigCreateSchema.builder()
                         .countryCode("US")
                         .addKeyword("keyword1")
                         .addKeyword("keyword2")
-                        .op(AutoRespConfigCreate.Op.START)
+                        .op(MessagingAutoRespConfigCreateSchema.Op.START)
                         .build()
                 )
                 .build()
@@ -52,12 +52,12 @@ internal class AutorespConfigUpdateParamsTest {
             AutorespConfigUpdateParams.builder()
                 .profileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .autorespCfgId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .autoRespConfigCreate(
-                    AutoRespConfigCreate.builder()
+                .messagingAutoRespConfigCreateSchema(
+                    MessagingAutoRespConfigCreateSchema.builder()
                         .countryCode("US")
                         .addKeyword("keyword1")
                         .addKeyword("keyword2")
-                        .op(AutoRespConfigCreate.Op.START)
+                        .op(MessagingAutoRespConfigCreateSchema.Op.START)
                         .respText("Thank you for your message")
                         .build()
                 )
@@ -67,11 +67,11 @@ internal class AutorespConfigUpdateParamsTest {
 
         assertThat(body)
             .isEqualTo(
-                AutoRespConfigCreate.builder()
+                MessagingAutoRespConfigCreateSchema.builder()
                     .countryCode("US")
                     .addKeyword("keyword1")
                     .addKeyword("keyword2")
-                    .op(AutoRespConfigCreate.Op.START)
+                    .op(MessagingAutoRespConfigCreateSchema.Op.START)
                     .respText("Thank you for your message")
                     .build()
             )
@@ -83,12 +83,12 @@ internal class AutorespConfigUpdateParamsTest {
             AutorespConfigUpdateParams.builder()
                 .profileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .autorespCfgId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                .autoRespConfigCreate(
-                    AutoRespConfigCreate.builder()
+                .messagingAutoRespConfigCreateSchema(
+                    MessagingAutoRespConfigCreateSchema.builder()
                         .countryCode("US")
                         .addKeyword("keyword1")
                         .addKeyword("keyword2")
-                        .op(AutoRespConfigCreate.Op.START)
+                        .op(MessagingAutoRespConfigCreateSchema.Op.START)
                         .build()
                 )
                 .build()
@@ -97,11 +97,11 @@ internal class AutorespConfigUpdateParamsTest {
 
         assertThat(body)
             .isEqualTo(
-                AutoRespConfigCreate.builder()
+                MessagingAutoRespConfigCreateSchema.builder()
                     .countryCode("US")
                     .addKeyword("keyword1")
                     .addKeyword("keyword2")
-                    .op(AutoRespConfigCreate.Op.START)
+                    .op(MessagingAutoRespConfigCreateSchema.Op.START)
                     .build()
             )
     }

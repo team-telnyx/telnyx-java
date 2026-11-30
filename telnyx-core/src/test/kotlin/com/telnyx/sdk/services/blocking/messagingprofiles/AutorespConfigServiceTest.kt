@@ -3,12 +3,12 @@
 package com.telnyx.sdk.services.blocking.messagingprofiles
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClient
-import com.telnyx.sdk.models.messagingprofiles.autorespconfigs.AutoRespConfigCreate
 import com.telnyx.sdk.models.messagingprofiles.autorespconfigs.AutorespConfigCreateParams
 import com.telnyx.sdk.models.messagingprofiles.autorespconfigs.AutorespConfigDeleteParams
 import com.telnyx.sdk.models.messagingprofiles.autorespconfigs.AutorespConfigListParams
 import com.telnyx.sdk.models.messagingprofiles.autorespconfigs.AutorespConfigRetrieveParams
 import com.telnyx.sdk.models.messagingprofiles.autorespconfigs.AutorespConfigUpdateParams
+import com.telnyx.sdk.models.messagingprofiles.autorespconfigs.MessagingAutoRespConfigCreateSchema
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -24,12 +24,12 @@ internal class AutorespConfigServiceTest {
             autorespConfigService.create(
                 AutorespConfigCreateParams.builder()
                     .profileId("profile_id")
-                    .autoRespConfigCreate(
-                        AutoRespConfigCreate.builder()
+                    .messagingAutoRespConfigCreateSchema(
+                        MessagingAutoRespConfigCreateSchema.builder()
                             .countryCode("US")
                             .addKeyword("keyword1")
                             .addKeyword("keyword2")
-                            .op(AutoRespConfigCreate.Op.START)
+                            .op(MessagingAutoRespConfigCreateSchema.Op.START)
                             .respText("Thank you for your message")
                             .build()
                     )
@@ -67,12 +67,12 @@ internal class AutorespConfigServiceTest {
                 AutorespConfigUpdateParams.builder()
                     .profileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .autorespCfgId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .autoRespConfigCreate(
-                        AutoRespConfigCreate.builder()
+                    .messagingAutoRespConfigCreateSchema(
+                        MessagingAutoRespConfigCreateSchema.builder()
                             .countryCode("US")
                             .addKeyword("keyword1")
                             .addKeyword("keyword2")
-                            .op(AutoRespConfigCreate.Op.START)
+                            .op(MessagingAutoRespConfigCreateSchema.Op.START)
                             .respText("Thank you for your message")
                             .build()
                     )

@@ -43,7 +43,9 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Value_.TYPING
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                                .ToolCallPredefinedMediaValue
+                                .TYPING
                         )
                         .volume(0.5)
                         .build()
@@ -88,7 +90,9 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Value_.TYPING
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                                .ToolCallPredefinedMediaValue
+                                .TYPING
                         )
                         .volume(0.5)
                         .build()
@@ -133,7 +137,9 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Value_.TYPING
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                                .ToolCallPredefinedMediaValue
+                                .TYPING
                         )
                         .volume(0.5)
                         .build()

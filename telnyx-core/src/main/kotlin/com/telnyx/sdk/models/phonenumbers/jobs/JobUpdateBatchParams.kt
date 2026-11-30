@@ -17,7 +17,7 @@ import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.core.http.QueryParams
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
-import com.telnyx.sdk.models.phonenumbers.voice.UpdateVoiceSettings
+import com.telnyx.sdk.models.phonenumbers.voice.NumbersUpdatePhoneNumberVoiceSettingsRequest
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -129,7 +129,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun voice(): Optional<UpdateVoiceSettings> = body.voice()
+    fun voice(): Optional<NumbersUpdatePhoneNumberVoiceSettingsRequest> = body.voice()
 
     /**
      * Returns the raw JSON value of [phoneNumbers].
@@ -194,7 +194,7 @@ private constructor(
      *
      * Unlike [voice], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _voice(): JsonField<UpdateVoiceSettings> = body._voice()
+    fun _voice(): JsonField<NumbersUpdatePhoneNumberVoiceSettingsRequest> = body._voice()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -410,16 +410,18 @@ private constructor(
          */
         fun addTag(tag: String) = apply { body.addTag(tag) }
 
-        fun voice(voice: UpdateVoiceSettings) = apply { body.voice(voice) }
+        fun voice(voice: NumbersUpdatePhoneNumberVoiceSettingsRequest) = apply { body.voice(voice) }
 
         /**
          * Sets [Builder.voice] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.voice] with a well-typed [UpdateVoiceSettings] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.voice] with a well-typed
+         * [NumbersUpdatePhoneNumberVoiceSettingsRequest] value instead. This method is primarily
+         * for setting the field to an undocumented or not yet supported value.
          */
-        fun voice(voice: JsonField<UpdateVoiceSettings>) = apply { body.voice(voice) }
+        fun voice(voice: JsonField<NumbersUpdatePhoneNumberVoiceSettingsRequest>) = apply {
+            body.voice(voice)
+        }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -617,7 +619,7 @@ private constructor(
         private val externalPin: JsonField<String>,
         private val hdVoiceEnabled: JsonField<Boolean>,
         private val tags: JsonField<List<String>>,
-        private val voice: JsonField<UpdateVoiceSettings>,
+        private val voice: JsonField<NumbersUpdatePhoneNumberVoiceSettingsRequest>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -647,7 +649,7 @@ private constructor(
             @JsonProperty("tags") @ExcludeMissing tags: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("voice")
             @ExcludeMissing
-            voice: JsonField<UpdateVoiceSettings> = JsonMissing.of(),
+            voice: JsonField<NumbersUpdatePhoneNumberVoiceSettingsRequest> = JsonMissing.of(),
         ) : this(
             phoneNumbers,
             billingGroupId,
@@ -744,7 +746,8 @@ private constructor(
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
-        fun voice(): Optional<UpdateVoiceSettings> = voice.getOptional("voice")
+        fun voice(): Optional<NumbersUpdatePhoneNumberVoiceSettingsRequest> =
+            voice.getOptional("voice")
 
         /**
          * Returns the raw JSON value of [phoneNumbers].
@@ -827,7 +830,9 @@ private constructor(
          *
          * Unlike [voice], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("voice") @ExcludeMissing fun _voice(): JsonField<UpdateVoiceSettings> = voice
+        @JsonProperty("voice")
+        @ExcludeMissing
+        fun _voice(): JsonField<NumbersUpdatePhoneNumberVoiceSettingsRequest> = voice
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -865,7 +870,8 @@ private constructor(
             private var externalPin: JsonField<String> = JsonMissing.of()
             private var hdVoiceEnabled: JsonField<Boolean> = JsonMissing.of()
             private var tags: JsonField<MutableList<String>>? = null
-            private var voice: JsonField<UpdateVoiceSettings> = JsonMissing.of()
+            private var voice: JsonField<NumbersUpdatePhoneNumberVoiceSettingsRequest> =
+                JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -1045,16 +1051,19 @@ private constructor(
                     (tags ?: JsonField.of(mutableListOf())).also { checkKnown("tags", it).add(tag) }
             }
 
-            fun voice(voice: UpdateVoiceSettings) = voice(JsonField.of(voice))
+            fun voice(voice: NumbersUpdatePhoneNumberVoiceSettingsRequest) =
+                voice(JsonField.of(voice))
 
             /**
              * Sets [Builder.voice] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.voice] with a well-typed [UpdateVoiceSettings] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.voice] with a well-typed
+             * [NumbersUpdatePhoneNumberVoiceSettingsRequest] value instead. This method is
+             * primarily for setting the field to an undocumented or not yet supported value.
              */
-            fun voice(voice: JsonField<UpdateVoiceSettings>) = apply { this.voice = voice }
+            fun voice(voice: JsonField<NumbersUpdatePhoneNumberVoiceSettingsRequest>) = apply {
+                this.voice = voice
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()

@@ -82,7 +82,8 @@ private constructor(
     fun bargeIn(): Optional<Boolean> = body.bargeIn()
 
     /**
-     * Display name for the bot in the meeting. Defaults to "Meeting Bot".
+     * Display name for the bot in the meeting. Defaults to "Meeting Bot". Must contain at least one
+     * non-whitespace character.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -154,11 +155,11 @@ private constructor(
     fun metadata(): Optional<Metadata> = body.metadata()
 
     /**
-     * Google Meet and Teams only. Defaults to true when recording_export is supplied and false
+     * Google Meet and Teams: defaults to true when recording_export is supplied and false
      * otherwise. True requires recording_export.bucket; false cannot be combined with
-     * recording_export. Fixed at creation, with no pause/resume action. Zoom rejects recording,
-     * recording_view, and recording_export with 422 unsupported_capability; omit these fields for
-     * Zoom.
+     * recording_export. Zoom: defaults to true, and the recording is held by the Meeting service;
+     * false disables the saved recording, and recording_export is ignored. Fixed at creation, with
+     * no pause/resume action.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -175,8 +176,39 @@ private constructor(
     fun recordingExport(): Optional<MeetingSessionRecordingDestination> = body.recordingExport()
 
     /**
-     * Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted at creation
-     * only; does not enable recording by itself.
+     * Deletes the recording automatically. Supply exactly one of hours, days, or delete_at.
+     * Requires recording to be enabled: on Google Meet and Teams that means
+     * recording_export.bucket, and recording: false with a retention policy is rejected with 400.
+     * On Zoom the recording held by the Meeting service is deleted; that recording is removed after
+     * 167 hours at the latest, so a longer policy does not keep it longer. Fixed at creation. Only
+     * the recording is deleted; the session, transcript, events, and artifacts are kept. Returns
+     * 503 not_configured when automatic deletion is unavailable.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun recordingRetention(): Optional<RecordingRetention> = body.recordingRetention()
+
+    /**
+     * Where participant video goes in the recording while a screen is shared, on Google Meet,
+     * Teams, and Zoom. overlap (default) keeps the default layout, in which participant video can
+     * cover part of the shared screen. beside places participant video in a column next to the
+     * shared screen. hide records the shared screen alone. When nobody is sharing, the frame
+     * follows recording_view. Accepted at creation only; does not enable recording by itself.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun recordingScreenshareParticipants(): Optional<RecordingScreenshareParticipants> =
+        body.recordingScreenshareParticipants()
+
+    /**
+     * Recording layout while nobody is sharing a screen. Defaults to speaker_view. gallery_view_v2
+     * is a Zoom grid that also draws a named tile for participants whose camera is off; Google Meet
+     * and Teams treat it as gallery_view and return it as gallery_view. audio_only records a Zoom
+     * meeting without video; Google Meet and Teams reject it with 422 unsupported_capability.
+     * speaker_view_no_sidebar applies to Google Meet and Teams and is ignored for Zoom. Accepted at
+     * creation only; does not enable recording by itself.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -304,6 +336,23 @@ private constructor(
      * Unlike [recordingExport], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _recordingExport(): JsonField<MeetingSessionRecordingDestination> = body._recordingExport()
+
+    /**
+     * Returns the raw JSON value of [recordingRetention].
+     *
+     * Unlike [recordingRetention], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _recordingRetention(): JsonField<RecordingRetention> = body._recordingRetention()
+
+    /**
+     * Returns the raw JSON value of [recordingScreenshareParticipants].
+     *
+     * Unlike [recordingScreenshareParticipants], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    fun _recordingScreenshareParticipants(): JsonField<RecordingScreenshareParticipants> =
+        body._recordingScreenshareParticipants()
 
     /**
      * Returns the raw JSON value of [recordingView].
@@ -434,7 +483,10 @@ private constructor(
          */
         fun bargeIn(bargeIn: JsonField<Boolean>) = apply { body.bargeIn(bargeIn) }
 
-        /** Display name for the bot in the meeting. Defaults to "Meeting Bot". */
+        /**
+         * Display name for the bot in the meeting. Defaults to "Meeting Bot". Must contain at least
+         * one non-whitespace character.
+         */
         fun botName(botName: String) = apply { body.botName(botName) }
 
         /**
@@ -571,11 +623,11 @@ private constructor(
         fun metadata(metadata: JsonField<Metadata>) = apply { body.metadata(metadata) }
 
         /**
-         * Google Meet and Teams only. Defaults to true when recording_export is supplied and false
+         * Google Meet and Teams: defaults to true when recording_export is supplied and false
          * otherwise. True requires recording_export.bucket; false cannot be combined with
-         * recording_export. Fixed at creation, with no pause/resume action. Zoom rejects recording,
-         * recording_view, and recording_export with 422 unsupported_capability; omit these fields
-         * for Zoom.
+         * recording_export. Zoom: defaults to true, and the recording is held by the Meeting
+         * service; false disables the saved recording, and recording_export is ignored. Fixed at
+         * creation, with no pause/resume action.
          */
         fun recording(recording: Boolean) = apply { body.recording(recording) }
 
@@ -609,8 +661,76 @@ private constructor(
             }
 
         /**
-         * Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted at
-         * creation only; does not enable recording by itself.
+         * Deletes the recording automatically. Supply exactly one of hours, days, or delete_at.
+         * Requires recording to be enabled: on Google Meet and Teams that means
+         * recording_export.bucket, and recording: false with a retention policy is rejected
+         * with 400. On Zoom the recording held by the Meeting service is deleted; that recording is
+         * removed after 167 hours at the latest, so a longer policy does not keep it longer. Fixed
+         * at creation. Only the recording is deleted; the session, transcript, events, and
+         * artifacts are kept. Returns 503 not_configured when automatic deletion is unavailable.
+         */
+        fun recordingRetention(recordingRetention: RecordingRetention) = apply {
+            body.recordingRetention(recordingRetention)
+        }
+
+        /**
+         * Sets [Builder.recordingRetention] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.recordingRetention] with a well-typed
+         * [RecordingRetention] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
+         */
+        fun recordingRetention(recordingRetention: JsonField<RecordingRetention>) = apply {
+            body.recordingRetention(recordingRetention)
+        }
+
+        /** Alias for calling [recordingRetention] with `RecordingRetention.ofHours(hours)`. */
+        fun recordingRetention(hours: RecordingRetention.Hours) = apply {
+            body.recordingRetention(hours)
+        }
+
+        /** Alias for calling [recordingRetention] with `RecordingRetention.ofDays(days)`. */
+        fun recordingRetention(days: RecordingRetention.Days) = apply {
+            body.recordingRetention(days)
+        }
+
+        /**
+         * Alias for calling [recordingRetention] with `RecordingRetention.ofDeleteAt(deleteAt)`.
+         */
+        fun recordingRetention(deleteAt: RecordingRetention.DeleteAt) = apply {
+            body.recordingRetention(deleteAt)
+        }
+
+        /**
+         * Where participant video goes in the recording while a screen is shared, on Google Meet,
+         * Teams, and Zoom. overlap (default) keeps the default layout, in which participant video
+         * can cover part of the shared screen. beside places participant video in a column next to
+         * the shared screen. hide records the shared screen alone. When nobody is sharing, the
+         * frame follows recording_view. Accepted at creation only; does not enable recording by
+         * itself.
+         */
+        fun recordingScreenshareParticipants(
+            recordingScreenshareParticipants: RecordingScreenshareParticipants
+        ) = apply { body.recordingScreenshareParticipants(recordingScreenshareParticipants) }
+
+        /**
+         * Sets [Builder.recordingScreenshareParticipants] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.recordingScreenshareParticipants] with a well-typed
+         * [RecordingScreenshareParticipants] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun recordingScreenshareParticipants(
+            recordingScreenshareParticipants: JsonField<RecordingScreenshareParticipants>
+        ) = apply { body.recordingScreenshareParticipants(recordingScreenshareParticipants) }
+
+        /**
+         * Recording layout while nobody is sharing a screen. Defaults to speaker_view.
+         * gallery_view_v2 is a Zoom grid that also draws a named tile for participants whose camera
+         * is off; Google Meet and Teams treat it as gallery_view and return it as gallery_view.
+         * audio_only records a Zoom meeting without video; Google Meet and Teams reject it with 422
+         * unsupported_capability. speaker_view_no_sidebar applies to Google Meet and Teams and is
+         * ignored for Zoom. Accepted at creation only; does not enable recording by itself.
          */
         fun recordingView(recordingView: RecordingView) = apply {
             body.recordingView(recordingView)
@@ -848,10 +968,10 @@ private constructor(
      * - An avatar takes precedence over `camera_image`; ordinary assistant sessions can use a
      *   static camera image.
      *
-     * Google Meet and Teams recording requires a recording_export destination. Use join_at to
-     * schedule a meeting, or omit it to join now. Zoom recordings are enabled automatically; Zoom
-     * does not support recording, recording_view or recording_export, and ignores leave_policy.
-     * Digital avatars require avatar support.
+     * Google Meet and Teams recording requires a recording_export destination. Zoom meetings are
+     * recorded by default without one; the recording is held by the Meeting service and read
+     * through the recordings endpoint. Use join_at to schedule a meeting, or omit it to join now.
+     * Zoom ignores leave_policy. Digital avatars require avatar support.
      */
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -868,6 +988,8 @@ private constructor(
         private val metadata: JsonField<Metadata>,
         private val recording: JsonField<Boolean>,
         private val recordingExport: JsonField<MeetingSessionRecordingDestination>,
+        private val recordingRetention: JsonField<RecordingRetention>,
+        private val recordingScreenshareParticipants: JsonField<RecordingScreenshareParticipants>,
         private val recordingView: JsonField<RecordingView>,
         private val speakOnEnter: JsonField<String>,
         private val summarizeOnEnd: JsonField<Boolean>,
@@ -912,6 +1034,13 @@ private constructor(
             @JsonProperty("recording_export")
             @ExcludeMissing
             recordingExport: JsonField<MeetingSessionRecordingDestination> = JsonMissing.of(),
+            @JsonProperty("recording_retention")
+            @ExcludeMissing
+            recordingRetention: JsonField<RecordingRetention> = JsonMissing.of(),
+            @JsonProperty("recording_screenshare_participants")
+            @ExcludeMissing
+            recordingScreenshareParticipants: JsonField<RecordingScreenshareParticipants> =
+                JsonMissing.of(),
             @JsonProperty("recording_view")
             @ExcludeMissing
             recordingView: JsonField<RecordingView> = JsonMissing.of(),
@@ -938,6 +1067,8 @@ private constructor(
             metadata,
             recording,
             recordingExport,
+            recordingRetention,
+            recordingScreenshareParticipants,
             recordingView,
             speakOnEnter,
             summarizeOnEnd,
@@ -974,7 +1105,8 @@ private constructor(
         fun bargeIn(): Optional<Boolean> = bargeIn.getOptional("barge_in")
 
         /**
-         * Display name for the bot in the meeting. Defaults to "Meeting Bot".
+         * Display name for the bot in the meeting. Defaults to "Meeting Bot". Must contain at least
+         * one non-whitespace character.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1048,11 +1180,11 @@ private constructor(
         fun metadata(): Optional<Metadata> = metadata.getOptional("metadata")
 
         /**
-         * Google Meet and Teams only. Defaults to true when recording_export is supplied and false
+         * Google Meet and Teams: defaults to true when recording_export is supplied and false
          * otherwise. True requires recording_export.bucket; false cannot be combined with
-         * recording_export. Fixed at creation, with no pause/resume action. Zoom rejects recording,
-         * recording_view, and recording_export with 422 unsupported_capability; omit these fields
-         * for Zoom.
+         * recording_export. Zoom: defaults to true, and the recording is held by the Meeting
+         * service; false disables the saved recording, and recording_export is ignored. Fixed at
+         * creation, with no pause/resume action.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1070,8 +1202,41 @@ private constructor(
             recordingExport.getOptional("recording_export")
 
         /**
-         * Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted at
-         * creation only; does not enable recording by itself.
+         * Deletes the recording automatically. Supply exactly one of hours, days, or delete_at.
+         * Requires recording to be enabled: on Google Meet and Teams that means
+         * recording_export.bucket, and recording: false with a retention policy is rejected
+         * with 400. On Zoom the recording held by the Meeting service is deleted; that recording is
+         * removed after 167 hours at the latest, so a longer policy does not keep it longer. Fixed
+         * at creation. Only the recording is deleted; the session, transcript, events, and
+         * artifacts are kept. Returns 503 not_configured when automatic deletion is unavailable.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun recordingRetention(): Optional<RecordingRetention> =
+            recordingRetention.getOptional("recording_retention")
+
+        /**
+         * Where participant video goes in the recording while a screen is shared, on Google Meet,
+         * Teams, and Zoom. overlap (default) keeps the default layout, in which participant video
+         * can cover part of the shared screen. beside places participant video in a column next to
+         * the shared screen. hide records the shared screen alone. When nobody is sharing, the
+         * frame follows recording_view. Accepted at creation only; does not enable recording by
+         * itself.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun recordingScreenshareParticipants(): Optional<RecordingScreenshareParticipants> =
+            recordingScreenshareParticipants.getOptional("recording_screenshare_participants")
+
+        /**
+         * Recording layout while nobody is sharing a screen. Defaults to speaker_view.
+         * gallery_view_v2 is a Zoom grid that also draws a named tile for participants whose camera
+         * is off; Google Meet and Teams treat it as gallery_view and return it as gallery_view.
+         * audio_only records a Zoom meeting without video; Google Meet and Teams reject it with 422
+         * unsupported_capability. speaker_view_no_sidebar applies to Google Meet and Teams and is
+         * ignored for Zoom. Accepted at creation only; does not enable recording by itself.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1217,6 +1382,27 @@ private constructor(
         fun _recordingExport(): JsonField<MeetingSessionRecordingDestination> = recordingExport
 
         /**
+         * Returns the raw JSON value of [recordingRetention].
+         *
+         * Unlike [recordingRetention], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("recording_retention")
+        @ExcludeMissing
+        fun _recordingRetention(): JsonField<RecordingRetention> = recordingRetention
+
+        /**
+         * Returns the raw JSON value of [recordingScreenshareParticipants].
+         *
+         * Unlike [recordingScreenshareParticipants], this method doesn't throw if the JSON field
+         * has an unexpected type.
+         */
+        @JsonProperty("recording_screenshare_participants")
+        @ExcludeMissing
+        fun _recordingScreenshareParticipants(): JsonField<RecordingScreenshareParticipants> =
+            recordingScreenshareParticipants
+
+        /**
          * Returns the raw JSON value of [recordingView].
          *
          * Unlike [recordingView], this method doesn't throw if the JSON field has an unexpected
@@ -1303,6 +1489,10 @@ private constructor(
             private var recording: JsonField<Boolean> = JsonMissing.of()
             private var recordingExport: JsonField<MeetingSessionRecordingDestination> =
                 JsonMissing.of()
+            private var recordingRetention: JsonField<RecordingRetention> = JsonMissing.of()
+            private var recordingScreenshareParticipants:
+                JsonField<RecordingScreenshareParticipants> =
+                JsonMissing.of()
             private var recordingView: JsonField<RecordingView> = JsonMissing.of()
             private var speakOnEnter: JsonField<String> = JsonMissing.of()
             private var summarizeOnEnd: JsonField<Boolean> = JsonMissing.of()
@@ -1324,6 +1514,8 @@ private constructor(
                 metadata = body.metadata
                 recording = body.recording
                 recordingExport = body.recordingExport
+                recordingRetention = body.recordingRetention
+                recordingScreenshareParticipants = body.recordingScreenshareParticipants
                 recordingView = body.recordingView
                 speakOnEnter = body.speakOnEnter
                 summarizeOnEnd = body.summarizeOnEnd
@@ -1375,7 +1567,10 @@ private constructor(
              */
             fun bargeIn(bargeIn: JsonField<Boolean>) = apply { this.bargeIn = bargeIn }
 
-            /** Display name for the bot in the meeting. Defaults to "Meeting Bot". */
+            /**
+             * Display name for the bot in the meeting. Defaults to "Meeting Bot". Must contain at
+             * least one non-whitespace character.
+             */
             fun botName(botName: String) = botName(JsonField.of(botName))
 
             /**
@@ -1526,11 +1721,11 @@ private constructor(
             fun metadata(metadata: JsonField<Metadata>) = apply { this.metadata = metadata }
 
             /**
-             * Google Meet and Teams only. Defaults to true when recording_export is supplied and
-             * false otherwise. True requires recording_export.bucket; false cannot be combined with
-             * recording_export. Fixed at creation, with no pause/resume action. Zoom rejects
-             * recording, recording_view, and recording_export with 422 unsupported_capability; omit
-             * these fields for Zoom.
+             * Google Meet and Teams: defaults to true when recording_export is supplied and false
+             * otherwise. True requires recording_export.bucket; false cannot be combined with
+             * recording_export. Zoom: defaults to true, and the recording is held by the Meeting
+             * service; false disables the saved recording, and recording_export is ignored. Fixed
+             * at creation, with no pause/resume action.
              */
             fun recording(recording: Boolean) = recording(JsonField.of(recording))
 
@@ -1564,8 +1759,75 @@ private constructor(
                 }
 
             /**
-             * Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted at
-             * creation only; does not enable recording by itself.
+             * Deletes the recording automatically. Supply exactly one of hours, days, or delete_at.
+             * Requires recording to be enabled: on Google Meet and Teams that means
+             * recording_export.bucket, and recording: false with a retention policy is rejected
+             * with 400. On Zoom the recording held by the Meeting service is deleted; that
+             * recording is removed after 167 hours at the latest, so a longer policy does not keep
+             * it longer. Fixed at creation. Only the recording is deleted; the session, transcript,
+             * events, and artifacts are kept. Returns 503 not_configured when automatic deletion is
+             * unavailable.
+             */
+            fun recordingRetention(recordingRetention: RecordingRetention) =
+                recordingRetention(JsonField.of(recordingRetention))
+
+            /**
+             * Sets [Builder.recordingRetention] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.recordingRetention] with a well-typed
+             * [RecordingRetention] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
+             */
+            fun recordingRetention(recordingRetention: JsonField<RecordingRetention>) = apply {
+                this.recordingRetention = recordingRetention
+            }
+
+            /** Alias for calling [recordingRetention] with `RecordingRetention.ofHours(hours)`. */
+            fun recordingRetention(hours: RecordingRetention.Hours) =
+                recordingRetention(RecordingRetention.ofHours(hours))
+
+            /** Alias for calling [recordingRetention] with `RecordingRetention.ofDays(days)`. */
+            fun recordingRetention(days: RecordingRetention.Days) =
+                recordingRetention(RecordingRetention.ofDays(days))
+
+            /**
+             * Alias for calling [recordingRetention] with
+             * `RecordingRetention.ofDeleteAt(deleteAt)`.
+             */
+            fun recordingRetention(deleteAt: RecordingRetention.DeleteAt) =
+                recordingRetention(RecordingRetention.ofDeleteAt(deleteAt))
+
+            /**
+             * Where participant video goes in the recording while a screen is shared, on Google
+             * Meet, Teams, and Zoom. overlap (default) keeps the default layout, in which
+             * participant video can cover part of the shared screen. beside places participant
+             * video in a column next to the shared screen. hide records the shared screen alone.
+             * When nobody is sharing, the frame follows recording_view. Accepted at creation only;
+             * does not enable recording by itself.
+             */
+            fun recordingScreenshareParticipants(
+                recordingScreenshareParticipants: RecordingScreenshareParticipants
+            ) = recordingScreenshareParticipants(JsonField.of(recordingScreenshareParticipants))
+
+            /**
+             * Sets [Builder.recordingScreenshareParticipants] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.recordingScreenshareParticipants] with a well-typed
+             * [RecordingScreenshareParticipants] value instead. This method is primarily for
+             * setting the field to an undocumented or not yet supported value.
+             */
+            fun recordingScreenshareParticipants(
+                recordingScreenshareParticipants: JsonField<RecordingScreenshareParticipants>
+            ) = apply { this.recordingScreenshareParticipants = recordingScreenshareParticipants }
+
+            /**
+             * Recording layout while nobody is sharing a screen. Defaults to speaker_view.
+             * gallery_view_v2 is a Zoom grid that also draws a named tile for participants whose
+             * camera is off; Google Meet and Teams treat it as gallery_view and return it as
+             * gallery_view. audio_only records a Zoom meeting without video; Google Meet and Teams
+             * reject it with 422 unsupported_capability. speaker_view_no_sidebar applies to Google
+             * Meet and Teams and is ignored for Zoom. Accepted at creation only; does not enable
+             * recording by itself.
              */
             fun recordingView(recordingView: RecordingView) =
                 recordingView(JsonField.of(recordingView))
@@ -1692,6 +1954,8 @@ private constructor(
                     metadata,
                     recording,
                     recordingExport,
+                    recordingRetention,
+                    recordingScreenshareParticipants,
                     recordingView,
                     speakOnEnter,
                     summarizeOnEnd,
@@ -1729,6 +1993,8 @@ private constructor(
             metadata().ifPresent { it.validate() }
             recording()
             recordingExport().ifPresent { it.validate() }
+            recordingRetention().ifPresent { it.validate() }
+            recordingScreenshareParticipants().ifPresent { it.validate() }
             recordingView().ifPresent { it.validate() }
             speakOnEnter()
             summarizeOnEnd()
@@ -1765,6 +2031,8 @@ private constructor(
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (recording.asKnown().isPresent) 1 else 0) +
                 (recordingExport.asKnown().getOrNull()?.validity() ?: 0) +
+                (recordingRetention.asKnown().getOrNull()?.validity() ?: 0) +
+                (recordingScreenshareParticipants.asKnown().getOrNull()?.validity() ?: 0) +
                 (recordingView.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (speakOnEnter.asKnown().isPresent) 1 else 0) +
                 (if (summarizeOnEnd.asKnown().isPresent) 1 else 0) +
@@ -1789,6 +2057,8 @@ private constructor(
                 metadata == other.metadata &&
                 recording == other.recording &&
                 recordingExport == other.recordingExport &&
+                recordingRetention == other.recordingRetention &&
+                recordingScreenshareParticipants == other.recordingScreenshareParticipants &&
                 recordingView == other.recordingView &&
                 speakOnEnter == other.speakOnEnter &&
                 summarizeOnEnd == other.summarizeOnEnd &&
@@ -1811,6 +2081,8 @@ private constructor(
                 metadata,
                 recording,
                 recordingExport,
+                recordingRetention,
+                recordingScreenshareParticipants,
                 recordingView,
                 speakOnEnter,
                 summarizeOnEnd,
@@ -1823,7 +2095,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{meetingUrl=$meetingUrl, assistant=$assistant, bargeIn=$bargeIn, botName=$botName, cameraImage=$cameraImage, chatOnEnter=$chatOnEnter, idempotencyKey=$idempotencyKey, joinAt=$joinAt, leavePolicy=$leavePolicy, metadata=$metadata, recording=$recording, recordingExport=$recordingExport, recordingView=$recordingView, speakOnEnter=$speakOnEnter, summarizeOnEnd=$summarizeOnEnd, voice=$voice, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
+            "Body{meetingUrl=$meetingUrl, assistant=$assistant, bargeIn=$bargeIn, botName=$botName, cameraImage=$cameraImage, chatOnEnter=$chatOnEnter, idempotencyKey=$idempotencyKey, joinAt=$joinAt, leavePolicy=$leavePolicy, metadata=$metadata, recording=$recording, recordingExport=$recordingExport, recordingRetention=$recordingRetention, recordingScreenshareParticipants=$recordingScreenshareParticipants, recordingView=$recordingView, speakOnEnter=$speakOnEnter, summarizeOnEnd=$summarizeOnEnd, voice=$voice, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
     }
 
     /**
@@ -1875,7 +2147,7 @@ private constructor(
         fun audioGate(): Optional<AudioGate> = audioGate.getOptional("audio_gate")
 
         /**
-         * Beta. Show the avatar configured on the assistant (its `avatar_settings`; see
+         * Show the avatar configured on the assistant (its `avatar_settings`; see
          * [AI Assistant avatars](/docs/inference/ai-assistants/avatars)) as the bot's camera,
          * lip-synced to the assistant's own speech. The request carries no avatar ID or key: the
          * assistant is read at creation and the request is rejected with 400 `invalid_request` if
@@ -2030,7 +2302,7 @@ private constructor(
             fun audioGate(audioGate: JsonField<AudioGate>) = apply { this.audioGate = audioGate }
 
             /**
-             * Beta. Show the avatar configured on the assistant (its `avatar_settings`; see
+             * Show the avatar configured on the assistant (its `avatar_settings`; see
              * [AI Assistant avatars](/docs/inference/ai-assistants/avatars)) as the bot's camera,
              * lip-synced to the assistant's own speech. The request carries no avatar ID or key:
              * the assistant is read at creation and the request is rejected with 400
@@ -3332,8 +3604,947 @@ private constructor(
     }
 
     /**
-     * Recording layout for Google Meet and Teams. Defaults to speaker_view. Accepted at creation
-     * only; does not enable recording by itself.
+     * Deletes the recording automatically. Supply exactly one of hours, days, or delete_at.
+     * Requires recording to be enabled: on Google Meet and Teams that means
+     * recording_export.bucket, and recording: false with a retention policy is rejected with 400.
+     * On Zoom the recording held by the Meeting service is deleted; that recording is removed after
+     * 167 hours at the latest, so a longer policy does not keep it longer. Fixed at creation. Only
+     * the recording is deleted; the session, transcript, events, and artifacts are kept. Returns
+     * 503 not_configured when automatic deletion is unavailable.
+     */
+    @JsonDeserialize(using = RecordingRetention.Deserializer::class)
+    @JsonSerialize(using = RecordingRetention.Serializer::class)
+    class RecordingRetention
+    private constructor(
+        private val hours: Hours? = null,
+        private val days: Days? = null,
+        private val deleteAt: DeleteAt? = null,
+        private val _json: JsonValue? = null,
+    ) {
+
+        fun hours(): Optional<Hours> = Optional.ofNullable(hours)
+
+        fun days(): Optional<Days> = Optional.ofNullable(days)
+
+        fun deleteAt(): Optional<DeleteAt> = Optional.ofNullable(deleteAt)
+
+        fun isHours(): Boolean = hours != null
+
+        fun isDays(): Boolean = days != null
+
+        fun isDeleteAt(): Boolean = deleteAt != null
+
+        fun asHours(): Hours = hours.getOrThrow("hours")
+
+        fun asDays(): Days = days.getOrThrow("days")
+
+        fun asDeleteAt(): DeleteAt = deleteAt.getOrThrow("deleteAt")
+
+        fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+        /**
+         * Maps this instance's current variant to a value of type [T] using the given [visitor].
+         *
+         * Note that this method is _not_ forwards compatible with new variants from the API, unless
+         * [visitor] overrides [Visitor.unknown]. To handle variants not known to this version of
+         * the SDK gracefully, consider overriding [Visitor.unknown]:
+         * ```java
+         * import com.telnyx.sdk.core.JsonValue;
+         * import java.util.Optional;
+         *
+         * Optional<String> result = recordingRetention.accept(new RecordingRetention.Visitor<Optional<String>>() {
+         *     @Override
+         *     public Optional<String> visitHours(Hours hours) {
+         *         return Optional.of(hours.toString());
+         *     }
+         *
+         *     // ...
+         *
+         *     @Override
+         *     public Optional<String> unknown(JsonValue json) {
+         *         // Or inspect the `json`.
+         *         return Optional.empty();
+         *     }
+         * });
+         * ```
+         *
+         * @throws TelnyxInvalidDataException if [Visitor.unknown] is not overridden in [visitor]
+         *   and the current variant is unknown.
+         */
+        fun <T> accept(visitor: Visitor<T>): T =
+            when {
+                hours != null -> visitor.visitHours(hours)
+                days != null -> visitor.visitDays(days)
+                deleteAt != null -> visitor.visitDeleteAt(deleteAt)
+                else -> visitor.unknown(_json)
+            }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): RecordingRetention = apply {
+            if (validated) {
+                return@apply
+            }
+
+            accept(
+                object : Visitor<Unit> {
+                    override fun visitHours(hours: Hours) {
+                        hours.validate()
+                    }
+
+                    override fun visitDays(days: Days) {
+                        days.validate()
+                    }
+
+                    override fun visitDeleteAt(deleteAt: DeleteAt) {
+                        deleteAt.validate()
+                    }
+                }
+            )
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            accept(
+                object : Visitor<Int> {
+                    override fun visitHours(hours: Hours) = hours.validity()
+
+                    override fun visitDays(days: Days) = days.validity()
+
+                    override fun visitDeleteAt(deleteAt: DeleteAt) = deleteAt.validity()
+
+                    override fun unknown(json: JsonValue?) = 0
+                }
+            )
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is RecordingRetention &&
+                hours == other.hours &&
+                days == other.days &&
+                deleteAt == other.deleteAt
+        }
+
+        override fun hashCode(): Int = Objects.hash(hours, days, deleteAt)
+
+        override fun toString(): String =
+            when {
+                hours != null -> "RecordingRetention{hours=$hours}"
+                days != null -> "RecordingRetention{days=$days}"
+                deleteAt != null -> "RecordingRetention{deleteAt=$deleteAt}"
+                _json != null -> "RecordingRetention{_unknown=$_json}"
+                else -> throw IllegalStateException("Invalid RecordingRetention")
+            }
+
+        companion object {
+
+            @JvmStatic fun ofHours(hours: Hours) = RecordingRetention(hours = hours)
+
+            @JvmStatic fun ofDays(days: Days) = RecordingRetention(days = days)
+
+            @JvmStatic fun ofDeleteAt(deleteAt: DeleteAt) = RecordingRetention(deleteAt = deleteAt)
+        }
+
+        /**
+         * An interface that defines how to map each variant of [RecordingRetention] to a value of
+         * type [T].
+         */
+        interface Visitor<out T> {
+
+            fun visitHours(hours: Hours): T
+
+            fun visitDays(days: Days): T
+
+            fun visitDeleteAt(deleteAt: DeleteAt): T
+
+            /**
+             * Maps an unknown variant of [RecordingRetention] to a value of type [T].
+             *
+             * An instance of [RecordingRetention] can contain an unknown variant if it was
+             * deserialized from data that doesn't match any known variant. For example, if the SDK
+             * is on an older version than the API, then the API may respond with new variants that
+             * the SDK is unaware of.
+             *
+             * @throws TelnyxInvalidDataException in the default implementation.
+             */
+            fun unknown(json: JsonValue?): T {
+                throw TelnyxInvalidDataException("Unknown RecordingRetention: $json")
+            }
+        }
+
+        internal class Deserializer :
+            BaseDeserializer<RecordingRetention>(RecordingRetention::class) {
+
+            override fun ObjectCodec.deserialize(node: JsonNode): RecordingRetention {
+                val json = JsonValue.fromJsonNode(node)
+
+                val bestMatches =
+                    sequenceOf(
+                            tryDeserialize(node, jacksonTypeRef<Hours>())?.let {
+                                RecordingRetention(hours = it, _json = json)
+                            },
+                            tryDeserialize(node, jacksonTypeRef<Days>())?.let {
+                                RecordingRetention(days = it, _json = json)
+                            },
+                            tryDeserialize(node, jacksonTypeRef<DeleteAt>())?.let {
+                                RecordingRetention(deleteAt = it, _json = json)
+                            },
+                        )
+                        .filterNotNull()
+                        .allMaxBy { it.validity() }
+                        .toList()
+                return when (bestMatches.size) {
+                    // This can happen if what we're deserializing is completely incompatible with
+                    // all the possible variants (e.g. deserializing from boolean).
+                    0 -> RecordingRetention(_json = json)
+                    1 -> bestMatches.single()
+                    // If there's more than one match with the highest validity, then use the first
+                    // completely valid match, or simply the first match if none are completely
+                    // valid.
+                    else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                }
+            }
+        }
+
+        internal class Serializer : BaseSerializer<RecordingRetention>(RecordingRetention::class) {
+
+            override fun serialize(
+                value: RecordingRetention,
+                generator: JsonGenerator,
+                provider: SerializerProvider,
+            ) {
+                when {
+                    value.hours != null -> generator.writeObject(value.hours)
+                    value.days != null -> generator.writeObject(value.days)
+                    value.deleteAt != null -> generator.writeObject(value.deleteAt)
+                    value._json != null -> generator.writeObject(value._json)
+                    else -> throw IllegalStateException("Invalid RecordingRetention")
+                }
+            }
+        }
+
+        class Hours
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val hours: JsonField<Long>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("hours") @ExcludeMissing hours: JsonField<Long> = JsonMissing.of()
+            ) : this(hours, mutableMapOf())
+
+            /**
+             * Delete the recording this many hours after the meeting session ends.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun hours(): Long = hours.getRequired("hours")
+
+            /**
+             * Returns the raw JSON value of [hours].
+             *
+             * Unlike [hours], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("hours") @ExcludeMissing fun _hours(): JsonField<Long> = hours
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [Hours].
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .hours()
+                 * ```
+                 */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [Hours]. */
+            class Builder internal constructor() {
+
+                private var hours: JsonField<Long>? = null
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(hours: Hours) = apply {
+                    this.hours = hours.hours
+                    additionalProperties = hours.additionalProperties.toMutableMap()
+                }
+
+                /** Delete the recording this many hours after the meeting session ends. */
+                fun hours(hours: Long) = hours(JsonField.of(hours))
+
+                /**
+                 * Sets [Builder.hours] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.hours] with a well-typed [Long] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun hours(hours: JsonField<Long>) = apply { this.hours = hours }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Hours].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .hours()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): Hours =
+                    Hours(checkRequired("hours", hours), additionalProperties.toMutableMap())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Hours = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                hours()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = (if (hours.asKnown().isPresent) 1 else 0)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Hours &&
+                    hours == other.hours &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(hours, additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "Hours{hours=$hours, additionalProperties=$additionalProperties}"
+        }
+
+        class Days
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val days: JsonField<Long>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("days") @ExcludeMissing days: JsonField<Long> = JsonMissing.of()
+            ) : this(days, mutableMapOf())
+
+            /**
+             * Delete the recording this many days after the meeting session ends. Stored and
+             * returned as hours.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun days(): Long = days.getRequired("days")
+
+            /**
+             * Returns the raw JSON value of [days].
+             *
+             * Unlike [days], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("days") @ExcludeMissing fun _days(): JsonField<Long> = days
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [Days].
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .days()
+                 * ```
+                 */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [Days]. */
+            class Builder internal constructor() {
+
+                private var days: JsonField<Long>? = null
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(days: Days) = apply {
+                    this.days = days.days
+                    additionalProperties = days.additionalProperties.toMutableMap()
+                }
+
+                /**
+                 * Delete the recording this many days after the meeting session ends. Stored and
+                 * returned as hours.
+                 */
+                fun days(days: Long) = days(JsonField.of(days))
+
+                /**
+                 * Sets [Builder.days] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.days] with a well-typed [Long] value instead.
+                 * This method is primarily for setting the field to an undocumented or not yet
+                 * supported value.
+                 */
+                fun days(days: JsonField<Long>) = apply { this.days = days }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Days].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .days()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): Days =
+                    Days(checkRequired("days", days), additionalProperties.toMutableMap())
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Days = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                days()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = (if (days.asKnown().isPresent) 1 else 0)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Days &&
+                    days == other.days &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(days, additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() = "Days{days=$days, additionalProperties=$additionalProperties}"
+        }
+
+        class DeleteAt
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val deleteAt: JsonField<OffsetDateTime>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("delete_at")
+                @ExcludeMissing
+                deleteAt: JsonField<OffsetDateTime> = JsonMissing.of()
+            ) : this(deleteAt, mutableMapOf())
+
+            /**
+             * Delete the recording at this instant (RFC 3339 with an offset). Must be at least one
+             * hour after the meeting starts (join_at, or the time of the request) and at most 365
+             * days after it.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+             *   unexpectedly missing or null (e.g. if the server responded with an unexpected
+             *   value).
+             */
+            fun deleteAt(): OffsetDateTime = deleteAt.getRequired("delete_at")
+
+            /**
+             * Returns the raw JSON value of [deleteAt].
+             *
+             * Unlike [deleteAt], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("delete_at")
+            @ExcludeMissing
+            fun _deleteAt(): JsonField<OffsetDateTime> = deleteAt
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /**
+                 * Returns a mutable builder for constructing an instance of [DeleteAt].
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .deleteAt()
+                 * ```
+                 */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [DeleteAt]. */
+            class Builder internal constructor() {
+
+                private var deleteAt: JsonField<OffsetDateTime>? = null
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(deleteAt: DeleteAt) = apply {
+                    this.deleteAt = deleteAt.deleteAt
+                    additionalProperties = deleteAt.additionalProperties.toMutableMap()
+                }
+
+                /**
+                 * Delete the recording at this instant (RFC 3339 with an offset). Must be at least
+                 * one hour after the meeting starts (join_at, or the time of the request) and at
+                 * most 365 days after it.
+                 */
+                fun deleteAt(deleteAt: OffsetDateTime) = deleteAt(JsonField.of(deleteAt))
+
+                /**
+                 * Sets [Builder.deleteAt] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.deleteAt] with a well-typed [OffsetDateTime]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun deleteAt(deleteAt: JsonField<OffsetDateTime>) = apply {
+                    this.deleteAt = deleteAt
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [DeleteAt].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 *
+                 * The following fields are required:
+                 * ```java
+                 * .deleteAt()
+                 * ```
+                 *
+                 * @throws IllegalStateException if any required field is unset.
+                 */
+                fun build(): DeleteAt =
+                    DeleteAt(
+                        checkRequired("deleteAt", deleteAt),
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): DeleteAt = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                deleteAt()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int = (if (deleteAt.asKnown().isPresent) 1 else 0)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is DeleteAt &&
+                    deleteAt == other.deleteAt &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy { Objects.hash(deleteAt, additionalProperties) }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "DeleteAt{deleteAt=$deleteAt, additionalProperties=$additionalProperties}"
+        }
+    }
+
+    /**
+     * Where participant video goes in the recording while a screen is shared, on Google Meet,
+     * Teams, and Zoom. overlap (default) keeps the default layout, in which participant video can
+     * cover part of the shared screen. beside places participant video in a column next to the
+     * shared screen. hide records the shared screen alone. When nobody is sharing, the frame
+     * follows recording_view. Accepted at creation only; does not enable recording by itself.
+     */
+    class RecordingScreenshareParticipants
+    @JsonCreator
+    private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val OVERLAP = of("overlap")
+
+            @JvmField val BESIDE = of("beside")
+
+            @JvmField val HIDE = of("hide")
+
+            @JvmStatic fun of(value: String) = RecordingScreenshareParticipants(JsonField.of(value))
+        }
+
+        /** An enum containing [RecordingScreenshareParticipants]'s known values. */
+        enum class Known {
+            OVERLAP,
+            BESIDE,
+            HIDE,
+        }
+
+        /**
+         * An enum containing [RecordingScreenshareParticipants]'s known values, as well as an
+         * [_UNKNOWN] member.
+         *
+         * An instance of [RecordingScreenshareParticipants] can contain an unknown value in a
+         * couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            OVERLAP,
+            BESIDE,
+            HIDE,
+            /**
+             * An enum member indicating that [RecordingScreenshareParticipants] was instantiated
+             * with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                OVERLAP -> Value.OVERLAP
+                BESIDE -> Value.BESIDE
+                HIDE -> Value.HIDE
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                OVERLAP -> Known.OVERLAP
+                BESIDE -> Known.BESIDE
+                HIDE -> Known.HIDE
+                else ->
+                    throw TelnyxInvalidDataException(
+                        "Unknown RecordingScreenshareParticipants: $value"
+                    )
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): RecordingScreenshareParticipants = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is RecordingScreenshareParticipants && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * Recording layout while nobody is sharing a screen. Defaults to speaker_view. gallery_view_v2
+     * is a Zoom grid that also draws a named tile for participants whose camera is off; Google Meet
+     * and Teams treat it as gallery_view and return it as gallery_view. audio_only records a Zoom
+     * meeting without video; Google Meet and Teams reject it with 422 unsupported_capability.
+     * speaker_view_no_sidebar applies to Google Meet and Teams and is ignored for Zoom. Accepted at
+     * creation only; does not enable recording by itself.
      */
     class RecordingView @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
@@ -3354,6 +4565,10 @@ private constructor(
 
             @JvmField val GALLERY_VIEW = of("gallery_view")
 
+            @JvmField val GALLERY_VIEW_V2 = of("gallery_view_v2")
+
+            @JvmField val AUDIO_ONLY = of("audio_only")
+
             @JvmField val SPEAKER_VIEW_NO_SIDEBAR = of("speaker_view_no_sidebar")
 
             @JvmStatic fun of(value: String) = RecordingView(JsonField.of(value))
@@ -3363,6 +4578,8 @@ private constructor(
         enum class Known {
             SPEAKER_VIEW,
             GALLERY_VIEW,
+            GALLERY_VIEW_V2,
+            AUDIO_ONLY,
             SPEAKER_VIEW_NO_SIDEBAR,
         }
 
@@ -3378,6 +4595,8 @@ private constructor(
         enum class Value {
             SPEAKER_VIEW,
             GALLERY_VIEW,
+            GALLERY_VIEW_V2,
+            AUDIO_ONLY,
             SPEAKER_VIEW_NO_SIDEBAR,
             /**
              * An enum member indicating that [RecordingView] was instantiated with an unknown
@@ -3397,6 +4616,8 @@ private constructor(
             when (this) {
                 SPEAKER_VIEW -> Value.SPEAKER_VIEW
                 GALLERY_VIEW -> Value.GALLERY_VIEW
+                GALLERY_VIEW_V2 -> Value.GALLERY_VIEW_V2
+                AUDIO_ONLY -> Value.AUDIO_ONLY
                 SPEAKER_VIEW_NO_SIDEBAR -> Value.SPEAKER_VIEW_NO_SIDEBAR
                 else -> Value._UNKNOWN
             }
@@ -3414,6 +4635,8 @@ private constructor(
             when (this) {
                 SPEAKER_VIEW -> Known.SPEAKER_VIEW
                 GALLERY_VIEW -> Known.GALLERY_VIEW
+                GALLERY_VIEW_V2 -> Known.GALLERY_VIEW_V2
+                AUDIO_ONLY -> Known.AUDIO_ONLY
                 SPEAKER_VIEW_NO_SIDEBAR -> Known.SPEAKER_VIEW_NO_SIDEBAR
                 else -> throw TelnyxInvalidDataException("Unknown RecordingView: $value")
             }

@@ -528,7 +528,15 @@ private constructor(
         fun connectionId(): Optional<String> = connectionId.getOptional("connection_id")
 
         /**
-         * A short description explaning why the media streaming failed.
+         * Why the stream failed. Known values: `connection_failed` (Telnyx couldn't open the first
+         * connection to `stream_url`), `disconnected` (the connection dropped and couldn't be
+         * restored), `disconnected_no_reconnect` (the connection closed before streaming started
+         * and wasn't reconnected), and `rtp_streaming_create_failed:` followed by details
+         * (bidirectional RTP streaming couldn't be set up). Streams that process the call audio,
+         * such as Dialogflow or translation streams, can also report `unsupported_codec`,
+         * `unsupported_sampling`, `stt_error`, `tts_error`, and `max_translation_failures`. New
+         * values may be added. See
+         * [Stream failures](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#stream-failures).
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -759,7 +767,17 @@ private constructor(
                 this.connectionId = connectionId
             }
 
-            /** A short description explaning why the media streaming failed. */
+            /**
+             * Why the stream failed. Known values: `connection_failed` (Telnyx couldn't open the
+             * first connection to `stream_url`), `disconnected` (the connection dropped and
+             * couldn't be restored), `disconnected_no_reconnect` (the connection closed before
+             * streaming started and wasn't reconnected), and `rtp_streaming_create_failed:`
+             * followed by details (bidirectional RTP streaming couldn't be set up). Streams that
+             * process the call audio, such as Dialogflow or translation streams, can also report
+             * `unsupported_codec`, `unsupported_sampling`, `stt_error`, `tts_error`, and
+             * `max_translation_failures`. New values may be added. See
+             * [Stream failures](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#stream-failures).
+             */
             fun failureReason(failureReason: String) = failureReason(JsonField.of(failureReason))
 
             /**

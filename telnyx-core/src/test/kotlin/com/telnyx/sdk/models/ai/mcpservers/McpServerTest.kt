@@ -22,6 +22,13 @@ internal class McpServerTest {
                 .url("url")
                 .addAllowedTool("string")
                 .apiKeyRef("api_key_ref")
+                .addStoreFieldsAsVariable(
+                    McpStoreFieldMapping.builder()
+                        .name("customer_email")
+                        .toolName("lookup_customer")
+                        .valuePath("customer.email")
+                        .build()
+                )
                 .build()
 
         assertThat(mcpServer.id()).isEqualTo("id")
@@ -32,6 +39,14 @@ internal class McpServerTest {
         assertThat(mcpServer.url()).isEqualTo("url")
         assertThat(mcpServer.allowedTools().getOrNull()).containsExactly("string")
         assertThat(mcpServer.apiKeyRef()).contains("api_key_ref")
+        assertThat(mcpServer.storeFieldsAsVariables().getOrNull())
+            .containsExactly(
+                McpStoreFieldMapping.builder()
+                    .name("customer_email")
+                    .toolName("lookup_customer")
+                    .valuePath("customer.email")
+                    .build()
+            )
     }
 
     @Test
@@ -46,6 +61,13 @@ internal class McpServerTest {
                 .url("url")
                 .addAllowedTool("string")
                 .apiKeyRef("api_key_ref")
+                .addStoreFieldsAsVariable(
+                    McpStoreFieldMapping.builder()
+                        .name("customer_email")
+                        .toolName("lookup_customer")
+                        .valuePath("customer.email")
+                        .build()
+                )
                 .build()
 
         val roundtrippedMcpServer =

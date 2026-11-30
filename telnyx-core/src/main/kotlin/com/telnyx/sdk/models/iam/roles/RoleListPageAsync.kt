@@ -1,0 +1,163 @@
+// File generated from our OpenAPI spec by Stainless.
+
+package com.telnyx.sdk.models.iam.roles
+
+import com.telnyx.sdk.core.AutoPagerAsync
+import com.telnyx.sdk.core.PageAsync
+import com.telnyx.sdk.core.checkRequired
+import com.telnyx.sdk.models.iam.actions.IamPaginationMeta
+import com.telnyx.sdk.services.async.iam.RoleServiceAsync
+import java.util.Objects
+import java.util.Optional
+import java.util.concurrent.CompletableFuture
+import java.util.concurrent.Executor
+import kotlin.jvm.optionals.getOrDefault
+import kotlin.jvm.optionals.getOrNull
+
+/** @see RoleServiceAsync.list */
+class RoleListPageAsync
+private constructor(
+    private val service: RoleServiceAsync,
+    private val streamHandlerExecutor: Executor,
+    private val params: RoleListParams,
+    private val response: RoleListPageResponse,
+) : PageAsync<IamRole> {
+
+    /**
+     * Delegates to [RoleListPageResponse], but gracefully handles missing data.
+     *
+     * @see RoleListPageResponse.data
+     */
+    fun data(): List<IamRole> = response._data().getOptional("data").getOrNull() ?: emptyList()
+
+    /**
+     * Delegates to [RoleListPageResponse], but gracefully handles missing data.
+     *
+     * @see RoleListPageResponse.meta
+     */
+    fun meta(): Optional<IamPaginationMeta> = response._meta().getOptional("meta")
+
+    override fun items(): List<IamRole> = data()
+
+    override fun hasNextPage(): Boolean {
+        if (items().isEmpty()) {
+            return false
+        }
+
+        val pageNumber =
+            response
+                ._meta()
+                .getOptional("meta")
+                .flatMap { it._pageNumber().getOptional("page_number") }
+                .getOrDefault(1)
+        val pageCount =
+            response
+                ._meta()
+                .getOptional("meta")
+                .flatMap { it._totalPages().getOptional("total_pages") }
+                .getOrNull()
+        return pageCount == null || pageNumber < pageCount
+    }
+
+    fun nextPageParams(): RoleListParams {
+        val pageNumber = params.pageNumber().getOrDefault(1)
+        return params.toBuilder().pageNumber(pageNumber + 1).build()
+    }
+
+    override fun nextPage(): CompletableFuture<RoleListPageAsync> = service.list(nextPageParams())
+
+    fun autoPager(): AutoPagerAsync<IamRole> = AutoPagerAsync.from(this, streamHandlerExecutor)
+
+    /** The parameters that were used to request this page. */
+    fun params(): RoleListParams = params
+
+    /** The response that this page was parsed from. */
+    fun response(): RoleListPageResponse = response
+
+    fun toBuilder() = Builder().from(this)
+
+    companion object {
+
+        /**
+         * Returns a mutable builder for constructing an instance of [RoleListPageAsync].
+         *
+         * The following fields are required:
+         * ```java
+         * .service()
+         * .streamHandlerExecutor()
+         * .params()
+         * .response()
+         * ```
+         */
+        @JvmStatic fun builder() = Builder()
+    }
+
+    /** A builder for [RoleListPageAsync]. */
+    class Builder internal constructor() {
+
+        private var service: RoleServiceAsync? = null
+        private var streamHandlerExecutor: Executor? = null
+        private var params: RoleListParams? = null
+        private var response: RoleListPageResponse? = null
+
+        @JvmSynthetic
+        internal fun from(roleListPageAsync: RoleListPageAsync) = apply {
+            service = roleListPageAsync.service
+            streamHandlerExecutor = roleListPageAsync.streamHandlerExecutor
+            params = roleListPageAsync.params
+            response = roleListPageAsync.response
+        }
+
+        fun service(service: RoleServiceAsync) = apply { this.service = service }
+
+        fun streamHandlerExecutor(streamHandlerExecutor: Executor) = apply {
+            this.streamHandlerExecutor = streamHandlerExecutor
+        }
+
+        /** The parameters that were used to request this page. */
+        fun params(params: RoleListParams) = apply { this.params = params }
+
+        /** The response that this page was parsed from. */
+        fun response(response: RoleListPageResponse) = apply { this.response = response }
+
+        /**
+         * Returns an immutable instance of [RoleListPageAsync].
+         *
+         * Further updates to this [Builder] will not mutate the returned instance.
+         *
+         * The following fields are required:
+         * ```java
+         * .service()
+         * .streamHandlerExecutor()
+         * .params()
+         * .response()
+         * ```
+         *
+         * @throws IllegalStateException if any required field is unset.
+         */
+        fun build(): RoleListPageAsync =
+            RoleListPageAsync(
+                checkRequired("service", service),
+                checkRequired("streamHandlerExecutor", streamHandlerExecutor),
+                checkRequired("params", params),
+                checkRequired("response", response),
+            )
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) {
+            return true
+        }
+
+        return other is RoleListPageAsync &&
+            service == other.service &&
+            streamHandlerExecutor == other.streamHandlerExecutor &&
+            params == other.params &&
+            response == other.response
+    }
+
+    override fun hashCode(): Int = Objects.hash(service, streamHandlerExecutor, params, response)
+
+    override fun toString() =
+        "RoleListPageAsync{service=$service, streamHandlerExecutor=$streamHandlerExecutor, params=$params, response=$response}"
+}

@@ -281,6 +281,20 @@ private constructor(
     fun enableDialogflow(): Optional<Boolean> = body.enableDialogflow()
 
     /**
+     * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops unexpectedly. A
+     * reconnect uses the same `stream_url`, including its query string, and the same authentication
+     * token. Telnyx currently makes up to 4 connection attempts per disconnect, over several
+     * seconds. If the connection can't be restored, Telnyx sends a `streaming.failed` webhook and
+     * the call continues. When `false`, a disconnect ends the stream; if streaming had already
+     * started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+     * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun enableReconnect(): Optional<Boolean> = body.enableReconnect()
+
+    /**
      * The `from_display_name` string to be used as the caller id name (SIP From Display Name)
      * presented to the destination (`to` number). The string should have a maximum of 128
      * characters, containing only letters, numbers, spaces, and -_~!.+ special characters. If
@@ -858,6 +872,13 @@ private constructor(
      * type.
      */
     fun _enableDialogflow(): JsonField<Boolean> = body._enableDialogflow()
+
+    /**
+     * Returns the raw JSON value of [enableReconnect].
+     *
+     * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _enableReconnect(): JsonField<Boolean> = body._enableReconnect()
 
     /**
      * Returns the raw JSON value of [fromDisplayName].
@@ -1636,6 +1657,31 @@ private constructor(
          */
         fun enableDialogflow(enableDialogflow: JsonField<Boolean>) = apply {
             body.enableDialogflow(enableDialogflow)
+        }
+
+        /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         */
+        fun enableReconnect(enableReconnect: Boolean) = apply {
+            body.enableReconnect(enableReconnect)
+        }
+
+        /**
+         * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+            body.enableReconnect(enableReconnect)
         }
 
         /**
@@ -2626,6 +2672,7 @@ private constructor(
         private val dialogflowConfig: JsonField<DialogflowConfig>,
         private val diversion: JsonField<String>,
         private val enableDialogflow: JsonField<Boolean>,
+        private val enableReconnect: JsonField<Boolean>,
         private val fromDisplayName: JsonField<String>,
         private val linkTo: JsonField<String>,
         private val mediaEncryption: JsonField<MediaEncryption>,
@@ -2732,6 +2779,9 @@ private constructor(
             @JsonProperty("enable_dialogflow")
             @ExcludeMissing
             enableDialogflow: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("enable_reconnect")
+            @ExcludeMissing
+            enableReconnect: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("from_display_name")
             @ExcludeMissing
             fromDisplayName: JsonField<String> = JsonMissing.of(),
@@ -2889,6 +2939,7 @@ private constructor(
             dialogflowConfig,
             diversion,
             enableDialogflow,
+            enableReconnect,
             fromDisplayName,
             linkTo,
             mediaEncryption,
@@ -3155,6 +3206,21 @@ private constructor(
          */
         fun enableDialogflow(): Optional<Boolean> =
             enableDialogflow.getOptional("enable_dialogflow")
+
+        /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun enableReconnect(): Optional<Boolean> = enableReconnect.getOptional("enable_reconnect")
 
         /**
          * The `from_display_name` string to be used as the caller id name (SIP From Display Name)
@@ -3789,6 +3855,16 @@ private constructor(
         fun _enableDialogflow(): JsonField<Boolean> = enableDialogflow
 
         /**
+         * Returns the raw JSON value of [enableReconnect].
+         *
+         * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("enable_reconnect")
+        @ExcludeMissing
+        fun _enableReconnect(): JsonField<Boolean> = enableReconnect
+
+        /**
          * Returns the raw JSON value of [fromDisplayName].
          *
          * Unlike [fromDisplayName], this method doesn't throw if the JSON field has an unexpected
@@ -4291,6 +4367,7 @@ private constructor(
             private var dialogflowConfig: JsonField<DialogflowConfig> = JsonMissing.of()
             private var diversion: JsonField<String> = JsonMissing.of()
             private var enableDialogflow: JsonField<Boolean> = JsonMissing.of()
+            private var enableReconnect: JsonField<Boolean> = JsonMissing.of()
             private var fromDisplayName: JsonField<String> = JsonMissing.of()
             private var linkTo: JsonField<String> = JsonMissing.of()
             private var mediaEncryption: JsonField<MediaEncryption> = JsonMissing.of()
@@ -4366,6 +4443,7 @@ private constructor(
                 dialogflowConfig = body.dialogflowConfig
                 diversion = body.diversion
                 enableDialogflow = body.enableDialogflow
+                enableReconnect = body.enableReconnect
                 fromDisplayName = body.fromDisplayName
                 linkTo = body.linkTo
                 mediaEncryption = body.mediaEncryption
@@ -4789,6 +4867,30 @@ private constructor(
              */
             fun enableDialogflow(enableDialogflow: JsonField<Boolean>) = apply {
                 this.enableDialogflow = enableDialogflow
+            }
+
+            /**
+             * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+             * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and
+             * the same authentication token. Telnyx currently makes up to 4 connection attempts per
+             * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+             * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends
+             * the stream; if streaming had already started, Telnyx sends `streaming.stopped`
+             * instead of `streaming.failed`. See
+             * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+             */
+            fun enableReconnect(enableReconnect: Boolean) =
+                enableReconnect(JsonField.of(enableReconnect))
+
+            /**
+             * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+                this.enableReconnect = enableReconnect
             }
 
             /**
@@ -5669,6 +5771,7 @@ private constructor(
                     dialogflowConfig,
                     diversion,
                     enableDialogflow,
+                    enableReconnect,
                     fromDisplayName,
                     linkTo,
                     mediaEncryption,
@@ -5755,6 +5858,7 @@ private constructor(
             dialogflowConfig().ifPresent { it.validate() }
             diversion()
             enableDialogflow()
+            enableReconnect()
             fromDisplayName()
             linkTo()
             mediaEncryption().ifPresent { it.validate() }
@@ -5840,6 +5944,7 @@ private constructor(
                 (dialogflowConfig.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (diversion.asKnown().isPresent) 1 else 0) +
                 (if (enableDialogflow.asKnown().isPresent) 1 else 0) +
+                (if (enableReconnect.asKnown().isPresent) 1 else 0) +
                 (if (fromDisplayName.asKnown().isPresent) 1 else 0) +
                 (if (linkTo.asKnown().isPresent) 1 else 0) +
                 (mediaEncryption.asKnown().getOrNull()?.validity() ?: 0) +
@@ -5913,6 +6018,7 @@ private constructor(
                 dialogflowConfig == other.dialogflowConfig &&
                 diversion == other.diversion &&
                 enableDialogflow == other.enableDialogflow &&
+                enableReconnect == other.enableReconnect &&
                 fromDisplayName == other.fromDisplayName &&
                 linkTo == other.linkTo &&
                 mediaEncryption == other.mediaEncryption &&
@@ -5984,6 +6090,7 @@ private constructor(
                 dialogflowConfig,
                 diversion,
                 enableDialogflow,
+                enableReconnect,
                 fromDisplayName,
                 linkTo,
                 mediaEncryption,
@@ -6038,7 +6145,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{connectionId=$connectionId, from=$from, to=$to, answeringMachineDetection=$answeringMachineDetection, answeringMachineDetectionConfig=$answeringMachineDetectionConfig, assistant=$assistant, audioUrl=$audioUrl, billingGroupId=$billingGroupId, bridgeIntent=$bridgeIntent, bridgeOnAnswer=$bridgeOnAnswer, clientState=$clientState, commandId=$commandId, conferenceConfig=$conferenceConfig, conversationRelayConfig=$conversationRelayConfig, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, dialogflowConfig=$dialogflowConfig, diversion=$diversion, enableDialogflow=$enableDialogflow, fromDisplayName=$fromDisplayName, linkTo=$linkTo, mediaEncryption=$mediaEncryption, mediaName=$mediaName, parkAfterUnbridge=$parkAfterUnbridge, preferredCodecs=$preferredCodecs, preventDoubleBridge=$preventDoubleBridge, privacy=$privacy, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordRedaction=$recordRedaction, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, retryOnTimeout=$retryOnTimeout, routeToMobile=$routeToMobile, sendDigitsOnAnswer=$sendDigitsOnAnswer, sendSilenceWhenIdle=$sendSilenceWhenIdle, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipHeaders=$sipHeaders, sipRegion=$sipRegion, sipTransportProtocol=$sipTransportProtocol, soundModifications=$soundModifications, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallControlId=$superviseCallControlId, supervisorRole=$supervisorRole, timeLimitSecs=$timeLimitSecs, timeoutSecs=$timeoutSecs, transcription=$transcription, transcriptionConfig=$transcriptionConfig, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
+            "Body{connectionId=$connectionId, from=$from, to=$to, answeringMachineDetection=$answeringMachineDetection, answeringMachineDetectionConfig=$answeringMachineDetectionConfig, assistant=$assistant, audioUrl=$audioUrl, billingGroupId=$billingGroupId, bridgeIntent=$bridgeIntent, bridgeOnAnswer=$bridgeOnAnswer, clientState=$clientState, commandId=$commandId, conferenceConfig=$conferenceConfig, conversationRelayConfig=$conversationRelayConfig, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, dialogflowConfig=$dialogflowConfig, diversion=$diversion, enableDialogflow=$enableDialogflow, enableReconnect=$enableReconnect, fromDisplayName=$fromDisplayName, linkTo=$linkTo, mediaEncryption=$mediaEncryption, mediaName=$mediaName, parkAfterUnbridge=$parkAfterUnbridge, preferredCodecs=$preferredCodecs, preventDoubleBridge=$preventDoubleBridge, privacy=$privacy, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordRedaction=$recordRedaction, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, retryOnTimeout=$retryOnTimeout, routeToMobile=$routeToMobile, sendDigitsOnAnswer=$sendDigitsOnAnswer, sendSilenceWhenIdle=$sendSilenceWhenIdle, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipHeaders=$sipHeaders, sipRegion=$sipRegion, sipTransportProtocol=$sipTransportProtocol, soundModifications=$soundModifications, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallControlId=$superviseCallControlId, supervisorRole=$supervisorRole, timeLimitSecs=$timeLimitSecs, timeoutSecs=$timeoutSecs, transcription=$transcription, transcriptionConfig=$transcriptionConfig, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
     }
 
     /**

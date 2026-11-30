@@ -38,7 +38,6 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Language-specific TTS and transcription settings for Conversation Relay. */
 class ConversationRelayLanguage
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
@@ -108,7 +107,11 @@ private constructor(
     /**
      * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` - `Telnyx` are
      * supported for backward compatibility. When provided in a Conversation Relay language entry,
-     * Telnyx derives `transcription_provider` and `speech_model` for that language.
+     * Telnyx derives `transcription_provider` and `speech_model` for that language. Any other name
+     * is the unique name of a community-registered STT engine: its key goes in
+     * `transcription_engine_config.api_key_ref` and its model, if any, in
+     * `transcription_engine_config.transcription_model` — see
+     * [Community STT engines](/docs/voice/stt/community-engines).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -319,7 +322,11 @@ private constructor(
         /**
          * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` - `Telnyx` are
          * supported for backward compatibility. When provided in a Conversation Relay language
-         * entry, Telnyx derives `transcription_provider` and `speech_model` for that language.
+         * entry, Telnyx derives `transcription_provider` and `speech_model` for that language. Any
+         * other name is the unique name of a community-registered STT engine: its key goes in
+         * `transcription_engine_config.api_key_ref` and its model, if any, in
+         * `transcription_engine_config.transcription_model` — see
+         * [Community STT engines](/docs/voice/stt/community-engines).
          */
         fun transcriptionEngine(transcriptionEngine: TranscriptionEngine) =
             transcriptionEngine(JsonField.of(transcriptionEngine))
@@ -334,6 +341,15 @@ private constructor(
         fun transcriptionEngine(transcriptionEngine: JsonField<TranscriptionEngine>) = apply {
             this.transcriptionEngine = transcriptionEngine
         }
+
+        /**
+         * Sets [transcriptionEngine] to an arbitrary [String].
+         *
+         * You should usually call [transcriptionEngine] with a well-typed [TranscriptionEngine]
+         * constant instead. This method is primarily for setting the field to an undocumented or
+         * not yet supported value.
+         */
+        fun transcriptionEngine(value: String) = transcriptionEngine(TranscriptionEngine.of(value))
 
         /**
          * Engine-specific transcription settings for Conversation Relay. This accepts the same
@@ -511,7 +527,7 @@ private constructor(
 
         language()
         speechModel()
-        transcriptionEngine().ifPresent { it.validate() }
+        transcriptionEngine()
         transcriptionEngineConfig().ifPresent { it.validate() }
         transcriptionProvider()
         ttsProvider()
@@ -537,7 +553,7 @@ private constructor(
     internal fun validity(): Int =
         (if (language.asKnown().isPresent) 1 else 0) +
             (if (speechModel.asKnown().isPresent) 1 else 0) +
-            (transcriptionEngine.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (transcriptionEngine.asKnown().isPresent) 1 else 0) +
             (transcriptionEngineConfig.asKnown().getOrNull()?.validity() ?: 0) +
             (if (transcriptionProvider.asKnown().isPresent) 1 else 0) +
             (if (ttsProvider.asKnown().isPresent) 1 else 0) +
@@ -547,7 +563,11 @@ private constructor(
     /**
      * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` - `Telnyx` are
      * supported for backward compatibility. When provided in a Conversation Relay language entry,
-     * Telnyx derives `transcription_provider` and `speech_model` for that language.
+     * Telnyx derives `transcription_provider` and `speech_model` for that language. Any other name
+     * is the unique name of a community-registered STT engine: its key goes in
+     * `transcription_engine_config.api_key_ref` and its model, if any, in
+     * `transcription_engine_config.transcription_model` — see
+     * [Community STT engines](/docs/voice/stt/community-engines).
      */
     class TranscriptionEngine
     @JsonCreator

@@ -38,7 +38,7 @@ interface NamespaceService {
     fun settings(): SettingService
 
     /**
-     * Create a namespace. An organization can have at most five, `default` among them — a sixth
+     * Create a namespace. An organization can have at most three, `default` among them — a fourth
      * returns `403`.
      */
     fun create(params: NamespaceCreateParams): NamespaceCreateResponse =

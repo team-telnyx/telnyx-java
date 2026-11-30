@@ -10,11 +10,15 @@ import com.telnyx.sdk.models.meetingsessions.MeetingSessionCreateParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteRecordingMediaParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteRecordingMediaResponse
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteTranscriptParams
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteTranscriptResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionListParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionListResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveEventsParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveEventsResponse
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveMeetingParams
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveMeetingResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveRecordingsParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveRecordingsResponse
@@ -246,6 +250,54 @@ interface MeetingSessionService {
         deleteRecordingMedia(id, MeetingSessionDeleteRecordingMediaParams.none(), requestOptions)
 
     /**
+     * Irreversibly deletes the transcript of a meeting session: every transcript segment, and the
+     * transcript.segment entries in the session's event history. The session must have reached a
+     * terminal status and its transcript must be finalized (transcript.completed emitted);
+     * otherwise the request returns 409 invalid_state. A session that ended before the bot joined
+     * returns 200 with nothing to delete. The call is idempotent: repeating it returns 200 with the
+     * original transcript_deleted_at and segments_deleted 0. Afterwards the session carries
+     * transcript_deleted_at, a transcript.deleted event is emitted, GET
+     * /meeting_sessions/{id}/transcript returns an empty list, and POST
+     * /meeting_sessions/{id}/artifacts returns 409 transcript_deleted. Artifacts generated before
+     * the deletion, webhook payloads already delivered, and recordings are not deleted. A missing
+     * or foreign session returns 404.
+     */
+    fun deleteTranscript(id: String): MeetingSessionDeleteTranscriptResponse =
+        deleteTranscript(id, MeetingSessionDeleteTranscriptParams.none())
+
+    /** @see deleteTranscript */
+    fun deleteTranscript(
+        id: String,
+        params: MeetingSessionDeleteTranscriptParams = MeetingSessionDeleteTranscriptParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): MeetingSessionDeleteTranscriptResponse =
+        deleteTranscript(params.toBuilder().id(id).build(), requestOptions)
+
+    /** @see deleteTranscript */
+    fun deleteTranscript(
+        id: String,
+        params: MeetingSessionDeleteTranscriptParams = MeetingSessionDeleteTranscriptParams.none(),
+    ): MeetingSessionDeleteTranscriptResponse = deleteTranscript(id, params, RequestOptions.none())
+
+    /** @see deleteTranscript */
+    fun deleteTranscript(
+        params: MeetingSessionDeleteTranscriptParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): MeetingSessionDeleteTranscriptResponse
+
+    /** @see deleteTranscript */
+    fun deleteTranscript(
+        params: MeetingSessionDeleteTranscriptParams
+    ): MeetingSessionDeleteTranscriptResponse = deleteTranscript(params, RequestOptions.none())
+
+    /** @see deleteTranscript */
+    fun deleteTranscript(
+        id: String,
+        requestOptions: RequestOptions,
+    ): MeetingSessionDeleteTranscriptResponse =
+        deleteTranscript(id, MeetingSessionDeleteTranscriptParams.none(), requestOptions)
+
+    /**
      * Returns stored events ordered by ascending `seq`. To continue, pass the last returned item's
      * `seq` as `after`. An empty page means no later stored events existed at read time; this
      * operation returns no separate next-page cursor. Default `limit` is 100 and maximum is 1,000.
@@ -286,6 +338,47 @@ interface MeetingSessionService {
         retrieveEvents(id, MeetingSessionRetrieveEventsParams.none(), requestOptions)
 
     /**
+     * Returns the meeting title and timing for a session, a participant list with one entry per
+     * participant ID, and the ordered join and leave events. Available while the meeting is live
+     * and after it has ended. The bot itself is not listed, and the transcript is not included.
+     * `participants[].id` matches `participant_id` on transcript segments.
+     */
+    fun retrieveMeeting(id: String): MeetingSessionRetrieveMeetingResponse =
+        retrieveMeeting(id, MeetingSessionRetrieveMeetingParams.none())
+
+    /** @see retrieveMeeting */
+    fun retrieveMeeting(
+        id: String,
+        params: MeetingSessionRetrieveMeetingParams = MeetingSessionRetrieveMeetingParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): MeetingSessionRetrieveMeetingResponse =
+        retrieveMeeting(params.toBuilder().id(id).build(), requestOptions)
+
+    /** @see retrieveMeeting */
+    fun retrieveMeeting(
+        id: String,
+        params: MeetingSessionRetrieveMeetingParams = MeetingSessionRetrieveMeetingParams.none(),
+    ): MeetingSessionRetrieveMeetingResponse = retrieveMeeting(id, params, RequestOptions.none())
+
+    /** @see retrieveMeeting */
+    fun retrieveMeeting(
+        params: MeetingSessionRetrieveMeetingParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): MeetingSessionRetrieveMeetingResponse
+
+    /** @see retrieveMeeting */
+    fun retrieveMeeting(
+        params: MeetingSessionRetrieveMeetingParams
+    ): MeetingSessionRetrieveMeetingResponse = retrieveMeeting(params, RequestOptions.none())
+
+    /** @see retrieveMeeting */
+    fun retrieveMeeting(
+        id: String,
+        requestOptions: RequestOptions,
+    ): MeetingSessionRetrieveMeetingResponse =
+        retrieveMeeting(id, MeetingSessionRetrieveMeetingParams.none(), requestOptions)
+
+    /**
      * Retrieve recording export status. Customer Storage exports include recording_export with the
      * bucket, region, key and pending/exported/failed status, or null when no reference is
      * available. The data array is empty for these exports. Download or share the object using the
@@ -293,7 +386,9 @@ interface MeetingSessionService {
      * recordings held by the Meeting service continue returning temporary download links in data
      * through this same endpoint and session ID. Those recordings do not require Storage setup or
      * migration. Refresh this endpoint when a link expires. Select the download method from the
-     * returned fields, not the platform alone.
+     * returned fields, not the platform alone. Sessions created with recording_retention also
+     * return a retention object with the automatic deletion state. recording_export keeps reporting
+     * exported after the recording has been deleted; read retention.status.
      */
     fun retrieveRecordings(id: String): MeetingSessionRetrieveRecordingsResponse =
         retrieveRecordings(id, MeetingSessionRetrieveRecordingsParams.none())
@@ -337,7 +432,9 @@ interface MeetingSessionService {
      * Returns transcript segments ordered by ascending seq. Default limit is 100, maximum 1000.
      * Continue with after=meta.next_after. On an empty page, meta.next_after preserves a positive
      * supplied after cursor, or is null when no positive cursor was supplied. wait_seconds holds an
-     * empty read for up to 25 seconds; a timeout still returns 200.
+     * empty read for up to 25 seconds; a timeout still returns 200. After the transcript has been
+     * deleted, this operation returns 200 with an empty list. Each segment carries
+     * `participant_id`, the ID of the participant who spoke.
      */
     fun retrieveTranscript(id: String): MeetingSessionRetrieveTranscriptResponse =
         retrieveTranscript(id, MeetingSessionRetrieveTranscriptParams.none())
@@ -627,6 +724,55 @@ interface MeetingSessionService {
             )
 
         /**
+         * Returns a raw HTTP response for `delete /meeting_sessions/{id}/transcript`, but is
+         * otherwise the same as [MeetingSessionService.deleteTranscript].
+         */
+        @MustBeClosed
+        fun deleteTranscript(id: String): HttpResponseFor<MeetingSessionDeleteTranscriptResponse> =
+            deleteTranscript(id, MeetingSessionDeleteTranscriptParams.none())
+
+        /** @see deleteTranscript */
+        @MustBeClosed
+        fun deleteTranscript(
+            id: String,
+            params: MeetingSessionDeleteTranscriptParams =
+                MeetingSessionDeleteTranscriptParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<MeetingSessionDeleteTranscriptResponse> =
+            deleteTranscript(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see deleteTranscript */
+        @MustBeClosed
+        fun deleteTranscript(
+            id: String,
+            params: MeetingSessionDeleteTranscriptParams =
+                MeetingSessionDeleteTranscriptParams.none(),
+        ): HttpResponseFor<MeetingSessionDeleteTranscriptResponse> =
+            deleteTranscript(id, params, RequestOptions.none())
+
+        /** @see deleteTranscript */
+        @MustBeClosed
+        fun deleteTranscript(
+            params: MeetingSessionDeleteTranscriptParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<MeetingSessionDeleteTranscriptResponse>
+
+        /** @see deleteTranscript */
+        @MustBeClosed
+        fun deleteTranscript(
+            params: MeetingSessionDeleteTranscriptParams
+        ): HttpResponseFor<MeetingSessionDeleteTranscriptResponse> =
+            deleteTranscript(params, RequestOptions.none())
+
+        /** @see deleteTranscript */
+        @MustBeClosed
+        fun deleteTranscript(
+            id: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MeetingSessionDeleteTranscriptResponse> =
+            deleteTranscript(id, MeetingSessionDeleteTranscriptParams.none(), requestOptions)
+
+        /**
          * Returns a raw HTTP response for `get /meeting_sessions/{id}/events`, but is otherwise the
          * same as [MeetingSessionService.retrieveEvents].
          */
@@ -672,6 +818,54 @@ interface MeetingSessionService {
             requestOptions: RequestOptions,
         ): HttpResponseFor<MeetingSessionRetrieveEventsResponse> =
             retrieveEvents(id, MeetingSessionRetrieveEventsParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /meeting_sessions/{id}/meeting`, but is otherwise
+         * the same as [MeetingSessionService.retrieveMeeting].
+         */
+        @MustBeClosed
+        fun retrieveMeeting(id: String): HttpResponseFor<MeetingSessionRetrieveMeetingResponse> =
+            retrieveMeeting(id, MeetingSessionRetrieveMeetingParams.none())
+
+        /** @see retrieveMeeting */
+        @MustBeClosed
+        fun retrieveMeeting(
+            id: String,
+            params: MeetingSessionRetrieveMeetingParams =
+                MeetingSessionRetrieveMeetingParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<MeetingSessionRetrieveMeetingResponse> =
+            retrieveMeeting(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see retrieveMeeting */
+        @MustBeClosed
+        fun retrieveMeeting(
+            id: String,
+            params: MeetingSessionRetrieveMeetingParams = MeetingSessionRetrieveMeetingParams.none(),
+        ): HttpResponseFor<MeetingSessionRetrieveMeetingResponse> =
+            retrieveMeeting(id, params, RequestOptions.none())
+
+        /** @see retrieveMeeting */
+        @MustBeClosed
+        fun retrieveMeeting(
+            params: MeetingSessionRetrieveMeetingParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<MeetingSessionRetrieveMeetingResponse>
+
+        /** @see retrieveMeeting */
+        @MustBeClosed
+        fun retrieveMeeting(
+            params: MeetingSessionRetrieveMeetingParams
+        ): HttpResponseFor<MeetingSessionRetrieveMeetingResponse> =
+            retrieveMeeting(params, RequestOptions.none())
+
+        /** @see retrieveMeeting */
+        @MustBeClosed
+        fun retrieveMeeting(
+            id: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MeetingSessionRetrieveMeetingResponse> =
+            retrieveMeeting(id, MeetingSessionRetrieveMeetingParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /meeting_sessions/{id}/recordings`, but is otherwise

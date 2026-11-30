@@ -98,6 +98,9 @@ internal class CredentialConnectionServiceAsyncTest {
                     )
                     .addTag("tag1")
                     .addTag("tag2")
+                    .transferCallerId(
+                        CredentialConnectionCreateParams.TransferCallerId.FROM_TRANSFEREE
+                    )
                     .webhookApiVersion(CredentialConnectionCreateParams.WebhookApiVersion.V1)
                     .webhookEventFailoverUrl("https://failover.example.com")
                     .webhookEventUrl("https://example.com")
@@ -201,6 +204,9 @@ internal class CredentialConnectionServiceAsyncTest {
                     )
                     .addTag("tag1")
                     .addTag("tag2")
+                    .transferCallerId(
+                        CredentialConnectionUpdateParams.TransferCallerId.FROM_TRANSFEREE
+                    )
                     .userName("myusername123")
                     .webhookApiVersion(CredentialConnectionUpdateParams.WebhookApiVersion.V1)
                     .webhookEventFailoverUrl("https://failover.example.com")

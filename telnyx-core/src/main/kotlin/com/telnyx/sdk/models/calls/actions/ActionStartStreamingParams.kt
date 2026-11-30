@@ -34,6 +34,11 @@ import kotlin.jvm.optionals.getOrNull
  *
  * Please find more details about media streaming messages specification under the
  * [link](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming).
+ *
+ * **Expected Webhooks:**
+ * - `streaming.started`
+ * - `streaming.stopped`
+ * - `streaming.failed`
  */
 class ActionStartStreamingParams
 private constructor(
@@ -84,6 +89,20 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun enableDialogflow(): Optional<Boolean> = body.enableDialogflow()
+
+    /**
+     * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops unexpectedly. A
+     * reconnect uses the same `stream_url`, including its query string, and the same authentication
+     * token. Telnyx currently makes up to 4 connection attempts per disconnect, over several
+     * seconds. If the connection can't be restored, Telnyx sends a `streaming.failed` webhook and
+     * the call continues. When `false`, a disconnect ends the stream; if streaming had already
+     * started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+     * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun enableReconnect(): Optional<Boolean> = body.enableReconnect()
 
     /**
      * An authentication token to be sent as part of the WebSocket connection. Maximum length is
@@ -193,6 +212,13 @@ private constructor(
      * type.
      */
     fun _enableDialogflow(): JsonField<Boolean> = body._enableDialogflow()
+
+    /**
+     * Returns the raw JSON value of [enableReconnect].
+     *
+     * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _enableReconnect(): JsonField<Boolean> = body._enableReconnect()
 
     /**
      * Returns the raw JSON value of [streamAuthToken].
@@ -399,6 +425,31 @@ private constructor(
          */
         fun enableDialogflow(enableDialogflow: JsonField<Boolean>) = apply {
             body.enableDialogflow(enableDialogflow)
+        }
+
+        /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         */
+        fun enableReconnect(enableReconnect: Boolean) = apply {
+            body.enableReconnect(enableReconnect)
+        }
+
+        /**
+         * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+            body.enableReconnect(enableReconnect)
         }
 
         /**
@@ -683,6 +734,7 @@ private constructor(
         private val customParameters: JsonField<List<CustomParameter>>,
         private val dialogflowConfig: JsonField<DialogflowConfig>,
         private val enableDialogflow: JsonField<Boolean>,
+        private val enableReconnect: JsonField<Boolean>,
         private val streamAuthToken: JsonField<String>,
         private val streamBidirectionalCodec: JsonField<StreamBidirectionalCodec>,
         private val streamBidirectionalMode: JsonField<StreamBidirectionalMode>,
@@ -711,6 +763,9 @@ private constructor(
             @JsonProperty("enable_dialogflow")
             @ExcludeMissing
             enableDialogflow: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("enable_reconnect")
+            @ExcludeMissing
+            enableReconnect: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("stream_auth_token")
             @ExcludeMissing
             streamAuthToken: JsonField<String> = JsonMissing.of(),
@@ -743,6 +798,7 @@ private constructor(
             customParameters,
             dialogflowConfig,
             enableDialogflow,
+            enableReconnect,
             streamAuthToken,
             streamBidirectionalCodec,
             streamBidirectionalMode,
@@ -796,6 +852,21 @@ private constructor(
          */
         fun enableDialogflow(): Optional<Boolean> =
             enableDialogflow.getOptional("enable_dialogflow")
+
+        /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun enableReconnect(): Optional<Boolean> = enableReconnect.getOptional("enable_reconnect")
 
         /**
          * An authentication token to be sent as part of the WebSocket connection. Maximum length is
@@ -915,6 +986,16 @@ private constructor(
         fun _enableDialogflow(): JsonField<Boolean> = enableDialogflow
 
         /**
+         * Returns the raw JSON value of [enableReconnect].
+         *
+         * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("enable_reconnect")
+        @ExcludeMissing
+        fun _enableReconnect(): JsonField<Boolean> = enableReconnect
+
+        /**
          * Returns the raw JSON value of [streamAuthToken].
          *
          * Unlike [streamAuthToken], this method doesn't throw if the JSON field has an unexpected
@@ -1018,6 +1099,7 @@ private constructor(
             private var customParameters: JsonField<MutableList<CustomParameter>>? = null
             private var dialogflowConfig: JsonField<DialogflowConfig> = JsonMissing.of()
             private var enableDialogflow: JsonField<Boolean> = JsonMissing.of()
+            private var enableReconnect: JsonField<Boolean> = JsonMissing.of()
             private var streamAuthToken: JsonField<String> = JsonMissing.of()
             private var streamBidirectionalCodec: JsonField<StreamBidirectionalCodec> =
                 JsonMissing.of()
@@ -1040,6 +1122,7 @@ private constructor(
                 customParameters = body.customParameters.map { it.toMutableList() }
                 dialogflowConfig = body.dialogflowConfig
                 enableDialogflow = body.enableDialogflow
+                enableReconnect = body.enableReconnect
                 streamAuthToken = body.streamAuthToken
                 streamBidirectionalCodec = body.streamBidirectionalCodec
                 streamBidirectionalMode = body.streamBidirectionalMode
@@ -1137,6 +1220,30 @@ private constructor(
              */
             fun enableDialogflow(enableDialogflow: JsonField<Boolean>) = apply {
                 this.enableDialogflow = enableDialogflow
+            }
+
+            /**
+             * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+             * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and
+             * the same authentication token. Telnyx currently makes up to 4 connection attempts per
+             * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+             * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends
+             * the stream; if streaming had already started, Telnyx sends `streaming.stopped`
+             * instead of `streaming.failed`. See
+             * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+             */
+            fun enableReconnect(enableReconnect: Boolean) =
+                enableReconnect(JsonField.of(enableReconnect))
+
+            /**
+             * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+                this.enableReconnect = enableReconnect
             }
 
             /**
@@ -1296,6 +1403,7 @@ private constructor(
                     (customParameters ?: JsonMissing.of()).map { it.toImmutable() },
                     dialogflowConfig,
                     enableDialogflow,
+                    enableReconnect,
                     streamAuthToken,
                     streamBidirectionalCodec,
                     streamBidirectionalMode,
@@ -1329,6 +1437,7 @@ private constructor(
             customParameters().ifPresent { it.forEach { it.validate() } }
             dialogflowConfig().ifPresent { it.validate() }
             enableDialogflow()
+            enableReconnect()
             streamAuthToken()
             streamBidirectionalCodec().ifPresent { it.validate() }
             streamBidirectionalMode().ifPresent { it.validate() }
@@ -1361,6 +1470,7 @@ private constructor(
                 (customParameters.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (dialogflowConfig.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (enableDialogflow.asKnown().isPresent) 1 else 0) +
+                (if (enableReconnect.asKnown().isPresent) 1 else 0) +
                 (if (streamAuthToken.asKnown().isPresent) 1 else 0) +
                 (streamBidirectionalCodec.asKnown().getOrNull()?.validity() ?: 0) +
                 (streamBidirectionalMode.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1381,6 +1491,7 @@ private constructor(
                 customParameters == other.customParameters &&
                 dialogflowConfig == other.dialogflowConfig &&
                 enableDialogflow == other.enableDialogflow &&
+                enableReconnect == other.enableReconnect &&
                 streamAuthToken == other.streamAuthToken &&
                 streamBidirectionalCodec == other.streamBidirectionalCodec &&
                 streamBidirectionalMode == other.streamBidirectionalMode &&
@@ -1399,6 +1510,7 @@ private constructor(
                 customParameters,
                 dialogflowConfig,
                 enableDialogflow,
+                enableReconnect,
                 streamAuthToken,
                 streamBidirectionalCodec,
                 streamBidirectionalMode,
@@ -1414,7 +1526,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{clientState=$clientState, commandId=$commandId, customParameters=$customParameters, dialogflowConfig=$dialogflowConfig, enableDialogflow=$enableDialogflow, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamTrack=$streamTrack, streamUrl=$streamUrl, additionalProperties=$additionalProperties}"
+            "Body{clientState=$clientState, commandId=$commandId, customParameters=$customParameters, dialogflowConfig=$dialogflowConfig, enableDialogflow=$enableDialogflow, enableReconnect=$enableReconnect, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamTrack=$streamTrack, streamUrl=$streamUrl, additionalProperties=$additionalProperties}"
     }
 
     class CustomParameter

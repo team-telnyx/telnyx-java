@@ -17,6 +17,13 @@ internal class McpServerCreateParamsTest {
             .url("Url")
             .addAllowedTool("string")
             .apiKeyRef("api_key_ref")
+            .addStoreFieldsAsVariable(
+                McpStoreFieldMapping.builder()
+                    .name("customer_email")
+                    .toolName("lookup_customer")
+                    .valuePath("customer.email")
+                    .build()
+            )
             .build()
     }
 
@@ -30,6 +37,13 @@ internal class McpServerCreateParamsTest {
                 .url("Url")
                 .addAllowedTool("string")
                 .apiKeyRef("api_key_ref")
+                .addStoreFieldsAsVariable(
+                    McpStoreFieldMapping.builder()
+                        .name("customer_email")
+                        .toolName("lookup_customer")
+                        .valuePath("customer.email")
+                        .build()
+                )
                 .build()
 
         val headers = params._headers()
@@ -61,6 +75,13 @@ internal class McpServerCreateParamsTest {
                 .url("Url")
                 .addAllowedTool("string")
                 .apiKeyRef("api_key_ref")
+                .addStoreFieldsAsVariable(
+                    McpStoreFieldMapping.builder()
+                        .name("customer_email")
+                        .toolName("lookup_customer")
+                        .valuePath("customer.email")
+                        .build()
+                )
                 .build()
 
         val body = params._body()
@@ -70,6 +91,14 @@ internal class McpServerCreateParamsTest {
         assertThat(body.url()).isEqualTo("Url")
         assertThat(body.allowedTools().getOrNull()).containsExactly("string")
         assertThat(body.apiKeyRef()).contains("api_key_ref")
+        assertThat(body.storeFieldsAsVariables().getOrNull())
+            .containsExactly(
+                McpStoreFieldMapping.builder()
+                    .name("customer_email")
+                    .toolName("lookup_customer")
+                    .valuePath("customer.email")
+                    .build()
+            )
     }
 
     @Test

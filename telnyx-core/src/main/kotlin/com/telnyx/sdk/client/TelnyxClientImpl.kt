@@ -86,6 +86,8 @@ import com.telnyx.sdk.services.blocking.DialogflowConnectionService
 import com.telnyx.sdk.services.blocking.DialogflowConnectionServiceImpl
 import com.telnyx.sdk.services.blocking.DirService
 import com.telnyx.sdk.services.blocking.DirServiceImpl
+import com.telnyx.sdk.services.blocking.DnsServerService
+import com.telnyx.sdk.services.blocking.DnsServerServiceImpl
 import com.telnyx.sdk.services.blocking.DocumentLinkService
 import com.telnyx.sdk.services.blocking.DocumentLinkServiceImpl
 import com.telnyx.sdk.services.blocking.DocumentService
@@ -148,6 +150,8 @@ import com.telnyx.sdk.services.blocking.GlobalIpService
 import com.telnyx.sdk.services.blocking.GlobalIpServiceImpl
 import com.telnyx.sdk.services.blocking.GlobalIpUsageService
 import com.telnyx.sdk.services.blocking.GlobalIpUsageServiceImpl
+import com.telnyx.sdk.services.blocking.IamService
+import com.telnyx.sdk.services.blocking.IamServiceImpl
 import com.telnyx.sdk.services.blocking.InboundChannelService
 import com.telnyx.sdk.services.blocking.InboundChannelServiceImpl
 import com.telnyx.sdk.services.blocking.InexplicitNumberOrderService
@@ -340,6 +344,8 @@ import com.telnyx.sdk.services.blocking.SpendLimitService
 import com.telnyx.sdk.services.blocking.SpendLimitServiceImpl
 import com.telnyx.sdk.services.blocking.StorageService
 import com.telnyx.sdk.services.blocking.StorageServiceImpl
+import com.telnyx.sdk.services.blocking.SttIntegrationService
+import com.telnyx.sdk.services.blocking.SttIntegrationServiceImpl
 import com.telnyx.sdk.services.blocking.SubNumberOrderService
 import com.telnyx.sdk.services.blocking.SubNumberOrderServiceImpl
 import com.telnyx.sdk.services.blocking.SubNumberOrdersReportService
@@ -1170,6 +1176,16 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
         MeetingBotServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val dnsServers: DnsServerService by lazy {
+        DnsServerServiceImpl(clientOptionsWithUserAgent)
+    }
+
+    private val iam: IamService by lazy { IamServiceImpl(clientOptionsWithUserAgent) }
+
+    private val sttIntegrations: SttIntegrationService by lazy {
+        SttIntegrationServiceImpl(clientOptionsWithUserAgent)
+    }
+
     override fun async(): TelnyxClientAsync = async
 
     override fun withRawResponse(): TelnyxClient.WithRawResponse = withRawResponse
@@ -1833,6 +1849,18 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
     override fun calendarConnections(): CalendarConnectionService = calendarConnections
 
     override fun meetingBot(): MeetingBotService = meetingBot
+
+    /** DNS servers resolve private names and forward queries through a Network. */
+    override fun dnsServers(): DnsServerService = dnsServers
+
+    override fun iam(): IamService = iam
+
+    /**
+     * Register and manage speech-to-text (STT) engines you publish, and find the public engines
+     * other organizations published, so an AI Assistant, TeXML, Call Control or a WebSocket session
+     * can transcribe with one, using your own key for it, instead of a Telnyx-integrated vendor.
+     */
+    override fun sttIntegrations(): SttIntegrationService = sttIntegrations
 
     override fun close() = clientOptions.close()
 
@@ -2666,6 +2694,18 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
             MeetingBotServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val dnsServers: DnsServerService.WithRawResponse by lazy {
+            DnsServerServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val iam: IamService.WithRawResponse by lazy {
+            IamServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val sttIntegrations: SttIntegrationService.WithRawResponse by lazy {
+            SttIntegrationServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): TelnyxClient.WithRawResponse =
@@ -3394,5 +3434,18 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
             calendarConnections
 
         override fun meetingBot(): MeetingBotService.WithRawResponse = meetingBot
+
+        /** DNS servers resolve private names and forward queries through a Network. */
+        override fun dnsServers(): DnsServerService.WithRawResponse = dnsServers
+
+        override fun iam(): IamService.WithRawResponse = iam
+
+        /**
+         * Register and manage speech-to-text (STT) engines you publish, and find the public engines
+         * other organizations published, so an AI Assistant, TeXML, Call Control or a WebSocket
+         * session can transcribe with one, using your own key for it, instead of a
+         * Telnyx-integrated vendor.
+         */
+        override fun sttIntegrations(): SttIntegrationService.WithRawResponse = sttIntegrations
     }
 }

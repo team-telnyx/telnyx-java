@@ -96,18 +96,18 @@ private constructor(
     fun skipTurn(): Optional<SkipTurn> = Optional.ofNullable(skipTurn)
 
     /**
-     * (BETA) Lets the assistant look at recent image frames the client sent into the conversation
-     * (for example webcam or screen-share frames). Frames are sent with `conversation.item.create`
-     * and `item.buffer: true`; they never trigger a response on their own. The assistant decides
-     * when to look and which frames it needs. Requires a model that supports image input.
+     * Lets the assistant look at recent image frames the client sent into the conversation (for
+     * example webcam or screen-share frames). Frames are sent with `conversation.item.create` and
+     * `item.buffer: true`; they never trigger a response on their own. The assistant decides when
+     * to look and which frames it needs. Requires a model that supports image input.
      */
     fun vision(): Optional<Vision> = Optional.ofNullable(vision)
 
     /**
-     * (BETA) The pay tool allows the assistant to collect card payments from the caller via DTMF
-     * during the conversation. Recording is automatically paused while the pay tool is active and
-     * resumes when the payment flow completes. The connector_name must reference a pay connector
-     * configured in the Telnyx API.
+     * The pay tool allows the assistant to collect card payments from the caller via DTMF during
+     * the conversation. Recording is automatically paused while the pay tool is active and resumes
+     * when the payment flow completes. The connector_name must reference a pay connector configured
+     * in the Telnyx API.
      */
     fun pay(): Optional<Pay> = Optional.ofNullable(pay)
 
@@ -186,18 +186,18 @@ private constructor(
     fun asSkipTurn(): SkipTurn = skipTurn.getOrThrow("skipTurn")
 
     /**
-     * (BETA) Lets the assistant look at recent image frames the client sent into the conversation
-     * (for example webcam or screen-share frames). Frames are sent with `conversation.item.create`
-     * and `item.buffer: true`; they never trigger a response on their own. The assistant decides
-     * when to look and which frames it needs. Requires a model that supports image input.
+     * Lets the assistant look at recent image frames the client sent into the conversation (for
+     * example webcam or screen-share frames). Frames are sent with `conversation.item.create` and
+     * `item.buffer: true`; they never trigger a response on their own. The assistant decides when
+     * to look and which frames it needs. Requires a model that supports image input.
      */
     fun asVision(): Vision = vision.getOrThrow("vision")
 
     /**
-     * (BETA) The pay tool allows the assistant to collect card payments from the caller via DTMF
-     * during the conversation. Recording is automatically paused while the pay tool is active and
-     * resumes when the payment flow completes. The connector_name must reference a pay connector
-     * configured in the Telnyx API.
+     * The pay tool allows the assistant to collect card payments from the caller via DTMF during
+     * the conversation. Recording is automatically paused while the pay tool is active and resumes
+     * when the payment flow completes. The connector_name must reference a pay connector configured
+     * in the Telnyx API.
      */
     fun asPay(): Pay = pay.getOrThrow("pay")
 
@@ -505,19 +505,19 @@ private constructor(
         @JvmStatic fun ofSkipTurn(skipTurn: SkipTurn) = AssistantTool(skipTurn = skipTurn)
 
         /**
-         * (BETA) Lets the assistant look at recent image frames the client sent into the
-         * conversation (for example webcam or screen-share frames). Frames are sent with
-         * `conversation.item.create` and `item.buffer: true`; they never trigger a response on
-         * their own. The assistant decides when to look and which frames it needs. Requires a model
-         * that supports image input.
+         * Lets the assistant look at recent image frames the client sent into the conversation (for
+         * example webcam or screen-share frames). Frames are sent with `conversation.item.create`
+         * and `item.buffer: true`; they never trigger a response on their own. The assistant
+         * decides when to look and which frames it needs. Requires a model that supports image
+         * input.
          */
         @JvmStatic fun ofVision(vision: Vision) = AssistantTool(vision = vision)
 
         /**
-         * (BETA) The pay tool allows the assistant to collect card payments from the caller via
-         * DTMF during the conversation. Recording is automatically paused while the pay tool is
-         * active and resumes when the payment flow completes. The connector_name must reference a
-         * pay connector configured in the Telnyx API.
+         * The pay tool allows the assistant to collect card payments from the caller via DTMF
+         * during the conversation. Recording is automatically paused while the pay tool is active
+         * and resumes when the payment flow completes. The connector_name must reference a pay
+         * connector configured in the Telnyx API.
          */
         @JvmStatic fun ofPay(pay: Pay) = AssistantTool(pay = pay)
 
@@ -573,19 +573,19 @@ private constructor(
         fun visitSkipTurn(skipTurn: SkipTurn): T
 
         /**
-         * (BETA) Lets the assistant look at recent image frames the client sent into the
-         * conversation (for example webcam or screen-share frames). Frames are sent with
-         * `conversation.item.create` and `item.buffer: true`; they never trigger a response on
-         * their own. The assistant decides when to look and which frames it needs. Requires a model
-         * that supports image input.
+         * Lets the assistant look at recent image frames the client sent into the conversation (for
+         * example webcam or screen-share frames). Frames are sent with `conversation.item.create`
+         * and `item.buffer: true`; they never trigger a response on their own. The assistant
+         * decides when to look and which frames it needs. Requires a model that supports image
+         * input.
          */
         fun visitVision(vision: Vision): T
 
         /**
-         * (BETA) The pay tool allows the assistant to collect card payments from the caller via
-         * DTMF during the conversation. Recording is automatically paused while the pay tool is
-         * active and resumes when the payment flow completes. The connector_name must reference a
-         * pay connector configured in the Telnyx API.
+         * The pay tool allows the assistant to collect card payments from the caller via DTMF
+         * during the conversation. Recording is automatically paused while the pay tool is active
+         * and resumes when the payment flow completes. The connector_name must reference a pay
+         * connector configured in the Telnyx API.
          */
         fun visitPay(pay: Pay): T
 
@@ -4296,10 +4296,12 @@ private constructor(
                 private constructor(
                     private val to: JsonField<String>,
                     private val extension: JsonField<String>,
+                    private val mediaEncryption: JsonField<MediaEncryption>,
                     private val message: JsonField<String>,
                     private val name: JsonField<String>,
                     private val sipAuthPassword: JsonField<String>,
                     private val sipAuthUsername: JsonField<String>,
+                    private val sipTransportProtocol: JsonField<SipTransportProtocol>,
                     private val additionalProperties: MutableMap<String, JsonValue>,
                 ) {
 
@@ -4311,6 +4313,9 @@ private constructor(
                         @JsonProperty("extension")
                         @ExcludeMissing
                         extension: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("media_encryption")
+                        @ExcludeMissing
+                        mediaEncryption: JsonField<MediaEncryption> = JsonMissing.of(),
                         @JsonProperty("message")
                         @ExcludeMissing
                         message: JsonField<String> = JsonMissing.of(),
@@ -4323,13 +4328,18 @@ private constructor(
                         @JsonProperty("sip_auth_username")
                         @ExcludeMissing
                         sipAuthUsername: JsonField<String> = JsonMissing.of(),
+                        @JsonProperty("sip_transport_protocol")
+                        @ExcludeMissing
+                        sipTransportProtocol: JsonField<SipTransportProtocol> = JsonMissing.of(),
                     ) : this(
                         to,
                         extension,
+                        mediaEncryption,
                         message,
                         name,
                         sipAuthPassword,
                         sipAuthUsername,
+                        sipTransportProtocol,
                         mutableMapOf(),
                     )
 
@@ -4353,6 +4363,16 @@ private constructor(
                      *   (e.g. if the server responded with an unexpected value).
                      */
                     fun extension(): Optional<String> = extension.getOptional("extension")
+
+                    /**
+                     * Media encryption for the transfer leg: `SRTP` (SDES-SRTP) or `DTLS`
+                     * (DTLS-SRTP). Applies when `to` is a SIP URI; ignored for phone numbers.
+                     *
+                     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type
+                     *   (e.g. if the server responded with an unexpected value).
+                     */
+                    fun mediaEncryption(): Optional<MediaEncryption> =
+                        mediaEncryption.getOptional("media_encryption")
 
                     /**
                      * The warm transfer message to deliver to this specific target. When set, it
@@ -4393,6 +4413,17 @@ private constructor(
                         sipAuthUsername.getOptional("sip_auth_username")
 
                     /**
+                     * SIP signaling transport for the transfer leg. Use `TLS` for endpoints that
+                     * only accept TLS (typically on port 5061), such as Cisco Webex. Applies when
+                     * `to` is a SIP URI; ignored for phone numbers.
+                     *
+                     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type
+                     *   (e.g. if the server responded with an unexpected value).
+                     */
+                    fun sipTransportProtocol(): Optional<SipTransportProtocol> =
+                        sipTransportProtocol.getOptional("sip_transport_protocol")
+
+                    /**
                      * Returns the raw JSON value of [to].
                      *
                      * Unlike [to], this method doesn't throw if the JSON field has an unexpected
@@ -4409,6 +4440,16 @@ private constructor(
                     @JsonProperty("extension")
                     @ExcludeMissing
                     fun _extension(): JsonField<String> = extension
+
+                    /**
+                     * Returns the raw JSON value of [mediaEncryption].
+                     *
+                     * Unlike [mediaEncryption], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("media_encryption")
+                    @ExcludeMissing
+                    fun _mediaEncryption(): JsonField<MediaEncryption> = mediaEncryption
 
                     /**
                      * Returns the raw JSON value of [message].
@@ -4448,6 +4489,17 @@ private constructor(
                     @ExcludeMissing
                     fun _sipAuthUsername(): JsonField<String> = sipAuthUsername
 
+                    /**
+                     * Returns the raw JSON value of [sipTransportProtocol].
+                     *
+                     * Unlike [sipTransportProtocol], this method doesn't throw if the JSON field
+                     * has an unexpected type.
+                     */
+                    @JsonProperty("sip_transport_protocol")
+                    @ExcludeMissing
+                    fun _sipTransportProtocol(): JsonField<SipTransportProtocol> =
+                        sipTransportProtocol
+
                     @JsonAnySetter
                     private fun putAdditionalProperty(key: String, value: JsonValue) {
                         additionalProperties.put(key, value)
@@ -4478,10 +4530,13 @@ private constructor(
 
                         private var to: JsonField<String>? = null
                         private var extension: JsonField<String> = JsonMissing.of()
+                        private var mediaEncryption: JsonField<MediaEncryption> = JsonMissing.of()
                         private var message: JsonField<String> = JsonMissing.of()
                         private var name: JsonField<String> = JsonMissing.of()
                         private var sipAuthPassword: JsonField<String> = JsonMissing.of()
                         private var sipAuthUsername: JsonField<String> = JsonMissing.of()
+                        private var sipTransportProtocol: JsonField<SipTransportProtocol> =
+                            JsonMissing.of()
                         private var additionalProperties: MutableMap<String, JsonValue> =
                             mutableMapOf()
 
@@ -4489,10 +4544,12 @@ private constructor(
                         internal fun from(targetObject: TargetObject) = apply {
                             to = targetObject.to
                             extension = targetObject.extension
+                            mediaEncryption = targetObject.mediaEncryption
                             message = targetObject.message
                             name = targetObject.name
                             sipAuthPassword = targetObject.sipAuthPassword
                             sipAuthUsername = targetObject.sipAuthUsername
+                            sipTransportProtocol = targetObject.sipTransportProtocol
                             additionalProperties = targetObject.additionalProperties.toMutableMap()
                         }
 
@@ -4526,6 +4583,24 @@ private constructor(
                          */
                         fun extension(extension: JsonField<String>) = apply {
                             this.extension = extension
+                        }
+
+                        /**
+                         * Media encryption for the transfer leg: `SRTP` (SDES-SRTP) or `DTLS`
+                         * (DTLS-SRTP). Applies when `to` is a SIP URI; ignored for phone numbers.
+                         */
+                        fun mediaEncryption(mediaEncryption: MediaEncryption) =
+                            mediaEncryption(JsonField.of(mediaEncryption))
+
+                        /**
+                         * Sets [Builder.mediaEncryption] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.mediaEncryption] with a well-typed
+                         * [MediaEncryption] value instead. This method is primarily for setting the
+                         * field to an undocumented or not yet supported value.
+                         */
+                        fun mediaEncryption(mediaEncryption: JsonField<MediaEncryption>) = apply {
+                            this.mediaEncryption = mediaEncryption
                         }
 
                         /**
@@ -4592,6 +4667,25 @@ private constructor(
                             this.sipAuthUsername = sipAuthUsername
                         }
 
+                        /**
+                         * SIP signaling transport for the transfer leg. Use `TLS` for endpoints
+                         * that only accept TLS (typically on port 5061), such as Cisco Webex.
+                         * Applies when `to` is a SIP URI; ignored for phone numbers.
+                         */
+                        fun sipTransportProtocol(sipTransportProtocol: SipTransportProtocol) =
+                            sipTransportProtocol(JsonField.of(sipTransportProtocol))
+
+                        /**
+                         * Sets [Builder.sipTransportProtocol] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.sipTransportProtocol] with a well-typed
+                         * [SipTransportProtocol] value instead. This method is primarily for
+                         * setting the field to an undocumented or not yet supported value.
+                         */
+                        fun sipTransportProtocol(
+                            sipTransportProtocol: JsonField<SipTransportProtocol>
+                        ) = apply { this.sipTransportProtocol = sipTransportProtocol }
+
                         fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
                             apply {
                                 this.additionalProperties.clear()
@@ -4630,10 +4724,12 @@ private constructor(
                             TargetObject(
                                 checkRequired("to", to),
                                 extension,
+                                mediaEncryption,
                                 message,
                                 name,
                                 sipAuthPassword,
                                 sipAuthUsername,
+                                sipTransportProtocol,
                                 additionalProperties.toMutableMap(),
                             )
                     }
@@ -4657,10 +4753,12 @@ private constructor(
 
                         to()
                         extension()
+                        mediaEncryption().ifPresent { it.validate() }
                         message()
                         name()
                         sipAuthPassword()
                         sipAuthUsername()
+                        sipTransportProtocol().ifPresent { it.validate() }
                         validated = true
                     }
 
@@ -4682,10 +4780,332 @@ private constructor(
                     internal fun validity(): Int =
                         (if (to.asKnown().isPresent) 1 else 0) +
                             (if (extension.asKnown().isPresent) 1 else 0) +
+                            (mediaEncryption.asKnown().getOrNull()?.validity() ?: 0) +
                             (if (message.asKnown().isPresent) 1 else 0) +
                             (if (name.asKnown().isPresent) 1 else 0) +
                             (if (sipAuthPassword.asKnown().isPresent) 1 else 0) +
-                            (if (sipAuthUsername.asKnown().isPresent) 1 else 0)
+                            (if (sipAuthUsername.asKnown().isPresent) 1 else 0) +
+                            (sipTransportProtocol.asKnown().getOrNull()?.validity() ?: 0)
+
+                    /**
+                     * Media encryption for the transfer leg: `SRTP` (SDES-SRTP) or `DTLS`
+                     * (DTLS-SRTP). Applies when `to` is a SIP URI; ignored for phone numbers.
+                     */
+                    class MediaEncryption
+                    @JsonCreator
+                    private constructor(private val value: JsonField<String>) : Enum {
+
+                        /**
+                         * Returns this class instance's raw value.
+                         *
+                         * This is usually only useful if this instance was deserialized from data
+                         * that doesn't match any known member, and you want to know that value. For
+                         * example, if the SDK is on an older version than the API, then the API may
+                         * respond with new members that the SDK is unaware of.
+                         */
+                        @com.fasterxml.jackson.annotation.JsonValue
+                        fun _value(): JsonField<String> = value
+
+                        companion object {
+
+                            @JvmField val DISABLED = of("disabled")
+
+                            @JvmField val SRTP = of("SRTP")
+
+                            @JvmField val DTLS = of("DTLS")
+
+                            @JvmStatic fun of(value: String) = MediaEncryption(JsonField.of(value))
+                        }
+
+                        /** An enum containing [MediaEncryption]'s known values. */
+                        enum class Known {
+                            DISABLED,
+                            SRTP,
+                            DTLS,
+                        }
+
+                        /**
+                         * An enum containing [MediaEncryption]'s known values, as well as an
+                         * [_UNKNOWN] member.
+                         *
+                         * An instance of [MediaEncryption] can contain an unknown value in a couple
+                         * of cases:
+                         * - It was deserialized from data that doesn't match any known member. For
+                         *   example, if the SDK is on an older version than the API, then the API
+                         *   may respond with new members that the SDK is unaware of.
+                         * - It was constructed with an arbitrary value using the [of] method.
+                         */
+                        enum class Value {
+                            DISABLED,
+                            SRTP,
+                            DTLS,
+                            /**
+                             * An enum member indicating that [MediaEncryption] was instantiated
+                             * with an unknown value.
+                             */
+                            _UNKNOWN,
+                        }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value, or
+                         * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                         *
+                         * Use the [known] method instead if you're certain the value is always
+                         * known or if you want to throw for the unknown case.
+                         */
+                        fun value(): Value =
+                            when (this) {
+                                DISABLED -> Value.DISABLED
+                                SRTP -> Value.SRTP
+                                DTLS -> Value.DTLS
+                                else -> Value._UNKNOWN
+                            }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value.
+                         *
+                         * Use the [value] method instead if you're uncertain the value is always
+                         * known and don't want to throw for the unknown case.
+                         *
+                         * @throws TelnyxInvalidDataException if this class instance's value is a
+                         *   not a known member.
+                         */
+                        fun known(): Known =
+                            when (this) {
+                                DISABLED -> Known.DISABLED
+                                SRTP -> Known.SRTP
+                                DTLS -> Known.DTLS
+                                else ->
+                                    throw TelnyxInvalidDataException(
+                                        "Unknown MediaEncryption: $value"
+                                    )
+                            }
+
+                        /**
+                         * Returns this class instance's primitive wire representation.
+                         *
+                         * This differs from the [toString] method because that method is primarily
+                         * for debugging and generally doesn't throw.
+                         *
+                         * @throws TelnyxInvalidDataException if this class instance's value does
+                         *   not have the expected primitive type.
+                         */
+                        fun asString(): String =
+                            _value().asString().orElseThrow {
+                                TelnyxInvalidDataException("Value is not a String")
+                            }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws TelnyxInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): MediaEncryption = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            known()
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: TelnyxInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is MediaEncryption && value == other.value
+                        }
+
+                        override fun hashCode() = value.hashCode()
+
+                        override fun toString() = value.toString()
+                    }
+
+                    /**
+                     * SIP signaling transport for the transfer leg. Use `TLS` for endpoints that
+                     * only accept TLS (typically on port 5061), such as Cisco Webex. Applies when
+                     * `to` is a SIP URI; ignored for phone numbers.
+                     */
+                    class SipTransportProtocol
+                    @JsonCreator
+                    private constructor(private val value: JsonField<String>) : Enum {
+
+                        /**
+                         * Returns this class instance's raw value.
+                         *
+                         * This is usually only useful if this instance was deserialized from data
+                         * that doesn't match any known member, and you want to know that value. For
+                         * example, if the SDK is on an older version than the API, then the API may
+                         * respond with new members that the SDK is unaware of.
+                         */
+                        @com.fasterxml.jackson.annotation.JsonValue
+                        fun _value(): JsonField<String> = value
+
+                        companion object {
+
+                            @JvmField val UDP = of("UDP")
+
+                            @JvmField val TCP = of("TCP")
+
+                            @JvmField val TLS = of("TLS")
+
+                            @JvmStatic
+                            fun of(value: String) = SipTransportProtocol(JsonField.of(value))
+                        }
+
+                        /** An enum containing [SipTransportProtocol]'s known values. */
+                        enum class Known {
+                            UDP,
+                            TCP,
+                            TLS,
+                        }
+
+                        /**
+                         * An enum containing [SipTransportProtocol]'s known values, as well as an
+                         * [_UNKNOWN] member.
+                         *
+                         * An instance of [SipTransportProtocol] can contain an unknown value in a
+                         * couple of cases:
+                         * - It was deserialized from data that doesn't match any known member. For
+                         *   example, if the SDK is on an older version than the API, then the API
+                         *   may respond with new members that the SDK is unaware of.
+                         * - It was constructed with an arbitrary value using the [of] method.
+                         */
+                        enum class Value {
+                            UDP,
+                            TCP,
+                            TLS,
+                            /**
+                             * An enum member indicating that [SipTransportProtocol] was
+                             * instantiated with an unknown value.
+                             */
+                            _UNKNOWN,
+                        }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value, or
+                         * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                         *
+                         * Use the [known] method instead if you're certain the value is always
+                         * known or if you want to throw for the unknown case.
+                         */
+                        fun value(): Value =
+                            when (this) {
+                                UDP -> Value.UDP
+                                TCP -> Value.TCP
+                                TLS -> Value.TLS
+                                else -> Value._UNKNOWN
+                            }
+
+                        /**
+                         * Returns an enum member corresponding to this class instance's value.
+                         *
+                         * Use the [value] method instead if you're uncertain the value is always
+                         * known and don't want to throw for the unknown case.
+                         *
+                         * @throws TelnyxInvalidDataException if this class instance's value is a
+                         *   not a known member.
+                         */
+                        fun known(): Known =
+                            when (this) {
+                                UDP -> Known.UDP
+                                TCP -> Known.TCP
+                                TLS -> Known.TLS
+                                else ->
+                                    throw TelnyxInvalidDataException(
+                                        "Unknown SipTransportProtocol: $value"
+                                    )
+                            }
+
+                        /**
+                         * Returns this class instance's primitive wire representation.
+                         *
+                         * This differs from the [toString] method because that method is primarily
+                         * for debugging and generally doesn't throw.
+                         *
+                         * @throws TelnyxInvalidDataException if this class instance's value does
+                         *   not have the expected primitive type.
+                         */
+                        fun asString(): String =
+                            _value().asString().orElseThrow {
+                                TelnyxInvalidDataException("Value is not a String")
+                            }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws TelnyxInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): SipTransportProtocol = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            known()
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: TelnyxInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is SipTransportProtocol && value == other.value
+                        }
+
+                        override fun hashCode() = value.hashCode()
+
+                        override fun toString() = value.toString()
+                    }
 
                     override fun equals(other: Any?): Boolean {
                         if (this === other) {
@@ -4695,10 +5115,12 @@ private constructor(
                         return other is TargetObject &&
                             to == other.to &&
                             extension == other.extension &&
+                            mediaEncryption == other.mediaEncryption &&
                             message == other.message &&
                             name == other.name &&
                             sipAuthPassword == other.sipAuthPassword &&
                             sipAuthUsername == other.sipAuthUsername &&
+                            sipTransportProtocol == other.sipTransportProtocol &&
                             additionalProperties == other.additionalProperties
                     }
 
@@ -4706,10 +5128,12 @@ private constructor(
                         Objects.hash(
                             to,
                             extension,
+                            mediaEncryption,
                             message,
                             name,
                             sipAuthPassword,
                             sipAuthUsername,
+                            sipTransportProtocol,
                             additionalProperties,
                         )
                     }
@@ -4717,7 +5141,7 @@ private constructor(
                     override fun hashCode(): Int = hashCode
 
                     override fun toString() =
-                        "TargetObject{to=$to, extension=$extension, message=$message, name=$name, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, additionalProperties=$additionalProperties}"
+                        "TargetObject{to=$to, extension=$extension, mediaEncryption=$mediaEncryption, message=$message, name=$name, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipTransportProtocol=$sipTransportProtocol, additionalProperties=$additionalProperties}"
                 }
             }
 
@@ -12375,10 +12799,10 @@ private constructor(
     }
 
     /**
-     * (BETA) Lets the assistant look at recent image frames the client sent into the conversation
-     * (for example webcam or screen-share frames). Frames are sent with `conversation.item.create`
-     * and `item.buffer: true`; they never trigger a response on their own. The assistant decides
-     * when to look and which frames it needs. Requires a model that supports image input.
+     * Lets the assistant look at recent image frames the client sent into the conversation (for
+     * example webcam or screen-share frames). Frames are sent with `conversation.item.create` and
+     * `item.buffer: true`; they never trigger a response on their own. The assistant decides when
+     * to look and which frames it needs. Requires a model that supports image input.
      */
     class Vision
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -12616,10 +13040,10 @@ private constructor(
     }
 
     /**
-     * (BETA) The pay tool allows the assistant to collect card payments from the caller via DTMF
-     * during the conversation. Recording is automatically paused while the pay tool is active and
-     * resumes when the payment flow completes. The connector_name must reference a pay connector
-     * configured in the Telnyx API.
+     * The pay tool allows the assistant to collect card payments from the caller via DTMF during
+     * the conversation. Recording is automatically paused while the pay tool is active and resumes
+     * when the payment flow completes. The connector_name must reference a pay connector configured
+     * in the Telnyx API.
      */
     class Pay
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)

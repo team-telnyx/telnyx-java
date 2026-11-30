@@ -215,7 +215,7 @@ private constructor(
     fun baseModel(): Optional<String> = baseModel.getOptional("base_model")
 
     /**
-     * Whether the model is in beta. New Telnyx-hosted models launch with `beta: true`; the label is
+     * Whether the model is in preview. New Telnyx-hosted models launch in preview; the label is
      * removed once the model is established.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -742,8 +742,8 @@ private constructor(
         fun baseModel(baseModel: JsonField<String>) = apply { this.baseModel = baseModel }
 
         /**
-         * Whether the model is in beta. New Telnyx-hosted models launch with `beta: true`; the
-         * label is removed once the model is established.
+         * Whether the model is in preview. New Telnyx-hosted models launch in preview; the label is
+         * removed once the model is established.
          */
         fun beta(beta: Boolean) = beta(JsonField.of(beta))
 

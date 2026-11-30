@@ -204,6 +204,18 @@ private constructor(
     fun tags(): Optional<List<String>> = body.tags()
 
     /**
+     * Selects the caller ID presented to the destination of a SIP REFER transfer: from-transferee
+     * uses the number of the party being transferred, from-transferor the number of the party
+     * initiating the transfer. Optional; defaults to from-transferee when omitted on creation. Only
+     * from-transferee and from-transferor are accepted; null and other values are rejected. This
+     * API provisions the preference; dialplan behavior is implemented separately.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun transferCallerId(): Optional<TransferCallerId> = body.transferCallerId()
+
+    /**
      * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or FQDN
      * authentication.
      *
@@ -391,6 +403,14 @@ private constructor(
      * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _tags(): JsonField<List<String>> = body._tags()
+
+    /**
+     * Returns the raw JSON value of [transferCallerId].
+     *
+     * Unlike [transferCallerId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _transferCallerId(): JsonField<TransferCallerId> = body._transferCallerId()
 
     /**
      * Returns the raw JSON value of [transportProtocol].
@@ -824,6 +844,29 @@ private constructor(
         fun addTag(tag: String) = apply { body.addTag(tag) }
 
         /**
+         * Selects the caller ID presented to the destination of a SIP REFER transfer:
+         * from-transferee uses the number of the party being transferred, from-transferor the
+         * number of the party initiating the transfer. Optional; defaults to from-transferee when
+         * omitted on creation. Only from-transferee and from-transferor are accepted; null and
+         * other values are rejected. This API provisions the preference; dialplan behavior is
+         * implemented separately.
+         */
+        fun transferCallerId(transferCallerId: TransferCallerId) = apply {
+            body.transferCallerId(transferCallerId)
+        }
+
+        /**
+         * Sets [Builder.transferCallerId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.transferCallerId] with a well-typed [TransferCallerId]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun transferCallerId(transferCallerId: JsonField<TransferCallerId>) = apply {
+            body.transferCallerId(transferCallerId)
+        }
+
+        /**
          * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or FQDN
          * authentication.
          */
@@ -1092,6 +1135,7 @@ private constructor(
         private val outbound: JsonField<OutboundIp>,
         private val rtcpSettings: JsonField<ConnectionRtcpSettings>,
         private val tags: JsonField<List<String>>,
+        private val transferCallerId: JsonField<TransferCallerId>,
         private val transportProtocol: JsonField<TransportProtocol>,
         private val webhookApiVersion: JsonField<WebhookApiVersion>,
         private val webhookEventFailoverUrl: JsonField<String>,
@@ -1154,6 +1198,9 @@ private constructor(
             @ExcludeMissing
             rtcpSettings: JsonField<ConnectionRtcpSettings> = JsonMissing.of(),
             @JsonProperty("tags") @ExcludeMissing tags: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("transfer_caller_id")
+            @ExcludeMissing
+            transferCallerId: JsonField<TransferCallerId> = JsonMissing.of(),
             @JsonProperty("transport_protocol")
             @ExcludeMissing
             transportProtocol: JsonField<TransportProtocol> = JsonMissing.of(),
@@ -1189,6 +1236,7 @@ private constructor(
             outbound,
             rtcpSettings,
             tags,
+            transferCallerId,
             transportProtocol,
             webhookApiVersion,
             webhookEventFailoverUrl,
@@ -1375,6 +1423,20 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun tags(): Optional<List<String>> = tags.getOptional("tags")
+
+        /**
+         * Selects the caller ID presented to the destination of a SIP REFER transfer:
+         * from-transferee uses the number of the party being transferred, from-transferor the
+         * number of the party initiating the transfer. Optional; defaults to from-transferee when
+         * omitted on creation. Only from-transferee and from-transferor are accepted; null and
+         * other values are rejected. This API provisions the preference; dialplan behavior is
+         * implemented separately.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun transferCallerId(): Optional<TransferCallerId> =
+            transferCallerId.getOptional("transfer_caller_id")
 
         /**
          * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or FQDN
@@ -1601,6 +1663,16 @@ private constructor(
         @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<List<String>> = tags
 
         /**
+         * Returns the raw JSON value of [transferCallerId].
+         *
+         * Unlike [transferCallerId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("transfer_caller_id")
+        @ExcludeMissing
+        fun _transferCallerId(): JsonField<TransferCallerId> = transferCallerId
+
+        /**
          * Returns the raw JSON value of [transportProtocol].
          *
          * Unlike [transportProtocol], this method doesn't throw if the JSON field has an unexpected
@@ -1691,6 +1763,7 @@ private constructor(
             private var outbound: JsonField<OutboundIp> = JsonMissing.of()
             private var rtcpSettings: JsonField<ConnectionRtcpSettings> = JsonMissing.of()
             private var tags: JsonField<MutableList<String>>? = null
+            private var transferCallerId: JsonField<TransferCallerId> = JsonMissing.of()
             private var transportProtocol: JsonField<TransportProtocol> = JsonMissing.of()
             private var webhookApiVersion: JsonField<WebhookApiVersion> = JsonMissing.of()
             private var webhookEventFailoverUrl: JsonField<String> = JsonMissing.of()
@@ -1719,6 +1792,7 @@ private constructor(
                 outbound = body.outbound
                 rtcpSettings = body.rtcpSettings
                 tags = body.tags.map { it.toMutableList() }
+                transferCallerId = body.transferCallerId
                 transportProtocol = body.transportProtocol
                 webhookApiVersion = body.webhookApiVersion
                 webhookEventFailoverUrl = body.webhookEventFailoverUrl
@@ -2070,6 +2144,28 @@ private constructor(
             }
 
             /**
+             * Selects the caller ID presented to the destination of a SIP REFER transfer:
+             * from-transferee uses the number of the party being transferred, from-transferor the
+             * number of the party initiating the transfer. Optional; defaults to from-transferee
+             * when omitted on creation. Only from-transferee and from-transferor are accepted; null
+             * and other values are rejected. This API provisions the preference; dialplan behavior
+             * is implemented separately.
+             */
+            fun transferCallerId(transferCallerId: TransferCallerId) =
+                transferCallerId(JsonField.of(transferCallerId))
+
+            /**
+             * Sets [Builder.transferCallerId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.transferCallerId] with a well-typed
+             * [TransferCallerId] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
+             */
+            fun transferCallerId(transferCallerId: JsonField<TransferCallerId>) = apply {
+                this.transferCallerId = transferCallerId
+            }
+
+            /**
              * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or FQDN
              * authentication.
              */
@@ -2220,6 +2316,7 @@ private constructor(
                     outbound,
                     rtcpSettings,
                     (tags ?: JsonMissing.of()).map { it.toImmutable() },
+                    transferCallerId,
                     transportProtocol,
                     webhookApiVersion,
                     webhookEventFailoverUrl,
@@ -2264,6 +2361,7 @@ private constructor(
             outbound().ifPresent { it.validate() }
             rtcpSettings().ifPresent { it.validate() }
             tags()
+            transferCallerId().ifPresent { it.validate() }
             transportProtocol().ifPresent { it.validate() }
             webhookApiVersion().ifPresent { it.validate() }
             webhookEventFailoverUrl()
@@ -2307,6 +2405,7 @@ private constructor(
                 (outbound.asKnown().getOrNull()?.validity() ?: 0) +
                 (rtcpSettings.asKnown().getOrNull()?.validity() ?: 0) +
                 (tags.asKnown().getOrNull()?.size ?: 0) +
+                (transferCallerId.asKnown().getOrNull()?.validity() ?: 0) +
                 (transportProtocol.asKnown().getOrNull()?.validity() ?: 0) +
                 (webhookApiVersion.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (webhookEventFailoverUrl.asKnown().isPresent) 1 else 0) +
@@ -2338,6 +2437,7 @@ private constructor(
                 outbound == other.outbound &&
                 rtcpSettings == other.rtcpSettings &&
                 tags == other.tags &&
+                transferCallerId == other.transferCallerId &&
                 transportProtocol == other.transportProtocol &&
                 webhookApiVersion == other.webhookApiVersion &&
                 webhookEventFailoverUrl == other.webhookEventFailoverUrl &&
@@ -2367,6 +2467,7 @@ private constructor(
                 outbound,
                 rtcpSettings,
                 tags,
+                transferCallerId,
                 transportProtocol,
                 webhookApiVersion,
                 webhookEventFailoverUrl,
@@ -2379,7 +2480,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{active=$active, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostInWebhooks=$callCostInWebhooks, connectionName=$connectionName, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, inbound=$inbound, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, rtcpSettings=$rtcpSettings, tags=$tags, transportProtocol=$transportProtocol, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
+            "Body{active=$active, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostInWebhooks=$callCostInWebhooks, connectionName=$connectionName, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, inbound=$inbound, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, rtcpSettings=$rtcpSettings, tags=$tags, transferCallerId=$transferCallerId, transportProtocol=$transportProtocol, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
     }
 
     class Inbound
@@ -4002,6 +4103,151 @@ private constructor(
 
         override fun toString() =
             "Inbound{aniNumberFormat=$aniNumberFormat, channelLimit=$channelLimit, codecs=$codecs, defaultRoutingMethod=$defaultRoutingMethod, dnisNumberFormat=$dnisNumberFormat, generateRingbackTone=$generateRingbackTone, isupHeadersEnabled=$isupHeadersEnabled, prackEnabled=$prackEnabled, shakenStirEnabled=$shakenStirEnabled, sipCompactHeadersEnabled=$sipCompactHeadersEnabled, sipRegion=$sipRegion, sipSubdomain=$sipSubdomain, sipSubdomainReceiveSettings=$sipSubdomainReceiveSettings, timeout1xxSecs=$timeout1xxSecs, timeout2xxSecs=$timeout2xxSecs, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * Selects the caller ID presented to the destination of a SIP REFER transfer: from-transferee
+     * uses the number of the party being transferred, from-transferor the number of the party
+     * initiating the transfer. Optional; defaults to from-transferee when omitted on creation. Only
+     * from-transferee and from-transferor are accepted; null and other values are rejected. This
+     * API provisions the preference; dialplan behavior is implemented separately.
+     */
+    class TransferCallerId @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val FROM_TRANSFEREE = of("from-transferee")
+
+            @JvmField val FROM_TRANSFEROR = of("from-transferor")
+
+            @JvmStatic fun of(value: String) = TransferCallerId(JsonField.of(value))
+        }
+
+        /** An enum containing [TransferCallerId]'s known values. */
+        enum class Known {
+            FROM_TRANSFEREE,
+            FROM_TRANSFEROR,
+        }
+
+        /**
+         * An enum containing [TransferCallerId]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [TransferCallerId] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            FROM_TRANSFEREE,
+            FROM_TRANSFEROR,
+            /**
+             * An enum member indicating that [TransferCallerId] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                FROM_TRANSFEREE -> Value.FROM_TRANSFEREE
+                FROM_TRANSFEROR -> Value.FROM_TRANSFEROR
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                FROM_TRANSFEREE -> Known.FROM_TRANSFEREE
+                FROM_TRANSFEROR -> Known.FROM_TRANSFEROR
+                else -> throw TelnyxInvalidDataException("Unknown TransferCallerId: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): TransferCallerId = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is TransferCallerId && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
     }
 
     /**

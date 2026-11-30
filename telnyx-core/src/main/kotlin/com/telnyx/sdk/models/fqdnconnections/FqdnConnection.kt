@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
 import com.fasterxml.jackson.annotation.JsonCreator
 import com.fasterxml.jackson.annotation.JsonProperty
+import com.telnyx.sdk.core.Enum
 import com.telnyx.sdk.core.ExcludeMissing
 import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
@@ -61,6 +62,7 @@ private constructor(
     private val sendNormalizedTimestamps: JsonField<Boolean>,
     private val tags: JsonField<List<String>>,
     private val thirdPartyControlEnabled: JsonField<Boolean>,
+    private val transferCallerId: JsonField<TransferCallerId>,
     private val transportProtocol: JsonField<TransportProtocol>,
     private val txtName: JsonField<String>,
     private val txtTtl: JsonField<Long>,
@@ -158,6 +160,9 @@ private constructor(
         @JsonProperty("third_party_control_enabled")
         @ExcludeMissing
         thirdPartyControlEnabled: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("transfer_caller_id")
+        @ExcludeMissing
+        transferCallerId: JsonField<TransferCallerId> = JsonMissing.of(),
         @JsonProperty("transport_protocol")
         @ExcludeMissing
         transportProtocol: JsonField<TransportProtocol> = JsonMissing.of(),
@@ -211,6 +216,7 @@ private constructor(
         sendNormalizedTimestamps,
         tags,
         thirdPartyControlEnabled,
+        transferCallerId,
         transportProtocol,
         txtName,
         txtTtl,
@@ -515,6 +521,19 @@ private constructor(
      */
     fun thirdPartyControlEnabled(): Optional<Boolean> =
         thirdPartyControlEnabled.getOptional("third_party_control_enabled")
+
+    /**
+     * Selects the caller ID presented to the destination of a SIP REFER transfer: from-transferee
+     * uses the number of the party being transferred, from-transferor the number of the party
+     * initiating the transfer. Defaults to from-transferee and returns the saved value. Only
+     * from-transferee and from-transferor are accepted; null and other values are rejected. This
+     * API provisions the preference; dialplan behavior is implemented separately.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun transferCallerId(): Optional<TransferCallerId> =
+        transferCallerId.getOptional("transfer_caller_id")
 
     /**
      * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or FQDN
@@ -892,6 +911,16 @@ private constructor(
     fun _thirdPartyControlEnabled(): JsonField<Boolean> = thirdPartyControlEnabled
 
     /**
+     * Returns the raw JSON value of [transferCallerId].
+     *
+     * Unlike [transferCallerId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("transfer_caller_id")
+    @ExcludeMissing
+    fun _transferCallerId(): JsonField<TransferCallerId> = transferCallerId
+
+    /**
      * Returns the raw JSON value of [transportProtocol].
      *
      * Unlike [transportProtocol], this method doesn't throw if the JSON field has an unexpected
@@ -1036,6 +1065,7 @@ private constructor(
         private var sendNormalizedTimestamps: JsonField<Boolean> = JsonMissing.of()
         private var tags: JsonField<MutableList<String>>? = null
         private var thirdPartyControlEnabled: JsonField<Boolean> = JsonMissing.of()
+        private var transferCallerId: JsonField<TransferCallerId> = JsonMissing.of()
         private var transportProtocol: JsonField<TransportProtocol> = JsonMissing.of()
         private var txtName: JsonField<String> = JsonMissing.of()
         private var txtTtl: JsonField<Long> = JsonMissing.of()
@@ -1082,6 +1112,7 @@ private constructor(
             sendNormalizedTimestamps = fqdnConnection.sendNormalizedTimestamps
             tags = fqdnConnection.tags.map { it.toMutableList() }
             thirdPartyControlEnabled = fqdnConnection.thirdPartyControlEnabled
+            transferCallerId = fqdnConnection.transferCallerId
             transportProtocol = fqdnConnection.transportProtocol
             txtName = fqdnConnection.txtName
             txtTtl = fqdnConnection.txtTtl
@@ -1621,6 +1652,28 @@ private constructor(
         }
 
         /**
+         * Selects the caller ID presented to the destination of a SIP REFER transfer:
+         * from-transferee uses the number of the party being transferred, from-transferor the
+         * number of the party initiating the transfer. Defaults to from-transferee and returns the
+         * saved value. Only from-transferee and from-transferor are accepted; null and other values
+         * are rejected. This API provisions the preference; dialplan behavior is implemented
+         * separately.
+         */
+        fun transferCallerId(transferCallerId: TransferCallerId) =
+            transferCallerId(JsonField.of(transferCallerId))
+
+        /**
+         * Sets [Builder.transferCallerId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.transferCallerId] with a well-typed [TransferCallerId]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun transferCallerId(transferCallerId: JsonField<TransferCallerId>) = apply {
+            this.transferCallerId = transferCallerId
+        }
+
+        /**
          * One of UDP, TLS, or TCP. Applies only to connections with IP authentication or FQDN
          * authentication.
          */
@@ -1846,6 +1899,7 @@ private constructor(
                 sendNormalizedTimestamps,
                 (tags ?: JsonMissing.of()).map { it.toImmutable() },
                 thirdPartyControlEnabled,
+                transferCallerId,
                 transportProtocol,
                 txtName,
                 txtTtl,
@@ -1907,6 +1961,7 @@ private constructor(
         sendNormalizedTimestamps()
         tags()
         thirdPartyControlEnabled()
+        transferCallerId().ifPresent { it.validate() }
         transportProtocol().ifPresent { it.validate() }
         txtName()
         txtTtl()
@@ -1967,6 +2022,7 @@ private constructor(
             (if (sendNormalizedTimestamps.asKnown().isPresent) 1 else 0) +
             (tags.asKnown().getOrNull()?.size ?: 0) +
             (if (thirdPartyControlEnabled.asKnown().isPresent) 1 else 0) +
+            (transferCallerId.asKnown().getOrNull()?.validity() ?: 0) +
             (transportProtocol.asKnown().getOrNull()?.validity() ?: 0) +
             (if (txtName.asKnown().isPresent) 1 else 0) +
             (if (txtTtl.asKnown().isPresent) 1 else 0) +
@@ -1977,6 +2033,151 @@ private constructor(
             (if (webhookEventFailoverUrl.asKnown().isPresent) 1 else 0) +
             (if (webhookEventUrl.asKnown().isPresent) 1 else 0) +
             (if (webhookTimeoutSecs.asKnown().isPresent) 1 else 0)
+
+    /**
+     * Selects the caller ID presented to the destination of a SIP REFER transfer: from-transferee
+     * uses the number of the party being transferred, from-transferor the number of the party
+     * initiating the transfer. Defaults to from-transferee and returns the saved value. Only
+     * from-transferee and from-transferor are accepted; null and other values are rejected. This
+     * API provisions the preference; dialplan behavior is implemented separately.
+     */
+    class TransferCallerId @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val FROM_TRANSFEREE = of("from-transferee")
+
+            @JvmField val FROM_TRANSFEROR = of("from-transferor")
+
+            @JvmStatic fun of(value: String) = TransferCallerId(JsonField.of(value))
+        }
+
+        /** An enum containing [TransferCallerId]'s known values. */
+        enum class Known {
+            FROM_TRANSFEREE,
+            FROM_TRANSFEROR,
+        }
+
+        /**
+         * An enum containing [TransferCallerId]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [TransferCallerId] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            FROM_TRANSFEREE,
+            FROM_TRANSFEROR,
+            /**
+             * An enum member indicating that [TransferCallerId] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                FROM_TRANSFEREE -> Value.FROM_TRANSFEREE
+                FROM_TRANSFEROR -> Value.FROM_TRANSFEROR
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                FROM_TRANSFEREE -> Known.FROM_TRANSFEREE
+                FROM_TRANSFEROR -> Known.FROM_TRANSFEROR
+                else -> throw TelnyxInvalidDataException("Unknown TransferCallerId: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): TransferCallerId = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is TransferCallerId && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -2016,6 +2217,7 @@ private constructor(
             sendNormalizedTimestamps == other.sendNormalizedTimestamps &&
             tags == other.tags &&
             thirdPartyControlEnabled == other.thirdPartyControlEnabled &&
+            transferCallerId == other.transferCallerId &&
             transportProtocol == other.transportProtocol &&
             txtName == other.txtName &&
             txtTtl == other.txtTtl &&
@@ -2063,6 +2265,7 @@ private constructor(
             sendNormalizedTimestamps,
             tags,
             thirdPartyControlEnabled,
+            transferCallerId,
             transportProtocol,
             txtName,
             txtTtl,
@@ -2080,5 +2283,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "FqdnConnection{connectionName=$connectionName, id=$id, active=$active, adjustDtmfTimestamp=$adjustDtmfTimestamp, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostEnabled=$callCostEnabled, callCostInWebhooks=$callCostInWebhooks, conversationPersistence=$conversationPersistence, createdAt=$createdAt, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, ignoreDtmfDuration=$ignoreDtmfDuration, ignoreMarkBit=$ignoreMarkBit, inbound=$inbound, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, microsoftTeamsSbc=$microsoftTeamsSbc, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, password=$password, recordType=$recordType, rtcpSettings=$rtcpSettings, rtpPassCodecsOnStreamChange=$rtpPassCodecsOnStreamChange, sendNormalizedTimestamps=$sendNormalizedTimestamps, tags=$tags, thirdPartyControlEnabled=$thirdPartyControlEnabled, transportProtocol=$transportProtocol, txtName=$txtName, txtTtl=$txtTtl, txtValue=$txtValue, updatedAt=$updatedAt, userName=$userName, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
+        "FqdnConnection{connectionName=$connectionName, id=$id, active=$active, adjustDtmfTimestamp=$adjustDtmfTimestamp, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostEnabled=$callCostEnabled, callCostInWebhooks=$callCostInWebhooks, conversationPersistence=$conversationPersistence, createdAt=$createdAt, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, ignoreDtmfDuration=$ignoreDtmfDuration, ignoreMarkBit=$ignoreMarkBit, inbound=$inbound, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, microsoftTeamsSbc=$microsoftTeamsSbc, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, password=$password, recordType=$recordType, rtcpSettings=$rtcpSettings, rtpPassCodecsOnStreamChange=$rtpPassCodecsOnStreamChange, sendNormalizedTimestamps=$sendNormalizedTimestamps, tags=$tags, thirdPartyControlEnabled=$thirdPartyControlEnabled, transferCallerId=$transferCallerId, transportProtocol=$transportProtocol, txtName=$txtName, txtTtl=$txtTtl, txtValue=$txtValue, updatedAt=$updatedAt, userName=$userName, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
 }

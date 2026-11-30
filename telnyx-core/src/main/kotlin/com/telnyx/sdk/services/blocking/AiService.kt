@@ -8,6 +8,10 @@ import com.telnyx.sdk.core.RequestOptions
 import com.telnyx.sdk.core.http.HttpResponseFor
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesPage
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessResponse
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesResponse
 import com.telnyx.sdk.models.ai.AiSummarizeParams
 import com.telnyx.sdk.models.ai.AiSummarizeResponse
 import com.telnyx.sdk.services.blocking.ai.AnthropicService
@@ -25,6 +29,7 @@ import com.telnyx.sdk.services.blocking.ai.McpServerService
 import com.telnyx.sdk.services.blocking.ai.MemoryService
 import com.telnyx.sdk.services.blocking.ai.MissionService
 import com.telnyx.sdk.services.blocking.ai.OpenAIService
+import com.telnyx.sdk.services.blocking.ai.SandboxService
 import com.telnyx.sdk.services.blocking.ai.TestService
 import com.telnyx.sdk.services.blocking.ai.ToolService
 import com.telnyx.sdk.services.blocking.ai.TypesafeService
@@ -90,6 +95,8 @@ interface AiService {
 
     fun tests(): TestService
 
+    fun sandboxes(): SandboxService
+
     /**
      * Performs semantic vector search across conversation history records.
      *
@@ -146,6 +153,60 @@ interface AiService {
         params: AiRetrieveConversationHistoriesParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): AiRetrieveConversationHistoriesPage
+
+    /**
+     * Tells you whether Sandboxes is enabled for your organization. During the invite-only preview,
+     * only enabled organizations can use the other Sandboxes endpoints; for any other organization
+     * they answer `403 sandboxes_not_whitelisted`. This endpoint answers `200` either way.
+     *
+     * `whitelisted: true` doesn't override the other checks: account verification, quotas, and
+     * `sandboxes_disabled` or `sandbox_creation_paused` still apply.
+     */
+    fun retrieveSandboxAccess(): AiRetrieveSandboxAccessResponse =
+        retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none())
+
+    /** @see retrieveSandboxAccess */
+    fun retrieveSandboxAccess(
+        params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): AiRetrieveSandboxAccessResponse
+
+    /** @see retrieveSandboxAccess */
+    fun retrieveSandboxAccess(
+        params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none()
+    ): AiRetrieveSandboxAccessResponse = retrieveSandboxAccess(params, RequestOptions.none())
+
+    /** @see retrieveSandboxAccess */
+    fun retrieveSandboxAccess(requestOptions: RequestOptions): AiRetrieveSandboxAccessResponse =
+        retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none(), requestOptions)
+
+    /**
+     * Lists the GPU types you can rent: each with its GPU count per node, the CPU, memory and disk
+     * a sandbox of that type gets per GPU, and prices.
+     *
+     * A sandbox's `gpu.count` must be one of the type's `allowed_counts`. Currently each type lists
+     * exactly one, its node's GPU count, so a sandbox rents the whole node; read the count from
+     * this list rather than hard-coding it. A sandbox's CPU, memory and disk are the type's per-GPU
+     * defaults × its GPU count. Requesting a type or count that isn't listed fails with
+     * `resources_not_allowed`.
+     */
+    fun retrieveSandboxGpuTypes(): AiRetrieveSandboxGpuTypesResponse =
+        retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none())
+
+    /** @see retrieveSandboxGpuTypes */
+    fun retrieveSandboxGpuTypes(
+        params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): AiRetrieveSandboxGpuTypesResponse
+
+    /** @see retrieveSandboxGpuTypes */
+    fun retrieveSandboxGpuTypes(
+        params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none()
+    ): AiRetrieveSandboxGpuTypesResponse = retrieveSandboxGpuTypes(params, RequestOptions.none())
+
+    /** @see retrieveSandboxGpuTypes */
+    fun retrieveSandboxGpuTypes(requestOptions: RequestOptions): AiRetrieveSandboxGpuTypesResponse =
+        retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none(), requestOptions)
 
     /**
      * Generate a summary of a file's contents.
@@ -222,6 +283,8 @@ interface AiService {
 
         fun tests(): TestService.WithRawResponse
 
+        fun sandboxes(): SandboxService.WithRawResponse
+
         /**
          * Returns a raw HTTP response for `get /ai/conversation_histories`, but is otherwise the
          * same as [AiService.retrieveConversationHistories].
@@ -238,6 +301,64 @@ interface AiService {
             params: AiRetrieveConversationHistoriesParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<AiRetrieveConversationHistoriesPage>
+
+        /**
+         * Returns a raw HTTP response for `get /ai/sandbox-access`, but is otherwise the same as
+         * [AiService.retrieveSandboxAccess].
+         */
+        @MustBeClosed
+        fun retrieveSandboxAccess(): HttpResponseFor<AiRetrieveSandboxAccessResponse> =
+            retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none())
+
+        /** @see retrieveSandboxAccess */
+        @MustBeClosed
+        fun retrieveSandboxAccess(
+            params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<AiRetrieveSandboxAccessResponse>
+
+        /** @see retrieveSandboxAccess */
+        @MustBeClosed
+        fun retrieveSandboxAccess(
+            params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none()
+        ): HttpResponseFor<AiRetrieveSandboxAccessResponse> =
+            retrieveSandboxAccess(params, RequestOptions.none())
+
+        /** @see retrieveSandboxAccess */
+        @MustBeClosed
+        fun retrieveSandboxAccess(
+            requestOptions: RequestOptions
+        ): HttpResponseFor<AiRetrieveSandboxAccessResponse> =
+            retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /ai/sandbox-gpu-types`, but is otherwise the same as
+         * [AiService.retrieveSandboxGpuTypes].
+         */
+        @MustBeClosed
+        fun retrieveSandboxGpuTypes(): HttpResponseFor<AiRetrieveSandboxGpuTypesResponse> =
+            retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none())
+
+        /** @see retrieveSandboxGpuTypes */
+        @MustBeClosed
+        fun retrieveSandboxGpuTypes(
+            params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<AiRetrieveSandboxGpuTypesResponse>
+
+        /** @see retrieveSandboxGpuTypes */
+        @MustBeClosed
+        fun retrieveSandboxGpuTypes(
+            params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none()
+        ): HttpResponseFor<AiRetrieveSandboxGpuTypesResponse> =
+            retrieveSandboxGpuTypes(params, RequestOptions.none())
+
+        /** @see retrieveSandboxGpuTypes */
+        @MustBeClosed
+        fun retrieveSandboxGpuTypes(
+            requestOptions: RequestOptions
+        ): HttpResponseFor<AiRetrieveSandboxGpuTypesResponse> =
+            retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /ai/summarize`, but is otherwise the same as

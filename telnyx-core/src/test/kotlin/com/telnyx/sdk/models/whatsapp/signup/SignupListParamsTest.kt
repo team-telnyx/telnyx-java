@@ -16,6 +16,7 @@ internal class SignupListParamsTest {
             .filterCreatedAtGte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
             .filterCreatedAtLte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
             .filterCustomerId("filter[customer_id]")
+            .filterHostedSignupId("filter[hosted_signup_id]")
             .filterWabaId("filter[waba_id]")
             .pageNumber(0L)
             .pageSize(0L)
@@ -29,6 +30,7 @@ internal class SignupListParamsTest {
                 .filterCreatedAtGte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .filterCreatedAtLte(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .filterCustomerId("filter[customer_id]")
+                .filterHostedSignupId("filter[hosted_signup_id]")
                 .filterWabaId("filter[waba_id]")
                 .pageNumber(0L)
                 .pageSize(0L)
@@ -52,6 +54,7 @@ internal class SignupListParamsTest {
                         ),
                     )
                     .put("filter[customer_id]", "filter[customer_id]")
+                    .put("filter[hosted_signup_id]", "filter[hosted_signup_id]")
                     .put("filter[waba_id]", "filter[waba_id]")
                     .put("page[number]", "0")
                     .put("page[size]", "0")

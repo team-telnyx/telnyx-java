@@ -4,6 +4,7 @@ package com.telnyx.sdk.services.blocking.messaging10dlc.brand
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClient
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingImportsParams
+import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingListParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingOrderParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -16,7 +17,13 @@ internal class ExternalVettingServiceTest {
         val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
         val externalVettingService = client.messaging10dlc().brand().externalVetting()
 
-        val externalVettings = externalVettingService.list("brandId")
+        val externalVettings =
+            externalVettingService.list(
+                ExternalVettingListParams.builder()
+                    .brandId("brandId")
+                    .addVettingStatus(ExternalVettingListParams.VettingStatus.PENDING)
+                    .build()
+            )
 
         externalVettings.forEach { it.validate() }
     }
@@ -27,7 +34,7 @@ internal class ExternalVettingServiceTest {
         val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
         val externalVettingService = client.messaging10dlc().brand().externalVetting()
 
-        val externalVetting =
+        val externalVetting10dlc =
             externalVettingService.imports(
                 ExternalVettingImportsParams.builder()
                     .brandId("brandId")
@@ -37,7 +44,7 @@ internal class ExternalVettingServiceTest {
                     .build()
             )
 
-        externalVetting.validate()
+        externalVetting10dlc.validate()
     }
 
     @Disabled("Mock server tests are disabled")
@@ -46,7 +53,7 @@ internal class ExternalVettingServiceTest {
         val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
         val externalVettingService = client.messaging10dlc().brand().externalVetting()
 
-        val externalVetting =
+        val externalVetting10dlc =
             externalVettingService.order(
                 ExternalVettingOrderParams.builder()
                     .brandId("brandId")
@@ -55,6 +62,6 @@ internal class ExternalVettingServiceTest {
                     .build()
             )
 
-        externalVetting.validate()
+        externalVetting10dlc.validate()
     }
 }

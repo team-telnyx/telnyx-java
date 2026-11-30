@@ -147,6 +147,20 @@ private constructor(
     fun deepfakeDetection(): Optional<DeepfakeDetection> = body.deepfakeDetection()
 
     /**
+     * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops unexpectedly. A
+     * reconnect uses the same `stream_url`, including its query string, and the same authentication
+     * token. Telnyx currently makes up to 4 connection attempts per disconnect, over several
+     * seconds. If the connection can't be restored, Telnyx sends a `streaming.failed` webhook and
+     * the call continues. When `false`, a disconnect ends the stream; if streaming had already
+     * started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+     * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun enableReconnect(): Optional<Boolean> = body.enableReconnect()
+
+    /**
      * The list of comma-separated codecs in a preferred order for the forked media to be received.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -428,6 +442,13 @@ private constructor(
      * type.
      */
     fun _deepfakeDetection(): JsonField<DeepfakeDetection> = body._deepfakeDetection()
+
+    /**
+     * Returns the raw JSON value of [enableReconnect].
+     *
+     * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _enableReconnect(): JsonField<Boolean> = body._enableReconnect()
 
     /**
      * Returns the raw JSON value of [preferredCodecs].
@@ -815,6 +836,31 @@ private constructor(
          */
         fun deepfakeDetection(deepfakeDetection: JsonField<DeepfakeDetection>) = apply {
             body.deepfakeDetection(deepfakeDetection)
+        }
+
+        /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         */
+        fun enableReconnect(enableReconnect: Boolean) = apply {
+            body.enableReconnect(enableReconnect)
+        }
+
+        /**
+         * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+            body.enableReconnect(enableReconnect)
         }
 
         /**
@@ -1424,6 +1470,7 @@ private constructor(
         private val conversationRelayConfig: JsonField<ConversationRelayEmbeddedConfig>,
         private val customHeaders: JsonField<List<CustomSipHeader>>,
         private val deepfakeDetection: JsonField<DeepfakeDetection>,
+        private val enableReconnect: JsonField<Boolean>,
         private val preferredCodecs: JsonField<PreferredCodecs>,
         private val record: JsonField<Record>,
         private val recordChannels: JsonField<RecordChannels>,
@@ -1476,6 +1523,9 @@ private constructor(
             @JsonProperty("deepfake_detection")
             @ExcludeMissing
             deepfakeDetection: JsonField<DeepfakeDetection> = JsonMissing.of(),
+            @JsonProperty("enable_reconnect")
+            @ExcludeMissing
+            enableReconnect: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("preferred_codecs")
             @ExcludeMissing
             preferredCodecs: JsonField<PreferredCodecs> = JsonMissing.of(),
@@ -1561,6 +1611,7 @@ private constructor(
             conversationRelayConfig,
             customHeaders,
             deepfakeDetection,
+            enableReconnect,
             preferredCodecs,
             record,
             recordChannels,
@@ -1662,6 +1713,21 @@ private constructor(
          */
         fun deepfakeDetection(): Optional<DeepfakeDetection> =
             deepfakeDetection.getOptional("deepfake_detection")
+
+        /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun enableReconnect(): Optional<Boolean> = enableReconnect.getOptional("enable_reconnect")
 
         /**
          * The list of comma-separated codecs in a preferred order for the forked media to be
@@ -1973,6 +2039,16 @@ private constructor(
         fun _deepfakeDetection(): JsonField<DeepfakeDetection> = deepfakeDetection
 
         /**
+         * Returns the raw JSON value of [enableReconnect].
+         *
+         * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("enable_reconnect")
+        @ExcludeMissing
+        fun _enableReconnect(): JsonField<Boolean> = enableReconnect
+
+        /**
          * Returns the raw JSON value of [preferredCodecs].
          *
          * Unlike [preferredCodecs], this method doesn't throw if the JSON field has an unexpected
@@ -2250,6 +2326,7 @@ private constructor(
                 JsonMissing.of()
             private var customHeaders: JsonField<MutableList<CustomSipHeader>>? = null
             private var deepfakeDetection: JsonField<DeepfakeDetection> = JsonMissing.of()
+            private var enableReconnect: JsonField<Boolean> = JsonMissing.of()
             private var preferredCodecs: JsonField<PreferredCodecs> = JsonMissing.of()
             private var record: JsonField<Record> = JsonMissing.of()
             private var recordChannels: JsonField<RecordChannels> = JsonMissing.of()
@@ -2290,6 +2367,7 @@ private constructor(
                 conversationRelayConfig = body.conversationRelayConfig
                 customHeaders = body.customHeaders.map { it.toMutableList() }
                 deepfakeDetection = body.deepfakeDetection
+                enableReconnect = body.enableReconnect
                 preferredCodecs = body.preferredCodecs
                 record = body.record
                 recordChannels = body.recordChannels
@@ -2455,6 +2533,30 @@ private constructor(
              */
             fun deepfakeDetection(deepfakeDetection: JsonField<DeepfakeDetection>) = apply {
                 this.deepfakeDetection = deepfakeDetection
+            }
+
+            /**
+             * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+             * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and
+             * the same authentication token. Telnyx currently makes up to 4 connection attempts per
+             * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+             * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends
+             * the stream; if streaming had already started, Telnyx sends `streaming.stopped`
+             * instead of `streaming.failed`. See
+             * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+             */
+            fun enableReconnect(enableReconnect: Boolean) =
+                enableReconnect(JsonField.of(enableReconnect))
+
+            /**
+             * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+                this.enableReconnect = enableReconnect
             }
 
             /**
@@ -2946,6 +3048,7 @@ private constructor(
                     conversationRelayConfig,
                     (customHeaders ?: JsonMissing.of()).map { it.toImmutable() },
                     deepfakeDetection,
+                    enableReconnect,
                     preferredCodecs,
                     record,
                     recordChannels,
@@ -2999,6 +3102,7 @@ private constructor(
             conversationRelayConfig().ifPresent { it.validate() }
             customHeaders().ifPresent { it.forEach { it.validate() } }
             deepfakeDetection().ifPresent { it.validate() }
+            enableReconnect()
             preferredCodecs().ifPresent { it.validate() }
             record().ifPresent { it.validate() }
             recordChannels().ifPresent { it.validate() }
@@ -3051,6 +3155,7 @@ private constructor(
                 (conversationRelayConfig.asKnown().getOrNull()?.validity() ?: 0) +
                 (customHeaders.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (deepfakeDetection.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (enableReconnect.asKnown().isPresent) 1 else 0) +
                 (preferredCodecs.asKnown().getOrNull()?.validity() ?: 0) +
                 (record.asKnown().getOrNull()?.validity() ?: 0) +
                 (recordChannels.asKnown().getOrNull()?.validity() ?: 0) +
@@ -3091,6 +3196,7 @@ private constructor(
                 conversationRelayConfig == other.conversationRelayConfig &&
                 customHeaders == other.customHeaders &&
                 deepfakeDetection == other.deepfakeDetection &&
+                enableReconnect == other.enableReconnect &&
                 preferredCodecs == other.preferredCodecs &&
                 record == other.record &&
                 recordChannels == other.recordChannels &&
@@ -3129,6 +3235,7 @@ private constructor(
                 conversationRelayConfig,
                 customHeaders,
                 deepfakeDetection,
+                enableReconnect,
                 preferredCodecs,
                 record,
                 recordChannels,
@@ -3162,7 +3269,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{assistant=$assistant, billingGroupId=$billingGroupId, clientState=$clientState, commandId=$commandId, conversationRelayConfig=$conversationRelayConfig, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, preferredCodecs=$preferredCodecs, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordRedaction=$recordRedaction, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, sendSilenceWhenIdle=$sendSilenceWhenIdle, sipHeaders=$sipHeaders, soundModifications=$soundModifications, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamTrack=$streamTrack, streamUrl=$streamUrl, transcription=$transcription, transcriptionConfig=$transcriptionConfig, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
+            "Body{assistant=$assistant, billingGroupId=$billingGroupId, clientState=$clientState, commandId=$commandId, conversationRelayConfig=$conversationRelayConfig, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, enableReconnect=$enableReconnect, preferredCodecs=$preferredCodecs, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordRedaction=$recordRedaction, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, sendSilenceWhenIdle=$sendSilenceWhenIdle, sipHeaders=$sipHeaders, soundModifications=$soundModifications, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamTrack=$streamTrack, streamUrl=$streamUrl, transcription=$transcription, transcriptionConfig=$transcriptionConfig, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
     }
 
     /**

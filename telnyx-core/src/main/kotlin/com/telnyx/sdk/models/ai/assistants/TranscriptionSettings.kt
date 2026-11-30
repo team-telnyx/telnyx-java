@@ -61,8 +61,10 @@ private constructor(
     )
 
     /**
-     * Integration secret identifier for the transcription provider API key. Currently used for
-     * Azure transcription regions that require a customer-provided API key.
+     * Integration secret identifier for the key the transcription provider is called with. Required
+     * with a community STT engine, whose key belongs to that engine (switching engines needs the
+     * new engine's key). Also used for Azure transcription regions that require a customer-provided
+     * API key.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -148,6 +150,11 @@ private constructor(
      *   automatic language detection.
      * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
      * - `telnyx/basira` is a non-streaming Arabic transcription model.
+     * - Any other `model` is the name of a community STT engine published by another organization
+     *   or registered by you (its default model is used), or `<engine>/<model>` for one of that
+     *   engine's own models, called with your own key (`api_key_ref`, required). See
+     *   [Community STT engines](/docs/voice/stt/community-engines) and the
+     *   [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -267,8 +274,10 @@ private constructor(
         }
 
         /**
-         * Integration secret identifier for the transcription provider API key. Currently used for
-         * Azure transcription regions that require a customer-provided API key.
+         * Integration secret identifier for the key the transcription provider is called with.
+         * Required with a community STT engine, whose key belongs to that engine (switching engines
+         * needs the new engine's key). Also used for Azure transcription regions that require a
+         * customer-provided API key.
          */
         fun apiKeyRef(apiKeyRef: String) = apiKeyRef(JsonField.of(apiKeyRef))
 
@@ -405,6 +414,11 @@ private constructor(
          *   automatic language detection.
          * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
          * - `telnyx/basira` is a non-streaming Arabic transcription model.
+         * - Any other `model` is the name of a community STT engine published by another
+         *   organization or registered by you (its default model is used), or `<engine>/<model>`
+         *   for one of that engine's own models, called with your own key (`api_key_ref`,
+         *   required). See [Community STT engines](/docs/voice/stt/community-engines) and the
+         *   [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
          */
         fun model(model: Model) = model(JsonField.of(model))
 
@@ -415,6 +429,14 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun model(model: JsonField<Model>) = apply { this.model = model }
+
+        /**
+         * Sets [model] to an arbitrary [String].
+         *
+         * You should usually call [model] with a well-typed [Model] constant instead. This method
+         * is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun model(value: String) = model(Model.of(value))
 
         /**
          * Region on third party cloud providers (currently Azure) if using one of their models.
@@ -499,7 +521,7 @@ private constructor(
         challenger().ifPresent { it.validate() }
         fallbackModels().ifPresent { it.forEach { it.validate() } }
         language()
-        model().ifPresent { it.validate() }
+        model()
         region()
         settings().ifPresent { it.validate() }
         validated = true
@@ -524,7 +546,7 @@ private constructor(
             (challenger.asKnown().getOrNull()?.validity() ?: 0) +
             (fallbackModels.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (language.asKnown().isPresent) 1 else 0) +
-            (model.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (model.asKnown().isPresent) 1 else 0) +
             (if (region.asKnown().isPresent) 1 else 0) +
             (settings.asKnown().getOrNull()?.validity() ?: 0)
 
@@ -556,6 +578,11 @@ private constructor(
      *   automatic language detection.
      * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
      * - `telnyx/basira` is a non-streaming Arabic transcription model.
+     * - Any other `model` is the name of a community STT engine published by another organization
+     *   or registered by you (its default model is used), or `<engine>/<model>` for one of that
+     *   engine's own models, called with your own key (`api_key_ref`, required). See
+     *   [Community STT engines](/docs/voice/stt/community-engines) and the
+     *   [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 

@@ -19,7 +19,7 @@ import kotlin.jvm.optionals.getOrNull
 class ActionEnableEmergencyResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val data: JsonField<PhoneNumberWithVoiceSettings>,
+    private val data: JsonField<NumbersPhoneNumberWithVoiceSettings>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -27,14 +27,14 @@ private constructor(
     private constructor(
         @JsonProperty("data")
         @ExcludeMissing
-        data: JsonField<PhoneNumberWithVoiceSettings> = JsonMissing.of()
+        data: JsonField<NumbersPhoneNumberWithVoiceSettings> = JsonMissing.of()
     ) : this(data, mutableMapOf())
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun data(): Optional<PhoneNumberWithVoiceSettings> = data.getOptional("data")
+    fun data(): Optional<NumbersPhoneNumberWithVoiceSettings> = data.getOptional("data")
 
     /**
      * Returns the raw JSON value of [data].
@@ -43,7 +43,7 @@ private constructor(
      */
     @JsonProperty("data")
     @ExcludeMissing
-    fun _data(): JsonField<PhoneNumberWithVoiceSettings> = data
+    fun _data(): JsonField<NumbersPhoneNumberWithVoiceSettings> = data
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -69,7 +69,7 @@ private constructor(
     /** A builder for [ActionEnableEmergencyResponse]. */
     class Builder internal constructor() {
 
-        private var data: JsonField<PhoneNumberWithVoiceSettings> = JsonMissing.of()
+        private var data: JsonField<NumbersPhoneNumberWithVoiceSettings> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -78,16 +78,16 @@ private constructor(
             additionalProperties = actionEnableEmergencyResponse.additionalProperties.toMutableMap()
         }
 
-        fun data(data: PhoneNumberWithVoiceSettings) = data(JsonField.of(data))
+        fun data(data: NumbersPhoneNumberWithVoiceSettings) = data(JsonField.of(data))
 
         /**
          * Sets [Builder.data] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.data] with a well-typed [PhoneNumberWithVoiceSettings]
-         * value instead. This method is primarily for setting the field to an undocumented or not
-         * yet supported value.
+         * You should usually call [Builder.data] with a well-typed
+         * [NumbersPhoneNumberWithVoiceSettings] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
          */
-        fun data(data: JsonField<PhoneNumberWithVoiceSettings>) = apply { this.data = data }
+        fun data(data: JsonField<NumbersPhoneNumberWithVoiceSettings>) = apply { this.data = data }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()

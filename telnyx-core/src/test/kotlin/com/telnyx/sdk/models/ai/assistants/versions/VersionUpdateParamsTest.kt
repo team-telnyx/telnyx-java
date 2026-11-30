@@ -280,7 +280,7 @@ internal class VersionUpdateParamsTest {
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
                                                             .UnionMember0
-                                                            .Value_
+                                                            .ToolCallPredefinedMediaValue
                                                             .TYPING
                                                     )
                                                     .volume(0.5)
@@ -490,7 +490,7 @@ internal class VersionUpdateParamsTest {
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
                                                             .UnionMember0
-                                                            .Value_
+                                                            .ToolCallPredefinedMediaValue
                                                             .TYPING
                                                     )
                                                     .volume(0.5)
@@ -693,6 +693,8 @@ internal class VersionUpdateParamsTest {
                                     .channels(TelephonySettings.RecordingSettings.Channels.SINGLE)
                                     .enabled(true)
                                     .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                    .addRedaction(TelephonySettings.RecordingSettings.Redaction.PCI)
+                                    .addRedaction(TelephonySettings.RecordingSettings.Redaction.PII)
                                     .stopOnConversationEnd(true)
                                     .build()
                             )
@@ -895,7 +897,7 @@ internal class VersionUpdateParamsTest {
                                     )
                                     .value(
                                         InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
-                                            .Value_
+                                            .ToolCallPredefinedMediaValue
                                             .TYPING
                                     )
                                     .volume(0.5)
@@ -1193,7 +1195,7 @@ internal class VersionUpdateParamsTest {
                                                             InferenceEmbeddingVoiceSettings
                                                                 .ToolCallAudio
                                                                 .UnionMember0
-                                                                .Value_
+                                                                .ToolCallPredefinedMediaValue
                                                                 .TYPING
                                                         )
                                                         .volume(0.5)
@@ -1406,7 +1408,7 @@ internal class VersionUpdateParamsTest {
                                                             InferenceEmbeddingVoiceSettings
                                                                 .ToolCallAudio
                                                                 .UnionMember0
-                                                                .Value_
+                                                                .ToolCallPredefinedMediaValue
                                                                 .TYPING
                                                         )
                                                         .volume(0.5)
@@ -1627,6 +1629,12 @@ internal class VersionUpdateParamsTest {
                                         )
                                         .enabled(true)
                                         .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                        .addRedaction(
+                                            TelephonySettings.RecordingSettings.Redaction.PCI
+                                        )
+                                        .addRedaction(
+                                            TelephonySettings.RecordingSettings.Redaction.PII
+                                        )
                                         .stopOnConversationEnd(true)
                                         .build()
                                 )
@@ -1834,7 +1842,7 @@ internal class VersionUpdateParamsTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)
@@ -2110,7 +2118,7 @@ internal class VersionUpdateParamsTest {
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
                                                             .UnionMember0
-                                                            .Value_
+                                                            .ToolCallPredefinedMediaValue
                                                             .TYPING
                                                     )
                                                     .volume(0.5)
@@ -2320,7 +2328,7 @@ internal class VersionUpdateParamsTest {
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
                                                             .UnionMember0
-                                                            .Value_
+                                                            .ToolCallPredefinedMediaValue
                                                             .TYPING
                                                     )
                                                     .volume(0.5)
@@ -2523,6 +2531,8 @@ internal class VersionUpdateParamsTest {
                                     .channels(TelephonySettings.RecordingSettings.Channels.SINGLE)
                                     .enabled(true)
                                     .format(TelephonySettings.RecordingSettings.Format.WAV)
+                                    .addRedaction(TelephonySettings.RecordingSettings.Redaction.PCI)
+                                    .addRedaction(TelephonySettings.RecordingSettings.Redaction.PII)
                                     .stopOnConversationEnd(true)
                                     .build()
                             )
@@ -2725,7 +2735,7 @@ internal class VersionUpdateParamsTest {
                                     )
                                     .value(
                                         InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
-                                            .Value_
+                                            .ToolCallPredefinedMediaValue
                                             .TYPING
                                     )
                                     .volume(0.5)

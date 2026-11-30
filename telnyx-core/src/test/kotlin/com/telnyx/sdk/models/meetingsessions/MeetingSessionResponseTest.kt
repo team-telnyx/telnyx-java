@@ -69,6 +69,14 @@ internal class MeetingSessionResponseTest {
                                         .build()
                                 )
                                 .recording(true)
+                                .recordingRetention(
+                                    MeetingSession.Config.RecordingRetention.Hours.builder()
+                                        .hours(720L)
+                                        .build()
+                                )
+                                .recordingScreenshareParticipants(
+                                    MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
+                                )
                                 .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
                                 .build()
                         )
@@ -100,6 +108,9 @@ internal class MeetingSessionResponseTest {
                                 .build()
                         )
                         .remoteStateObservedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .title("title")
+                        .titleSource(MeetingSession.TitleSource.CALENDAR)
+                        .transcriptDeletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
                 .build()
@@ -158,6 +169,14 @@ internal class MeetingSessionResponseTest {
                                     .build()
                             )
                             .recording(true)
+                            .recordingRetention(
+                                MeetingSession.Config.RecordingRetention.Hours.builder()
+                                    .hours(720L)
+                                    .build()
+                            )
+                            .recordingScreenshareParticipants(
+                                MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
+                            )
                             .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
                             .build()
                     )
@@ -189,6 +208,9 @@ internal class MeetingSessionResponseTest {
                             .build()
                     )
                     .remoteStateObservedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .title("title")
+                    .titleSource(MeetingSession.TitleSource.CALENDAR)
+                    .transcriptDeletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .build()
             )
     }
@@ -251,6 +273,14 @@ internal class MeetingSessionResponseTest {
                                         .build()
                                 )
                                 .recording(true)
+                                .recordingRetention(
+                                    MeetingSession.Config.RecordingRetention.Hours.builder()
+                                        .hours(720L)
+                                        .build()
+                                )
+                                .recordingScreenshareParticipants(
+                                    MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
+                                )
                                 .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
                                 .build()
                         )
@@ -282,6 +312,9 @@ internal class MeetingSessionResponseTest {
                                 .build()
                         )
                         .remoteStateObservedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .title("title")
+                        .titleSource(MeetingSession.TitleSource.CALENDAR)
+                        .transcriptDeletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
                 .build()

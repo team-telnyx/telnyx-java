@@ -6,6 +6,7 @@ import com.telnyx.sdk.core.ClientOptions
 import com.telnyx.sdk.core.RequestOptions
 import com.telnyx.sdk.core.http.HttpResponseFor
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting
+import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting10dlc
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingImportsParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingListParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingOrderParams
@@ -27,7 +28,10 @@ interface ExternalVettingServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): ExternalVettingServiceAsync
 
-    /** Get list of valid external vetting record for a given brand */
+    /**
+     * Get list of external vetting records for a given brand. Only ACTIVE records are returned
+     * unless `vettingStatus` is set.
+     */
     fun list(brandId: String): CompletableFuture<List<ExternalVetting>> =
         list(brandId, ExternalVettingListParams.none())
 
@@ -70,25 +74,25 @@ interface ExternalVettingServiceAsync {
     fun imports(
         brandId: String,
         params: ExternalVettingImportsParams,
-    ): CompletableFuture<ExternalVetting> = imports(brandId, params, RequestOptions.none())
+    ): CompletableFuture<ExternalVetting10dlc> = imports(brandId, params, RequestOptions.none())
 
     /** @see imports */
     fun imports(
         brandId: String,
         params: ExternalVettingImportsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<ExternalVetting> =
+    ): CompletableFuture<ExternalVetting10dlc> =
         imports(params.toBuilder().brandId(brandId).build(), requestOptions)
 
     /** @see imports */
-    fun imports(params: ExternalVettingImportsParams): CompletableFuture<ExternalVetting> =
+    fun imports(params: ExternalVettingImportsParams): CompletableFuture<ExternalVetting10dlc> =
         imports(params, RequestOptions.none())
 
     /** @see imports */
     fun imports(
         params: ExternalVettingImportsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<ExternalVetting>
+    ): CompletableFuture<ExternalVetting10dlc>
 
     /**
      * Order new external vetting for a brand.
@@ -100,25 +104,25 @@ interface ExternalVettingServiceAsync {
     fun order(
         brandId: String,
         params: ExternalVettingOrderParams,
-    ): CompletableFuture<ExternalVetting> = order(brandId, params, RequestOptions.none())
+    ): CompletableFuture<ExternalVetting10dlc> = order(brandId, params, RequestOptions.none())
 
     /** @see order */
     fun order(
         brandId: String,
         params: ExternalVettingOrderParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<ExternalVetting> =
+    ): CompletableFuture<ExternalVetting10dlc> =
         order(params.toBuilder().brandId(brandId).build(), requestOptions)
 
     /** @see order */
-    fun order(params: ExternalVettingOrderParams): CompletableFuture<ExternalVetting> =
+    fun order(params: ExternalVettingOrderParams): CompletableFuture<ExternalVetting10dlc> =
         order(params, RequestOptions.none())
 
     /** @see order */
     fun order(
         params: ExternalVettingOrderParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<ExternalVetting>
+    ): CompletableFuture<ExternalVetting10dlc>
 
     /**
      * A view of [ExternalVettingServiceAsync] that provides access to raw HTTP responses for each
@@ -183,7 +187,7 @@ interface ExternalVettingServiceAsync {
         fun imports(
             brandId: String,
             params: ExternalVettingImportsParams,
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> =
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> =
             imports(brandId, params, RequestOptions.none())
 
         /** @see imports */
@@ -191,20 +195,20 @@ interface ExternalVettingServiceAsync {
             brandId: String,
             params: ExternalVettingImportsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> =
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> =
             imports(params.toBuilder().brandId(brandId).build(), requestOptions)
 
         /** @see imports */
         fun imports(
             params: ExternalVettingImportsParams
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> =
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> =
             imports(params, RequestOptions.none())
 
         /** @see imports */
         fun imports(
             params: ExternalVettingImportsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>>
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>>
 
         /**
          * Returns a raw HTTP response for `post /10dlc/brand/{brandId}/externalVetting`, but is
@@ -213,7 +217,7 @@ interface ExternalVettingServiceAsync {
         fun order(
             brandId: String,
             params: ExternalVettingOrderParams,
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> =
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> =
             order(brandId, params, RequestOptions.none())
 
         /** @see order */
@@ -221,19 +225,19 @@ interface ExternalVettingServiceAsync {
             brandId: String,
             params: ExternalVettingOrderParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> =
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> =
             order(params.toBuilder().brandId(brandId).build(), requestOptions)
 
         /** @see order */
         fun order(
             params: ExternalVettingOrderParams
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> =
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> =
             order(params, RequestOptions.none())
 
         /** @see order */
         fun order(
             params: ExternalVettingOrderParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>>
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>>
     }
 }

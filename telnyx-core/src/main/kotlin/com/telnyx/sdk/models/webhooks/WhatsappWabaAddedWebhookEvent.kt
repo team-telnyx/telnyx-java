@@ -606,6 +606,7 @@ private constructor(
             private val status: JsonField<Status>,
             private val wabaId: JsonField<String>,
             private val errors: JsonField<List<String>>,
+            private val hostedSignupId: JsonField<String>,
             private val phoneNumbers: JsonField<List<String>>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -627,10 +628,22 @@ private constructor(
                 @JsonProperty("errors")
                 @ExcludeMissing
                 errors: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("hosted_signup_id")
+                @ExcludeMissing
+                hostedSignupId: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("phone_numbers")
                 @ExcludeMissing
                 phoneNumbers: JsonField<List<String>> = JsonMissing.of(),
-            ) : this(eventId, recordType, status, wabaId, errors, phoneNumbers, mutableMapOf())
+            ) : this(
+                eventId,
+                recordType,
+                status,
+                wabaId,
+                errors,
+                hostedSignupId,
+                phoneNumbers,
+                mutableMapOf(),
+            )
 
             /**
              * Signup session ID.
@@ -673,6 +686,15 @@ private constructor(
              *   the server responded with an unexpected value).
              */
             fun errors(): Optional<List<String>> = errors.getOptional("errors")
+
+            /**
+             * ID of the hosted signup URL that produced the session. Omitted for sessions not
+             * started from a hosted signup URL.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun hostedSignupId(): Optional<String> = hostedSignupId.getOptional("hosted_signup_id")
 
             /**
              * Phone numbers found on the WABA. Omitted for standard sessions started with a
@@ -722,6 +744,16 @@ private constructor(
             @JsonProperty("errors") @ExcludeMissing fun _errors(): JsonField<List<String>> = errors
 
             /**
+             * Returns the raw JSON value of [hostedSignupId].
+             *
+             * Unlike [hostedSignupId], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("hosted_signup_id")
+            @ExcludeMissing
+            fun _hostedSignupId(): JsonField<String> = hostedSignupId
+
+            /**
              * Returns the raw JSON value of [phoneNumbers].
              *
              * Unlike [phoneNumbers], this method doesn't throw if the JSON field has an unexpected
@@ -767,6 +799,7 @@ private constructor(
                 private var status: JsonField<Status>? = null
                 private var wabaId: JsonField<String>? = null
                 private var errors: JsonField<MutableList<String>>? = null
+                private var hostedSignupId: JsonField<String> = JsonMissing.of()
                 private var phoneNumbers: JsonField<MutableList<String>>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -777,6 +810,7 @@ private constructor(
                     status = payload.status
                     wabaId = payload.wabaId
                     errors = payload.errors.map { it.toMutableList() }
+                    hostedSignupId = payload.hostedSignupId
                     phoneNumbers = payload.phoneNumbers.map { it.toMutableList() }
                     additionalProperties = payload.additionalProperties.toMutableMap()
                 }
@@ -857,6 +891,24 @@ private constructor(
                 }
 
                 /**
+                 * ID of the hosted signup URL that produced the session. Omitted for sessions not
+                 * started from a hosted signup URL.
+                 */
+                fun hostedSignupId(hostedSignupId: String) =
+                    hostedSignupId(JsonField.of(hostedSignupId))
+
+                /**
+                 * Sets [Builder.hostedSignupId] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.hostedSignupId] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun hostedSignupId(hostedSignupId: JsonField<String>) = apply {
+                    this.hostedSignupId = hostedSignupId
+                }
+
+                /**
                  * Phone numbers found on the WABA. Omitted for standard sessions started with a
                  * phone_number_id, and for sessions that fail before Telnyx fetches the numbers.
                  */
@@ -930,6 +982,7 @@ private constructor(
                         checkRequired("status", status),
                         checkRequired("wabaId", wabaId),
                         (errors ?: JsonMissing.of()).map { it.toImmutable() },
+                        hostedSignupId,
                         (phoneNumbers ?: JsonMissing.of()).map { it.toImmutable() },
                         additionalProperties.toMutableMap(),
                     )
@@ -957,6 +1010,7 @@ private constructor(
                 status().validate()
                 wabaId()
                 errors()
+                hostedSignupId()
                 phoneNumbers()
                 validated = true
             }
@@ -982,6 +1036,7 @@ private constructor(
                     (status.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (wabaId.asKnown().isPresent) 1 else 0) +
                     (errors.asKnown().getOrNull()?.size ?: 0) +
+                    (if (hostedSignupId.asKnown().isPresent) 1 else 0) +
                     (phoneNumbers.asKnown().getOrNull()?.size ?: 0)
 
             class RecordType
@@ -1273,6 +1328,7 @@ private constructor(
                     status == other.status &&
                     wabaId == other.wabaId &&
                     errors == other.errors &&
+                    hostedSignupId == other.hostedSignupId &&
                     phoneNumbers == other.phoneNumbers &&
                     additionalProperties == other.additionalProperties
             }
@@ -1284,6 +1340,7 @@ private constructor(
                     status,
                     wabaId,
                     errors,
+                    hostedSignupId,
                     phoneNumbers,
                     additionalProperties,
                 )
@@ -1292,7 +1349,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Payload{eventId=$eventId, recordType=$recordType, status=$status, wabaId=$wabaId, errors=$errors, phoneNumbers=$phoneNumbers, additionalProperties=$additionalProperties}"
+                "Payload{eventId=$eventId, recordType=$recordType, status=$status, wabaId=$wabaId, errors=$errors, hostedSignupId=$hostedSignupId, phoneNumbers=$phoneNumbers, additionalProperties=$additionalProperties}"
         }
 
         class RecordType @JsonCreator private constructor(private val value: JsonField<String>) :

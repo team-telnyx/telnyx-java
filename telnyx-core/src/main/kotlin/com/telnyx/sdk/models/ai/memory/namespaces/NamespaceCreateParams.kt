@@ -18,8 +18,8 @@ import java.util.Collections
 import java.util.Objects
 
 /**
- * Create a namespace. An organization can have at most five, `default` among them — a sixth returns
- * `403`.
+ * Create a namespace. An organization can have at most three, `default` among them — a fourth
+ * returns `403`.
  */
 class NamespaceCreateParams
 private constructor(

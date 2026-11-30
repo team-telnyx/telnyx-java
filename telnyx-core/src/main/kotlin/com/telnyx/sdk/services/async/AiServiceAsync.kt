@@ -7,6 +7,10 @@ import com.telnyx.sdk.core.RequestOptions
 import com.telnyx.sdk.core.http.HttpResponseFor
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesPageAsync
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessResponse
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesResponse
 import com.telnyx.sdk.models.ai.AiSummarizeParams
 import com.telnyx.sdk.models.ai.AiSummarizeResponse
 import com.telnyx.sdk.services.async.ai.AnthropicServiceAsync
@@ -24,6 +28,7 @@ import com.telnyx.sdk.services.async.ai.McpServerServiceAsync
 import com.telnyx.sdk.services.async.ai.MemoryServiceAsync
 import com.telnyx.sdk.services.async.ai.MissionServiceAsync
 import com.telnyx.sdk.services.async.ai.OpenAIServiceAsync
+import com.telnyx.sdk.services.async.ai.SandboxServiceAsync
 import com.telnyx.sdk.services.async.ai.TestServiceAsync
 import com.telnyx.sdk.services.async.ai.ToolServiceAsync
 import com.telnyx.sdk.services.async.ai.TypesafeServiceAsync
@@ -90,6 +95,8 @@ interface AiServiceAsync {
 
     fun tests(): TestServiceAsync
 
+    fun sandboxes(): SandboxServiceAsync
+
     /**
      * Performs semantic vector search across conversation history records.
      *
@@ -146,6 +153,66 @@ interface AiServiceAsync {
         params: AiRetrieveConversationHistoriesParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<AiRetrieveConversationHistoriesPageAsync>
+
+    /**
+     * Tells you whether Sandboxes is enabled for your organization. During the invite-only preview,
+     * only enabled organizations can use the other Sandboxes endpoints; for any other organization
+     * they answer `403 sandboxes_not_whitelisted`. This endpoint answers `200` either way.
+     *
+     * `whitelisted: true` doesn't override the other checks: account verification, quotas, and
+     * `sandboxes_disabled` or `sandbox_creation_paused` still apply.
+     */
+    fun retrieveSandboxAccess(): CompletableFuture<AiRetrieveSandboxAccessResponse> =
+        retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none())
+
+    /** @see retrieveSandboxAccess */
+    fun retrieveSandboxAccess(
+        params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<AiRetrieveSandboxAccessResponse>
+
+    /** @see retrieveSandboxAccess */
+    fun retrieveSandboxAccess(
+        params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none()
+    ): CompletableFuture<AiRetrieveSandboxAccessResponse> =
+        retrieveSandboxAccess(params, RequestOptions.none())
+
+    /** @see retrieveSandboxAccess */
+    fun retrieveSandboxAccess(
+        requestOptions: RequestOptions
+    ): CompletableFuture<AiRetrieveSandboxAccessResponse> =
+        retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none(), requestOptions)
+
+    /**
+     * Lists the GPU types you can rent: each with its GPU count per node, the CPU, memory and disk
+     * a sandbox of that type gets per GPU, and prices.
+     *
+     * A sandbox's `gpu.count` must be one of the type's `allowed_counts`. Currently each type lists
+     * exactly one, its node's GPU count, so a sandbox rents the whole node; read the count from
+     * this list rather than hard-coding it. A sandbox's CPU, memory and disk are the type's per-GPU
+     * defaults × its GPU count. Requesting a type or count that isn't listed fails with
+     * `resources_not_allowed`.
+     */
+    fun retrieveSandboxGpuTypes(): CompletableFuture<AiRetrieveSandboxGpuTypesResponse> =
+        retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none())
+
+    /** @see retrieveSandboxGpuTypes */
+    fun retrieveSandboxGpuTypes(
+        params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<AiRetrieveSandboxGpuTypesResponse>
+
+    /** @see retrieveSandboxGpuTypes */
+    fun retrieveSandboxGpuTypes(
+        params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none()
+    ): CompletableFuture<AiRetrieveSandboxGpuTypesResponse> =
+        retrieveSandboxGpuTypes(params, RequestOptions.none())
+
+    /** @see retrieveSandboxGpuTypes */
+    fun retrieveSandboxGpuTypes(
+        requestOptions: RequestOptions
+    ): CompletableFuture<AiRetrieveSandboxGpuTypesResponse> =
+        retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none(), requestOptions)
 
     /**
      * Generate a summary of a file's contents.
@@ -222,6 +289,8 @@ interface AiServiceAsync {
 
         fun tests(): TestServiceAsync.WithRawResponse
 
+        fun sandboxes(): SandboxServiceAsync.WithRawResponse
+
         /**
          * Returns a raw HTTP response for `get /ai/conversation_histories`, but is otherwise the
          * same as [AiServiceAsync.retrieveConversationHistories].
@@ -236,6 +305,58 @@ interface AiServiceAsync {
             params: AiRetrieveConversationHistoriesParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<AiRetrieveConversationHistoriesPageAsync>>
+
+        /**
+         * Returns a raw HTTP response for `get /ai/sandbox-access`, but is otherwise the same as
+         * [AiServiceAsync.retrieveSandboxAccess].
+         */
+        fun retrieveSandboxAccess():
+            CompletableFuture<HttpResponseFor<AiRetrieveSandboxAccessResponse>> =
+            retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none())
+
+        /** @see retrieveSandboxAccess */
+        fun retrieveSandboxAccess(
+            params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxAccessResponse>>
+
+        /** @see retrieveSandboxAccess */
+        fun retrieveSandboxAccess(
+            params: AiRetrieveSandboxAccessParams = AiRetrieveSandboxAccessParams.none()
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxAccessResponse>> =
+            retrieveSandboxAccess(params, RequestOptions.none())
+
+        /** @see retrieveSandboxAccess */
+        fun retrieveSandboxAccess(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxAccessResponse>> =
+            retrieveSandboxAccess(AiRetrieveSandboxAccessParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /ai/sandbox-gpu-types`, but is otherwise the same as
+         * [AiServiceAsync.retrieveSandboxGpuTypes].
+         */
+        fun retrieveSandboxGpuTypes():
+            CompletableFuture<HttpResponseFor<AiRetrieveSandboxGpuTypesResponse>> =
+            retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none())
+
+        /** @see retrieveSandboxGpuTypes */
+        fun retrieveSandboxGpuTypes(
+            params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxGpuTypesResponse>>
+
+        /** @see retrieveSandboxGpuTypes */
+        fun retrieveSandboxGpuTypes(
+            params: AiRetrieveSandboxGpuTypesParams = AiRetrieveSandboxGpuTypesParams.none()
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxGpuTypesResponse>> =
+            retrieveSandboxGpuTypes(params, RequestOptions.none())
+
+        /** @see retrieveSandboxGpuTypes */
+        fun retrieveSandboxGpuTypes(
+            requestOptions: RequestOptions
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxGpuTypesResponse>> =
+            retrieveSandboxGpuTypes(AiRetrieveSandboxGpuTypesParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /ai/summarize`, but is otherwise the same as

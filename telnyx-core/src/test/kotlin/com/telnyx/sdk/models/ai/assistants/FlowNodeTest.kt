@@ -203,7 +203,7 @@ internal class FlowNodeTest {
                                 )
                                 .value(
                                     InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
-                                        .Value_
+                                        .ToolCallPredefinedMediaValue
                                         .TYPING
                                 )
                                 .volume(0.5)
@@ -404,7 +404,8 @@ internal class FlowNodeTest {
                                     .PREDEFINED_MEDIA
                             )
                             .value(
-                                InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Value_
+                                InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                                    .ToolCallPredefinedMediaValue
                                     .TYPING
                             )
                             .volume(0.5)
@@ -608,7 +609,7 @@ internal class FlowNodeTest {
                                 )
                                 .value(
                                     InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
-                                        .Value_
+                                        .ToolCallPredefinedMediaValue
                                         .TYPING
                                 )
                                 .volume(0.5)
