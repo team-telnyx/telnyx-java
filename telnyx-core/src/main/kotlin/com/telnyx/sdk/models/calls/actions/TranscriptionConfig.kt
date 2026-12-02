@@ -15,7 +15,6 @@ import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
-import kotlin.jvm.optionals.getOrNull
 
 /**
  * The settings associated with speech to text for the voice assistant. This is only relevant if the
@@ -25,6 +24,7 @@ import kotlin.jvm.optionals.getOrNull
 class TranscriptionConfig
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
+    private val apiKeyRef: JsonField<String>,
     private val language: JsonField<String>,
     private val model: JsonField<Model>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -32,9 +32,22 @@ private constructor(
 
     @JsonCreator
     private constructor(
+        @JsonProperty("api_key_ref")
+        @ExcludeMissing
+        apiKeyRef: JsonField<String> = JsonMissing.of(),
         @JsonProperty("language") @ExcludeMissing language: JsonField<String> = JsonMissing.of(),
         @JsonProperty("model") @ExcludeMissing model: JsonField<Model> = JsonMissing.of(),
-    ) : this(language, model, mutableMapOf())
+    ) : this(apiKeyRef, language, model, mutableMapOf())
+
+    /**
+     * Integration secret identifier for the key the transcription provider is called with. Required
+     * with a community STT engine, whose key belongs to that engine. Also used for Azure
+     * transcription regions that require a customer-provided key.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun apiKeyRef(): Optional<String> = apiKeyRef.getOptional("api_key_ref")
 
     /**
      * The language of the audio to be transcribed. If not set, or if set to `auto`, supported
@@ -42,8 +55,8 @@ private constructor(
      * selected transcription `model`. For `deepgram/flux`, supported values are: `auto` (Telnyx
      * language detection controls the language hint), `multi` (no language hint), and
      * language-specific hints `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`. For
-     * `soniox/stt-rt-v4`, `auto` omits the language hint and lets Soniox auto-detect; ISO 639-1
-     * codes (e.g. `en`, `es`) bias detection toward that language. For
+     * `soniox/stt-rt-v4` and `soniox/stt-rt-v6`, `auto` omits the language hint and lets Soniox
+     * auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward that language. For
      * `assemblyai/universal-3-6-pro` (and its legacy aliases `assemblyai/universal-3-5-pro` and
      * `assemblyai/universal-streaming`), `auto` (or unset) enables native multilingual
      * code-switching; language codes (`en`, `es`, `de`, `fr`, `pt`, `it`, `tr`, `nl`, `sv`, `no`,
@@ -79,8 +92,8 @@ private constructor(
      *   `assemblyai/universal-streaming` are still accepted and run the same Universal-3.6 Pro
      *   model.
      * - `xai/grok-stt` for live streaming transcription.
-     * - `soniox/stt-rt-v4` for live streaming multilingual transcription with automatic language
-     *   detection.
+     * - `soniox/stt-rt-v4` and `soniox/stt-rt-v6` for live streaming multilingual transcription
+     *   with automatic language detection.
      * - `nvidia/parakeet-v3` for multilingual transcription with automatic language detection.
      * - `omi-health/omi-med-stt-v1` for English-only medical transcription (Parakeet-based).
      * - `humain/realtime` for live streaming transcription with native Arabic and Arabic/English
@@ -95,11 +108,22 @@ private constructor(
      *   transcription.
      * - `openai/whisper-large-v3-turbo` for multilingual non-streaming transcription with automatic
      *   language detection.
+     * - Any other `model` is the name of a community STT engine published by another organization
+     *   or registered by you (its default model is used), or `<engine>/<model>` for one of that
+     *   engine's own models, called with your own key (`api_key_ref`, required). See
+     *   [Community STT engines](/docs/voice/stt/community-engines).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun model(): Optional<Model> = model.getOptional("model")
+
+    /**
+     * Returns the raw JSON value of [apiKeyRef].
+     *
+     * Unlike [apiKeyRef], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("api_key_ref") @ExcludeMissing fun _apiKeyRef(): JsonField<String> = apiKeyRef
 
     /**
      * Returns the raw JSON value of [language].
@@ -136,16 +160,34 @@ private constructor(
     /** A builder for [TranscriptionConfig]. */
     class Builder internal constructor() {
 
+        private var apiKeyRef: JsonField<String> = JsonMissing.of()
         private var language: JsonField<String> = JsonMissing.of()
         private var model: JsonField<Model> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(transcriptionConfig: TranscriptionConfig) = apply {
+            apiKeyRef = transcriptionConfig.apiKeyRef
             language = transcriptionConfig.language
             model = transcriptionConfig.model
             additionalProperties = transcriptionConfig.additionalProperties.toMutableMap()
         }
+
+        /**
+         * Integration secret identifier for the key the transcription provider is called with.
+         * Required with a community STT engine, whose key belongs to that engine. Also used for
+         * Azure transcription regions that require a customer-provided key.
+         */
+        fun apiKeyRef(apiKeyRef: String) = apiKeyRef(JsonField.of(apiKeyRef))
+
+        /**
+         * Sets [Builder.apiKeyRef] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.apiKeyRef] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun apiKeyRef(apiKeyRef: JsonField<String>) = apply { this.apiKeyRef = apiKeyRef }
 
         /**
          * The language of the audio to be transcribed. If not set, or if set to `auto`, supported
@@ -153,19 +195,19 @@ private constructor(
          * the selected transcription `model`. For `deepgram/flux`, supported values are: `auto`
          * (Telnyx language detection controls the language hint), `multi` (no language hint), and
          * language-specific hints `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`.
-         * For `soniox/stt-rt-v4`, `auto` omits the language hint and lets Soniox auto-detect; ISO
-         * 639-1 codes (e.g. `en`, `es`) bias detection toward that language. For
-         * `assemblyai/universal-3-6-pro` (and its legacy aliases `assemblyai/universal-3-5-pro` and
-         * `assemblyai/universal-streaming`), `auto` (or unset) enables native multilingual
-         * code-switching; language codes (`en`, `es`, `de`, `fr`, `pt`, `it`, `tr`, `nl`, `sv`,
-         * `no`, `da`, `fi`, `hi`, `vi`, `ar`, `he`, `ja`, `zh`, `ur`, `ru`, `ko`, `ca`, `gl`, `ro`,
-         * `et`, `fa`, `yue`, `af`, `mr`, `zu`, `xh`, `nn`) bias the session to that language. For
-         * `humain/realtime`, supported values are `ar`, `en`, `codeswitch` (Arabic/English
-         * code-switching), and `auto` (resolves server-side to code-switching). Unlike other
-         * models, `humain/realtime` does not fall back to `auto` when `language` is omitted —
-         * omitting it applies `en` instead. For `reson8/turns`, supported values are `auto` (or
-         * unset) for automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
-         * `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
+         * For `soniox/stt-rt-v4` and `soniox/stt-rt-v6`, `auto` omits the language hint and lets
+         * Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward that
+         * language. For `assemblyai/universal-3-6-pro` (and its legacy aliases
+         * `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming`), `auto` (or unset)
+         * enables native multilingual code-switching; language codes (`en`, `es`, `de`, `fr`, `pt`,
+         * `it`, `tr`, `nl`, `sv`, `no`, `da`, `fi`, `hi`, `vi`, `ar`, `he`, `ja`, `zh`, `ur`, `ru`,
+         * `ko`, `ca`, `gl`, `ro`, `et`, `fa`, `yue`, `af`, `mr`, `zu`, `xh`, `nn`) bias the session
+         * to that language. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
+         * (Arabic/English code-switching), and `auto` (resolves server-side to code-switching).
+         * Unlike other models, `humain/realtime` does not fall back to `auto` when `language` is
+         * omitted — omitting it applies `en` instead. For `reson8/turns`, supported values are
+         * `auto` (or unset) for automatic language detection, and the language codes `nl`, `en`,
+         * `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
          * `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this model does
          * not auto-detect and defaults to `ar` when `language` is omitted. For
          * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics' Realtime
@@ -196,8 +238,8 @@ private constructor(
          *   `assemblyai/universal-streaming` are still accepted and run the same Universal-3.6 Pro
          *   model.
          * - `xai/grok-stt` for live streaming transcription.
-         * - `soniox/stt-rt-v4` for live streaming multilingual transcription with automatic
-         *   language detection.
+         * - `soniox/stt-rt-v4` and `soniox/stt-rt-v6` for live streaming multilingual transcription
+         *   with automatic language detection.
          * - `nvidia/parakeet-v3` for multilingual transcription with automatic language detection.
          * - `omi-health/omi-med-stt-v1` for English-only medical transcription (Parakeet-based).
          * - `humain/realtime` for live streaming transcription with native Arabic and
@@ -212,6 +254,10 @@ private constructor(
          *   transcription.
          * - `openai/whisper-large-v3-turbo` for multilingual non-streaming transcription with
          *   automatic language detection.
+         * - Any other `model` is the name of a community STT engine published by another
+         *   organization or registered by you (its default model is used), or `<engine>/<model>`
+         *   for one of that engine's own models, called with your own key (`api_key_ref`,
+         *   required). See [Community STT engines](/docs/voice/stt/community-engines).
          */
         fun model(model: Model) = model(JsonField.of(model))
 
@@ -222,6 +268,14 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun model(model: JsonField<Model>) = apply { this.model = model }
+
+        /**
+         * Sets [model] to an arbitrary [String].
+         *
+         * You should usually call [model] with a well-typed [Model] constant instead. This method
+         * is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun model(value: String) = model(Model.of(value))
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -248,7 +302,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): TranscriptionConfig =
-            TranscriptionConfig(language, model, additionalProperties.toMutableMap())
+            TranscriptionConfig(apiKeyRef, language, model, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -266,8 +320,9 @@ private constructor(
             return@apply
         }
 
+        apiKeyRef()
         language()
-        model().ifPresent { it.validate() }
+        model()
         validated = true
     }
 
@@ -286,8 +341,9 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (language.asKnown().isPresent) 1 else 0) +
-            (model.asKnown().getOrNull()?.validity() ?: 0)
+        (if (apiKeyRef.asKnown().isPresent) 1 else 0) +
+            (if (language.asKnown().isPresent) 1 else 0) +
+            (if (model.asKnown().isPresent) 1 else 0)
 
     /**
      * The speech to text model to be used by the voice assistant. Supported models include:
@@ -302,8 +358,8 @@ private constructor(
      *   `assemblyai/universal-streaming` are still accepted and run the same Universal-3.6 Pro
      *   model.
      * - `xai/grok-stt` for live streaming transcription.
-     * - `soniox/stt-rt-v4` for live streaming multilingual transcription with automatic language
-     *   detection.
+     * - `soniox/stt-rt-v4` and `soniox/stt-rt-v6` for live streaming multilingual transcription
+     *   with automatic language detection.
      * - `nvidia/parakeet-v3` for multilingual transcription with automatic language detection.
      * - `omi-health/omi-med-stt-v1` for English-only medical transcription (Parakeet-based).
      * - `humain/realtime` for live streaming transcription with native Arabic and Arabic/English
@@ -318,6 +374,10 @@ private constructor(
      *   transcription.
      * - `openai/whisper-large-v3-turbo` for multilingual non-streaming transcription with automatic
      *   language detection.
+     * - Any other `model` is the name of a community STT engine published by another organization
+     *   or registered by you (its default model is used), or `<engine>/<model>` for one of that
+     *   engine's own models, called with your own key (`api_key_ref`, required). See
+     *   [Community STT engines](/docs/voice/stt/community-engines).
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -357,6 +417,8 @@ private constructor(
 
             @JvmField val SONIOX_STT_RT_V4 = of("soniox/stt-rt-v4")
 
+            @JvmField val SONIOX_STT_RT_V6 = of("soniox/stt-rt-v6")
+
             @JvmField val NVIDIA_PARAKEET_V3 = of("nvidia/parakeet-v3")
 
             @JvmField val OMI_HEALTH_OMI_MED_STT_V1 = of("omi-health/omi-med-stt-v1")
@@ -394,6 +456,7 @@ private constructor(
             ASSEMBLYAI_UNIVERSAL_STREAMING,
             XAI_GROK_STT,
             SONIOX_STT_RT_V4,
+            SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
@@ -428,6 +491,7 @@ private constructor(
             ASSEMBLYAI_UNIVERSAL_STREAMING,
             XAI_GROK_STT,
             SONIOX_STT_RT_V4,
+            SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
@@ -463,6 +527,7 @@ private constructor(
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Value.ASSEMBLYAI_UNIVERSAL_STREAMING
                 XAI_GROK_STT -> Value.XAI_GROK_STT
                 SONIOX_STT_RT_V4 -> Value.SONIOX_STT_RT_V4
+                SONIOX_STT_RT_V6 -> Value.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Value.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Value.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
@@ -499,6 +564,7 @@ private constructor(
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Known.ASSEMBLYAI_UNIVERSAL_STREAMING
                 XAI_GROK_STT -> Known.XAI_GROK_STT
                 SONIOX_STT_RT_V4 -> Known.SONIOX_STT_RT_V4
+                SONIOX_STT_RT_V6 -> Known.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Known.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Known.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Known.HUMAIN_REALTIME
@@ -579,15 +645,18 @@ private constructor(
         }
 
         return other is TranscriptionConfig &&
+            apiKeyRef == other.apiKeyRef &&
             language == other.language &&
             model == other.model &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(language, model, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(apiKeyRef, language, model, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TranscriptionConfig{language=$language, model=$model, additionalProperties=$additionalProperties}"
+        "TranscriptionConfig{apiKeyRef=$apiKeyRef, language=$language, model=$model, additionalProperties=$additionalProperties}"
 }

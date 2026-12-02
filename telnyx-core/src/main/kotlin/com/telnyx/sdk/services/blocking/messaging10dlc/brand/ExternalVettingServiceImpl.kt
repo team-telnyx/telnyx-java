@@ -17,6 +17,7 @@ import com.telnyx.sdk.core.http.json
 import com.telnyx.sdk.core.http.parseable
 import com.telnyx.sdk.core.prepare
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting
+import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting10dlc
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingImportsParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingListParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingOrderParams
@@ -46,14 +47,14 @@ class ExternalVettingServiceImpl internal constructor(private val clientOptions:
     override fun imports(
         params: ExternalVettingImportsParams,
         requestOptions: RequestOptions,
-    ): ExternalVetting =
+    ): ExternalVetting10dlc =
         // put /10dlc/brand/{brandId}/externalVetting
         withRawResponse().imports(params, requestOptions).parse()
 
     override fun order(
         params: ExternalVettingOrderParams,
         requestOptions: RequestOptions,
-    ): ExternalVetting =
+    ): ExternalVetting10dlc =
         // post /10dlc/brand/{brandId}/externalVetting
         withRawResponse().order(params, requestOptions).parse()
 
@@ -100,13 +101,13 @@ class ExternalVettingServiceImpl internal constructor(private val clientOptions:
             }
         }
 
-        private val importsHandler: Handler<ExternalVetting> =
-            jsonHandler<ExternalVetting>(clientOptions.jsonMapper)
+        private val importsHandler: Handler<ExternalVetting10dlc> =
+            jsonHandler<ExternalVetting10dlc>(clientOptions.jsonMapper)
 
         override fun imports(
             params: ExternalVettingImportsParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ExternalVetting> {
+        ): HttpResponseFor<ExternalVetting10dlc> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("brandId", params.brandId().getOrNull())
@@ -131,13 +132,13 @@ class ExternalVettingServiceImpl internal constructor(private val clientOptions:
             }
         }
 
-        private val orderHandler: Handler<ExternalVetting> =
-            jsonHandler<ExternalVetting>(clientOptions.jsonMapper)
+        private val orderHandler: Handler<ExternalVetting10dlc> =
+            jsonHandler<ExternalVetting10dlc>(clientOptions.jsonMapper)
 
         override fun order(
             params: ExternalVettingOrderParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<ExternalVetting> {
+        ): HttpResponseFor<ExternalVetting10dlc> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("brandId", params.brandId().getOrNull())

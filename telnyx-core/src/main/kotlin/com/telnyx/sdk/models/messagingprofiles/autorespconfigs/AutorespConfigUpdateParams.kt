@@ -15,7 +15,7 @@ class AutorespConfigUpdateParams
 private constructor(
     private val profileId: String,
     private val autorespCfgId: String?,
-    private val autoRespConfigCreate: AutoRespConfigCreate,
+    private val messagingAutoRespConfigCreateSchema: MessagingAutoRespConfigCreateSchema,
     private val additionalHeaders: com.telnyx.sdk.core.http.Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
@@ -24,10 +24,11 @@ private constructor(
 
     fun autorespCfgId(): Optional<String> = Optional.ofNullable(autorespCfgId)
 
-    fun autoRespConfigCreate(): AutoRespConfigCreate = autoRespConfigCreate
+    fun messagingAutoRespConfigCreateSchema(): MessagingAutoRespConfigCreateSchema =
+        messagingAutoRespConfigCreateSchema
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
-        autoRespConfigCreate._additionalProperties()
+        messagingAutoRespConfigCreateSchema._additionalProperties()
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): com.telnyx.sdk.core.http.Headers = additionalHeaders
@@ -45,7 +46,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .profileId()
-         * .autoRespConfigCreate()
+         * .messagingAutoRespConfigCreateSchema()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -56,7 +57,7 @@ private constructor(
 
         private var profileId: String? = null
         private var autorespCfgId: String? = null
-        private var autoRespConfigCreate: AutoRespConfigCreate? = null
+        private var messagingAutoRespConfigCreateSchema: MessagingAutoRespConfigCreateSchema? = null
         private var additionalHeaders: com.telnyx.sdk.core.http.Headers.Builder =
             com.telnyx.sdk.core.http.Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
@@ -65,7 +66,8 @@ private constructor(
         internal fun from(autorespConfigUpdateParams: AutorespConfigUpdateParams) = apply {
             profileId = autorespConfigUpdateParams.profileId
             autorespCfgId = autorespConfigUpdateParams.autorespCfgId
-            autoRespConfigCreate = autorespConfigUpdateParams.autoRespConfigCreate
+            messagingAutoRespConfigCreateSchema =
+                autorespConfigUpdateParams.messagingAutoRespConfigCreateSchema
             additionalHeaders = autorespConfigUpdateParams.additionalHeaders.toBuilder()
             additionalQueryParams = autorespConfigUpdateParams.additionalQueryParams.toBuilder()
         }
@@ -78,9 +80,9 @@ private constructor(
         fun autorespCfgId(autorespCfgId: Optional<String>) =
             autorespCfgId(autorespCfgId.getOrNull())
 
-        fun autoRespConfigCreate(autoRespConfigCreate: AutoRespConfigCreate) = apply {
-            this.autoRespConfigCreate = autoRespConfigCreate
-        }
+        fun messagingAutoRespConfigCreateSchema(
+            messagingAutoRespConfigCreateSchema: MessagingAutoRespConfigCreateSchema
+        ) = apply { this.messagingAutoRespConfigCreateSchema = messagingAutoRespConfigCreateSchema }
 
         fun additionalHeaders(additionalHeaders: com.telnyx.sdk.core.http.Headers) = apply {
             this.additionalHeaders.clear()
@@ -189,7 +191,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .profileId()
-         * .autoRespConfigCreate()
+         * .messagingAutoRespConfigCreateSchema()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -198,13 +200,16 @@ private constructor(
             AutorespConfigUpdateParams(
                 checkRequired("profileId", profileId),
                 autorespCfgId,
-                checkRequired("autoRespConfigCreate", autoRespConfigCreate),
+                checkRequired(
+                    "messagingAutoRespConfigCreateSchema",
+                    messagingAutoRespConfigCreateSchema,
+                ),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
     }
 
-    fun _body(): AutoRespConfigCreate = autoRespConfigCreate
+    fun _body(): MessagingAutoRespConfigCreateSchema = messagingAutoRespConfigCreateSchema
 
     fun _pathParam(index: Int): String =
         when (index) {
@@ -225,7 +230,7 @@ private constructor(
         return other is AutorespConfigUpdateParams &&
             profileId == other.profileId &&
             autorespCfgId == other.autorespCfgId &&
-            autoRespConfigCreate == other.autoRespConfigCreate &&
+            messagingAutoRespConfigCreateSchema == other.messagingAutoRespConfigCreateSchema &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
@@ -234,11 +239,11 @@ private constructor(
         Objects.hash(
             profileId,
             autorespCfgId,
-            autoRespConfigCreate,
+            messagingAutoRespConfigCreateSchema,
             additionalHeaders,
             additionalQueryParams,
         )
 
     override fun toString() =
-        "AutorespConfigUpdateParams{profileId=$profileId, autorespCfgId=$autorespCfgId, autoRespConfigCreate=$autoRespConfigCreate, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "AutorespConfigUpdateParams{profileId=$profileId, autorespCfgId=$autorespCfgId, messagingAutoRespConfigCreateSchema=$messagingAutoRespConfigCreateSchema, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

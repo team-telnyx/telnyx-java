@@ -151,9 +151,8 @@ private constructor(
 
     /**
      * Two-letter ISO 639-1 code of the language the voice speaks, for example `es`. Only applicable
-     * to Soniox and AssemblyAI voices, which speak every language of their model. AssemblyAI
-     * accepts `en`, `es`, `de`, `fr`, `it`, and `pt`, as a literal code: a dynamic variable is
-     * rejected. When unset, the voice speaks English.
+     * to Soniox voices, which speak every language of their model. When unset, the voice speaks
+     * English.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -504,9 +503,8 @@ private constructor(
 
         /**
          * Two-letter ISO 639-1 code of the language the voice speaks, for example `es`. Only
-         * applicable to Soniox and AssemblyAI voices, which speak every language of their model.
-         * AssemblyAI accepts `en`, `es`, `de`, `fr`, `it`, and `pt`, as a literal code: a dynamic
-         * variable is rejected. When unset, the voice speaks English.
+         * applicable to Soniox voices, which speak every language of their model. When unset, the
+         * voice speaks English.
          */
         fun language(language: String?) = language(JsonField.ofNullable(language))
 
@@ -2881,7 +2879,7 @@ private constructor(
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonField<Type>,
-            private val value: JsonField<Value_>,
+            private val value: JsonField<ToolCallPredefinedMediaValue>,
             private val volume: JsonField<Double>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -2889,7 +2887,9 @@ private constructor(
             @JsonCreator
             private constructor(
                 @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-                @JsonProperty("value") @ExcludeMissing value: JsonField<Value_> = JsonMissing.of(),
+                @JsonProperty("value")
+                @ExcludeMissing
+                value: JsonField<ToolCallPredefinedMediaValue> = JsonMissing.of(),
                 @JsonProperty("volume") @ExcludeMissing volume: JsonField<Double> = JsonMissing.of(),
             ) : this(type, value, volume, mutableMapOf())
 
@@ -2909,7 +2909,7 @@ private constructor(
              *   unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun value(): Value_ = value.getRequired("value")
+            fun value(): ToolCallPredefinedMediaValue = value.getRequired("value")
 
             /**
              * Volume level for the predefined media. Supports values from 0.0 to 1.0 in 0.1
@@ -2932,7 +2932,9 @@ private constructor(
              *
              * Unlike [value], this method doesn't throw if the JSON field has an unexpected type.
              */
-            @JsonProperty("value") @ExcludeMissing fun _value(): JsonField<Value_> = value
+            @JsonProperty("value")
+            @ExcludeMissing
+            fun _value(): JsonField<ToolCallPredefinedMediaValue> = value
 
             /**
              * Returns the raw JSON value of [volume].
@@ -2971,7 +2973,7 @@ private constructor(
             class Builder internal constructor() {
 
                 private var type: JsonField<Type>? = null
-                private var value: JsonField<Value_>? = null
+                private var value: JsonField<ToolCallPredefinedMediaValue>? = null
                 private var volume: JsonField<Double> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -2996,16 +2998,18 @@ private constructor(
                 fun type(type: JsonField<Type>) = apply { this.type = type }
 
                 /** The predefined media to use. `typing` plays a keyboard typing sound. */
-                fun value(value: Value_) = value(JsonField.of(value))
+                fun value(value: ToolCallPredefinedMediaValue) = value(JsonField.of(value))
 
                 /**
                  * Sets [Builder.value] to an arbitrary JSON value.
                  *
-                 * You should usually call [Builder.value] with a well-typed [Value_] value instead.
-                 * This method is primarily for setting the field to an undocumented or not yet
-                 * supported value.
+                 * You should usually call [Builder.value] with a well-typed
+                 * [ToolCallPredefinedMediaValue] value instead. This method is primarily for
+                 * setting the field to an undocumented or not yet supported value.
                  */
-                fun value(value: JsonField<Value_>) = apply { this.value = value }
+                fun value(value: JsonField<ToolCallPredefinedMediaValue>) = apply {
+                    this.value = value
+                }
 
                 /**
                  * Volume level for the predefined media. Supports values from 0.0 to 1.0 in 0.1
@@ -3245,8 +3249,9 @@ private constructor(
             }
 
             /** The predefined media to use. `typing` plays a keyboard typing sound. */
-            class Value_ @JsonCreator private constructor(private val value: JsonField<String>) :
-                Enum {
+            class ToolCallPredefinedMediaValue
+            @JsonCreator
+            private constructor(private val value: JsonField<String>) : Enum {
 
                 /**
                  * Returns this class instance's raw value.
@@ -3262,18 +3267,21 @@ private constructor(
 
                     @JvmField val TYPING = of("typing")
 
-                    @JvmStatic fun of(value: String) = Value_(JsonField.of(value))
+                    @JvmStatic
+                    fun of(value: String) = ToolCallPredefinedMediaValue(JsonField.of(value))
                 }
 
-                /** An enum containing [Value_]'s known values. */
+                /** An enum containing [ToolCallPredefinedMediaValue]'s known values. */
                 enum class Known {
                     TYPING
                 }
 
                 /**
-                 * An enum containing [Value_]'s known values, as well as an [_UNKNOWN] member.
+                 * An enum containing [ToolCallPredefinedMediaValue]'s known values, as well as an
+                 * [_UNKNOWN] member.
                  *
-                 * An instance of [Value_] can contain an unknown value in a couple of cases:
+                 * An instance of [ToolCallPredefinedMediaValue] can contain an unknown value in a
+                 * couple of cases:
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
@@ -3282,8 +3290,8 @@ private constructor(
                 enum class Value {
                     TYPING,
                     /**
-                     * An enum member indicating that [Value_] was instantiated with an unknown
-                     * value.
+                     * An enum member indicating that [ToolCallPredefinedMediaValue] was
+                     * instantiated with an unknown value.
                      */
                     _UNKNOWN,
                 }
@@ -3313,7 +3321,10 @@ private constructor(
                 fun known(): Known =
                     when (this) {
                         TYPING -> Known.TYPING
-                        else -> throw TelnyxInvalidDataException("Unknown Value_: $value")
+                        else ->
+                            throw TelnyxInvalidDataException(
+                                "Unknown ToolCallPredefinedMediaValue: $value"
+                            )
                     }
 
                 /**
@@ -3342,7 +3353,7 @@ private constructor(
                  * @throws TelnyxInvalidDataException if any value type in this object doesn't match
                  *   its expected type.
                  */
-                fun validate(): Value_ = apply {
+                fun validate(): ToolCallPredefinedMediaValue = apply {
                     if (validated) {
                         return@apply
                     }
@@ -3372,7 +3383,7 @@ private constructor(
                         return true
                     }
 
-                    return other is Value_ && value == other.value
+                    return other is ToolCallPredefinedMediaValue && value == other.value
                 }
 
                 override fun hashCode() = value.hashCode()

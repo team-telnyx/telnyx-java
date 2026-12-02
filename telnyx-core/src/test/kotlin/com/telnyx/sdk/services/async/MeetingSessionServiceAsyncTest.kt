@@ -76,6 +76,14 @@ internal class MeetingSessionServiceAsyncTest {
                             .prefix("weekly-planning")
                             .build()
                     )
+                    .recordingRetention(
+                        MeetingSessionCreateParams.RecordingRetention.Days.builder()
+                            .days(30L)
+                            .build()
+                    )
+                    .recordingScreenshareParticipants(
+                        MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP
+                    )
                     .recordingView(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
                     .speakOnEnter("x")
                     .summarizeOnEnd(true)
@@ -111,7 +119,7 @@ internal class MeetingSessionServiceAsyncTest {
             meetingSessionServiceAsync.update(
                 MeetingSessionUpdateParams.builder()
                     .id("mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
-                    .botName("x")
+                    .botName("P")
                     .joinAt(OffsetDateTime.parse("2026-08-05T17:00:00Z"))
                     .build()
             )
@@ -167,6 +175,21 @@ internal class MeetingSessionServiceAsyncTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
+    fun deleteTranscript() {
+        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val meetingSessionServiceAsync = client.meetingSessions()
+
+        val responseFuture =
+            meetingSessionServiceAsync.deleteTranscript(
+                "mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+            )
+
+        val response = responseFuture.get()
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
     fun retrieveEvents() {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val meetingSessionServiceAsync = client.meetingSessions()
@@ -178,6 +201,21 @@ internal class MeetingSessionServiceAsyncTest {
                     .after(0L)
                     .limit(1L)
                     .build()
+            )
+
+        val response = responseFuture.get()
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun retrieveMeeting() {
+        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val meetingSessionServiceAsync = client.meetingSessions()
+
+        val responseFuture =
+            meetingSessionServiceAsync.retrieveMeeting(
+                "mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890"
             )
 
         val response = responseFuture.get()

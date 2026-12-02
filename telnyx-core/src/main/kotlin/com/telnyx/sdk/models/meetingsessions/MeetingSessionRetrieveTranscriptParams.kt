@@ -12,7 +12,9 @@ import kotlin.jvm.optionals.getOrNull
  * Returns transcript segments ordered by ascending seq. Default limit is 100, maximum 1000.
  * Continue with after=meta.next_after. On an empty page, meta.next_after preserves a positive
  * supplied after cursor, or is null when no positive cursor was supplied. wait_seconds holds an
- * empty read for up to 25 seconds; a timeout still returns 200.
+ * empty read for up to 25 seconds; a timeout still returns 200. After the transcript has been
+ * deleted, this operation returns 200 with an empty list. Each segment carries `participant_id`,
+ * the ID of the participant who spoke.
  */
 class MeetingSessionRetrieveTranscriptParams
 private constructor(

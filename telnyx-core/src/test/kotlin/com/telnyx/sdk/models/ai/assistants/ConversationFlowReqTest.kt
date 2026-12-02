@@ -191,7 +191,7 @@ internal class ConversationFlowReqTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)
@@ -381,7 +381,7 @@ internal class ConversationFlowReqTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)
@@ -596,7 +596,7 @@ internal class ConversationFlowReqTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)
@@ -786,7 +786,7 @@ internal class ConversationFlowReqTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)
@@ -1004,7 +1004,7 @@ internal class ConversationFlowReqTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)
@@ -1194,7 +1194,7 @@ internal class ConversationFlowReqTest {
                                         .value(
                                             InferenceEmbeddingVoiceSettings.ToolCallAudio
                                                 .UnionMember0
-                                                .Value_
+                                                .ToolCallPredefinedMediaValue
                                                 .TYPING
                                         )
                                         .volume(0.5)

@@ -268,7 +268,7 @@ private constructor(
     fun a2aAgents(): Optional<List<AssistantA2AAgent>> = a2aAgents.getOptional("a2a_agents")
 
     /**
-     * **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock avatar or an
+     * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or an
      * organization-owned custom avatar returned by the Avatars API. Discover the available stock
      * catalog with GET /v2/ai/avatars and filter[avatar_type]=stock; follow meta.total_pages to
      * load every page.
@@ -294,7 +294,7 @@ private constructor(
      * it needs something done it raises a delegation and waits. On the chat completion route the
      * frontend keeps a single `delegate` tool that returns immediately, so the conversation carries
      * on while the backend works. Either way the backend's answer is spoken as commentary or kept
-     * as silent context, depending on `speak_results`. Beta feature.
+     * as silent context, depending on `speak_results`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -453,7 +453,7 @@ private constructor(
      * additional LLM turn after the conversation ends, allowing it to execute final tool calls such
      * as sending a summary or updating a record via webhook or function tools. Integration and MCP
      * server tools are not available post-conversation; call-control tools (e.g. hangup, transfer)
-     * are also unavailable. Beta feature.
+     * are also unavailable.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -548,8 +548,7 @@ private constructor(
      * Streams conversation and telephony events to a WebSocket server you host, and accepts
      * messages injected back into the conversation. Telnyx opens the connection as a client, once
      * per conversation. Delivery is best effort throughout: while the connection is down events are
-     * dropped rather than queued, and no socket failure is ever allowed to affect the call. Beta
-     * feature.
+     * dropped rather than queued, and no socket failure is ever allowed to affect the call.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -1121,8 +1120,8 @@ private constructor(
         }
 
         /**
-         * **Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock avatar or
-         * an organization-owned custom avatar returned by the Avatars API. Discover the available
+         * Configuration for the Telnyx open-source avatar provider. Use a stock avatar or an
+         * organization-owned custom avatar returned by the Avatars API. Discover the available
          * stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock; follow
          * meta.total_pages to load every page.
          */
@@ -1165,8 +1164,7 @@ private constructor(
          * all — when it needs something done it raises a delegation and waits. On the chat
          * completion route the frontend keeps a single `delegate` tool that returns immediately, so
          * the conversation carries on while the backend works. Either way the backend's answer is
-         * spoken as commentary or kept as silent context, depending on `speak_results`. Beta
-         * feature.
+         * spoken as commentary or kept as silent context, depending on `speak_results`.
          */
         fun delegationSettings(delegationSettings: DelegationSettings) =
             delegationSettings(JsonField.of(delegationSettings))
@@ -1486,7 +1484,7 @@ private constructor(
          * additional LLM turn after the conversation ends, allowing it to execute final tool calls
          * such as sending a summary or updating a record via webhook or function tools. Integration
          * and MCP server tools are not available post-conversation; call-control tools (e.g.
-         * hangup, transfer) are also unavailable. Beta feature.
+         * hangup, transfer) are also unavailable.
          */
         fun postConversationSettings(postConversationSettings: PostConversationSettings) =
             postConversationSettings(JsonField.of(postConversationSettings))
@@ -1909,7 +1907,7 @@ private constructor(
          * messages injected back into the conversation. Telnyx opens the connection as a client,
          * once per conversation. Delivery is best effort throughout: while the connection is down
          * events are dropped rather than queued, and no socket failure is ever allowed to affect
-         * the call. Beta feature.
+         * the call.
          */
         fun websocketSettings(websocketSettings: WebsocketSettings) =
             websocketSettings(JsonField.of(websocketSettings))

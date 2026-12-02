@@ -30,7 +30,6 @@ import com.telnyx.sdk.models.InworldVoiceSettings
 import com.telnyx.sdk.models.MinimaxVoiceSettings
 import com.telnyx.sdk.models.ResembleVoiceSettings
 import com.telnyx.sdk.models.XaiVoiceSettings
-import com.telnyx.sdk.models.calls.actions.AssemblyAiVoiceSettings
 import com.telnyx.sdk.models.calls.actions.AwsVoiceSettings
 import com.telnyx.sdk.models.calls.actions.ConversationRelayInterruptible
 import com.telnyx.sdk.models.calls.actions.ConversationRelayTranscriptionEngineConfig
@@ -55,6 +54,7 @@ private constructor(
     private val url: JsonField<String>,
     private val customParameters: JsonField<CustomParameters>,
     private val dtmfDetection: JsonField<Boolean>,
+    private val events: JsonField<List<String>>,
     private val greeting: JsonField<String>,
     private val interruptible: JsonField<ConversationRelayInterruptible>,
     private val interruptibleGreeting: JsonField<ConversationRelayInterruptible>,
@@ -80,6 +80,7 @@ private constructor(
         @JsonProperty("dtmf_detection")
         @ExcludeMissing
         dtmfDetection: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("events") @ExcludeMissing events: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("greeting") @ExcludeMissing greeting: JsonField<String> = JsonMissing.of(),
         @JsonProperty("interruptible")
         @ExcludeMissing
@@ -116,6 +117,7 @@ private constructor(
         url,
         customParameters,
         dtmfDetection,
+        events,
         greeting,
         interruptible,
         interruptibleGreeting,
@@ -156,6 +158,19 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun dtmfDetection(): Optional<Boolean> = dtmfDetection.getOptional("dtmf_detection")
+
+    /**
+     * An opt-in array of outbound WebSocket message streams to subscribe to. Recognized values are
+     * `speaker-events` (sends `agentSpeaking` and `clientSpeaking` messages) and `tokens-played`
+     * (sends `tokensPlayed` messages carrying the text just played over text-to-speech). When
+     * omitted, none of these messages are sent. Unrecognized values are accepted and ignored. (The
+     * TeXML `<ConversationRelay events="...">` attribute accepts the equivalent space-separated
+     * string, which is normalized to this array.)
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun events(): Optional<List<String>> = events.getOptional("events")
 
     /**
      * Text played when the relay session starts.
@@ -233,7 +248,11 @@ private constructor(
     /**
      * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` - `Telnyx` are
      * supported for backward compatibility. For Conversation Relay, use this field with
-     * `transcription_engine_config`; the `transcription` object is not supported.
+     * `transcription_engine_config`; the `transcription` object is not supported. Any other name is
+     * the unique name of a community-registered STT engine: its key goes in
+     * `transcription_engine_config.api_key_ref` and its model, if any, in
+     * `transcription_engine_config.transcription_model` — see
+     * [Community STT engines](/docs/voice/stt/community-engines).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -286,8 +305,8 @@ private constructor(
      * - **Inworld:** Use `Inworld.<ModelId>.<VoiceId>` (e.g., `Inworld.Mini.Loretta`,
      *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`, `TTS2`.
      * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`, `s1`.
-     *   `VoiceId` is a Fish Voice-Library reference ID.
+     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId` is
+     *   a Fish Voice-Library reference ID.
      * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
      *   model: `tts-rt-v2`. Browse the catalog via the
      *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -338,6 +357,13 @@ private constructor(
     @JsonProperty("dtmf_detection")
     @ExcludeMissing
     fun _dtmfDetection(): JsonField<Boolean> = dtmfDetection
+
+    /**
+     * Returns the raw JSON value of [events].
+     *
+     * Unlike [events], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("events") @ExcludeMissing fun _events(): JsonField<List<String>> = events
 
     /**
      * Returns the raw JSON value of [greeting].
@@ -487,6 +513,7 @@ private constructor(
         private var url: JsonField<String>? = null
         private var customParameters: JsonField<CustomParameters> = JsonMissing.of()
         private var dtmfDetection: JsonField<Boolean> = JsonMissing.of()
+        private var events: JsonField<MutableList<String>>? = null
         private var greeting: JsonField<String> = JsonMissing.of()
         private var interruptible: JsonField<ConversationRelayInterruptible> = JsonMissing.of()
         private var interruptibleGreeting: JsonField<ConversationRelayInterruptible> =
@@ -512,6 +539,7 @@ private constructor(
                 url = conversationRelayEmbeddedConfig.url
                 customParameters = conversationRelayEmbeddedConfig.customParameters
                 dtmfDetection = conversationRelayEmbeddedConfig.dtmfDetection
+                events = conversationRelayEmbeddedConfig.events.map { it.toMutableList() }
                 greeting = conversationRelayEmbeddedConfig.greeting
                 interruptible = conversationRelayEmbeddedConfig.interruptible
                 interruptibleGreeting = conversationRelayEmbeddedConfig.interruptibleGreeting
@@ -573,6 +601,39 @@ private constructor(
          */
         fun dtmfDetection(dtmfDetection: JsonField<Boolean>) = apply {
             this.dtmfDetection = dtmfDetection
+        }
+
+        /**
+         * An opt-in array of outbound WebSocket message streams to subscribe to. Recognized values
+         * are `speaker-events` (sends `agentSpeaking` and `clientSpeaking` messages) and
+         * `tokens-played` (sends `tokensPlayed` messages carrying the text just played over
+         * text-to-speech). When omitted, none of these messages are sent. Unrecognized values are
+         * accepted and ignored. (The TeXML `<ConversationRelay events="...">` attribute accepts the
+         * equivalent space-separated string, which is normalized to this array.)
+         */
+        fun events(events: List<String>) = events(JsonField.of(events))
+
+        /**
+         * Sets [Builder.events] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.events] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun events(events: JsonField<List<String>>) = apply {
+            this.events = events.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [String] to [events].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEvent(event: String) = apply {
+            events =
+                (events ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("events", it).add(event)
+                }
         }
 
         /** Text played when the relay session starts. */
@@ -709,7 +770,11 @@ private constructor(
         /**
          * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` - `Telnyx` are
          * supported for backward compatibility. For Conversation Relay, use this field with
-         * `transcription_engine_config`; the `transcription` object is not supported.
+         * `transcription_engine_config`; the `transcription` object is not supported. Any other
+         * name is the unique name of a community-registered STT engine: its key goes in
+         * `transcription_engine_config.api_key_ref` and its model, if any, in
+         * `transcription_engine_config.transcription_model` — see
+         * [Community STT engines](/docs/voice/stt/community-engines).
          */
         fun transcriptionEngine(transcriptionEngine: TranscriptionEngine) =
             transcriptionEngine(JsonField.of(transcriptionEngine))
@@ -724,6 +789,15 @@ private constructor(
         fun transcriptionEngine(transcriptionEngine: JsonField<TranscriptionEngine>) = apply {
             this.transcriptionEngine = transcriptionEngine
         }
+
+        /**
+         * Sets [transcriptionEngine] to an arbitrary [String].
+         *
+         * You should usually call [transcriptionEngine] with a well-typed [TranscriptionEngine]
+         * constant instead. This method is primarily for setting the field to an undocumented or
+         * not yet supported value.
+         */
+        fun transcriptionEngine(value: String) = transcriptionEngine(TranscriptionEngine.of(value))
 
         /**
          * Engine-specific transcription settings for Conversation Relay. This accepts the same
@@ -785,8 +859,8 @@ private constructor(
          * - **Inworld:** Use `Inworld.<ModelId>.<VoiceId>` (e.g., `Inworld.Mini.Loretta`,
          *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`, `TTS2`.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`, `s1`.
-         *   `VoiceId` is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId`
+         *   is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -856,10 +930,6 @@ private constructor(
         fun voiceSettings(soniox: SonioxVoiceSettings) =
             voiceSettings(VoiceSettings.ofSoniox(soniox))
 
-        /** Alias for calling [voiceSettings] with `VoiceSettings.ofAssemblyai(assemblyai)`. */
-        fun voiceSettings(assemblyai: AssemblyAiVoiceSettings) =
-            voiceSettings(VoiceSettings.ofAssemblyai(assemblyai))
-
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -896,6 +966,7 @@ private constructor(
                 checkRequired("url", url),
                 customParameters,
                 dtmfDetection,
+                (events ?: JsonMissing.of()).map { it.toImmutable() },
                 greeting,
                 interruptible,
                 interruptibleGreeting,
@@ -931,6 +1002,7 @@ private constructor(
         url()
         customParameters().ifPresent { it.validate() }
         dtmfDetection()
+        events()
         greeting()
         interruptible().ifPresent { it.validate() }
         interruptibleGreeting().ifPresent { it.validate() }
@@ -939,7 +1011,7 @@ private constructor(
         languages().ifPresent { it.forEach { it.validate() } }
         provider()
         structuredProvider().ifPresent { it.validate() }
-        transcriptionEngine().ifPresent { it.validate() }
+        transcriptionEngine()
         transcriptionEngineConfig().ifPresent { it.validate() }
         ttsProvider()
         voice()
@@ -965,6 +1037,7 @@ private constructor(
         (if (url.asKnown().isPresent) 1 else 0) +
             (customParameters.asKnown().getOrNull()?.validity() ?: 0) +
             (if (dtmfDetection.asKnown().isPresent) 1 else 0) +
+            (events.asKnown().getOrNull()?.size ?: 0) +
             (if (greeting.asKnown().isPresent) 1 else 0) +
             (interruptible.asKnown().getOrNull()?.validity() ?: 0) +
             (interruptibleGreeting.asKnown().getOrNull()?.validity() ?: 0) +
@@ -973,7 +1046,7 @@ private constructor(
             (languages.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (provider.asKnown().isPresent) 1 else 0) +
             (structuredProvider.asKnown().getOrNull()?.validity() ?: 0) +
-            (transcriptionEngine.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (transcriptionEngine.asKnown().isPresent) 1 else 0) +
             (transcriptionEngineConfig.asKnown().getOrNull()?.validity() ?: 0) +
             (if (ttsProvider.asKnown().isPresent) 1 else 0) +
             (if (voice.asKnown().isPresent) 1 else 0) +
@@ -1205,7 +1278,11 @@ private constructor(
     /**
      * Engine to use for speech recognition. Legacy values `A` - `Google`, `B` - `Telnyx` are
      * supported for backward compatibility. For Conversation Relay, use this field with
-     * `transcription_engine_config`; the `transcription` object is not supported.
+     * `transcription_engine_config`; the `transcription` object is not supported. Any other name is
+     * the unique name of a community-registered STT engine: its key goes in
+     * `transcription_engine_config.api_key_ref` and its model, if any, in
+     * `transcription_engine_config.transcription_model` — see
+     * [Community STT engines](/docs/voice/stt/community-engines).
      */
     class TranscriptionEngine
     @JsonCreator
@@ -1408,7 +1485,6 @@ private constructor(
         private val inworld: InworldVoiceSettings? = null,
         private val xai: XaiVoiceSettings? = null,
         private val soniox: SonioxVoiceSettings? = null,
-        private val assemblyai: AssemblyAiVoiceSettings? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -1430,8 +1506,6 @@ private constructor(
 
         fun soniox(): Optional<SonioxVoiceSettings> = Optional.ofNullable(soniox)
 
-        fun assemblyai(): Optional<AssemblyAiVoiceSettings> = Optional.ofNullable(assemblyai)
-
         fun isElevenlabs(): Boolean = elevenlabs != null
 
         fun isTelnyx(): Boolean = telnyx != null
@@ -1450,8 +1524,6 @@ private constructor(
 
         fun isSoniox(): Boolean = soniox != null
 
-        fun isAssemblyai(): Boolean = assemblyai != null
-
         fun asElevenlabs(): ElevenLabsVoiceSettings = elevenlabs.getOrThrow("elevenlabs")
 
         fun asTelnyx(): TelnyxVoiceSettings = telnyx.getOrThrow("telnyx")
@@ -1469,8 +1541,6 @@ private constructor(
         fun asXai(): XaiVoiceSettings = xai.getOrThrow("xai")
 
         fun asSoniox(): SonioxVoiceSettings = soniox.getOrThrow("soniox")
-
-        fun asAssemblyai(): AssemblyAiVoiceSettings = assemblyai.getOrThrow("assemblyai")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -1514,7 +1584,6 @@ private constructor(
                 inworld != null -> visitor.visitInworld(inworld)
                 xai != null -> visitor.visitXai(xai)
                 soniox != null -> visitor.visitSoniox(soniox)
-                assemblyai != null -> visitor.visitAssemblyai(assemblyai)
                 else -> visitor.unknown(_json)
             }
 
@@ -1571,10 +1640,6 @@ private constructor(
                     override fun visitSoniox(soniox: SonioxVoiceSettings) {
                         soniox.validate()
                     }
-
-                    override fun visitAssemblyai(assemblyai: AssemblyAiVoiceSettings) {
-                        assemblyai.validate()
-                    }
                 }
             )
             validated = true
@@ -1618,9 +1683,6 @@ private constructor(
 
                     override fun visitSoniox(soniox: SonioxVoiceSettings) = soniox.validity()
 
-                    override fun visitAssemblyai(assemblyai: AssemblyAiVoiceSettings) =
-                        assemblyai.validity()
-
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -1639,23 +1701,11 @@ private constructor(
                 resemble == other.resemble &&
                 inworld == other.inworld &&
                 xai == other.xai &&
-                soniox == other.soniox &&
-                assemblyai == other.assemblyai
+                soniox == other.soniox
         }
 
         override fun hashCode(): Int =
-            Objects.hash(
-                elevenlabs,
-                telnyx,
-                aws,
-                minimax,
-                azure,
-                resemble,
-                inworld,
-                xai,
-                soniox,
-                assemblyai,
-            )
+            Objects.hash(elevenlabs, telnyx, aws, minimax, azure, resemble, inworld, xai, soniox)
 
         override fun toString(): String =
             when {
@@ -1668,7 +1718,6 @@ private constructor(
                 inworld != null -> "VoiceSettings{inworld=$inworld}"
                 xai != null -> "VoiceSettings{xai=$xai}"
                 soniox != null -> "VoiceSettings{soniox=$soniox}"
-                assemblyai != null -> "VoiceSettings{assemblyai=$assemblyai}"
                 _json != null -> "VoiceSettings{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid VoiceSettings")
             }
@@ -1697,10 +1746,6 @@ private constructor(
             @JvmStatic fun ofXai(xai: XaiVoiceSettings) = VoiceSettings(xai = xai)
 
             @JvmStatic fun ofSoniox(soniox: SonioxVoiceSettings) = VoiceSettings(soniox = soniox)
-
-            @JvmStatic
-            fun ofAssemblyai(assemblyai: AssemblyAiVoiceSettings) =
-                VoiceSettings(assemblyai = assemblyai)
         }
 
         /**
@@ -1726,8 +1771,6 @@ private constructor(
             fun visitXai(xai: XaiVoiceSettings): T
 
             fun visitSoniox(soniox: SonioxVoiceSettings): T
-
-            fun visitAssemblyai(assemblyai: AssemblyAiVoiceSettings): T
 
             /**
              * Maps an unknown variant of [VoiceSettings] to a value of type [T].
@@ -1796,11 +1839,6 @@ private constructor(
                             VoiceSettings(soniox = it, _json = json)
                         } ?: VoiceSettings(_json = json)
                     }
-                    "assemblyai" -> {
-                        return tryDeserialize(node, jacksonTypeRef<AssemblyAiVoiceSettings>())
-                            ?.let { VoiceSettings(assemblyai = it, _json = json) }
-                            ?: VoiceSettings(_json = json)
-                    }
                 }
 
                 return VoiceSettings(_json = json)
@@ -1824,7 +1862,6 @@ private constructor(
                     value.inworld != null -> generator.writeObject(value.inworld)
                     value.xai != null -> generator.writeObject(value.xai)
                     value.soniox != null -> generator.writeObject(value.soniox)
-                    value.assemblyai != null -> generator.writeObject(value.assemblyai)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid VoiceSettings")
                 }
@@ -1841,6 +1878,7 @@ private constructor(
             url == other.url &&
             customParameters == other.customParameters &&
             dtmfDetection == other.dtmfDetection &&
+            events == other.events &&
             greeting == other.greeting &&
             interruptible == other.interruptible &&
             interruptibleGreeting == other.interruptibleGreeting &&
@@ -1862,6 +1900,7 @@ private constructor(
             url,
             customParameters,
             dtmfDetection,
+            events,
             greeting,
             interruptible,
             interruptibleGreeting,
@@ -1882,5 +1921,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ConversationRelayEmbeddedConfig{url=$url, customParameters=$customParameters, dtmfDetection=$dtmfDetection, greeting=$greeting, interruptible=$interruptible, interruptibleGreeting=$interruptibleGreeting, interruptionSettings=$interruptionSettings, language=$language, languages=$languages, provider=$provider, structuredProvider=$structuredProvider, transcriptionEngine=$transcriptionEngine, transcriptionEngineConfig=$transcriptionEngineConfig, ttsProvider=$ttsProvider, voice=$voice, voiceSettings=$voiceSettings, additionalProperties=$additionalProperties}"
+        "ConversationRelayEmbeddedConfig{url=$url, customParameters=$customParameters, dtmfDetection=$dtmfDetection, events=$events, greeting=$greeting, interruptible=$interruptible, interruptibleGreeting=$interruptibleGreeting, interruptionSettings=$interruptionSettings, language=$language, languages=$languages, provider=$provider, structuredProvider=$structuredProvider, transcriptionEngine=$transcriptionEngine, transcriptionEngineConfig=$transcriptionEngineConfig, ttsProvider=$ttsProvider, voice=$voice, voiceSettings=$voiceSettings, additionalProperties=$additionalProperties}"
 }

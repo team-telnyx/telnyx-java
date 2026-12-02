@@ -62,6 +62,12 @@ internal class MeetingSessionCreateParamsTest {
                     .prefix("weekly-planning")
                     .build()
             )
+            .recordingRetention(
+                MeetingSessionCreateParams.RecordingRetention.Days.builder().days(30L).build()
+            )
+            .recordingScreenshareParticipants(
+                MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP
+            )
             .recordingView(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
             .speakOnEnter("x")
             .summarizeOnEnd(true)
@@ -123,6 +129,12 @@ internal class MeetingSessionCreateParamsTest {
                         .bucket("meeting-recordings")
                         .prefix("weekly-planning")
                         .build()
+                )
+                .recordingRetention(
+                    MeetingSessionCreateParams.RecordingRetention.Days.builder().days(30L).build()
+                )
+                .recordingScreenshareParticipants(
+                    MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP
                 )
                 .recordingView(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
                 .speakOnEnter("x")
@@ -190,6 +202,14 @@ internal class MeetingSessionCreateParamsTest {
                     .prefix("weekly-planning")
                     .build()
             )
+        assertThat(body.recordingRetention())
+            .contains(
+                MeetingSessionCreateParams.RecordingRetention.ofDays(
+                    MeetingSessionCreateParams.RecordingRetention.Days.builder().days(30L).build()
+                )
+            )
+        assertThat(body.recordingScreenshareParticipants())
+            .contains(MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP)
         assertThat(body.recordingView())
             .contains(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
         assertThat(body.speakOnEnter()).contains("x")

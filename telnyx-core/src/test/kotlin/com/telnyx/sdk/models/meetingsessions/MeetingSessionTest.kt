@@ -67,6 +67,14 @@ internal class MeetingSessionTest {
                                 .build()
                         )
                         .recording(true)
+                        .recordingRetention(
+                            MeetingSession.Config.RecordingRetention.Hours.builder()
+                                .hours(720L)
+                                .build()
+                        )
+                        .recordingScreenshareParticipants(
+                            MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
+                        )
                         .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
                         .build()
                 )
@@ -98,6 +106,9 @@ internal class MeetingSessionTest {
                         .build()
                 )
                 .remoteStateObservedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .title("title")
+                .titleSource(MeetingSession.TitleSource.CALENDAR)
+                .transcriptDeletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .build()
 
         assertThat(meetingSession.id()).isEqualTo("id")
@@ -156,6 +167,12 @@ internal class MeetingSessionTest {
                             .build()
                     )
                     .recording(true)
+                    .recordingRetention(
+                        MeetingSession.Config.RecordingRetention.Hours.builder().hours(720L).build()
+                    )
+                    .recordingScreenshareParticipants(
+                        MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
+                    )
                     .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
                     .build()
             )
@@ -194,6 +211,10 @@ internal class MeetingSessionTest {
                     .build()
             )
         assertThat(meetingSession.remoteStateObservedAt())
+            .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(meetingSession.title()).contains("title")
+        assertThat(meetingSession.titleSource()).contains(MeetingSession.TitleSource.CALENDAR)
+        assertThat(meetingSession.transcriptDeletedAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
     }
 
@@ -253,6 +274,14 @@ internal class MeetingSessionTest {
                                 .build()
                         )
                         .recording(true)
+                        .recordingRetention(
+                            MeetingSession.Config.RecordingRetention.Hours.builder()
+                                .hours(720L)
+                                .build()
+                        )
+                        .recordingScreenshareParticipants(
+                            MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
+                        )
                         .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
                         .build()
                 )
@@ -284,6 +313,9 @@ internal class MeetingSessionTest {
                         .build()
                 )
                 .remoteStateObservedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .title("title")
+                .titleSource(MeetingSession.TitleSource.CALENDAR)
+                .transcriptDeletedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .build()
 
         val roundtrippedMeetingSession =

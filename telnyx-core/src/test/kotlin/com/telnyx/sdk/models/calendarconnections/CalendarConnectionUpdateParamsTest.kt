@@ -14,7 +14,7 @@ internal class CalendarConnectionUpdateParamsTest {
         CalendarConnectionUpdateParams.builder()
             .id("id")
             .autoJoinPolicy(CalendarConnectionUpdateParams.AutoJoinPolicy.ALL_MEETINGS)
-            .botName("x")
+            .botName("P")
             .defaultAssistant(
                 CalendarConnectionUpdateParams.DefaultAssistant.builder()
                     .id("x")
@@ -58,7 +58,7 @@ internal class CalendarConnectionUpdateParamsTest {
             CalendarConnectionUpdateParams.builder()
                 .id("id")
                 .autoJoinPolicy(CalendarConnectionUpdateParams.AutoJoinPolicy.ALL_MEETINGS)
-                .botName("x")
+                .botName("P")
                 .defaultAssistant(
                     CalendarConnectionUpdateParams.DefaultAssistant.builder()
                         .id("x")
@@ -91,7 +91,7 @@ internal class CalendarConnectionUpdateParamsTest {
 
         assertThat(body.autoJoinPolicy())
             .contains(CalendarConnectionUpdateParams.AutoJoinPolicy.ALL_MEETINGS)
-        assertThat(body.botName()).contains("x")
+        assertThat(body.botName()).contains("P")
         assertThat(body.defaultAssistant())
             .contains(
                 CalendarConnectionUpdateParams.DefaultAssistant.builder()

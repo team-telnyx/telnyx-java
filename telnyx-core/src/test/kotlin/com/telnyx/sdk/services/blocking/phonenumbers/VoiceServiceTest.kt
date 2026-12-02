@@ -7,7 +7,7 @@ import com.telnyx.sdk.models.phonenumbers.voice.CallForwarding
 import com.telnyx.sdk.models.phonenumbers.voice.CallRecording
 import com.telnyx.sdk.models.phonenumbers.voice.CnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.MediaFeatures
-import com.telnyx.sdk.models.phonenumbers.voice.UpdateVoiceSettings
+import com.telnyx.sdk.models.phonenumbers.voice.NumbersUpdatePhoneNumberVoiceSettingsRequest
 import com.telnyx.sdk.models.phonenumbers.voice.VoiceUpdateParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -35,8 +35,8 @@ internal class VoiceServiceTest {
             voiceService.update(
                 VoiceUpdateParams.builder()
                     .id("1293384261075731499")
-                    .updateVoiceSettings(
-                        UpdateVoiceSettings.builder()
+                    .numbersUpdatePhoneNumberVoiceSettingsRequest(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                             .callForwarding(
                                 CallForwarding.builder()
                                     .callForwardingEnabled(true)
@@ -56,13 +56,20 @@ internal class VoiceServiceTest {
                                     .build()
                             )
                             .callerIdNameEnabled(true)
+                            .callerIdNameLookupTier(
+                                NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier
+                                    .ENHANCED
+                            )
                             .cnamListing(
                                 CnamListing.builder()
                                     .cnamListingDetails("example")
                                     .cnamListingEnabled(true)
                                     .build()
                             )
-                            .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                            .inboundCallScreening(
+                                NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening
+                                    .DISABLED
+                            )
                             .mediaFeatures(
                                 MediaFeatures.builder()
                                     .acceptAnyRtpPacketsEnabled(true)
@@ -73,7 +80,8 @@ internal class VoiceServiceTest {
                             .techPrefixEnabled(true)
                             .translatedNumber("+13035559999")
                             .usagePaymentMethod(
-                                UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE
+                                NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                                    .PAY_PER_MINUTE
                             )
                             .build()
                     )

@@ -26,6 +26,7 @@ private constructor(
     private val phoneNumber: JsonField<String>,
     private val updatedAt: JsonField<String>,
     private val assignmentStatus: JsonField<AssignmentStatus>,
+    private val attNumberMappingStatus: JsonField<String>,
     private val brandId: JsonField<String>,
     private val failureReasons: JsonField<String>,
     private val nonTmobileNumberMappingStatus: JsonField<String>,
@@ -49,6 +50,9 @@ private constructor(
         @JsonProperty("assignmentStatus")
         @ExcludeMissing
         assignmentStatus: JsonField<AssignmentStatus> = JsonMissing.of(),
+        @JsonProperty("attNumberMappingStatus")
+        @ExcludeMissing
+        attNumberMappingStatus: JsonField<String> = JsonMissing.of(),
         @JsonProperty("brandId") @ExcludeMissing brandId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("failureReasons")
         @ExcludeMissing
@@ -74,6 +78,7 @@ private constructor(
         phoneNumber,
         updatedAt,
         assignmentStatus,
+        attNumberMappingStatus,
         brandId,
         failureReasons,
         nonTmobileNumberMappingStatus,
@@ -120,6 +125,15 @@ private constructor(
         assignmentStatus.getOptional("assignmentStatus")
 
     /**
+     * The AT&T assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`, or `DELETED`.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun attNumberMappingStatus(): Optional<String> =
+        attNumberMappingStatus.getOptional("attNumberMappingStatus")
+
+    /**
      * Brand ID. Empty if the number is associated to a shared campaign.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -137,7 +151,8 @@ private constructor(
     fun failureReasons(): Optional<String> = failureReasons.getOptional("failureReasons")
 
     /**
-     * The assignment status of the number towards other carriers.
+     * The assignment status of the number with carriers other than T-Mobile and AT&T, such as
+     * Verizon. The only value is `ADDED`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -170,7 +185,8 @@ private constructor(
     fun telnyxCampaignId(): Optional<String> = telnyxCampaignId.getOptional("telnyxCampaignId")
 
     /**
-     * The T-Mobile assignment status of the number.
+     * The T-Mobile assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`, or
+     * `DELETED`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -215,6 +231,16 @@ private constructor(
     @JsonProperty("assignmentStatus")
     @ExcludeMissing
     fun _assignmentStatus(): JsonField<AssignmentStatus> = assignmentStatus
+
+    /**
+     * Returns the raw JSON value of [attNumberMappingStatus].
+     *
+     * Unlike [attNumberMappingStatus], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("attNumberMappingStatus")
+    @ExcludeMissing
+    fun _attNumberMappingStatus(): JsonField<String> = attNumberMappingStatus
 
     /**
      * Returns the raw JSON value of [brandId].
@@ -314,6 +340,7 @@ private constructor(
         private var phoneNumber: JsonField<String>? = null
         private var updatedAt: JsonField<String>? = null
         private var assignmentStatus: JsonField<AssignmentStatus> = JsonMissing.of()
+        private var attNumberMappingStatus: JsonField<String> = JsonMissing.of()
         private var brandId: JsonField<String> = JsonMissing.of()
         private var failureReasons: JsonField<String> = JsonMissing.of()
         private var nonTmobileNumberMappingStatus: JsonField<String> = JsonMissing.of()
@@ -330,6 +357,7 @@ private constructor(
             phoneNumber = phoneNumberCampaign.phoneNumber
             updatedAt = phoneNumberCampaign.updatedAt
             assignmentStatus = phoneNumberCampaign.assignmentStatus
+            attNumberMappingStatus = phoneNumberCampaign.attNumberMappingStatus
             brandId = phoneNumberCampaign.brandId
             failureReasons = phoneNumberCampaign.failureReasons
             nonTmobileNumberMappingStatus = phoneNumberCampaign.nonTmobileNumberMappingStatus
@@ -400,6 +428,24 @@ private constructor(
             this.assignmentStatus = assignmentStatus
         }
 
+        /**
+         * The AT&T assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`, or
+         * `DELETED`.
+         */
+        fun attNumberMappingStatus(attNumberMappingStatus: String) =
+            attNumberMappingStatus(JsonField.of(attNumberMappingStatus))
+
+        /**
+         * Sets [Builder.attNumberMappingStatus] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.attNumberMappingStatus] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun attNumberMappingStatus(attNumberMappingStatus: JsonField<String>) = apply {
+            this.attNumberMappingStatus = attNumberMappingStatus
+        }
+
         /** Brand ID. Empty if the number is associated to a shared campaign. */
         fun brandId(brandId: String) = brandId(JsonField.of(brandId))
 
@@ -428,7 +474,10 @@ private constructor(
             this.failureReasons = failureReasons
         }
 
-        /** The assignment status of the number towards other carriers. */
+        /**
+         * The assignment status of the number with carriers other than T-Mobile and AT&T, such as
+         * Verizon. The only value is `ADDED`.
+         */
         fun nonTmobileNumberMappingStatus(nonTmobileNumberMappingStatus: String) =
             nonTmobileNumberMappingStatus(JsonField.of(nonTmobileNumberMappingStatus))
 
@@ -485,7 +534,10 @@ private constructor(
             this.telnyxCampaignId = telnyxCampaignId
         }
 
-        /** The T-Mobile assignment status of the number. */
+        /**
+         * The T-Mobile assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`, or
+         * `DELETED`.
+         */
         fun tmobileNumberMappingStatus(tmobileNumberMappingStatus: String) =
             tmobileNumberMappingStatus(JsonField.of(tmobileNumberMappingStatus))
 
@@ -541,6 +593,7 @@ private constructor(
                 checkRequired("phoneNumber", phoneNumber),
                 checkRequired("updatedAt", updatedAt),
                 assignmentStatus,
+                attNumberMappingStatus,
                 brandId,
                 failureReasons,
                 nonTmobileNumberMappingStatus,
@@ -572,6 +625,7 @@ private constructor(
         phoneNumber()
         updatedAt()
         assignmentStatus().ifPresent { it.validate() }
+        attNumberMappingStatus()
         brandId()
         failureReasons()
         nonTmobileNumberMappingStatus()
@@ -602,6 +656,7 @@ private constructor(
             (if (phoneNumber.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0) +
             (assignmentStatus.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (attNumberMappingStatus.asKnown().isPresent) 1 else 0) +
             (if (brandId.asKnown().isPresent) 1 else 0) +
             (if (failureReasons.asKnown().isPresent) 1 else 0) +
             (if (nonTmobileNumberMappingStatus.asKnown().isPresent) 1 else 0) +
@@ -778,6 +833,7 @@ private constructor(
             phoneNumber == other.phoneNumber &&
             updatedAt == other.updatedAt &&
             assignmentStatus == other.assignmentStatus &&
+            attNumberMappingStatus == other.attNumberMappingStatus &&
             brandId == other.brandId &&
             failureReasons == other.failureReasons &&
             nonTmobileNumberMappingStatus == other.nonTmobileNumberMappingStatus &&
@@ -795,6 +851,7 @@ private constructor(
             phoneNumber,
             updatedAt,
             assignmentStatus,
+            attNumberMappingStatus,
             brandId,
             failureReasons,
             nonTmobileNumberMappingStatus,
@@ -809,5 +866,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "PhoneNumberCampaign{campaignId=$campaignId, createdAt=$createdAt, phoneNumber=$phoneNumber, updatedAt=$updatedAt, assignmentStatus=$assignmentStatus, brandId=$brandId, failureReasons=$failureReasons, nonTmobileNumberMappingStatus=$nonTmobileNumberMappingStatus, tcrBrandId=$tcrBrandId, tcrCampaignId=$tcrCampaignId, telnyxCampaignId=$telnyxCampaignId, tmobileNumberMappingStatus=$tmobileNumberMappingStatus, additionalProperties=$additionalProperties}"
+        "PhoneNumberCampaign{campaignId=$campaignId, createdAt=$createdAt, phoneNumber=$phoneNumber, updatedAt=$updatedAt, assignmentStatus=$assignmentStatus, attNumberMappingStatus=$attNumberMappingStatus, brandId=$brandId, failureReasons=$failureReasons, nonTmobileNumberMappingStatus=$nonTmobileNumberMappingStatus, tcrBrandId=$tcrBrandId, tcrCampaignId=$tcrCampaignId, telnyxCampaignId=$telnyxCampaignId, tmobileNumberMappingStatus=$tmobileNumberMappingStatus, additionalProperties=$additionalProperties}"
 }

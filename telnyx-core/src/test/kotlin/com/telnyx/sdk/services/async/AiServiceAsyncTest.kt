@@ -4,6 +4,7 @@ package com.telnyx.sdk.services.async
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesParams
 import com.telnyx.sdk.models.ai.AiSummarizeParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -25,6 +26,33 @@ internal class AiServiceAsyncTest {
 
         val page = pageFuture.get()
         page.response().validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun retrieveSandboxAccess() {
+        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val aiServiceAsync = client.ai()
+
+        val responseFuture = aiServiceAsync.retrieveSandboxAccess()
+
+        val response = responseFuture.get()
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun retrieveSandboxGpuTypes() {
+        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val aiServiceAsync = client.ai()
+
+        val responseFuture =
+            aiServiceAsync.retrieveSandboxGpuTypes(
+                AiRetrieveSandboxGpuTypesParams.builder().pageNumber(1L).pageSize(1L).build()
+            )
+
+        val response = responseFuture.get()
+        response.validate()
     }
 
     @Disabled("Mock server tests are disabled")

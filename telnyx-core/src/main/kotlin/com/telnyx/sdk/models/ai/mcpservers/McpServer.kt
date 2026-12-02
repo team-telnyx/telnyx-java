@@ -30,6 +30,7 @@ private constructor(
     private val url: JsonField<String>,
     private val allowedTools: JsonField<List<String>>,
     private val apiKeyRef: JsonField<String>,
+    private val storeFieldsAsVariables: JsonField<List<McpStoreFieldMapping>>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -45,8 +46,23 @@ private constructor(
         @JsonProperty("allowed_tools")
         @ExcludeMissing
         allowedTools: JsonField<List<String>> = JsonMissing.of(),
-        @JsonProperty("api_key_ref") @ExcludeMissing apiKeyRef: JsonField<String> = JsonMissing.of(),
-    ) : this(id, createdAt, name, type, url, allowedTools, apiKeyRef, mutableMapOf())
+        @JsonProperty("api_key_ref")
+        @ExcludeMissing
+        apiKeyRef: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("store_fields_as_variables")
+        @ExcludeMissing
+        storeFieldsAsVariables: JsonField<List<McpStoreFieldMapping>> = JsonMissing.of(),
+    ) : this(
+        id,
+        createdAt,
+        name,
+        type,
+        url,
+        allowedTools,
+        apiKeyRef,
+        storeFieldsAsVariables,
+        mutableMapOf(),
+    )
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
@@ -89,6 +105,20 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun apiKeyRef(): Optional<String> = apiKeyRef.getOptional("api_key_ref")
+
+    /**
+     * Store fields of this server's tool results as dynamic variables, like a webhook tool's
+     * `store_fields_as_variables`. Each entry names the MCP tool, the dynamic variable, and a
+     * dot-separated path into the tool's JSON result (read from its text content). A missing path
+     * or a non-JSON result leaves the variable unset; the tool result the assistant receives is
+     * unchanged. Variable names starting with `telnyx_` are reserved. Applies to voice
+     * conversations.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun storeFieldsAsVariables(): Optional<List<McpStoreFieldMapping>> =
+        storeFieldsAsVariables.getOptional("store_fields_as_variables")
 
     /**
      * Returns the raw JSON value of [id].
@@ -143,6 +173,16 @@ private constructor(
      */
     @JsonProperty("api_key_ref") @ExcludeMissing fun _apiKeyRef(): JsonField<String> = apiKeyRef
 
+    /**
+     * Returns the raw JSON value of [storeFieldsAsVariables].
+     *
+     * Unlike [storeFieldsAsVariables], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("store_fields_as_variables")
+    @ExcludeMissing
+    fun _storeFieldsAsVariables(): JsonField<List<McpStoreFieldMapping>> = storeFieldsAsVariables
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -182,6 +222,7 @@ private constructor(
         private var url: JsonField<String>? = null
         private var allowedTools: JsonField<MutableList<String>>? = null
         private var apiKeyRef: JsonField<String> = JsonMissing.of()
+        private var storeFieldsAsVariables: JsonField<MutableList<McpStoreFieldMapping>>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -193,6 +234,7 @@ private constructor(
             url = mcpServer.url
             allowedTools = mcpServer.allowedTools.map { it.toMutableList() }
             apiKeyRef = mcpServer.apiKeyRef
+            storeFieldsAsVariables = mcpServer.storeFieldsAsVariables.map { it.toMutableList() }
             additionalProperties = mcpServer.additionalProperties.toMutableMap()
         }
 
@@ -291,6 +333,48 @@ private constructor(
          */
         fun apiKeyRef(apiKeyRef: JsonField<String>) = apply { this.apiKeyRef = apiKeyRef }
 
+        /**
+         * Store fields of this server's tool results as dynamic variables, like a webhook tool's
+         * `store_fields_as_variables`. Each entry names the MCP tool, the dynamic variable, and a
+         * dot-separated path into the tool's JSON result (read from its text content). A missing
+         * path or a non-JSON result leaves the variable unset; the tool result the assistant
+         * receives is unchanged. Variable names starting with `telnyx_` are reserved. Applies to
+         * voice conversations.
+         */
+        fun storeFieldsAsVariables(storeFieldsAsVariables: List<McpStoreFieldMapping>?) =
+            storeFieldsAsVariables(JsonField.ofNullable(storeFieldsAsVariables))
+
+        /**
+         * Alias for calling [Builder.storeFieldsAsVariables] with
+         * `storeFieldsAsVariables.orElse(null)`.
+         */
+        fun storeFieldsAsVariables(storeFieldsAsVariables: Optional<List<McpStoreFieldMapping>>) =
+            storeFieldsAsVariables(storeFieldsAsVariables.getOrNull())
+
+        /**
+         * Sets [Builder.storeFieldsAsVariables] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.storeFieldsAsVariables] with a well-typed
+         * `List<McpStoreFieldMapping>` value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun storeFieldsAsVariables(storeFieldsAsVariables: JsonField<List<McpStoreFieldMapping>>) =
+            apply {
+                this.storeFieldsAsVariables = storeFieldsAsVariables.map { it.toMutableList() }
+            }
+
+        /**
+         * Adds a single [McpStoreFieldMapping] to [storeFieldsAsVariables].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addStoreFieldsAsVariable(storeFieldsAsVariable: McpStoreFieldMapping) = apply {
+            storeFieldsAsVariables =
+                (storeFieldsAsVariables ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("storeFieldsAsVariables", it).add(storeFieldsAsVariable)
+                }
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -335,6 +419,7 @@ private constructor(
                 checkRequired("url", url),
                 (allowedTools ?: JsonMissing.of()).map { it.toImmutable() },
                 apiKeyRef,
+                (storeFieldsAsVariables ?: JsonMissing.of()).map { it.toImmutable() },
                 additionalProperties.toMutableMap(),
             )
     }
@@ -361,6 +446,7 @@ private constructor(
         url()
         allowedTools()
         apiKeyRef()
+        storeFieldsAsVariables().ifPresent { it.forEach { it.validate() } }
         validated = true
     }
 
@@ -385,7 +471,8 @@ private constructor(
             (if (type.asKnown().isPresent) 1 else 0) +
             (if (url.asKnown().isPresent) 1 else 0) +
             (allowedTools.asKnown().getOrNull()?.size ?: 0) +
-            (if (apiKeyRef.asKnown().isPresent) 1 else 0)
+            (if (apiKeyRef.asKnown().isPresent) 1 else 0) +
+            (storeFieldsAsVariables.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -400,15 +487,26 @@ private constructor(
             url == other.url &&
             allowedTools == other.allowedTools &&
             apiKeyRef == other.apiKeyRef &&
+            storeFieldsAsVariables == other.storeFieldsAsVariables &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, createdAt, name, type, url, allowedTools, apiKeyRef, additionalProperties)
+        Objects.hash(
+            id,
+            createdAt,
+            name,
+            type,
+            url,
+            allowedTools,
+            apiKeyRef,
+            storeFieldsAsVariables,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "McpServer{id=$id, createdAt=$createdAt, name=$name, type=$type, url=$url, allowedTools=$allowedTools, apiKeyRef=$apiKeyRef, additionalProperties=$additionalProperties}"
+        "McpServer{id=$id, createdAt=$createdAt, name=$name, type=$type, url=$url, allowedTools=$allowedTools, apiKeyRef=$apiKeyRef, storeFieldsAsVariables=$storeFieldsAsVariables, additionalProperties=$additionalProperties}"
 }

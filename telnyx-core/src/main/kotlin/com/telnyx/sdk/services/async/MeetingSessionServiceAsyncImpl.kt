@@ -23,11 +23,15 @@ import com.telnyx.sdk.models.meetingsessions.MeetingSessionCreateParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteRecordingMediaParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteRecordingMediaResponse
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteTranscriptParams
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteTranscriptResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionListParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionListResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveEventsParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveEventsResponse
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveMeetingParams
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveMeetingResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveRecordingsParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveRecordingsResponse
@@ -108,12 +112,26 @@ internal constructor(private val clientOptions: ClientOptions) : MeetingSessionS
         // delete /meeting_sessions/{id}/recording_media
         withRawResponse().deleteRecordingMedia(params, requestOptions).mapCancellable { it.parse() }
 
+    override fun deleteTranscript(
+        params: MeetingSessionDeleteTranscriptParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<MeetingSessionDeleteTranscriptResponse> =
+        // delete /meeting_sessions/{id}/transcript
+        withRawResponse().deleteTranscript(params, requestOptions).mapCancellable { it.parse() }
+
     override fun retrieveEvents(
         params: MeetingSessionRetrieveEventsParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<MeetingSessionRetrieveEventsResponse> =
         // get /meeting_sessions/{id}/events
         withRawResponse().retrieveEvents(params, requestOptions).mapCancellable { it.parse() }
+
+    override fun retrieveMeeting(
+        params: MeetingSessionRetrieveMeetingParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<MeetingSessionRetrieveMeetingResponse> =
+        // get /meeting_sessions/{id}/meeting
+        withRawResponse().retrieveMeeting(params, requestOptions).mapCancellable { it.parse() }
 
     override fun retrieveRecordings(
         params: MeetingSessionRetrieveRecordingsParams,
@@ -365,6 +383,42 @@ internal constructor(private val clientOptions: ClientOptions) : MeetingSessionS
                 }
         }
 
+        private val deleteTranscriptHandler: Handler<MeetingSessionDeleteTranscriptResponse> =
+            jsonHandler<MeetingSessionDeleteTranscriptResponse>(clientOptions.jsonMapper)
+
+        override fun deleteTranscript(
+            params: MeetingSessionDeleteTranscriptParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MeetingSessionDeleteTranscriptResponse>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("meeting_sessions", params._pathParam(0), "transcript")
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { deleteTranscriptHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
         private val retrieveEventsHandler: Handler<MeetingSessionRetrieveEventsResponse> =
             jsonHandler<MeetingSessionRetrieveEventsResponse>(clientOptions.jsonMapper)
 
@@ -391,6 +445,41 @@ internal constructor(private val clientOptions: ClientOptions) : MeetingSessionS
                     errorHandler.handle(response).parseable {
                         response
                             .use { retrieveEventsHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val retrieveMeetingHandler: Handler<MeetingSessionRetrieveMeetingResponse> =
+            jsonHandler<MeetingSessionRetrieveMeetingResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveMeeting(
+            params: MeetingSessionRetrieveMeetingParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MeetingSessionRetrieveMeetingResponse>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("meeting_sessions", params._pathParam(0), "meeting")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { retrieveMeetingHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()

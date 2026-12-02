@@ -50,7 +50,8 @@ private constructor(
     fun autoJoinPolicy(): Optional<AutoJoinPolicy> = body.autoJoinPolicy()
 
     /**
-     * Bot display name; null clears the override.
+     * Bot display name; null clears the override. Must contain at least one non-whitespace
+     * character.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -265,7 +266,10 @@ private constructor(
             body.autoJoinPolicy(autoJoinPolicy)
         }
 
-        /** Bot display name; null clears the override. */
+        /**
+         * Bot display name; null clears the override. Must contain at least one non-whitespace
+         * character.
+         */
         fun botName(botName: String?) = apply { body.botName(botName) }
 
         /** Alias for calling [Builder.botName] with `botName.orElse(null)`. */
@@ -671,7 +675,8 @@ private constructor(
             autoJoinPolicy.getOptional("auto_join_policy")
 
         /**
-         * Bot display name; null clears the override.
+         * Bot display name; null clears the override. Must contain at least one non-whitespace
+         * character.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -899,7 +904,10 @@ private constructor(
                 this.autoJoinPolicy = autoJoinPolicy
             }
 
-            /** Bot display name; null clears the override. */
+            /**
+             * Bot display name; null clears the override. Must contain at least one non-whitespace
+             * character.
+             */
             fun botName(botName: String?) = botName(JsonField.ofNullable(botName))
 
             /** Alias for calling [Builder.botName] with `botName.orElse(null)`. */

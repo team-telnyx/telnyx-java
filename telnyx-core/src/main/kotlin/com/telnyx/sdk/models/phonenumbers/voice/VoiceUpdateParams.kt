@@ -17,17 +17,19 @@ import kotlin.jvm.optionals.getOrNull
 class VoiceUpdateParams
 private constructor(
     private val id: String?,
-    private val updateVoiceSettings: UpdateVoiceSettings,
+    private val numbersUpdatePhoneNumberVoiceSettingsRequest:
+        NumbersUpdatePhoneNumberVoiceSettingsRequest,
     private val additionalHeaders: com.telnyx.sdk.core.http.Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
     fun id(): Optional<String> = Optional.ofNullable(id)
 
-    fun updateVoiceSettings(): UpdateVoiceSettings = updateVoiceSettings
+    fun numbersUpdatePhoneNumberVoiceSettingsRequest():
+        NumbersUpdatePhoneNumberVoiceSettingsRequest = numbersUpdatePhoneNumberVoiceSettingsRequest
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
-        updateVoiceSettings._additionalProperties()
+        numbersUpdatePhoneNumberVoiceSettingsRequest._additionalProperties()
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): com.telnyx.sdk.core.http.Headers = additionalHeaders
@@ -44,7 +46,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .updateVoiceSettings()
+         * .numbersUpdatePhoneNumberVoiceSettingsRequest()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -54,7 +56,9 @@ private constructor(
     class Builder internal constructor() {
 
         private var id: String? = null
-        private var updateVoiceSettings: UpdateVoiceSettings? = null
+        private var numbersUpdatePhoneNumberVoiceSettingsRequest:
+            NumbersUpdatePhoneNumberVoiceSettingsRequest? =
+            null
         private var additionalHeaders: com.telnyx.sdk.core.http.Headers.Builder =
             com.telnyx.sdk.core.http.Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
@@ -62,7 +66,8 @@ private constructor(
         @JvmSynthetic
         internal fun from(voiceUpdateParams: VoiceUpdateParams) = apply {
             id = voiceUpdateParams.id
-            updateVoiceSettings = voiceUpdateParams.updateVoiceSettings
+            numbersUpdatePhoneNumberVoiceSettingsRequest =
+                voiceUpdateParams.numbersUpdatePhoneNumberVoiceSettingsRequest
             additionalHeaders = voiceUpdateParams.additionalHeaders.toBuilder()
             additionalQueryParams = voiceUpdateParams.additionalQueryParams.toBuilder()
         }
@@ -72,8 +77,12 @@ private constructor(
         /** Alias for calling [Builder.id] with `id.orElse(null)`. */
         fun id(id: Optional<String>) = id(id.getOrNull())
 
-        fun updateVoiceSettings(updateVoiceSettings: UpdateVoiceSettings) = apply {
-            this.updateVoiceSettings = updateVoiceSettings
+        fun numbersUpdatePhoneNumberVoiceSettingsRequest(
+            numbersUpdatePhoneNumberVoiceSettingsRequest:
+                NumbersUpdatePhoneNumberVoiceSettingsRequest
+        ) = apply {
+            this.numbersUpdatePhoneNumberVoiceSettingsRequest =
+                numbersUpdatePhoneNumberVoiceSettingsRequest
         }
 
         fun additionalHeaders(additionalHeaders: com.telnyx.sdk.core.http.Headers) = apply {
@@ -182,7 +191,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .updateVoiceSettings()
+         * .numbersUpdatePhoneNumberVoiceSettingsRequest()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -190,13 +199,17 @@ private constructor(
         fun build(): VoiceUpdateParams =
             VoiceUpdateParams(
                 id,
-                checkRequired("updateVoiceSettings", updateVoiceSettings),
+                checkRequired(
+                    "numbersUpdatePhoneNumberVoiceSettingsRequest",
+                    numbersUpdatePhoneNumberVoiceSettingsRequest,
+                ),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
     }
 
-    fun _body(): UpdateVoiceSettings = updateVoiceSettings
+    fun _body(): NumbersUpdatePhoneNumberVoiceSettingsRequest =
+        numbersUpdatePhoneNumberVoiceSettingsRequest
 
     fun _pathParam(index: Int): String =
         when (index) {
@@ -215,14 +228,20 @@ private constructor(
 
         return other is VoiceUpdateParams &&
             id == other.id &&
-            updateVoiceSettings == other.updateVoiceSettings &&
+            numbersUpdatePhoneNumberVoiceSettingsRequest ==
+                other.numbersUpdatePhoneNumberVoiceSettingsRequest &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
     override fun hashCode(): Int =
-        Objects.hash(id, updateVoiceSettings, additionalHeaders, additionalQueryParams)
+        Objects.hash(
+            id,
+            numbersUpdatePhoneNumberVoiceSettingsRequest,
+            additionalHeaders,
+            additionalQueryParams,
+        )
 
     override fun toString() =
-        "VoiceUpdateParams{id=$id, updateVoiceSettings=$updateVoiceSettings, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "VoiceUpdateParams{id=$id, numbersUpdatePhoneNumberVoiceSettingsRequest=$numbersUpdatePhoneNumberVoiceSettingsRequest, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

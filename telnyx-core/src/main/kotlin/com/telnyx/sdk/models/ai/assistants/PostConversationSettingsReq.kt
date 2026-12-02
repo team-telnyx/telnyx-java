@@ -20,7 +20,7 @@ import java.util.Optional
  * additional LLM turn after the conversation ends, allowing it to execute final tool calls such as
  * sending a summary or updating a record via webhook or function tools. Integration and MCP server
  * tools are not available post-conversation; call-control tools (e.g. hangup, transfer) are also
- * unavailable. Beta feature.
+ * unavailable.
  */
 class PostConversationSettingsReq
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)

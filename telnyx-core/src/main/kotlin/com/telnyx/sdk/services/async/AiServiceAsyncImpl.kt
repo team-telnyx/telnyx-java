@@ -21,6 +21,10 @@ import com.telnyx.sdk.core.prepareAsync
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesPageAsync
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesPageResponse
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessResponse
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesResponse
 import com.telnyx.sdk.models.ai.AiSummarizeParams
 import com.telnyx.sdk.models.ai.AiSummarizeResponse
 import com.telnyx.sdk.services.async.ai.AnthropicServiceAsync
@@ -41,8 +45,6 @@ import com.telnyx.sdk.services.async.ai.ConversationServiceAsync
 import com.telnyx.sdk.services.async.ai.ConversationServiceAsyncImpl
 import com.telnyx.sdk.services.async.ai.EmbeddingServiceAsync
 import com.telnyx.sdk.services.async.ai.EmbeddingServiceAsyncImpl
-import com.telnyx.sdk.services.async.ai.FineTuningServiceAsync
-import com.telnyx.sdk.services.async.ai.FineTuningServiceAsyncImpl
 import com.telnyx.sdk.services.async.ai.IntegrationServiceAsync
 import com.telnyx.sdk.services.async.ai.IntegrationServiceAsyncImpl
 import com.telnyx.sdk.services.async.ai.KnowledgeServiceAsync
@@ -55,6 +57,8 @@ import com.telnyx.sdk.services.async.ai.MissionServiceAsync
 import com.telnyx.sdk.services.async.ai.MissionServiceAsyncImpl
 import com.telnyx.sdk.services.async.ai.OpenAIServiceAsync
 import com.telnyx.sdk.services.async.ai.OpenAIServiceAsyncImpl
+import com.telnyx.sdk.services.async.ai.SandboxServiceAsync
+import com.telnyx.sdk.services.async.ai.SandboxServiceAsyncImpl
 import com.telnyx.sdk.services.async.ai.TestServiceAsync
 import com.telnyx.sdk.services.async.ai.TestServiceAsyncImpl
 import com.telnyx.sdk.services.async.ai.ToolServiceAsync
@@ -93,10 +97,6 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
         EmbeddingServiceAsyncImpl(clientOptions)
     }
 
-    private val fineTuning: FineTuningServiceAsync by lazy {
-        FineTuningServiceAsyncImpl(clientOptions)
-    }
-
     private val integrations: IntegrationServiceAsync by lazy {
         IntegrationServiceAsyncImpl(clientOptions)
     }
@@ -127,6 +127,8 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
 
     private val tests: TestServiceAsync by lazy { TestServiceAsyncImpl(clientOptions) }
 
+    private val sandboxes: SandboxServiceAsync by lazy { SandboxServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): AiServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): AiServiceAsync =
@@ -154,8 +156,6 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
     /** Embed documents and perform text searches */
     override fun embeddings(): EmbeddingServiceAsync = embeddings
 
-    override fun fineTuning(): FineTuningServiceAsync = fineTuning
-
     override fun integrations(): IntegrationServiceAsync = integrations
 
     override fun mcpServers(): McpServerServiceAsync = mcpServers
@@ -180,12 +180,32 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
 
     override fun tests(): TestServiceAsync = tests
 
+    override fun sandboxes(): SandboxServiceAsync = sandboxes
+
     override fun retrieveConversationHistories(
         params: AiRetrieveConversationHistoriesParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<AiRetrieveConversationHistoriesPageAsync> =
         // get /ai/conversation_histories
         withRawResponse().retrieveConversationHistories(params, requestOptions).mapCancellable {
+            it.parse()
+        }
+
+    override fun retrieveSandboxAccess(
+        params: AiRetrieveSandboxAccessParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<AiRetrieveSandboxAccessResponse> =
+        // get /ai/sandbox-access
+        withRawResponse().retrieveSandboxAccess(params, requestOptions).mapCancellable {
+            it.parse()
+        }
+
+    override fun retrieveSandboxGpuTypes(
+        params: AiRetrieveSandboxGpuTypesParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<AiRetrieveSandboxGpuTypesResponse> =
+        // get /ai/sandbox-gpu-types
+        withRawResponse().retrieveSandboxGpuTypes(params, requestOptions).mapCancellable {
             it.parse()
         }
 
@@ -228,10 +248,6 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
 
         private val embeddings: EmbeddingServiceAsync.WithRawResponse by lazy {
             EmbeddingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val fineTuning: FineTuningServiceAsync.WithRawResponse by lazy {
-            FineTuningServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val integrations: IntegrationServiceAsync.WithRawResponse by lazy {
@@ -278,6 +294,10 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
             TestServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val sandboxes: SandboxServiceAsync.WithRawResponse by lazy {
+            SandboxServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): AiServiceAsync.WithRawResponse =
@@ -307,8 +327,6 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
         /** Embed documents and perform text searches */
         override fun embeddings(): EmbeddingServiceAsync.WithRawResponse = embeddings
 
-        override fun fineTuning(): FineTuningServiceAsync.WithRawResponse = fineTuning
-
         override fun integrations(): IntegrationServiceAsync.WithRawResponse = integrations
 
         override fun mcpServers(): McpServerServiceAsync.WithRawResponse = mcpServers
@@ -332,6 +350,8 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
         override fun avatars(): AvatarServiceAsync.WithRawResponse = avatars
 
         override fun tests(): TestServiceAsync.WithRawResponse = tests
+
+        override fun sandboxes(): SandboxServiceAsync.WithRawResponse = sandboxes
 
         private val retrieveConversationHistoriesHandler:
             Handler<AiRetrieveConversationHistoriesPageResponse> =
@@ -369,6 +389,70 @@ class AiServiceAsyncImpl internal constructor(private val clientOptions: ClientO
                                     .params(params)
                                     .response(it)
                                     .build()
+                            }
+                    }
+                }
+        }
+
+        private val retrieveSandboxAccessHandler: Handler<AiRetrieveSandboxAccessResponse> =
+            jsonHandler<AiRetrieveSandboxAccessResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveSandboxAccess(
+            params: AiRetrieveSandboxAccessParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxAccessResponse>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("ai", "sandbox-access")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { retrieveSandboxAccessHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val retrieveSandboxGpuTypesHandler: Handler<AiRetrieveSandboxGpuTypesResponse> =
+            jsonHandler<AiRetrieveSandboxGpuTypesResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveSandboxGpuTypes(
+            params: AiRetrieveSandboxGpuTypesParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<AiRetrieveSandboxGpuTypesResponse>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("ai", "sandbox-gpu-types")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { retrieveSandboxGpuTypesHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
                             }
                     }
                 }

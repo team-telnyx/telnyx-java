@@ -4,7 +4,7 @@ package com.telnyx.sdk.models.phonenumbers.voice
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.phonenumbers.actions.PhoneNumberWithVoiceSettings
+import com.telnyx.sdk.models.phonenumbers.actions.NumbersPhoneNumberWithVoiceSettings
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -15,7 +15,7 @@ internal class VoiceRetrieveResponseTest {
         val voiceRetrieveResponse =
             VoiceRetrieveResponse.builder()
                 .data(
-                    PhoneNumberWithVoiceSettings.builder()
+                    NumbersPhoneNumberWithVoiceSettings.builder()
                         .id("1293384261075731499")
                         .callForwarding(
                             CallForwarding.builder()
@@ -35,6 +35,10 @@ internal class VoiceRetrieveResponseTest {
                                 )
                                 .build()
                         )
+                        .callerIdNameEnabled(true)
+                        .callerIdNameLookupTier(
+                            NumbersPhoneNumberWithVoiceSettings.CallerIdNameLookupTier.ENHANCED
+                        )
                         .cnamListing(
                             CnamListing.builder()
                                 .cnamListingDetails("example")
@@ -44,16 +48,17 @@ internal class VoiceRetrieveResponseTest {
                         .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                         .customerReference("customer-reference")
                         .emergency(
-                            PhoneNumberWithVoiceSettings.Emergency.builder()
+                            NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                                 .emergencyAddressId("1315261609962112019")
                                 .emergencyEnabled(true)
                                 .emergencyStatus(
-                                    PhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
+                                    NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus
+                                        .ACTIVE
                                 )
                                 .build()
                         )
                         .inboundCallScreening(
-                            PhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED
+                            NumbersPhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED
                         )
                         .mediaFeatures(
                             MediaFeatures.builder()
@@ -67,7 +72,7 @@ internal class VoiceRetrieveResponseTest {
                         .techPrefixEnabled(false)
                         .translatedNumber("+13035559999")
                         .usagePaymentMethod(
-                            PhoneNumberWithVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE
+                            NumbersPhoneNumberWithVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE
                         )
                         .build()
                 )
@@ -75,7 +80,7 @@ internal class VoiceRetrieveResponseTest {
 
         assertThat(voiceRetrieveResponse.data())
             .contains(
-                PhoneNumberWithVoiceSettings.builder()
+                NumbersPhoneNumberWithVoiceSettings.builder()
                     .id("1293384261075731499")
                     .callForwarding(
                         CallForwarding.builder()
@@ -95,6 +100,10 @@ internal class VoiceRetrieveResponseTest {
                             )
                             .build()
                     )
+                    .callerIdNameEnabled(true)
+                    .callerIdNameLookupTier(
+                        NumbersPhoneNumberWithVoiceSettings.CallerIdNameLookupTier.ENHANCED
+                    )
                     .cnamListing(
                         CnamListing.builder()
                             .cnamListingDetails("example")
@@ -104,16 +113,16 @@ internal class VoiceRetrieveResponseTest {
                     .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                     .customerReference("customer-reference")
                     .emergency(
-                        PhoneNumberWithVoiceSettings.Emergency.builder()
+                        NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                             .emergencyAddressId("1315261609962112019")
                             .emergencyEnabled(true)
                             .emergencyStatus(
-                                PhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
+                                NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
                             )
                             .build()
                     )
                     .inboundCallScreening(
-                        PhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED
+                        NumbersPhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED
                     )
                     .mediaFeatures(
                         MediaFeatures.builder()
@@ -127,7 +136,7 @@ internal class VoiceRetrieveResponseTest {
                     .techPrefixEnabled(false)
                     .translatedNumber("+13035559999")
                     .usagePaymentMethod(
-                        PhoneNumberWithVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE
+                        NumbersPhoneNumberWithVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE
                     )
                     .build()
             )
@@ -139,7 +148,7 @@ internal class VoiceRetrieveResponseTest {
         val voiceRetrieveResponse =
             VoiceRetrieveResponse.builder()
                 .data(
-                    PhoneNumberWithVoiceSettings.builder()
+                    NumbersPhoneNumberWithVoiceSettings.builder()
                         .id("1293384261075731499")
                         .callForwarding(
                             CallForwarding.builder()
@@ -159,6 +168,10 @@ internal class VoiceRetrieveResponseTest {
                                 )
                                 .build()
                         )
+                        .callerIdNameEnabled(true)
+                        .callerIdNameLookupTier(
+                            NumbersPhoneNumberWithVoiceSettings.CallerIdNameLookupTier.ENHANCED
+                        )
                         .cnamListing(
                             CnamListing.builder()
                                 .cnamListingDetails("example")
@@ -168,16 +181,17 @@ internal class VoiceRetrieveResponseTest {
                         .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                         .customerReference("customer-reference")
                         .emergency(
-                            PhoneNumberWithVoiceSettings.Emergency.builder()
+                            NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                                 .emergencyAddressId("1315261609962112019")
                                 .emergencyEnabled(true)
                                 .emergencyStatus(
-                                    PhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
+                                    NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus
+                                        .ACTIVE
                                 )
                                 .build()
                         )
                         .inboundCallScreening(
-                            PhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED
+                            NumbersPhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED
                         )
                         .mediaFeatures(
                             MediaFeatures.builder()
@@ -191,7 +205,7 @@ internal class VoiceRetrieveResponseTest {
                         .techPrefixEnabled(false)
                         .translatedNumber("+13035559999")
                         .usagePaymentMethod(
-                            PhoneNumberWithVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE
+                            NumbersPhoneNumberWithVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE
                         )
                         .build()
                 )

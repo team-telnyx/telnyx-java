@@ -86,6 +86,7 @@ internal class CallAssistantRequestTest {
                 )
                 .transcription(
                     TranscriptionConfig.builder()
+                        .apiKeyRef("api_key_ref")
                         .language("language")
                         .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                         .build()
@@ -197,6 +198,7 @@ internal class CallAssistantRequestTest {
         assertThat(callAssistantRequest.transcription())
             .contains(
                 TranscriptionConfig.builder()
+                    .apiKeyRef("api_key_ref")
                     .language("language")
                     .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                     .build()
@@ -299,6 +301,7 @@ internal class CallAssistantRequestTest {
                 )
                 .transcription(
                     TranscriptionConfig.builder()
+                        .apiKeyRef("api_key_ref")
                         .language("language")
                         .model(TranscriptionConfig.Model.DISTIL_WHISPER_DISTIL_LARGE_V2)
                         .build()

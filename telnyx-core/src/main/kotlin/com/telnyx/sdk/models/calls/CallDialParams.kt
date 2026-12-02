@@ -281,6 +281,20 @@ private constructor(
     fun enableDialogflow(): Optional<Boolean> = body.enableDialogflow()
 
     /**
+     * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops unexpectedly. A
+     * reconnect uses the same `stream_url`, including its query string, and the same authentication
+     * token. Telnyx currently makes up to 4 connection attempts per disconnect, over several
+     * seconds. If the connection can't be restored, Telnyx sends a `streaming.failed` webhook and
+     * the call continues. When `false`, a disconnect ends the stream; if streaming had already
+     * started, Telnyx sends `streaming.stopped` instead of `streaming.failed`. See
+     * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun enableReconnect(): Optional<Boolean> = body.enableReconnect()
+
+    /**
      * The `from_display_name` string to be used as the caller id name (SIP From Display Name)
      * presented to the destination (`to` number). The string should have a maximum of 128
      * characters, containing only letters, numbers, spaces, and -_~!.+ special characters. If
@@ -398,6 +412,18 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun recordMaxLength(): Optional<Int> = body.recordMaxLength()
+
+    /**
+     * Applies to the recording started with `record`. Silences spoken details of the given kinds in
+     * the recording: `pci` (card number, expiry date, security code), `pii` (personal details such
+     * as names, phone numbers, addresses and other identifying numbers) and `phi` (health details
+     * such as medications, doses and conditions). Redaction works on English speech only. Redacted
+     * recordings are charged at the Deepgram speech-to-text rate.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun recordRedaction(): Optional<List<RecordRedaction>> = body.recordRedaction()
 
     /**
      * The number of seconds that Telnyx will wait for the recording to be stopped if silence is
@@ -848,6 +874,13 @@ private constructor(
     fun _enableDialogflow(): JsonField<Boolean> = body._enableDialogflow()
 
     /**
+     * Returns the raw JSON value of [enableReconnect].
+     *
+     * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _enableReconnect(): JsonField<Boolean> = body._enableReconnect()
+
+    /**
      * Returns the raw JSON value of [fromDisplayName].
      *
      * Unlike [fromDisplayName], this method doesn't throw if the JSON field has an unexpected type.
@@ -940,6 +973,13 @@ private constructor(
      * Unlike [recordMaxLength], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _recordMaxLength(): JsonField<Int> = body._recordMaxLength()
+
+    /**
+     * Returns the raw JSON value of [recordRedaction].
+     *
+     * Unlike [recordRedaction], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _recordRedaction(): JsonField<List<RecordRedaction>> = body._recordRedaction()
 
     /**
      * Returns the raw JSON value of [recordTimeoutSecs].
@@ -1620,6 +1660,31 @@ private constructor(
         }
 
         /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         */
+        fun enableReconnect(enableReconnect: Boolean) = apply {
+            body.enableReconnect(enableReconnect)
+        }
+
+        /**
+         * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+            body.enableReconnect(enableReconnect)
+        }
+
+        /**
          * The `from_display_name` string to be used as the caller id name (SIP From Display Name)
          * presented to the destination (`to` number). The string should have a maximum of 128
          * characters, containing only letters, numbers, spaces, and -_~!.+ special characters. If
@@ -1839,6 +1904,37 @@ private constructor(
          */
         fun recordMaxLength(recordMaxLength: JsonField<Int>) = apply {
             body.recordMaxLength(recordMaxLength)
+        }
+
+        /**
+         * Applies to the recording started with `record`. Silences spoken details of the given
+         * kinds in the recording: `pci` (card number, expiry date, security code), `pii` (personal
+         * details such as names, phone numbers, addresses and other identifying numbers) and `phi`
+         * (health details such as medications, doses and conditions). Redaction works on English
+         * speech only. Redacted recordings are charged at the Deepgram speech-to-text rate.
+         */
+        fun recordRedaction(recordRedaction: List<RecordRedaction>) = apply {
+            body.recordRedaction(recordRedaction)
+        }
+
+        /**
+         * Sets [Builder.recordRedaction] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.recordRedaction] with a well-typed
+         * `List<RecordRedaction>` value instead. This method is primarily for setting the field to
+         * an undocumented or not yet supported value.
+         */
+        fun recordRedaction(recordRedaction: JsonField<List<RecordRedaction>>) = apply {
+            body.recordRedaction(recordRedaction)
+        }
+
+        /**
+         * Adds a single [RecordRedaction] to [Builder.recordRedaction].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addRecordRedaction(recordRedaction: RecordRedaction) = apply {
+            body.addRecordRedaction(recordRedaction)
         }
 
         /**
@@ -2576,6 +2672,7 @@ private constructor(
         private val dialogflowConfig: JsonField<DialogflowConfig>,
         private val diversion: JsonField<String>,
         private val enableDialogflow: JsonField<Boolean>,
+        private val enableReconnect: JsonField<Boolean>,
         private val fromDisplayName: JsonField<String>,
         private val linkTo: JsonField<String>,
         private val mediaEncryption: JsonField<MediaEncryption>,
@@ -2589,6 +2686,7 @@ private constructor(
         private val recordCustomFileName: JsonField<String>,
         private val recordFormat: JsonField<RecordFormat>,
         private val recordMaxLength: JsonField<Int>,
+        private val recordRedaction: JsonField<List<RecordRedaction>>,
         private val recordTimeoutSecs: JsonField<Int>,
         private val recordTrack: JsonField<RecordTrack>,
         private val recordTrim: JsonField<RecordTrim>,
@@ -2681,6 +2779,9 @@ private constructor(
             @JsonProperty("enable_dialogflow")
             @ExcludeMissing
             enableDialogflow: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("enable_reconnect")
+            @ExcludeMissing
+            enableReconnect: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("from_display_name")
             @ExcludeMissing
             fromDisplayName: JsonField<String> = JsonMissing.of(),
@@ -2714,6 +2815,9 @@ private constructor(
             @JsonProperty("record_max_length")
             @ExcludeMissing
             recordMaxLength: JsonField<Int> = JsonMissing.of(),
+            @JsonProperty("record_redaction")
+            @ExcludeMissing
+            recordRedaction: JsonField<List<RecordRedaction>> = JsonMissing.of(),
             @JsonProperty("record_timeout_secs")
             @ExcludeMissing
             recordTimeoutSecs: JsonField<Int> = JsonMissing.of(),
@@ -2835,6 +2939,7 @@ private constructor(
             dialogflowConfig,
             diversion,
             enableDialogflow,
+            enableReconnect,
             fromDisplayName,
             linkTo,
             mediaEncryption,
@@ -2848,6 +2953,7 @@ private constructor(
             recordCustomFileName,
             recordFormat,
             recordMaxLength,
+            recordRedaction,
             recordTimeoutSecs,
             recordTrack,
             recordTrim,
@@ -3102,6 +3208,21 @@ private constructor(
             enableDialogflow.getOptional("enable_dialogflow")
 
         /**
+         * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+         * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and the
+         * same authentication token. Telnyx currently makes up to 4 connection attempts per
+         * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+         * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends the
+         * stream; if streaming had already started, Telnyx sends `streaming.stopped` instead of
+         * `streaming.failed`. See
+         * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun enableReconnect(): Optional<Boolean> = enableReconnect.getOptional("enable_reconnect")
+
+        /**
          * The `from_display_name` string to be used as the caller id name (SIP From Display Name)
          * presented to the destination (`to` number). The string should have a maximum of 128
          * characters, containing only letters, numbers, spaces, and -_~!.+ special characters. If
@@ -3226,6 +3347,19 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun recordMaxLength(): Optional<Int> = recordMaxLength.getOptional("record_max_length")
+
+        /**
+         * Applies to the recording started with `record`. Silences spoken details of the given
+         * kinds in the recording: `pci` (card number, expiry date, security code), `pii` (personal
+         * details such as names, phone numbers, addresses and other identifying numbers) and `phi`
+         * (health details such as medications, doses and conditions). Redaction works on English
+         * speech only. Redacted recordings are charged at the Deepgram speech-to-text rate.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun recordRedaction(): Optional<List<RecordRedaction>> =
+            recordRedaction.getOptional("record_redaction")
 
         /**
          * The number of seconds that Telnyx will wait for the recording to be stopped if silence is
@@ -3721,6 +3855,16 @@ private constructor(
         fun _enableDialogflow(): JsonField<Boolean> = enableDialogflow
 
         /**
+         * Returns the raw JSON value of [enableReconnect].
+         *
+         * Unlike [enableReconnect], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("enable_reconnect")
+        @ExcludeMissing
+        fun _enableReconnect(): JsonField<Boolean> = enableReconnect
+
+        /**
          * Returns the raw JSON value of [fromDisplayName].
          *
          * Unlike [fromDisplayName], this method doesn't throw if the JSON field has an unexpected
@@ -3837,6 +3981,16 @@ private constructor(
         @JsonProperty("record_max_length")
         @ExcludeMissing
         fun _recordMaxLength(): JsonField<Int> = recordMaxLength
+
+        /**
+         * Returns the raw JSON value of [recordRedaction].
+         *
+         * Unlike [recordRedaction], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("record_redaction")
+        @ExcludeMissing
+        fun _recordRedaction(): JsonField<List<RecordRedaction>> = recordRedaction
 
         /**
          * Returns the raw JSON value of [recordTimeoutSecs].
@@ -4213,6 +4367,7 @@ private constructor(
             private var dialogflowConfig: JsonField<DialogflowConfig> = JsonMissing.of()
             private var diversion: JsonField<String> = JsonMissing.of()
             private var enableDialogflow: JsonField<Boolean> = JsonMissing.of()
+            private var enableReconnect: JsonField<Boolean> = JsonMissing.of()
             private var fromDisplayName: JsonField<String> = JsonMissing.of()
             private var linkTo: JsonField<String> = JsonMissing.of()
             private var mediaEncryption: JsonField<MediaEncryption> = JsonMissing.of()
@@ -4226,6 +4381,7 @@ private constructor(
             private var recordCustomFileName: JsonField<String> = JsonMissing.of()
             private var recordFormat: JsonField<RecordFormat> = JsonMissing.of()
             private var recordMaxLength: JsonField<Int> = JsonMissing.of()
+            private var recordRedaction: JsonField<MutableList<RecordRedaction>>? = null
             private var recordTimeoutSecs: JsonField<Int> = JsonMissing.of()
             private var recordTrack: JsonField<RecordTrack> = JsonMissing.of()
             private var recordTrim: JsonField<RecordTrim> = JsonMissing.of()
@@ -4287,6 +4443,7 @@ private constructor(
                 dialogflowConfig = body.dialogflowConfig
                 diversion = body.diversion
                 enableDialogflow = body.enableDialogflow
+                enableReconnect = body.enableReconnect
                 fromDisplayName = body.fromDisplayName
                 linkTo = body.linkTo
                 mediaEncryption = body.mediaEncryption
@@ -4300,6 +4457,7 @@ private constructor(
                 recordCustomFileName = body.recordCustomFileName
                 recordFormat = body.recordFormat
                 recordMaxLength = body.recordMaxLength
+                recordRedaction = body.recordRedaction.map { it.toMutableList() }
                 recordTimeoutSecs = body.recordTimeoutSecs
                 recordTrack = body.recordTrack
                 recordTrim = body.recordTrim
@@ -4712,6 +4870,30 @@ private constructor(
             }
 
             /**
+             * Whether Telnyx reconnects to `stream_url` when the WebSocket connection drops
+             * unexpectedly. A reconnect uses the same `stream_url`, including its query string, and
+             * the same authentication token. Telnyx currently makes up to 4 connection attempts per
+             * disconnect, over several seconds. If the connection can't be restored, Telnyx sends a
+             * `streaming.failed` webhook and the call continues. When `false`, a disconnect ends
+             * the stream; if streaming had already started, Telnyx sends `streaming.stopped`
+             * instead of `streaming.failed`. See
+             * [Reconnects](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming#reconnects).
+             */
+            fun enableReconnect(enableReconnect: Boolean) =
+                enableReconnect(JsonField.of(enableReconnect))
+
+            /**
+             * Sets [Builder.enableReconnect] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.enableReconnect] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun enableReconnect(enableReconnect: JsonField<Boolean>) = apply {
+                this.enableReconnect = enableReconnect
+            }
+
+            /**
              * The `from_display_name` string to be used as the caller id name (SIP From Display
              * Name) presented to the destination (`to` number). The string should have a maximum of
              * 128 characters, containing only letters, numbers, spaces, and -_~!.+ special
@@ -4931,6 +5113,40 @@ private constructor(
              */
             fun recordMaxLength(recordMaxLength: JsonField<Int>) = apply {
                 this.recordMaxLength = recordMaxLength
+            }
+
+            /**
+             * Applies to the recording started with `record`. Silences spoken details of the given
+             * kinds in the recording: `pci` (card number, expiry date, security code), `pii`
+             * (personal details such as names, phone numbers, addresses and other identifying
+             * numbers) and `phi` (health details such as medications, doses and conditions).
+             * Redaction works on English speech only. Redacted recordings are charged at the
+             * Deepgram speech-to-text rate.
+             */
+            fun recordRedaction(recordRedaction: List<RecordRedaction>) =
+                recordRedaction(JsonField.of(recordRedaction))
+
+            /**
+             * Sets [Builder.recordRedaction] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.recordRedaction] with a well-typed
+             * `List<RecordRedaction>` value instead. This method is primarily for setting the field
+             * to an undocumented or not yet supported value.
+             */
+            fun recordRedaction(recordRedaction: JsonField<List<RecordRedaction>>) = apply {
+                this.recordRedaction = recordRedaction.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [RecordRedaction] to [Builder.recordRedaction].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addRecordRedaction(recordRedaction: RecordRedaction) = apply {
+                this.recordRedaction =
+                    (this.recordRedaction ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("recordRedaction", it).add(recordRedaction)
+                    }
             }
 
             /**
@@ -5555,6 +5771,7 @@ private constructor(
                     dialogflowConfig,
                     diversion,
                     enableDialogflow,
+                    enableReconnect,
                     fromDisplayName,
                     linkTo,
                     mediaEncryption,
@@ -5568,6 +5785,7 @@ private constructor(
                     recordCustomFileName,
                     recordFormat,
                     recordMaxLength,
+                    (recordRedaction ?: JsonMissing.of()).map { it.toImmutable() },
                     recordTimeoutSecs,
                     recordTrack,
                     recordTrim,
@@ -5640,6 +5858,7 @@ private constructor(
             dialogflowConfig().ifPresent { it.validate() }
             diversion()
             enableDialogflow()
+            enableReconnect()
             fromDisplayName()
             linkTo()
             mediaEncryption().ifPresent { it.validate() }
@@ -5653,6 +5872,7 @@ private constructor(
             recordCustomFileName()
             recordFormat().ifPresent { it.validate() }
             recordMaxLength()
+            recordRedaction().ifPresent { it.forEach { it.validate() } }
             recordTimeoutSecs()
             recordTrack().ifPresent { it.validate() }
             recordTrim().ifPresent { it.validate() }
@@ -5724,6 +5944,7 @@ private constructor(
                 (dialogflowConfig.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (diversion.asKnown().isPresent) 1 else 0) +
                 (if (enableDialogflow.asKnown().isPresent) 1 else 0) +
+                (if (enableReconnect.asKnown().isPresent) 1 else 0) +
                 (if (fromDisplayName.asKnown().isPresent) 1 else 0) +
                 (if (linkTo.asKnown().isPresent) 1 else 0) +
                 (mediaEncryption.asKnown().getOrNull()?.validity() ?: 0) +
@@ -5737,6 +5958,7 @@ private constructor(
                 (if (recordCustomFileName.asKnown().isPresent) 1 else 0) +
                 (recordFormat.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (recordMaxLength.asKnown().isPresent) 1 else 0) +
+                (recordRedaction.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (recordTimeoutSecs.asKnown().isPresent) 1 else 0) +
                 (recordTrack.asKnown().getOrNull()?.validity() ?: 0) +
                 (recordTrim.asKnown().getOrNull()?.validity() ?: 0) +
@@ -5796,6 +6018,7 @@ private constructor(
                 dialogflowConfig == other.dialogflowConfig &&
                 diversion == other.diversion &&
                 enableDialogflow == other.enableDialogflow &&
+                enableReconnect == other.enableReconnect &&
                 fromDisplayName == other.fromDisplayName &&
                 linkTo == other.linkTo &&
                 mediaEncryption == other.mediaEncryption &&
@@ -5809,6 +6032,7 @@ private constructor(
                 recordCustomFileName == other.recordCustomFileName &&
                 recordFormat == other.recordFormat &&
                 recordMaxLength == other.recordMaxLength &&
+                recordRedaction == other.recordRedaction &&
                 recordTimeoutSecs == other.recordTimeoutSecs &&
                 recordTrack == other.recordTrack &&
                 recordTrim == other.recordTrim &&
@@ -5866,6 +6090,7 @@ private constructor(
                 dialogflowConfig,
                 diversion,
                 enableDialogflow,
+                enableReconnect,
                 fromDisplayName,
                 linkTo,
                 mediaEncryption,
@@ -5879,6 +6104,7 @@ private constructor(
                 recordCustomFileName,
                 recordFormat,
                 recordMaxLength,
+                recordRedaction,
                 recordTimeoutSecs,
                 recordTrack,
                 recordTrim,
@@ -5919,7 +6145,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{connectionId=$connectionId, from=$from, to=$to, answeringMachineDetection=$answeringMachineDetection, answeringMachineDetectionConfig=$answeringMachineDetectionConfig, assistant=$assistant, audioUrl=$audioUrl, billingGroupId=$billingGroupId, bridgeIntent=$bridgeIntent, bridgeOnAnswer=$bridgeOnAnswer, clientState=$clientState, commandId=$commandId, conferenceConfig=$conferenceConfig, conversationRelayConfig=$conversationRelayConfig, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, dialogflowConfig=$dialogflowConfig, diversion=$diversion, enableDialogflow=$enableDialogflow, fromDisplayName=$fromDisplayName, linkTo=$linkTo, mediaEncryption=$mediaEncryption, mediaName=$mediaName, parkAfterUnbridge=$parkAfterUnbridge, preferredCodecs=$preferredCodecs, preventDoubleBridge=$preventDoubleBridge, privacy=$privacy, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, retryOnTimeout=$retryOnTimeout, routeToMobile=$routeToMobile, sendDigitsOnAnswer=$sendDigitsOnAnswer, sendSilenceWhenIdle=$sendSilenceWhenIdle, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipHeaders=$sipHeaders, sipRegion=$sipRegion, sipTransportProtocol=$sipTransportProtocol, soundModifications=$soundModifications, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallControlId=$superviseCallControlId, supervisorRole=$supervisorRole, timeLimitSecs=$timeLimitSecs, timeoutSecs=$timeoutSecs, transcription=$transcription, transcriptionConfig=$transcriptionConfig, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
+            "Body{connectionId=$connectionId, from=$from, to=$to, answeringMachineDetection=$answeringMachineDetection, answeringMachineDetectionConfig=$answeringMachineDetectionConfig, assistant=$assistant, audioUrl=$audioUrl, billingGroupId=$billingGroupId, bridgeIntent=$bridgeIntent, bridgeOnAnswer=$bridgeOnAnswer, clientState=$clientState, commandId=$commandId, conferenceConfig=$conferenceConfig, conversationRelayConfig=$conversationRelayConfig, customHeaders=$customHeaders, deepfakeDetection=$deepfakeDetection, dialogflowConfig=$dialogflowConfig, diversion=$diversion, enableDialogflow=$enableDialogflow, enableReconnect=$enableReconnect, fromDisplayName=$fromDisplayName, linkTo=$linkTo, mediaEncryption=$mediaEncryption, mediaName=$mediaName, parkAfterUnbridge=$parkAfterUnbridge, preferredCodecs=$preferredCodecs, preventDoubleBridge=$preventDoubleBridge, privacy=$privacy, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordRedaction=$recordRedaction, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, retryOnTimeout=$retryOnTimeout, routeToMobile=$routeToMobile, sendDigitsOnAnswer=$sendDigitsOnAnswer, sendSilenceWhenIdle=$sendSilenceWhenIdle, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipHeaders=$sipHeaders, sipRegion=$sipRegion, sipTransportProtocol=$sipTransportProtocol, soundModifications=$soundModifications, streamAuthToken=$streamAuthToken, streamBidirectionalCodec=$streamBidirectionalCodec, streamBidirectionalMode=$streamBidirectionalMode, streamBidirectionalSamplingRate=$streamBidirectionalSamplingRate, streamBidirectionalTargetLegs=$streamBidirectionalTargetLegs, streamCodec=$streamCodec, streamEstablishBeforeCallOriginate=$streamEstablishBeforeCallOriginate, streamTrack=$streamTrack, streamUrl=$streamUrl, superviseCallControlId=$superviseCallControlId, supervisorRole=$supervisorRole, timeLimitSecs=$timeLimitSecs, timeoutSecs=$timeoutSecs, transcription=$transcription, transcriptionConfig=$transcriptionConfig, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
     }
 
     /**
@@ -9637,6 +9863,150 @@ private constructor(
             }
 
             return other is RecordFormat && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    class RecordRedaction @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val PCI = of("pci")
+
+            @JvmField val PII = of("pii")
+
+            @JvmField val PHI = of("phi")
+
+            @JvmStatic fun of(value: String) = RecordRedaction(JsonField.of(value))
+        }
+
+        /** An enum containing [RecordRedaction]'s known values. */
+        enum class Known {
+            PCI,
+            PII,
+            PHI,
+        }
+
+        /**
+         * An enum containing [RecordRedaction]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [RecordRedaction] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            PCI,
+            PII,
+            PHI,
+            /**
+             * An enum member indicating that [RecordRedaction] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                PCI -> Value.PCI
+                PII -> Value.PII
+                PHI -> Value.PHI
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                PCI -> Known.PCI
+                PII -> Known.PII
+                PHI -> Known.PHI
+                else -> throw TelnyxInvalidDataException("Unknown RecordRedaction: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): RecordRedaction = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is RecordRedaction && value == other.value
         }
 
         override fun hashCode() = value.hashCode()

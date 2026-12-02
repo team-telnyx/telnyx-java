@@ -22,6 +22,7 @@ internal class MeetingSessionRetrieveTranscriptResponseTest {
                         .seq(41L)
                         .speakerLabel("Ada L.")
                         .text("let's ship it")
+                        .participantId("spaces/x/devices/12")
                         .build()
                 )
                 .meta(
@@ -38,6 +39,7 @@ internal class MeetingSessionRetrieveTranscriptResponseTest {
                     .seq(41L)
                     .speakerLabel("Ada L.")
                     .text("let's ship it")
+                    .participantId("spaces/x/devices/12")
                     .build()
             )
         assertThat(meetingSessionRetrieveTranscriptResponse.meta())
@@ -59,6 +61,7 @@ internal class MeetingSessionRetrieveTranscriptResponseTest {
                         .seq(41L)
                         .speakerLabel("Ada L.")
                         .text("let's ship it")
+                        .participantId("spaces/x/devices/12")
                         .build()
                 )
                 .meta(

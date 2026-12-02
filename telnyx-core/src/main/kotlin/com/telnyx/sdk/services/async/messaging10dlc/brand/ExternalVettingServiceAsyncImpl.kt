@@ -20,6 +20,7 @@ import com.telnyx.sdk.core.mapCancellable
 import com.telnyx.sdk.core.ownResponse
 import com.telnyx.sdk.core.prepareAsync
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting
+import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting10dlc
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingImportsParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingListParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingOrderParams
@@ -52,14 +53,14 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalVetting
     override fun imports(
         params: ExternalVettingImportsParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<ExternalVetting> =
+    ): CompletableFuture<ExternalVetting10dlc> =
         // put /10dlc/brand/{brandId}/externalVetting
         withRawResponse().imports(params, requestOptions).mapCancellable { it.parse() }
 
     override fun order(
         params: ExternalVettingOrderParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<ExternalVetting> =
+    ): CompletableFuture<ExternalVetting10dlc> =
         // post /10dlc/brand/{brandId}/externalVetting
         withRawResponse().order(params, requestOptions).mapCancellable { it.parse() }
 
@@ -111,13 +112,13 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalVetting
                 }
         }
 
-        private val importsHandler: Handler<ExternalVetting> =
-            jsonHandler<ExternalVetting>(clientOptions.jsonMapper)
+        private val importsHandler: Handler<ExternalVetting10dlc> =
+            jsonHandler<ExternalVetting10dlc>(clientOptions.jsonMapper)
 
         override fun imports(
             params: ExternalVettingImportsParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> {
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("brandId", params.brandId().getOrNull())
@@ -147,13 +148,13 @@ internal constructor(private val clientOptions: ClientOptions) : ExternalVetting
                 }
         }
 
-        private val orderHandler: Handler<ExternalVetting> =
-            jsonHandler<ExternalVetting>(clientOptions.jsonMapper)
+        private val orderHandler: Handler<ExternalVetting10dlc> =
+            jsonHandler<ExternalVetting10dlc>(clientOptions.jsonMapper)
 
         override fun order(
             params: ExternalVettingOrderParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<ExternalVetting>> {
+        ): CompletableFuture<HttpResponseFor<ExternalVetting10dlc>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("brandId", params.brandId().getOrNull())

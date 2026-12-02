@@ -6,7 +6,7 @@ import com.telnyx.sdk.core.AutoPager
 import com.telnyx.sdk.core.Page
 import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.models.authenticationproviders.PaginationMeta
-import com.telnyx.sdk.models.phonenumbers.actions.PhoneNumberWithVoiceSettings
+import com.telnyx.sdk.models.phonenumbers.actions.NumbersPhoneNumberWithVoiceSettings
 import com.telnyx.sdk.services.blocking.phonenumbers.VoiceService
 import java.util.Objects
 import java.util.Optional
@@ -19,14 +19,14 @@ private constructor(
     private val service: VoiceService,
     private val params: VoiceListParams,
     private val response: VoiceListPageResponse,
-) : Page<PhoneNumberWithVoiceSettings> {
+) : Page<NumbersPhoneNumberWithVoiceSettings> {
 
     /**
      * Delegates to [VoiceListPageResponse], but gracefully handles missing data.
      *
      * @see VoiceListPageResponse.data
      */
-    fun data(): List<PhoneNumberWithVoiceSettings> =
+    fun data(): List<NumbersPhoneNumberWithVoiceSettings> =
         response._data().getOptional("data").getOrNull() ?: emptyList()
 
     /**
@@ -36,7 +36,7 @@ private constructor(
      */
     fun meta(): Optional<PaginationMeta> = response._meta().getOptional("meta")
 
-    override fun items(): List<PhoneNumberWithVoiceSettings> = data()
+    override fun items(): List<NumbersPhoneNumberWithVoiceSettings> = data()
 
     override fun hasNextPage(): Boolean {
         if (items().isEmpty()) {
@@ -65,7 +65,7 @@ private constructor(
 
     override fun nextPage(): VoiceListPage = service.list(nextPageParams())
 
-    fun autoPager(): AutoPager<PhoneNumberWithVoiceSettings> = AutoPager.from(this)
+    fun autoPager(): AutoPager<NumbersPhoneNumberWithVoiceSettings> = AutoPager.from(this)
 
     /** The parameters that were used to request this page. */
     fun params(): VoiceListParams = params

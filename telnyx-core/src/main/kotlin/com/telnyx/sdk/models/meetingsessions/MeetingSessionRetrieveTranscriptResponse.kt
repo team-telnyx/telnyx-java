@@ -225,6 +225,7 @@ private constructor(
         private val seq: JsonField<Long>,
         private val speakerLabel: JsonField<String>,
         private val text: JsonField<String>,
+        private val participantId: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -244,7 +245,19 @@ private constructor(
             @ExcludeMissing
             speakerLabel: JsonField<String> = JsonMissing.of(),
             @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of(),
-        ) : this(confidence, occurredAt, relativeTs, seq, speakerLabel, text, mutableMapOf())
+            @JsonProperty("participant_id")
+            @ExcludeMissing
+            participantId: JsonField<String> = JsonMissing.of(),
+        ) : this(
+            confidence,
+            occurredAt,
+            relativeTs,
+            seq,
+            speakerLabel,
+            text,
+            participantId,
+            mutableMapOf(),
+        )
 
         /**
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -288,6 +301,16 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun text(): String = text.getRequired("text")
+
+        /**
+         * ID of the participant who spoke. Matches `participants[].id` on the meeting details
+         * operation. Null when the speaker is unknown, for the bot's own speech, and for segments
+         * stored before this field was introduced.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun participantId(): Optional<String> = participantId.getOptional("participant_id")
 
         /**
          * Returns the raw JSON value of [confidence].
@@ -340,6 +363,16 @@ private constructor(
          */
         @JsonProperty("text") @ExcludeMissing fun _text(): JsonField<String> = text
 
+        /**
+         * Returns the raw JSON value of [participantId].
+         *
+         * Unlike [participantId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("participant_id")
+        @ExcludeMissing
+        fun _participantId(): JsonField<String> = participantId
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -379,6 +412,7 @@ private constructor(
             private var seq: JsonField<Long>? = null
             private var speakerLabel: JsonField<String>? = null
             private var text: JsonField<String>? = null
+            private var participantId: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -389,6 +423,7 @@ private constructor(
                 seq = data.seq
                 speakerLabel = data.speakerLabel
                 text = data.text
+                participantId = data.participantId
                 additionalProperties = data.additionalProperties.toMutableMap()
             }
 
@@ -496,6 +531,29 @@ private constructor(
              */
             fun text(text: JsonField<String>) = apply { this.text = text }
 
+            /**
+             * ID of the participant who spoke. Matches `participants[].id` on the meeting details
+             * operation. Null when the speaker is unknown, for the bot's own speech, and for
+             * segments stored before this field was introduced.
+             */
+            fun participantId(participantId: String?) =
+                participantId(JsonField.ofNullable(participantId))
+
+            /** Alias for calling [Builder.participantId] with `participantId.orElse(null)`. */
+            fun participantId(participantId: Optional<String>) =
+                participantId(participantId.getOrNull())
+
+            /**
+             * Sets [Builder.participantId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.participantId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun participantId(participantId: JsonField<String>) = apply {
+                this.participantId = participantId
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -540,6 +598,7 @@ private constructor(
                     checkRequired("seq", seq),
                     checkRequired("speakerLabel", speakerLabel),
                     checkRequired("text", text),
+                    participantId,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -566,6 +625,7 @@ private constructor(
             seq()
             speakerLabel()
             text()
+            participantId()
             validated = true
         }
 
@@ -590,7 +650,8 @@ private constructor(
                 (if (relativeTs.asKnown().isPresent) 1 else 0) +
                 (if (seq.asKnown().isPresent) 1 else 0) +
                 (if (speakerLabel.asKnown().isPresent) 1 else 0) +
-                (if (text.asKnown().isPresent) 1 else 0)
+                (if (text.asKnown().isPresent) 1 else 0) +
+                (if (participantId.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -604,6 +665,7 @@ private constructor(
                 seq == other.seq &&
                 speakerLabel == other.speakerLabel &&
                 text == other.text &&
+                participantId == other.participantId &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -615,6 +677,7 @@ private constructor(
                 seq,
                 speakerLabel,
                 text,
+                participantId,
                 additionalProperties,
             )
         }
@@ -622,7 +685,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{confidence=$confidence, occurredAt=$occurredAt, relativeTs=$relativeTs, seq=$seq, speakerLabel=$speakerLabel, text=$text, additionalProperties=$additionalProperties}"
+            "Data{confidence=$confidence, occurredAt=$occurredAt, relativeTs=$relativeTs, seq=$seq, speakerLabel=$speakerLabel, text=$text, participantId=$participantId, additionalProperties=$additionalProperties}"
     }
 
     class Meta

@@ -6,7 +6,7 @@ import com.telnyx.sdk.core.AutoPagerAsync
 import com.telnyx.sdk.core.PageAsync
 import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.models.authenticationproviders.PaginationMeta
-import com.telnyx.sdk.models.phonenumbers.actions.PhoneNumberWithVoiceSettings
+import com.telnyx.sdk.models.phonenumbers.actions.NumbersPhoneNumberWithVoiceSettings
 import com.telnyx.sdk.services.async.phonenumbers.VoiceServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -22,14 +22,14 @@ private constructor(
     private val streamHandlerExecutor: Executor,
     private val params: VoiceListParams,
     private val response: VoiceListPageResponse,
-) : PageAsync<PhoneNumberWithVoiceSettings> {
+) : PageAsync<NumbersPhoneNumberWithVoiceSettings> {
 
     /**
      * Delegates to [VoiceListPageResponse], but gracefully handles missing data.
      *
      * @see VoiceListPageResponse.data
      */
-    fun data(): List<PhoneNumberWithVoiceSettings> =
+    fun data(): List<NumbersPhoneNumberWithVoiceSettings> =
         response._data().getOptional("data").getOrNull() ?: emptyList()
 
     /**
@@ -39,7 +39,7 @@ private constructor(
      */
     fun meta(): Optional<PaginationMeta> = response._meta().getOptional("meta")
 
-    override fun items(): List<PhoneNumberWithVoiceSettings> = data()
+    override fun items(): List<NumbersPhoneNumberWithVoiceSettings> = data()
 
     override fun hasNextPage(): Boolean {
         if (items().isEmpty()) {
@@ -68,7 +68,7 @@ private constructor(
 
     override fun nextPage(): CompletableFuture<VoiceListPageAsync> = service.list(nextPageParams())
 
-    fun autoPager(): AutoPagerAsync<PhoneNumberWithVoiceSettings> =
+    fun autoPager(): AutoPagerAsync<NumbersPhoneNumberWithVoiceSettings> =
         AutoPagerAsync.from(this, streamHandlerExecutor)
 
     /** The parameters that were used to request this page. */

@@ -19,10 +19,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Start noise suppression on an active call to reduce background noise. This feature is currently
- * in beta.
- */
+/** Start noise suppression on an active call to reduce background noise. */
 class ActionStartNoiseSuppressionParams
 private constructor(
     private val callControlId: String?,

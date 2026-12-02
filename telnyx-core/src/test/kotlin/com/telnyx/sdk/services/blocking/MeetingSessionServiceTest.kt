@@ -76,6 +76,14 @@ internal class MeetingSessionServiceTest {
                             .prefix("weekly-planning")
                             .build()
                     )
+                    .recordingRetention(
+                        MeetingSessionCreateParams.RecordingRetention.Days.builder()
+                            .days(30L)
+                            .build()
+                    )
+                    .recordingScreenshareParticipants(
+                        MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP
+                    )
                     .recordingView(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
                     .speakOnEnter("x")
                     .summarizeOnEnd(true)
@@ -109,7 +117,7 @@ internal class MeetingSessionServiceTest {
             meetingSessionService.update(
                 MeetingSessionUpdateParams.builder()
                     .id("mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
-                    .botName("x")
+                    .botName("P")
                     .joinAt(OffsetDateTime.parse("2026-08-05T17:00:00Z"))
                     .build()
             )
@@ -161,6 +169,18 @@ internal class MeetingSessionServiceTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
+    fun deleteTranscript() {
+        val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
+        val meetingSessionService = client.meetingSessions()
+
+        val response =
+            meetingSessionService.deleteTranscript("mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
+
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
     fun retrieveEvents() {
         val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
         val meetingSessionService = client.meetingSessions()
@@ -173,6 +193,18 @@ internal class MeetingSessionServiceTest {
                     .limit(1L)
                     .build()
             )
+
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun retrieveMeeting() {
+        val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
+        val meetingSessionService = client.meetingSessions()
+
+        val response =
+            meetingSessionService.retrieveMeeting("mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
 
         response.validate()
     }
