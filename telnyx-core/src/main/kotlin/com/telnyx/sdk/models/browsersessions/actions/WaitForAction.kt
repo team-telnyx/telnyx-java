@@ -180,20 +180,18 @@ private constructor(
          */
         fun condition(condition: JsonField<Condition>) = apply { this.condition = condition }
 
-        /** Alias for calling [condition] with `Condition.ofUnionMember0(unionMember0)`. */
-        fun condition(unionMember0: Condition.UnionMember0) =
-            condition(Condition.ofUnionMember0(unionMember0))
+        /** Alias for calling [condition] with `Condition.ofUrlPattern(urlPattern)`. */
+        fun condition(urlPattern: Condition.UrlPattern) =
+            condition(Condition.ofUrlPattern(urlPattern))
 
-        /** Alias for calling [condition] with `Condition.ofUnionMember1(unionMember1)`. */
-        fun condition(unionMember1: Condition.UnionMember1) =
-            condition(Condition.ofUnionMember1(unionMember1))
+        /** Alias for calling [condition] with `Condition.ofRef(ref)`. */
+        fun condition(ref: Condition.Ref) = condition(Condition.ofRef(ref))
 
-        /** Alias for calling [condition] with `Condition.ofUnionMember2(unionMember2)`. */
-        fun condition(unionMember2: Condition.UnionMember2) =
-            condition(Condition.ofUnionMember2(unionMember2))
+        /** Alias for calling [condition] with `Condition.ofText(text)`. */
+        fun condition(text: Condition.Text) = condition(Condition.ofText(text))
 
-        /** Alias for calling [condition] with `Condition.ofUnionMember3()`. */
-        fun conditionUnionMember3() = condition(Condition.ofUnionMember3())
+        /** Alias for calling [condition] with `Condition.ofDomStable()`. */
+        fun conditionDomStable() = condition(Condition.ofDomStable())
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -340,36 +338,36 @@ private constructor(
     @JsonSerialize(using = Condition.Serializer::class)
     class Condition
     private constructor(
-        private val unionMember0: UnionMember0? = null,
-        private val unionMember1: UnionMember1? = null,
-        private val unionMember2: UnionMember2? = null,
-        private val unionMember3: JsonValue? = null,
+        private val urlPattern: UrlPattern? = null,
+        private val ref: Ref? = null,
+        private val text: Text? = null,
+        private val domStable: JsonValue? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        fun unionMember0(): Optional<UnionMember0> = Optional.ofNullable(unionMember0)
+        fun urlPattern(): Optional<UrlPattern> = Optional.ofNullable(urlPattern)
 
-        fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+        fun ref(): Optional<Ref> = Optional.ofNullable(ref)
 
-        fun unionMember2(): Optional<UnionMember2> = Optional.ofNullable(unionMember2)
+        fun text(): Optional<Text> = Optional.ofNullable(text)
 
-        fun unionMember3(): Optional<JsonValue> = Optional.ofNullable(unionMember3)
+        fun domStable(): Optional<JsonValue> = Optional.ofNullable(domStable)
 
-        fun isUnionMember0(): Boolean = unionMember0 != null
+        fun isUrlPattern(): Boolean = urlPattern != null
 
-        fun isUnionMember1(): Boolean = unionMember1 != null
+        fun isRef(): Boolean = ref != null
 
-        fun isUnionMember2(): Boolean = unionMember2 != null
+        fun isText(): Boolean = text != null
 
-        fun isUnionMember3(): Boolean = unionMember3 != null
+        fun isDomStable(): Boolean = domStable != null
 
-        fun asUnionMember0(): UnionMember0 = unionMember0.getOrThrow("unionMember0")
+        fun asUrlPattern(): UrlPattern = urlPattern.getOrThrow("urlPattern")
 
-        fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+        fun asRef(): Ref = ref.getOrThrow("ref")
 
-        fun asUnionMember2(): UnionMember2 = unionMember2.getOrThrow("unionMember2")
+        fun asText(): Text = text.getOrThrow("text")
 
-        fun asUnionMember3(): JsonValue = unionMember3.getOrThrow("unionMember3")
+        fun asDomStable(): JsonValue = domStable.getOrThrow("domStable")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -385,8 +383,8 @@ private constructor(
          *
          * Optional<String> result = condition.accept(new Condition.Visitor<Optional<String>>() {
          *     @Override
-         *     public Optional<String> visitUnionMember0(UnionMember0 unionMember0) {
-         *         return Optional.of(unionMember0.toString());
+         *     public Optional<String> visitUrlPattern(UrlPattern urlPattern) {
+         *         return Optional.of(urlPattern.toString());
          *     }
          *
          *     // ...
@@ -404,10 +402,10 @@ private constructor(
          */
         fun <T> accept(visitor: Visitor<T>): T =
             when {
-                unionMember0 != null -> visitor.visitUnionMember0(unionMember0)
-                unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
-                unionMember2 != null -> visitor.visitUnionMember2(unionMember2)
-                unionMember3 != null -> visitor.visitUnionMember3(unionMember3)
+                urlPattern != null -> visitor.visitUrlPattern(urlPattern)
+                ref != null -> visitor.visitRef(ref)
+                text != null -> visitor.visitText(text)
+                domStable != null -> visitor.visitDomStable(domStable)
                 else -> visitor.unknown(_json)
             }
 
@@ -429,23 +427,23 @@ private constructor(
 
             accept(
                 object : Visitor<Unit> {
-                    override fun visitUnionMember0(unionMember0: UnionMember0) {
-                        unionMember0.validate()
+                    override fun visitUrlPattern(urlPattern: UrlPattern) {
+                        urlPattern.validate()
                     }
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) {
-                        unionMember1.validate()
+                    override fun visitRef(ref: Ref) {
+                        ref.validate()
                     }
 
-                    override fun visitUnionMember2(unionMember2: UnionMember2) {
-                        unionMember2.validate()
+                    override fun visitText(text: Text) {
+                        text.validate()
                     }
 
-                    override fun visitUnionMember3(unionMember3: JsonValue) {
-                        unionMember3.let {
+                    override fun visitDomStable(domStable: JsonValue) {
+                        domStable.let {
                             if (it != JsonValue.from(mapOf("kind" to "dom_stable"))) {
                                 throw TelnyxInvalidDataException(
-                                    "'unionMember3' is invalid, received $it"
+                                    "'domStable' is invalid, received $it"
                                 )
                             }
                         }
@@ -473,17 +471,14 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitUnionMember0(unionMember0: UnionMember0) =
-                        unionMember0.validity()
+                    override fun visitUrlPattern(urlPattern: UrlPattern) = urlPattern.validity()
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) =
-                        unionMember1.validity()
+                    override fun visitRef(ref: Ref) = ref.validity()
 
-                    override fun visitUnionMember2(unionMember2: UnionMember2) =
-                        unionMember2.validity()
+                    override fun visitText(text: Text) = text.validity()
 
-                    override fun visitUnionMember3(unionMember3: JsonValue) =
-                        unionMember3.let {
+                    override fun visitDomStable(domStable: JsonValue) =
+                        domStable.let {
                             if (it == JsonValue.from(mapOf("kind" to "dom_stable"))) 1 else 0
                         }
 
@@ -497,39 +492,34 @@ private constructor(
             }
 
             return other is Condition &&
-                unionMember0 == other.unionMember0 &&
-                unionMember1 == other.unionMember1 &&
-                unionMember2 == other.unionMember2 &&
-                unionMember3 == other.unionMember3
+                urlPattern == other.urlPattern &&
+                ref == other.ref &&
+                text == other.text &&
+                domStable == other.domStable
         }
 
-        override fun hashCode(): Int =
-            Objects.hash(unionMember0, unionMember1, unionMember2, unionMember3)
+        override fun hashCode(): Int = Objects.hash(urlPattern, ref, text, domStable)
 
         override fun toString(): String =
             when {
-                unionMember0 != null -> "Condition{unionMember0=$unionMember0}"
-                unionMember1 != null -> "Condition{unionMember1=$unionMember1}"
-                unionMember2 != null -> "Condition{unionMember2=$unionMember2}"
-                unionMember3 != null -> "Condition{unionMember3=$unionMember3}"
+                urlPattern != null -> "Condition{urlPattern=$urlPattern}"
+                ref != null -> "Condition{ref=$ref}"
+                text != null -> "Condition{text=$text}"
+                domStable != null -> "Condition{domStable=$domStable}"
                 _json != null -> "Condition{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Condition")
             }
 
         companion object {
 
-            @JvmStatic
-            fun ofUnionMember0(unionMember0: UnionMember0) = Condition(unionMember0 = unionMember0)
+            @JvmStatic fun ofUrlPattern(urlPattern: UrlPattern) = Condition(urlPattern = urlPattern)
+
+            @JvmStatic fun ofRef(ref: Ref) = Condition(ref = ref)
+
+            @JvmStatic fun ofText(text: Text) = Condition(text = text)
 
             @JvmStatic
-            fun ofUnionMember1(unionMember1: UnionMember1) = Condition(unionMember1 = unionMember1)
-
-            @JvmStatic
-            fun ofUnionMember2(unionMember2: UnionMember2) = Condition(unionMember2 = unionMember2)
-
-            @JvmStatic
-            fun ofUnionMember3() =
-                Condition(unionMember3 = JsonValue.from(mapOf("kind" to "dom_stable")))
+            fun ofDomStable() = Condition(domStable = JsonValue.from(mapOf("kind" to "dom_stable")))
         }
 
         /**
@@ -537,13 +527,13 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitUnionMember0(unionMember0: UnionMember0): T
+            fun visitUrlPattern(urlPattern: UrlPattern): T
 
-            fun visitUnionMember1(unionMember1: UnionMember1): T
+            fun visitRef(ref: Ref): T
 
-            fun visitUnionMember2(unionMember2: UnionMember2): T
+            fun visitText(text: Text): T
 
-            fun visitUnionMember3(unionMember3: JsonValue): T
+            fun visitDomStable(domStable: JsonValue): T
 
             /**
              * Maps an unknown variant of [Condition] to a value of type [T].
@@ -568,16 +558,16 @@ private constructor(
                 val bestMatches =
                     sequenceOf(
                             tryDeserialize(node, jacksonTypeRef<JsonValue>())
-                                ?.let { Condition(unionMember3 = it, _json = json) }
+                                ?.let { Condition(domStable = it, _json = json) }
                                 ?.takeIf { it.isValid() },
-                            tryDeserialize(node, jacksonTypeRef<UnionMember0>())?.let {
-                                Condition(unionMember0 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<UrlPattern>())?.let {
+                                Condition(urlPattern = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
-                                Condition(unionMember1 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<Ref>())?.let {
+                                Condition(ref = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<UnionMember2>())?.let {
-                                Condition(unionMember2 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<Text>())?.let {
+                                Condition(text = it, _json = json)
                             },
                         )
                         .filterNotNull()
@@ -604,17 +594,17 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
-                    value.unionMember0 != null -> generator.writeObject(value.unionMember0)
-                    value.unionMember1 != null -> generator.writeObject(value.unionMember1)
-                    value.unionMember2 != null -> generator.writeObject(value.unionMember2)
-                    value.unionMember3 != null -> generator.writeObject(value.unionMember3)
+                    value.urlPattern != null -> generator.writeObject(value.urlPattern)
+                    value.ref != null -> generator.writeObject(value.ref)
+                    value.text != null -> generator.writeObject(value.text)
+                    value.domStable != null -> generator.writeObject(value.domStable)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Condition")
                 }
             }
         }
 
-        class UnionMember0
+        class UrlPattern
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val kind: JsonValue,
@@ -670,7 +660,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember0].
+                 * Returns a mutable builder for constructing an instance of [UrlPattern].
                  *
                  * The following fields are required:
                  * ```java
@@ -680,7 +670,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember0]. */
+            /** A builder for [UrlPattern]. */
             class Builder internal constructor() {
 
                 private var kind: JsonValue = JsonValue.from("url_pattern")
@@ -688,10 +678,10 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember0: UnionMember0) = apply {
-                    kind = unionMember0.kind
-                    pattern = unionMember0.pattern
-                    additionalProperties = unionMember0.additionalProperties.toMutableMap()
+                internal fun from(urlPattern: UrlPattern) = apply {
+                    kind = urlPattern.kind
+                    pattern = urlPattern.pattern
+                    additionalProperties = urlPattern.additionalProperties.toMutableMap()
                 }
 
                 /**
@@ -742,7 +732,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember0].
+                 * Returns an immutable instance of [UrlPattern].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -753,8 +743,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember0 =
-                    UnionMember0(
+                fun build(): UrlPattern =
+                    UrlPattern(
                         kind,
                         checkRequired("pattern", pattern),
                         additionalProperties.toMutableMap(),
@@ -773,7 +763,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember0 = apply {
+            fun validate(): UrlPattern = apply {
                 if (validated) {
                     return@apply
                 }
@@ -811,7 +801,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember0 &&
+                return other is UrlPattern &&
                     kind == other.kind &&
                     pattern == other.pattern &&
                     additionalProperties == other.additionalProperties
@@ -822,10 +812,10 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember0{kind=$kind, pattern=$pattern, additionalProperties=$additionalProperties}"
+                "UrlPattern{kind=$kind, pattern=$pattern, additionalProperties=$additionalProperties}"
         }
 
-        class UnionMember1
+        class Ref
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val kind: JsonValue,
@@ -900,7 +890,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember1].
+                 * Returns a mutable builder for constructing an instance of [Ref].
                  *
                  * The following fields are required:
                  * ```java
@@ -911,7 +901,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember1]. */
+            /** A builder for [Ref]. */
             class Builder internal constructor() {
 
                 private var kind: JsonValue = JsonValue.from("ref")
@@ -920,11 +910,11 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember1: UnionMember1) = apply {
-                    kind = unionMember1.kind
-                    observationId = unionMember1.observationId
-                    ref = unionMember1.ref
-                    additionalProperties = unionMember1.additionalProperties.toMutableMap()
+                internal fun from(ref: Ref) = apply {
+                    kind = ref.kind
+                    observationId = ref.observationId
+                    this.ref = ref.ref
+                    additionalProperties = ref.additionalProperties.toMutableMap()
                 }
 
                 /**
@@ -989,7 +979,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember1].
+                 * Returns an immutable instance of [Ref].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -1001,8 +991,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember1 =
-                    UnionMember1(
+                fun build(): Ref =
+                    Ref(
                         kind,
                         checkRequired("observationId", observationId),
                         checkRequired("ref", ref),
@@ -1022,7 +1012,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember1 = apply {
+            fun validate(): Ref = apply {
                 if (validated) {
                     return@apply
                 }
@@ -1062,7 +1052,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember1 &&
+                return other is Ref &&
                     kind == other.kind &&
                     observationId == other.observationId &&
                     ref == other.ref &&
@@ -1076,10 +1066,10 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember1{kind=$kind, observationId=$observationId, ref=$ref, additionalProperties=$additionalProperties}"
+                "Ref{kind=$kind, observationId=$observationId, ref=$ref, additionalProperties=$additionalProperties}"
         }
 
-        class UnionMember2
+        class Text
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val kind: JsonValue,
@@ -1133,7 +1123,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember2].
+                 * Returns a mutable builder for constructing an instance of [Text].
                  *
                  * The following fields are required:
                  * ```java
@@ -1143,7 +1133,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember2]. */
+            /** A builder for [Text]. */
             class Builder internal constructor() {
 
                 private var kind: JsonValue = JsonValue.from("text")
@@ -1151,10 +1141,10 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember2: UnionMember2) = apply {
-                    kind = unionMember2.kind
-                    text = unionMember2.text
-                    additionalProperties = unionMember2.additionalProperties.toMutableMap()
+                internal fun from(text: Text) = apply {
+                    kind = text.kind
+                    this.text = text.text
+                    additionalProperties = text.additionalProperties.toMutableMap()
                 }
 
                 /**
@@ -1205,7 +1195,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember2].
+                 * Returns an immutable instance of [Text].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -1216,12 +1206,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember2 =
-                    UnionMember2(
-                        kind,
-                        checkRequired("text", text),
-                        additionalProperties.toMutableMap(),
-                    )
+                fun build(): Text =
+                    Text(kind, checkRequired("text", text), additionalProperties.toMutableMap())
             }
 
             private var validated: Boolean = false
@@ -1236,7 +1222,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember2 = apply {
+            fun validate(): Text = apply {
                 if (validated) {
                     return@apply
                 }
@@ -1274,7 +1260,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember2 &&
+                return other is Text &&
                     kind == other.kind &&
                     text == other.text &&
                     additionalProperties == other.additionalProperties
@@ -1285,7 +1271,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember2{kind=$kind, text=$text, additionalProperties=$additionalProperties}"
+                "Text{kind=$kind, text=$text, additionalProperties=$additionalProperties}"
         }
     }
 

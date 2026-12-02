@@ -39,7 +39,6 @@ private constructor(
     private val language: JsonField<String>,
     private val languageBoost: JsonField<LanguageBoost>,
     private val similarityBoost: JsonField<Double>,
-    private val speed: JsonField<Double>,
     private val style: JsonField<Double>,
     private val temperature: JsonField<Double>,
     private val toolCallAudio: JsonField<ToolCallAudio>,
@@ -67,7 +66,6 @@ private constructor(
         @JsonProperty("similarity_boost")
         @ExcludeMissing
         similarityBoost: JsonField<Double> = JsonMissing.of(),
-        @JsonProperty("speed") @ExcludeMissing speed: JsonField<Double> = JsonMissing.of(),
         @JsonProperty("style") @ExcludeMissing style: JsonField<Double> = JsonMissing.of(),
         @JsonProperty("temperature")
         @ExcludeMissing
@@ -89,7 +87,6 @@ private constructor(
         language,
         languageBoost,
         similarityBoost,
-        speed,
         style,
         temperature,
         toolCallAudio,
@@ -100,14 +97,23 @@ private constructor(
 
     /**
      * The voice to be used by the voice assistant. Check the full list of
-     * [available voices](https://developers.telnyx.com/docs/tts-stt/tts-available-voices) via our
+     * [available voices](https://developers.telnyx.com/docs/voice/tts/available-voices) via our
      * voices API. To use ElevenLabs, you must reference your ElevenLabs API key as an integration
      * secret under the `api_key_ref` field. See
      * [integration secrets documentation](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
      * for details. For Telnyx voices, use `Telnyx.<model_id>.<voice_id>` (e.g.
      * Telnyx.KokoroTTS.af_heart). For Soniox voices, use `Soniox.tts-rt-v2.<voice_id>` (e.g.
-     * Soniox.tts-rt-v2.Emma); every Soniox voice speaks all supported languages. The voice portion
-     * of the identifier supports
+     * Soniox.tts-rt-v2.Emma); every Soniox voice speaks all supported languages. For ElevenLabs
+     * voices, use `ElevenLabs.<model_id>.<voice_id>` (e.g.
+     * `ElevenLabs.eleven_flash_v2_5.cgSgspJ2msm6clMCkdW9`), with the `ElevenLabs` prefix written
+     * exactly as shown. The voice must exist in the ElevenLabs account behind `api_key_ref`, and
+     * `<model_id>` must be a model that voice supports: list the exact identifiers with the
+     * [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices)
+     * by passing `provider=elevenlabs` and your ElevenLabs API key. Voices that list no models,
+     * such as instant clones and designed voices, also accept `ElevenLabs.<voice_id>`, which uses
+     * ElevenLabs' default model. With `eleven_v3` and `eleven_v4` models only `temperature` is
+     * applied; `similarity_boost`, `style`, `use_speaker_boost` and `voice_speed` have no effect.
+     * The voice portion of the identifier supports
      * [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
      * using mustache syntax (e.g. `Telnyx.Ultra.{{voice_id}}`). The variable is resolved at call
      * time from your dynamic variables webhook, allowing you to select the voice dynamically per
@@ -179,15 +185,6 @@ private constructor(
     fun similarityBoost(): Optional<Double> = similarityBoost.getOptional("similarity_boost")
 
     /**
-     * Adjusts speech velocity. 1.0 is default speed; values less than 1.0 slow speech; values
-     * greater than 1.0 accelerate it. Only applicable when using ElevenLabs.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun speed(): Optional<Double> = speed.getOptional("speed")
-
-    /**
      * Determines the style exaggeration of the voice. Amplifies speaker style but consumes
      * additional resources when set above 0. Only applicable when using ElevenLabs.
      *
@@ -199,7 +196,8 @@ private constructor(
     /**
      * Determines how stable the voice is and the randomness between each generation. Lower values
      * create a broader emotional range; higher values produce more consistent, monotonous output.
-     * Only applicable when using ElevenLabs.
+     * Only applicable when using ElevenLabs, where it sets the voice's stability. When unset, the
+     * stability saved on the voice in your ElevenLabs account applies.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -230,7 +228,8 @@ private constructor(
      * The speed of the voice in the range [0.6, 1.5]. 1.0 is the default speed. Larger numbers make
      * the voice faster, smaller numbers make it slower. Applies to Telnyx `Ultra` voices; values
      * outside this range are rejected by the synthesis engine. Soniox voices support a speed range
-     * of 0.7 to 1.3.
+     * of 0.7 to 1.3. For ElevenLabs voices this sets the ElevenLabs speed, limited to 0.7 to 1.2:
+     * values outside that range are clamped to the nearest bound.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -293,13 +292,6 @@ private constructor(
     @JsonProperty("similarity_boost")
     @ExcludeMissing
     fun _similarityBoost(): JsonField<Double> = similarityBoost
-
-    /**
-     * Returns the raw JSON value of [speed].
-     *
-     * Unlike [speed], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("speed") @ExcludeMissing fun _speed(): JsonField<Double> = speed
 
     /**
      * Returns the raw JSON value of [style].
@@ -376,7 +368,6 @@ private constructor(
         private var language: JsonField<String> = JsonMissing.of()
         private var languageBoost: JsonField<LanguageBoost> = JsonMissing.of()
         private var similarityBoost: JsonField<Double> = JsonMissing.of()
-        private var speed: JsonField<Double> = JsonMissing.of()
         private var style: JsonField<Double> = JsonMissing.of()
         private var temperature: JsonField<Double> = JsonMissing.of()
         private var toolCallAudio: JsonField<ToolCallAudio> = JsonMissing.of()
@@ -394,7 +385,6 @@ private constructor(
                 language = inferenceEmbeddingVoiceSettings.language
                 languageBoost = inferenceEmbeddingVoiceSettings.languageBoost
                 similarityBoost = inferenceEmbeddingVoiceSettings.similarityBoost
-                speed = inferenceEmbeddingVoiceSettings.speed
                 style = inferenceEmbeddingVoiceSettings.style
                 temperature = inferenceEmbeddingVoiceSettings.temperature
                 toolCallAudio = inferenceEmbeddingVoiceSettings.toolCallAudio
@@ -406,14 +396,24 @@ private constructor(
 
         /**
          * The voice to be used by the voice assistant. Check the full list of
-         * [available voices](https://developers.telnyx.com/docs/tts-stt/tts-available-voices) via
-         * our voices API. To use ElevenLabs, you must reference your ElevenLabs API key as an
+         * [available voices](https://developers.telnyx.com/docs/voice/tts/available-voices) via our
+         * voices API. To use ElevenLabs, you must reference your ElevenLabs API key as an
          * integration secret under the `api_key_ref` field. See
          * [integration secrets documentation](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
          * for details. For Telnyx voices, use `Telnyx.<model_id>.<voice_id>` (e.g.
          * Telnyx.KokoroTTS.af_heart). For Soniox voices, use `Soniox.tts-rt-v2.<voice_id>` (e.g.
-         * Soniox.tts-rt-v2.Emma); every Soniox voice speaks all supported languages. The voice
-         * portion of the identifier supports
+         * Soniox.tts-rt-v2.Emma); every Soniox voice speaks all supported languages. For ElevenLabs
+         * voices, use `ElevenLabs.<model_id>.<voice_id>` (e.g.
+         * `ElevenLabs.eleven_flash_v2_5.cgSgspJ2msm6clMCkdW9`), with the `ElevenLabs` prefix
+         * written exactly as shown. The voice must exist in the ElevenLabs account behind
+         * `api_key_ref`, and `<model_id>` must be a model that voice supports: list the exact
+         * identifiers with the
+         * [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices)
+         * by passing `provider=elevenlabs` and your ElevenLabs API key. Voices that list no models,
+         * such as instant clones and designed voices, also accept `ElevenLabs.<voice_id>`, which
+         * uses ElevenLabs' default model. With `eleven_v3` and `eleven_v4` models only
+         * `temperature` is applied; `similarity_boost`, `style`, `use_speaker_boost` and
+         * `voice_speed` have no effect. The voice portion of the identifier supports
          * [dynamic variables](https://developers.telnyx.com/docs/inference/ai-assistants/dynamic-variables)
          * using mustache syntax (e.g. `Telnyx.Ultra.{{voice_id}}`). The variable is resolved at
          * call time from your dynamic variables webhook, allowing you to select the voice
@@ -466,22 +466,19 @@ private constructor(
         }
 
         /**
-         * Alias for calling [backgroundAudio] with `BackgroundAudio.ofUnionMember0(unionMember0)`.
+         * Alias for calling [backgroundAudio] with
+         * `BackgroundAudio.ofPredefinedMedia(predefinedMedia)`.
          */
-        fun backgroundAudio(unionMember0: BackgroundAudio.UnionMember0) =
-            backgroundAudio(BackgroundAudio.ofUnionMember0(unionMember0))
+        fun backgroundAudio(predefinedMedia: BackgroundAudio.PredefinedMedia) =
+            backgroundAudio(BackgroundAudio.ofPredefinedMedia(predefinedMedia))
 
-        /**
-         * Alias for calling [backgroundAudio] with `BackgroundAudio.ofUnionMember1(unionMember1)`.
-         */
-        fun backgroundAudio(unionMember1: BackgroundAudio.UnionMember1) =
-            backgroundAudio(BackgroundAudio.ofUnionMember1(unionMember1))
+        /** Alias for calling [backgroundAudio] with `BackgroundAudio.ofMediaUrl(mediaUrl)`. */
+        fun backgroundAudio(mediaUrl: BackgroundAudio.MediaUrl) =
+            backgroundAudio(BackgroundAudio.ofMediaUrl(mediaUrl))
 
-        /**
-         * Alias for calling [backgroundAudio] with `BackgroundAudio.ofUnionMember2(unionMember2)`.
-         */
-        fun backgroundAudio(unionMember2: BackgroundAudio.UnionMember2) =
-            backgroundAudio(BackgroundAudio.ofUnionMember2(unionMember2))
+        /** Alias for calling [backgroundAudio] with `BackgroundAudio.ofMediaName(mediaName)`. */
+        fun backgroundAudio(mediaName: BackgroundAudio.MediaName) =
+            backgroundAudio(BackgroundAudio.ofMediaName(mediaName))
 
         /**
          * Enables emotionally expressive speech using SSML emotion tags. When enabled, the
@@ -561,20 +558,6 @@ private constructor(
         }
 
         /**
-         * Adjusts speech velocity. 1.0 is default speed; values less than 1.0 slow speech; values
-         * greater than 1.0 accelerate it. Only applicable when using ElevenLabs.
-         */
-        fun speed(speed: Double) = speed(JsonField.of(speed))
-
-        /**
-         * Sets [Builder.speed] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.speed] with a well-typed [Double] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun speed(speed: JsonField<Double>) = apply { this.speed = speed }
-
-        /**
          * Determines the style exaggeration of the voice. Amplifies speaker style but consumes
          * additional resources when set above 0. Only applicable when using ElevenLabs.
          */
@@ -591,7 +574,9 @@ private constructor(
         /**
          * Determines how stable the voice is and the randomness between each generation. Lower
          * values create a broader emotional range; higher values produce more consistent,
-         * monotonous output. Only applicable when using ElevenLabs.
+         * monotonous output. Only applicable when using ElevenLabs, where it sets the voice's
+         * stability. When unset, the stability saved on the voice in your ElevenLabs account
+         * applies.
          */
         fun temperature(temperature: Double) = temperature(JsonField.of(temperature))
 
@@ -628,13 +613,16 @@ private constructor(
             this.toolCallAudio = toolCallAudio
         }
 
-        /** Alias for calling [toolCallAudio] with `ToolCallAudio.ofUnionMember0(unionMember0)`. */
-        fun toolCallAudio(unionMember0: ToolCallAudio.UnionMember0) =
-            toolCallAudio(ToolCallAudio.ofUnionMember0(unionMember0))
+        /**
+         * Alias for calling [toolCallAudio] with
+         * `ToolCallAudio.ofPredefinedMedia(predefinedMedia)`.
+         */
+        fun toolCallAudio(predefinedMedia: ToolCallAudio.PredefinedMedia) =
+            toolCallAudio(ToolCallAudio.ofPredefinedMedia(predefinedMedia))
 
-        /** Alias for calling [toolCallAudio] with `ToolCallAudio.ofUnionMember1(unionMember1)`. */
-        fun toolCallAudio(unionMember1: ToolCallAudio.UnionMember1) =
-            toolCallAudio(ToolCallAudio.ofUnionMember1(unionMember1))
+        /** Alias for calling [toolCallAudio] with `ToolCallAudio.ofMediaUrl(mediaUrl)`. */
+        fun toolCallAudio(mediaUrl: ToolCallAudio.MediaUrl) =
+            toolCallAudio(ToolCallAudio.ofMediaUrl(mediaUrl))
 
         /**
          * Amplifies similarity to the original speaker voice. Increases computational load and
@@ -658,7 +646,8 @@ private constructor(
          * The speed of the voice in the range [0.6, 1.5]. 1.0 is the default speed. Larger numbers
          * make the voice faster, smaller numbers make it slower. Applies to Telnyx `Ultra` voices;
          * values outside this range are rejected by the synthesis engine. Soniox voices support a
-         * speed range of 0.7 to 1.3.
+         * speed range of 0.7 to 1.3. For ElevenLabs voices this sets the ElevenLabs speed, limited
+         * to 0.7 to 1.2: values outside that range are clamped to the nearest bound.
          */
         fun voiceSpeed(voiceSpeed: Double) = voiceSpeed(JsonField.of(voiceSpeed))
 
@@ -711,7 +700,6 @@ private constructor(
                 language,
                 languageBoost,
                 similarityBoost,
-                speed,
                 style,
                 temperature,
                 toolCallAudio,
@@ -743,7 +731,6 @@ private constructor(
         language()
         languageBoost().ifPresent { it.validate() }
         similarityBoost()
-        speed()
         style()
         temperature()
         toolCallAudio().ifPresent { it.validate() }
@@ -774,7 +761,6 @@ private constructor(
             (if (language.asKnown().isPresent) 1 else 0) +
             (languageBoost.asKnown().getOrNull()?.validity() ?: 0) +
             (if (similarityBoost.asKnown().isPresent) 1 else 0) +
-            (if (speed.asKnown().isPresent) 1 else 0) +
             (if (style.asKnown().isPresent) 1 else 0) +
             (if (temperature.asKnown().isPresent) 1 else 0) +
             (toolCallAudio.asKnown().getOrNull()?.validity() ?: 0) +
@@ -789,29 +775,29 @@ private constructor(
     @JsonSerialize(using = BackgroundAudio.Serializer::class)
     class BackgroundAudio
     private constructor(
-        private val unionMember0: UnionMember0? = null,
-        private val unionMember1: UnionMember1? = null,
-        private val unionMember2: UnionMember2? = null,
+        private val predefinedMedia: PredefinedMedia? = null,
+        private val mediaUrl: MediaUrl? = null,
+        private val mediaName: MediaName? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        fun unionMember0(): Optional<UnionMember0> = Optional.ofNullable(unionMember0)
+        fun predefinedMedia(): Optional<PredefinedMedia> = Optional.ofNullable(predefinedMedia)
 
-        fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+        fun mediaUrl(): Optional<MediaUrl> = Optional.ofNullable(mediaUrl)
 
-        fun unionMember2(): Optional<UnionMember2> = Optional.ofNullable(unionMember2)
+        fun mediaName(): Optional<MediaName> = Optional.ofNullable(mediaName)
 
-        fun isUnionMember0(): Boolean = unionMember0 != null
+        fun isPredefinedMedia(): Boolean = predefinedMedia != null
 
-        fun isUnionMember1(): Boolean = unionMember1 != null
+        fun isMediaUrl(): Boolean = mediaUrl != null
 
-        fun isUnionMember2(): Boolean = unionMember2 != null
+        fun isMediaName(): Boolean = mediaName != null
 
-        fun asUnionMember0(): UnionMember0 = unionMember0.getOrThrow("unionMember0")
+        fun asPredefinedMedia(): PredefinedMedia = predefinedMedia.getOrThrow("predefinedMedia")
 
-        fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+        fun asMediaUrl(): MediaUrl = mediaUrl.getOrThrow("mediaUrl")
 
-        fun asUnionMember2(): UnionMember2 = unionMember2.getOrThrow("unionMember2")
+        fun asMediaName(): MediaName = mediaName.getOrThrow("mediaName")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -827,8 +813,8 @@ private constructor(
          *
          * Optional<String> result = backgroundAudio.accept(new BackgroundAudio.Visitor<Optional<String>>() {
          *     @Override
-         *     public Optional<String> visitUnionMember0(UnionMember0 unionMember0) {
-         *         return Optional.of(unionMember0.toString());
+         *     public Optional<String> visitPredefinedMedia(PredefinedMedia predefinedMedia) {
+         *         return Optional.of(predefinedMedia.toString());
          *     }
          *
          *     // ...
@@ -846,9 +832,9 @@ private constructor(
          */
         fun <T> accept(visitor: Visitor<T>): T =
             when {
-                unionMember0 != null -> visitor.visitUnionMember0(unionMember0)
-                unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
-                unionMember2 != null -> visitor.visitUnionMember2(unionMember2)
+                predefinedMedia != null -> visitor.visitPredefinedMedia(predefinedMedia)
+                mediaUrl != null -> visitor.visitMediaUrl(mediaUrl)
+                mediaName != null -> visitor.visitMediaName(mediaName)
                 else -> visitor.unknown(_json)
             }
 
@@ -870,16 +856,16 @@ private constructor(
 
             accept(
                 object : Visitor<Unit> {
-                    override fun visitUnionMember0(unionMember0: UnionMember0) {
-                        unionMember0.validate()
+                    override fun visitPredefinedMedia(predefinedMedia: PredefinedMedia) {
+                        predefinedMedia.validate()
                     }
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) {
-                        unionMember1.validate()
+                    override fun visitMediaUrl(mediaUrl: MediaUrl) {
+                        mediaUrl.validate()
                     }
 
-                    override fun visitUnionMember2(unionMember2: UnionMember2) {
-                        unionMember2.validate()
+                    override fun visitMediaName(mediaName: MediaName) {
+                        mediaName.validate()
                     }
                 }
             )
@@ -904,14 +890,12 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitUnionMember0(unionMember0: UnionMember0) =
-                        unionMember0.validity()
+                    override fun visitPredefinedMedia(predefinedMedia: PredefinedMedia) =
+                        predefinedMedia.validity()
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) =
-                        unionMember1.validity()
+                    override fun visitMediaUrl(mediaUrl: MediaUrl) = mediaUrl.validity()
 
-                    override fun visitUnionMember2(unionMember2: UnionMember2) =
-                        unionMember2.validity()
+                    override fun visitMediaName(mediaName: MediaName) = mediaName.validity()
 
                     override fun unknown(json: JsonValue?) = 0
                 }
@@ -923,18 +907,18 @@ private constructor(
             }
 
             return other is BackgroundAudio &&
-                unionMember0 == other.unionMember0 &&
-                unionMember1 == other.unionMember1 &&
-                unionMember2 == other.unionMember2
+                predefinedMedia == other.predefinedMedia &&
+                mediaUrl == other.mediaUrl &&
+                mediaName == other.mediaName
         }
 
-        override fun hashCode(): Int = Objects.hash(unionMember0, unionMember1, unionMember2)
+        override fun hashCode(): Int = Objects.hash(predefinedMedia, mediaUrl, mediaName)
 
         override fun toString(): String =
             when {
-                unionMember0 != null -> "BackgroundAudio{unionMember0=$unionMember0}"
-                unionMember1 != null -> "BackgroundAudio{unionMember1=$unionMember1}"
-                unionMember2 != null -> "BackgroundAudio{unionMember2=$unionMember2}"
+                predefinedMedia != null -> "BackgroundAudio{predefinedMedia=$predefinedMedia}"
+                mediaUrl != null -> "BackgroundAudio{mediaUrl=$mediaUrl}"
+                mediaName != null -> "BackgroundAudio{mediaName=$mediaName}"
                 _json != null -> "BackgroundAudio{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid BackgroundAudio")
             }
@@ -942,16 +926,13 @@ private constructor(
         companion object {
 
             @JvmStatic
-            fun ofUnionMember0(unionMember0: UnionMember0) =
-                BackgroundAudio(unionMember0 = unionMember0)
+            fun ofPredefinedMedia(predefinedMedia: PredefinedMedia) =
+                BackgroundAudio(predefinedMedia = predefinedMedia)
+
+            @JvmStatic fun ofMediaUrl(mediaUrl: MediaUrl) = BackgroundAudio(mediaUrl = mediaUrl)
 
             @JvmStatic
-            fun ofUnionMember1(unionMember1: UnionMember1) =
-                BackgroundAudio(unionMember1 = unionMember1)
-
-            @JvmStatic
-            fun ofUnionMember2(unionMember2: UnionMember2) =
-                BackgroundAudio(unionMember2 = unionMember2)
+            fun ofMediaName(mediaName: MediaName) = BackgroundAudio(mediaName = mediaName)
         }
 
         /**
@@ -960,11 +941,11 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitUnionMember0(unionMember0: UnionMember0): T
+            fun visitPredefinedMedia(predefinedMedia: PredefinedMedia): T
 
-            fun visitUnionMember1(unionMember1: UnionMember1): T
+            fun visitMediaUrl(mediaUrl: MediaUrl): T
 
-            fun visitUnionMember2(unionMember2: UnionMember2): T
+            fun visitMediaName(mediaName: MediaName): T
 
             /**
              * Maps an unknown variant of [BackgroundAudio] to a value of type [T].
@@ -988,14 +969,14 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<UnionMember0>())?.let {
-                                BackgroundAudio(unionMember0 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<PredefinedMedia>())?.let {
+                                BackgroundAudio(predefinedMedia = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
-                                BackgroundAudio(unionMember1 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<MediaUrl>())?.let {
+                                BackgroundAudio(mediaUrl = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<UnionMember2>())?.let {
-                                BackgroundAudio(unionMember2 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<MediaName>())?.let {
+                                BackgroundAudio(mediaName = it, _json = json)
                             },
                         )
                         .filterNotNull()
@@ -1022,16 +1003,16 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
-                    value.unionMember0 != null -> generator.writeObject(value.unionMember0)
-                    value.unionMember1 != null -> generator.writeObject(value.unionMember1)
-                    value.unionMember2 != null -> generator.writeObject(value.unionMember2)
+                    value.predefinedMedia != null -> generator.writeObject(value.predefinedMedia)
+                    value.mediaUrl != null -> generator.writeObject(value.mediaUrl)
+                    value.mediaName != null -> generator.writeObject(value.mediaName)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid BackgroundAudio")
                 }
             }
         }
 
-        class UnionMember0
+        class PredefinedMedia
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonField<Type>,
@@ -1114,7 +1095,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember0].
+                 * Returns a mutable builder for constructing an instance of [PredefinedMedia].
                  *
                  * The following fields are required:
                  * ```java
@@ -1125,7 +1106,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember0]. */
+            /** A builder for [PredefinedMedia]. */
             class Builder internal constructor() {
 
                 private var type: JsonField<Type>? = null
@@ -1134,11 +1115,11 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember0: UnionMember0) = apply {
-                    type = unionMember0.type
-                    value = unionMember0.value
-                    volume = unionMember0.volume
-                    additionalProperties = unionMember0.additionalProperties.toMutableMap()
+                internal fun from(predefinedMedia: PredefinedMedia) = apply {
+                    type = predefinedMedia.type
+                    value = predefinedMedia.value
+                    volume = predefinedMedia.volume
+                    additionalProperties = predefinedMedia.additionalProperties.toMutableMap()
                 }
 
                 /** Select from predefined media options. */
@@ -1203,7 +1184,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember0].
+                 * Returns an immutable instance of [PredefinedMedia].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -1215,8 +1196,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember0 =
-                    UnionMember0(
+                fun build(): PredefinedMedia =
+                    PredefinedMedia(
                         checkRequired("type", type),
                         checkRequired("value", value),
                         volume,
@@ -1236,7 +1217,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember0 = apply {
+            fun validate(): PredefinedMedia = apply {
                 if (validated) {
                     return@apply
                 }
@@ -1553,7 +1534,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember0 &&
+                return other is PredefinedMedia &&
                     type == other.type &&
                     value == other.value &&
                     volume == other.volume &&
@@ -1567,10 +1548,10 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember0{type=$type, value=$value, volume=$volume, additionalProperties=$additionalProperties}"
+                "PredefinedMedia{type=$type, value=$value, volume=$volume, additionalProperties=$additionalProperties}"
         }
 
-        class UnionMember1
+        class MediaUrl
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonField<Type>,
@@ -1631,7 +1612,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember1].
+                 * Returns a mutable builder for constructing an instance of [MediaUrl].
                  *
                  * The following fields are required:
                  * ```java
@@ -1642,7 +1623,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember1]. */
+            /** A builder for [MediaUrl]. */
             class Builder internal constructor() {
 
                 private var type: JsonField<Type>? = null
@@ -1650,10 +1631,10 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember1: UnionMember1) = apply {
-                    type = unionMember1.type
-                    value = unionMember1.value
-                    additionalProperties = unionMember1.additionalProperties.toMutableMap()
+                internal fun from(mediaUrl: MediaUrl) = apply {
+                    type = mediaUrl.type
+                    value = mediaUrl.value
+                    additionalProperties = mediaUrl.additionalProperties.toMutableMap()
                 }
 
                 /** Provide a direct URL to an MP3 file. The audio will loop during the call. */
@@ -1703,7 +1684,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember1].
+                 * Returns an immutable instance of [MediaUrl].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -1715,8 +1696,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember1 =
-                    UnionMember1(
+                fun build(): MediaUrl =
+                    MediaUrl(
                         checkRequired("type", type),
                         checkRequired("value", value),
                         additionalProperties.toMutableMap(),
@@ -1735,7 +1716,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember1 = apply {
+            fun validate(): MediaUrl = apply {
                 if (validated) {
                     return@apply
                 }
@@ -1904,7 +1885,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember1 &&
+                return other is MediaUrl &&
                     type == other.type &&
                     value == other.value &&
                     additionalProperties == other.additionalProperties
@@ -1915,10 +1896,10 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember1{type=$type, value=$value, additionalProperties=$additionalProperties}"
+                "MediaUrl{type=$type, value=$value, additionalProperties=$additionalProperties}"
         }
 
-        class UnionMember2
+        class MediaName
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonField<Type>,
@@ -1981,7 +1962,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember2].
+                 * Returns a mutable builder for constructing an instance of [MediaName].
                  *
                  * The following fields are required:
                  * ```java
@@ -1992,7 +1973,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember2]. */
+            /** A builder for [MediaName]. */
             class Builder internal constructor() {
 
                 private var type: JsonField<Type>? = null
@@ -2000,10 +1981,10 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember2: UnionMember2) = apply {
-                    type = unionMember2.type
-                    value = unionMember2.value
-                    additionalProperties = unionMember2.additionalProperties.toMutableMap()
+                internal fun from(mediaName: MediaName) = apply {
+                    type = mediaName.type
+                    value = mediaName.value
+                    additionalProperties = mediaName.additionalProperties.toMutableMap()
                 }
 
                 /** Reference a previously uploaded media by its name from Telnyx Media Storage. */
@@ -2057,7 +2038,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember2].
+                 * Returns an immutable instance of [MediaName].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -2069,8 +2050,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember2 =
-                    UnionMember2(
+                fun build(): MediaName =
+                    MediaName(
                         checkRequired("type", type),
                         checkRequired("value", value),
                         additionalProperties.toMutableMap(),
@@ -2089,7 +2070,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember2 = apply {
+            fun validate(): MediaName = apply {
                 if (validated) {
                     return@apply
                 }
@@ -2258,7 +2239,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember2 &&
+                return other is MediaName &&
                     type == other.type &&
                     value == other.value &&
                     additionalProperties == other.additionalProperties
@@ -2269,7 +2250,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember2{type=$type, value=$value, additionalProperties=$additionalProperties}"
+                "MediaName{type=$type, value=$value, additionalProperties=$additionalProperties}"
         }
     }
 
@@ -2660,22 +2641,22 @@ private constructor(
     @JsonSerialize(using = ToolCallAudio.Serializer::class)
     class ToolCallAudio
     private constructor(
-        private val unionMember0: UnionMember0? = null,
-        private val unionMember1: UnionMember1? = null,
+        private val predefinedMedia: PredefinedMedia? = null,
+        private val mediaUrl: MediaUrl? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        fun unionMember0(): Optional<UnionMember0> = Optional.ofNullable(unionMember0)
+        fun predefinedMedia(): Optional<PredefinedMedia> = Optional.ofNullable(predefinedMedia)
 
-        fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+        fun mediaUrl(): Optional<MediaUrl> = Optional.ofNullable(mediaUrl)
 
-        fun isUnionMember0(): Boolean = unionMember0 != null
+        fun isPredefinedMedia(): Boolean = predefinedMedia != null
 
-        fun isUnionMember1(): Boolean = unionMember1 != null
+        fun isMediaUrl(): Boolean = mediaUrl != null
 
-        fun asUnionMember0(): UnionMember0 = unionMember0.getOrThrow("unionMember0")
+        fun asPredefinedMedia(): PredefinedMedia = predefinedMedia.getOrThrow("predefinedMedia")
 
-        fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+        fun asMediaUrl(): MediaUrl = mediaUrl.getOrThrow("mediaUrl")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -2691,8 +2672,8 @@ private constructor(
          *
          * Optional<String> result = toolCallAudio.accept(new ToolCallAudio.Visitor<Optional<String>>() {
          *     @Override
-         *     public Optional<String> visitUnionMember0(UnionMember0 unionMember0) {
-         *         return Optional.of(unionMember0.toString());
+         *     public Optional<String> visitPredefinedMedia(PredefinedMedia predefinedMedia) {
+         *         return Optional.of(predefinedMedia.toString());
          *     }
          *
          *     // ...
@@ -2710,8 +2691,8 @@ private constructor(
          */
         fun <T> accept(visitor: Visitor<T>): T =
             when {
-                unionMember0 != null -> visitor.visitUnionMember0(unionMember0)
-                unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
+                predefinedMedia != null -> visitor.visitPredefinedMedia(predefinedMedia)
+                mediaUrl != null -> visitor.visitMediaUrl(mediaUrl)
                 else -> visitor.unknown(_json)
             }
 
@@ -2733,12 +2714,12 @@ private constructor(
 
             accept(
                 object : Visitor<Unit> {
-                    override fun visitUnionMember0(unionMember0: UnionMember0) {
-                        unionMember0.validate()
+                    override fun visitPredefinedMedia(predefinedMedia: PredefinedMedia) {
+                        predefinedMedia.validate()
                     }
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) {
-                        unionMember1.validate()
+                    override fun visitMediaUrl(mediaUrl: MediaUrl) {
+                        mediaUrl.validate()
                     }
                 }
             )
@@ -2763,11 +2744,10 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitUnionMember0(unionMember0: UnionMember0) =
-                        unionMember0.validity()
+                    override fun visitPredefinedMedia(predefinedMedia: PredefinedMedia) =
+                        predefinedMedia.validity()
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) =
-                        unionMember1.validity()
+                    override fun visitMediaUrl(mediaUrl: MediaUrl) = mediaUrl.validity()
 
                     override fun unknown(json: JsonValue?) = 0
                 }
@@ -2779,16 +2759,16 @@ private constructor(
             }
 
             return other is ToolCallAudio &&
-                unionMember0 == other.unionMember0 &&
-                unionMember1 == other.unionMember1
+                predefinedMedia == other.predefinedMedia &&
+                mediaUrl == other.mediaUrl
         }
 
-        override fun hashCode(): Int = Objects.hash(unionMember0, unionMember1)
+        override fun hashCode(): Int = Objects.hash(predefinedMedia, mediaUrl)
 
         override fun toString(): String =
             when {
-                unionMember0 != null -> "ToolCallAudio{unionMember0=$unionMember0}"
-                unionMember1 != null -> "ToolCallAudio{unionMember1=$unionMember1}"
+                predefinedMedia != null -> "ToolCallAudio{predefinedMedia=$predefinedMedia}"
+                mediaUrl != null -> "ToolCallAudio{mediaUrl=$mediaUrl}"
                 _json != null -> "ToolCallAudio{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid ToolCallAudio")
             }
@@ -2796,12 +2776,10 @@ private constructor(
         companion object {
 
             @JvmStatic
-            fun ofUnionMember0(unionMember0: UnionMember0) =
-                ToolCallAudio(unionMember0 = unionMember0)
+            fun ofPredefinedMedia(predefinedMedia: PredefinedMedia) =
+                ToolCallAudio(predefinedMedia = predefinedMedia)
 
-            @JvmStatic
-            fun ofUnionMember1(unionMember1: UnionMember1) =
-                ToolCallAudio(unionMember1 = unionMember1)
+            @JvmStatic fun ofMediaUrl(mediaUrl: MediaUrl) = ToolCallAudio(mediaUrl = mediaUrl)
         }
 
         /**
@@ -2810,9 +2788,9 @@ private constructor(
          */
         interface Visitor<out T> {
 
-            fun visitUnionMember0(unionMember0: UnionMember0): T
+            fun visitPredefinedMedia(predefinedMedia: PredefinedMedia): T
 
-            fun visitUnionMember1(unionMember1: UnionMember1): T
+            fun visitMediaUrl(mediaUrl: MediaUrl): T
 
             /**
              * Maps an unknown variant of [ToolCallAudio] to a value of type [T].
@@ -2836,11 +2814,11 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<UnionMember0>())?.let {
-                                ToolCallAudio(unionMember0 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<PredefinedMedia>())?.let {
+                                ToolCallAudio(predefinedMedia = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
-                                ToolCallAudio(unionMember1 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<MediaUrl>())?.let {
+                                ToolCallAudio(mediaUrl = it, _json = json)
                             },
                         )
                         .filterNotNull()
@@ -2867,15 +2845,15 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
-                    value.unionMember0 != null -> generator.writeObject(value.unionMember0)
-                    value.unionMember1 != null -> generator.writeObject(value.unionMember1)
+                    value.predefinedMedia != null -> generator.writeObject(value.predefinedMedia)
+                    value.mediaUrl != null -> generator.writeObject(value.mediaUrl)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid ToolCallAudio")
                 }
             }
         }
 
-        class UnionMember0
+        class PredefinedMedia
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonField<Type>,
@@ -2958,7 +2936,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember0].
+                 * Returns a mutable builder for constructing an instance of [PredefinedMedia].
                  *
                  * The following fields are required:
                  * ```java
@@ -2969,7 +2947,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember0]. */
+            /** A builder for [PredefinedMedia]. */
             class Builder internal constructor() {
 
                 private var type: JsonField<Type>? = null
@@ -2978,11 +2956,11 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember0: UnionMember0) = apply {
-                    type = unionMember0.type
-                    value = unionMember0.value
-                    volume = unionMember0.volume
-                    additionalProperties = unionMember0.additionalProperties.toMutableMap()
+                internal fun from(predefinedMedia: PredefinedMedia) = apply {
+                    type = predefinedMedia.type
+                    value = predefinedMedia.value
+                    volume = predefinedMedia.volume
+                    additionalProperties = predefinedMedia.additionalProperties.toMutableMap()
                 }
 
                 /** Select from predefined media options. */
@@ -3049,7 +3027,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember0].
+                 * Returns an immutable instance of [PredefinedMedia].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -3061,8 +3039,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember0 =
-                    UnionMember0(
+                fun build(): PredefinedMedia =
+                    PredefinedMedia(
                         checkRequired("type", type),
                         checkRequired("value", value),
                         volume,
@@ -3082,7 +3060,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember0 = apply {
+            fun validate(): PredefinedMedia = apply {
                 if (validated) {
                     return@apply
                 }
@@ -3396,7 +3374,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember0 &&
+                return other is PredefinedMedia &&
                     type == other.type &&
                     value == other.value &&
                     volume == other.volume &&
@@ -3410,10 +3388,10 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember0{type=$type, value=$value, volume=$volume, additionalProperties=$additionalProperties}"
+                "PredefinedMedia{type=$type, value=$value, volume=$volume, additionalProperties=$additionalProperties}"
         }
 
-        class UnionMember1
+        class MediaUrl
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val type: JsonField<Type>,
@@ -3474,7 +3452,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [UnionMember1].
+                 * Returns a mutable builder for constructing an instance of [MediaUrl].
                  *
                  * The following fields are required:
                  * ```java
@@ -3485,7 +3463,7 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember1]. */
+            /** A builder for [MediaUrl]. */
             class Builder internal constructor() {
 
                 private var type: JsonField<Type>? = null
@@ -3493,10 +3471,10 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember1: UnionMember1) = apply {
-                    type = unionMember1.type
-                    value = unionMember1.value
-                    additionalProperties = unionMember1.additionalProperties.toMutableMap()
+                internal fun from(mediaUrl: MediaUrl) = apply {
+                    type = mediaUrl.type
+                    value = mediaUrl.value
+                    additionalProperties = mediaUrl.additionalProperties.toMutableMap()
                 }
 
                 /** Provide a direct URL to an MP3 file. The audio loops while the tool runs. */
@@ -3546,7 +3524,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember1].
+                 * Returns an immutable instance of [MediaUrl].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -3558,8 +3536,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): UnionMember1 =
-                    UnionMember1(
+                fun build(): MediaUrl =
+                    MediaUrl(
                         checkRequired("type", type),
                         checkRequired("value", value),
                         additionalProperties.toMutableMap(),
@@ -3578,7 +3556,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember1 = apply {
+            fun validate(): MediaUrl = apply {
                 if (validated) {
                     return@apply
                 }
@@ -3747,7 +3725,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember1 &&
+                return other is MediaUrl &&
                     type == other.type &&
                     value == other.value &&
                     additionalProperties == other.additionalProperties
@@ -3758,7 +3736,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnionMember1{type=$type, value=$value, additionalProperties=$additionalProperties}"
+                "MediaUrl{type=$type, value=$value, additionalProperties=$additionalProperties}"
         }
     }
 
@@ -3775,7 +3753,6 @@ private constructor(
             language == other.language &&
             languageBoost == other.languageBoost &&
             similarityBoost == other.similarityBoost &&
-            speed == other.speed &&
             style == other.style &&
             temperature == other.temperature &&
             toolCallAudio == other.toolCallAudio &&
@@ -3793,7 +3770,6 @@ private constructor(
             language,
             languageBoost,
             similarityBoost,
-            speed,
             style,
             temperature,
             toolCallAudio,
@@ -3806,5 +3782,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "InferenceEmbeddingVoiceSettings{voice=$voice, apiKeyRef=$apiKeyRef, backgroundAudio=$backgroundAudio, expressiveMode=$expressiveMode, language=$language, languageBoost=$languageBoost, similarityBoost=$similarityBoost, speed=$speed, style=$style, temperature=$temperature, toolCallAudio=$toolCallAudio, useSpeakerBoost=$useSpeakerBoost, voiceSpeed=$voiceSpeed, additionalProperties=$additionalProperties}"
+        "InferenceEmbeddingVoiceSettings{voice=$voice, apiKeyRef=$apiKeyRef, backgroundAudio=$backgroundAudio, expressiveMode=$expressiveMode, language=$language, languageBoost=$languageBoost, similarityBoost=$similarityBoost, style=$style, temperature=$temperature, toolCallAudio=$toolCallAudio, useSpeakerBoost=$useSpeakerBoost, voiceSpeed=$voiceSpeed, additionalProperties=$additionalProperties}"
 }

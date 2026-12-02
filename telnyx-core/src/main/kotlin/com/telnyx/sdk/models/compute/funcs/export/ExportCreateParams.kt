@@ -58,7 +58,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun headers(): Headers = body.headers()
+    fun exportHeaders(): Headers = body.exportHeaders()
 
     /**
      * Export invocation records (one per HTTP request) to this destination
@@ -84,11 +84,11 @@ private constructor(
     fun _endpoint(): JsonField<String> = body._endpoint()
 
     /**
-     * Returns the raw JSON value of [headers].
+     * Returns the raw JSON value of [exportHeaders].
      *
-     * Unlike [headers], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [exportHeaders], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _headers_(): JsonField<Headers> = body._headers_()
+    fun _exportHeaders(): JsonField<Headers> = body._exportHeaders()
 
     /**
      * Returns the raw JSON value of [invocationExportEnabled].
@@ -124,7 +124,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .endpoint()
-         * .headers()
+         * .exportHeaders()
          * .invocationExportEnabled()
          * .runtimeExportEnabled()
          * ```
@@ -160,7 +160,7 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [endpoint]
-         * - [headers]
+         * - [exportHeaders]
          * - [invocationExportEnabled]
          * - [runtimeExportEnabled]
          */
@@ -182,15 +182,18 @@ private constructor(
          * collector expects). Required even when empty — {} means "no headers". Encrypted at rest;
          * never returned.
          */
-        fun headers(headers: Headers) = apply { body.headers(headers) }
+        fun exportHeaders(exportHeaders: Headers) = apply { body.exportHeaders(exportHeaders) }
 
         /**
-         * Sets [Builder.headers] to an arbitrary JSON value.
+         * Sets [Builder.exportHeaders] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.headers] with a well-typed [Headers] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.exportHeaders] with a well-typed [Headers] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun headers(headers: JsonField<Headers>) = apply { body.headers(headers) }
+        fun exportHeaders(exportHeaders: JsonField<Headers>) = apply {
+            body.exportHeaders(exportHeaders)
+        }
 
         /** Export invocation records (one per HTTP request) to this destination */
         fun invocationExportEnabled(invocationExportEnabled: Boolean) = apply {
@@ -350,7 +353,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .endpoint()
-         * .headers()
+         * .exportHeaders()
          * .invocationExportEnabled()
          * .runtimeExportEnabled()
          * ```
@@ -386,7 +389,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val endpoint: JsonField<String>,
-        private val headers: JsonField<Headers>,
+        private val exportHeaders: JsonField<Headers>,
         private val invocationExportEnabled: JsonField<Boolean>,
         private val runtimeExportEnabled: JsonField<Boolean>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -397,14 +400,22 @@ private constructor(
             @JsonProperty("endpoint")
             @ExcludeMissing
             endpoint: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("headers") @ExcludeMissing headers: JsonField<Headers> = JsonMissing.of(),
+            @JsonProperty("headers")
+            @ExcludeMissing
+            exportHeaders: JsonField<Headers> = JsonMissing.of(),
             @JsonProperty("invocation_export_enabled")
             @ExcludeMissing
             invocationExportEnabled: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("runtime_export_enabled")
             @ExcludeMissing
             runtimeExportEnabled: JsonField<Boolean> = JsonMissing.of(),
-        ) : this(endpoint, headers, invocationExportEnabled, runtimeExportEnabled, mutableMapOf())
+        ) : this(
+            endpoint,
+            exportHeaders,
+            invocationExportEnabled,
+            runtimeExportEnabled,
+            mutableMapOf(),
+        )
 
         /**
          * HTTPS URL to push logs to
@@ -422,7 +433,7 @@ private constructor(
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
-        fun headers(): Headers = headers.getRequired("headers")
+        fun exportHeaders(): Headers = exportHeaders.getRequired("headers")
 
         /**
          * Export invocation records (one per HTTP request) to this destination
@@ -450,11 +461,14 @@ private constructor(
         @JsonProperty("endpoint") @ExcludeMissing fun _endpoint(): JsonField<String> = endpoint
 
         /**
-         * Returns the raw JSON value of [headers].
+         * Returns the raw JSON value of [exportHeaders].
          *
-         * Unlike [headers], this method doesn't throw if the JSON field has an unexpected type.
+         * Unlike [exportHeaders], this method doesn't throw if the JSON field has an unexpected
+         * type.
          */
-        @JsonProperty("headers") @ExcludeMissing fun _headers_(): JsonField<Headers> = headers
+        @JsonProperty("headers")
+        @ExcludeMissing
+        fun _exportHeaders(): JsonField<Headers> = exportHeaders
 
         /**
          * Returns the raw JSON value of [invocationExportEnabled].
@@ -496,7 +510,7 @@ private constructor(
              * The following fields are required:
              * ```java
              * .endpoint()
-             * .headers()
+             * .exportHeaders()
              * .invocationExportEnabled()
              * .runtimeExportEnabled()
              * ```
@@ -508,7 +522,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var endpoint: JsonField<String>? = null
-            private var headers: JsonField<Headers>? = null
+            private var exportHeaders: JsonField<Headers>? = null
             private var invocationExportEnabled: JsonField<Boolean>? = null
             private var runtimeExportEnabled: JsonField<Boolean>? = null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -516,7 +530,7 @@ private constructor(
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 endpoint = body.endpoint
-                headers = body.headers
+                exportHeaders = body.exportHeaders
                 invocationExportEnabled = body.invocationExportEnabled
                 runtimeExportEnabled = body.runtimeExportEnabled
                 additionalProperties = body.additionalProperties.toMutableMap()
@@ -539,16 +553,18 @@ private constructor(
              * collector expects). Required even when empty — {} means "no headers". Encrypted at
              * rest; never returned.
              */
-            fun headers(headers: Headers) = headers(JsonField.of(headers))
+            fun exportHeaders(exportHeaders: Headers) = exportHeaders(JsonField.of(exportHeaders))
 
             /**
-             * Sets [Builder.headers] to an arbitrary JSON value.
+             * Sets [Builder.exportHeaders] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.headers] with a well-typed [Headers] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.exportHeaders] with a well-typed [Headers] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun headers(headers: JsonField<Headers>) = apply { this.headers = headers }
+            fun exportHeaders(exportHeaders: JsonField<Headers>) = apply {
+                this.exportHeaders = exportHeaders
+            }
 
             /** Export invocation records (one per HTTP request) to this destination */
             fun invocationExportEnabled(invocationExportEnabled: Boolean) =
@@ -607,7 +623,7 @@ private constructor(
              * The following fields are required:
              * ```java
              * .endpoint()
-             * .headers()
+             * .exportHeaders()
              * .invocationExportEnabled()
              * .runtimeExportEnabled()
              * ```
@@ -617,7 +633,7 @@ private constructor(
             fun build(): Body =
                 Body(
                     checkRequired("endpoint", endpoint),
-                    checkRequired("headers", headers),
+                    checkRequired("exportHeaders", exportHeaders),
                     checkRequired("invocationExportEnabled", invocationExportEnabled),
                     checkRequired("runtimeExportEnabled", runtimeExportEnabled),
                     additionalProperties.toMutableMap(),
@@ -641,7 +657,7 @@ private constructor(
             }
 
             endpoint()
-            headers().validate()
+            exportHeaders().validate()
             invocationExportEnabled()
             runtimeExportEnabled()
             validated = true
@@ -664,7 +680,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (endpoint.asKnown().isPresent) 1 else 0) +
-                (headers.asKnown().getOrNull()?.validity() ?: 0) +
+                (exportHeaders.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (invocationExportEnabled.asKnown().isPresent) 1 else 0) +
                 (if (runtimeExportEnabled.asKnown().isPresent) 1 else 0)
 
@@ -675,7 +691,7 @@ private constructor(
 
             return other is Body &&
                 endpoint == other.endpoint &&
-                headers == other.headers &&
+                exportHeaders == other.exportHeaders &&
                 invocationExportEnabled == other.invocationExportEnabled &&
                 runtimeExportEnabled == other.runtimeExportEnabled &&
                 additionalProperties == other.additionalProperties
@@ -684,7 +700,7 @@ private constructor(
         private val hashCode: Int by lazy {
             Objects.hash(
                 endpoint,
-                headers,
+                exportHeaders,
                 invocationExportEnabled,
                 runtimeExportEnabled,
                 additionalProperties,
@@ -694,7 +710,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{endpoint=$endpoint, headers=$headers, invocationExportEnabled=$invocationExportEnabled, runtimeExportEnabled=$runtimeExportEnabled, additionalProperties=$additionalProperties}"
+            "Body{endpoint=$endpoint, exportHeaders=$exportHeaders, invocationExportEnabled=$invocationExportEnabled, runtimeExportEnabled=$runtimeExportEnabled, additionalProperties=$additionalProperties}"
     }
 
     /**

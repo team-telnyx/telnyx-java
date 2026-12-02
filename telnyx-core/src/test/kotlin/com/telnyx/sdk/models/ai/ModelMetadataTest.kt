@@ -46,6 +46,7 @@ internal class ModelMetadataTest {
                 .addRegion("us-central-1")
                 .addRegion("us-east-1")
                 .addServiceTier(ModelMetadata.ServiceTier.DEFAULT)
+                .addSupportedReasoningEffort(ModelMetadata.SupportedReasoningEffort.NONE)
                 .task("text-generation")
                 .build()
 
@@ -81,6 +82,8 @@ internal class ModelMetadataTest {
         assertThat(modelMetadata.regions().getOrNull()).containsExactly("us-central-1", "us-east-1")
         assertThat(modelMetadata.serviceTiers().getOrNull())
             .containsExactly(ModelMetadata.ServiceTier.DEFAULT)
+        assertThat(modelMetadata.supportedReasoningEfforts().getOrNull())
+            .containsExactly(ModelMetadata.SupportedReasoningEffort.NONE)
         assertThat(modelMetadata.task()).contains("text-generation")
     }
 
@@ -119,6 +122,7 @@ internal class ModelMetadataTest {
                 .addRegion("us-central-1")
                 .addRegion("us-east-1")
                 .addServiceTier(ModelMetadata.ServiceTier.DEFAULT)
+                .addSupportedReasoningEffort(ModelMetadata.SupportedReasoningEffort.NONE)
                 .task("text-generation")
                 .build()
 

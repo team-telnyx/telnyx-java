@@ -288,19 +288,19 @@ internal class VersionServiceAsyncTest {
                                                     .backgroundAudio(
                                                         InferenceEmbeddingVoiceSettings
                                                             .BackgroundAudio
-                                                            .UnionMember0
+                                                            .PredefinedMedia
                                                             .builder()
                                                             .type(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .BackgroundAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .Type
                                                                     .PREDEFINED_MEDIA
                                                             )
                                                             .value(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .BackgroundAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .PredefinedMediaValue
                                                                     .SILENCE
                                                             )
@@ -315,25 +315,24 @@ internal class VersionServiceAsyncTest {
                                                             .AUTO
                                                     )
                                                     .similarityBoost(0.0)
-                                                    .speed(0.0)
                                                     .style(0.0)
                                                     .temperature(0.0)
                                                     .toolCallAudio(
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
-                                                            .UnionMember0
+                                                            .PredefinedMedia
                                                             .builder()
                                                             .type(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .ToolCallAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .Type
                                                                     .PREDEFINED_MEDIA
                                                             )
                                                             .value(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .ToolCallAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .ToolCallPredefinedMediaValue
                                                                     .TYPING
                                                             )
@@ -520,19 +519,19 @@ internal class VersionServiceAsyncTest {
                                                     .backgroundAudio(
                                                         InferenceEmbeddingVoiceSettings
                                                             .BackgroundAudio
-                                                            .UnionMember0
+                                                            .PredefinedMedia
                                                             .builder()
                                                             .type(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .BackgroundAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .Type
                                                                     .PREDEFINED_MEDIA
                                                             )
                                                             .value(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .BackgroundAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .PredefinedMediaValue
                                                                     .SILENCE
                                                             )
@@ -547,25 +546,24 @@ internal class VersionServiceAsyncTest {
                                                             .AUTO
                                                     )
                                                     .similarityBoost(0.0)
-                                                    .speed(0.0)
                                                     .style(0.0)
                                                     .temperature(0.0)
                                                     .toolCallAudio(
                                                         InferenceEmbeddingVoiceSettings
                                                             .ToolCallAudio
-                                                            .UnionMember0
+                                                            .PredefinedMedia
                                                             .builder()
                                                             .type(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .ToolCallAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .Type
                                                                     .PREDEFINED_MEDIA
                                                             )
                                                             .value(
                                                                 InferenceEmbeddingVoiceSettings
                                                                     .ToolCallAudio
-                                                                    .UnionMember0
+                                                                    .PredefinedMedia
                                                                     .ToolCallPredefinedMediaValue
                                                                     .TYPING
                                                             )
@@ -978,17 +976,18 @@ internal class VersionServiceAsyncTest {
                                     .voice("voice")
                                     .apiKeyRef("api_key_ref")
                                     .backgroundAudio(
-                                        InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0
+                                        InferenceEmbeddingVoiceSettings.BackgroundAudio
+                                            .PredefinedMedia
                                             .builder()
                                             .type(
                                                 InferenceEmbeddingVoiceSettings.BackgroundAudio
-                                                    .UnionMember0
+                                                    .PredefinedMedia
                                                     .Type
                                                     .PREDEFINED_MEDIA
                                             )
                                             .value(
                                                 InferenceEmbeddingVoiceSettings.BackgroundAudio
-                                                    .UnionMember0
+                                                    .PredefinedMedia
                                                     .PredefinedMediaValue
                                                     .SILENCE
                                             )
@@ -1001,21 +1000,21 @@ internal class VersionServiceAsyncTest {
                                         InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO
                                     )
                                     .similarityBoost(0.0)
-                                    .speed(0.0)
                                     .style(0.0)
                                     .temperature(0.0)
                                     .toolCallAudio(
-                                        InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                                        InferenceEmbeddingVoiceSettings.ToolCallAudio
+                                            .PredefinedMedia
                                             .builder()
                                             .type(
                                                 InferenceEmbeddingVoiceSettings.ToolCallAudio
-                                                    .UnionMember0
+                                                    .PredefinedMedia
                                                     .Type
                                                     .PREDEFINED_MEDIA
                                             )
                                             .value(
                                                 InferenceEmbeddingVoiceSettings.ToolCallAudio
-                                                    .UnionMember0
+                                                    .PredefinedMedia
                                                     .ToolCallPredefinedMediaValue
                                                     .TYPING
                                             )

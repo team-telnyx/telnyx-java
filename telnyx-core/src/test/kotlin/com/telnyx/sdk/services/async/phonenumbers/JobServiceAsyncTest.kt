@@ -8,8 +8,8 @@ import com.telnyx.sdk.models.phonenumbers.jobs.JobUpdateBatchParams
 import com.telnyx.sdk.models.phonenumbers.jobs.JobUpdateEmergencySettingsBatchParams
 import com.telnyx.sdk.models.phonenumbers.voice.CallForwarding
 import com.telnyx.sdk.models.phonenumbers.voice.CallRecording
-import com.telnyx.sdk.models.phonenumbers.voice.CnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.MediaFeatures
+import com.telnyx.sdk.models.phonenumbers.voice.NumbersCnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.NumbersUpdatePhoneNumberVoiceSettingsRequest
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -124,7 +124,7 @@ internal class JobServiceAsyncTest {
                                     .ENHANCED
                             )
                             .cnamListing(
-                                CnamListing.builder()
+                                NumbersCnamListing.builder()
                                     .cnamListingDetails("example")
                                     .cnamListingEnabled(true)
                                     .build()

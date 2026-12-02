@@ -195,14 +195,6 @@ private constructor(
     fun notifyOnInvoicePayment(): Optional<Boolean> = body.notifyOnInvoicePayment()
 
     /**
-     * Whether the user is an NPAC user.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun npacUser(): Optional<Boolean> = body.npacUser()
-
-    /**
      * Build methods reported during onboarding.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -485,13 +477,6 @@ private constructor(
      * unexpected type.
      */
     fun _notifyOnInvoicePayment(): JsonField<Boolean> = body._notifyOnInvoicePayment()
-
-    /**
-     * Returns the raw JSON value of [npacUser].
-     *
-     * Unlike [npacUser], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _npacUser(): JsonField<Boolean> = body._npacUser()
 
     /**
      * Returns the raw JSON value of [onboardingBuildMethod].
@@ -1011,18 +996,6 @@ private constructor(
             body.notifyOnInvoicePayment(notifyOnInvoicePayment)
         }
 
-        /** Whether the user is an NPAC user. */
-        fun npacUser(npacUser: Boolean) = apply { body.npacUser(npacUser) }
-
-        /**
-         * Sets [Builder.npacUser] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.npacUser] with a well-typed [Boolean] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun npacUser(npacUser: JsonField<Boolean>) = apply { body.npacUser(npacUser) }
-
         /** Build methods reported during onboarding. */
         fun onboardingBuildMethod(onboardingBuildMethod: List<String>) = apply {
             body.onboardingBuildMethod(onboardingBuildMethod)
@@ -1515,7 +1488,6 @@ private constructor(
         private val lowBalanceThresholdAmount: JsonField<Double>,
         private val notifyOnInvoiceAvailable: JsonField<Boolean>,
         private val notifyOnInvoicePayment: JsonField<Boolean>,
-        private val npacUser: JsonField<Boolean>,
         private val onboardingBuildMethod: JsonField<List<String>>,
         private val onboardingIndustries: JsonField<List<String>>,
         private val onboardingMonthlyBudget: JsonField<List<String>>,
@@ -1593,9 +1565,6 @@ private constructor(
             @JsonProperty("notify_on_invoice_payment")
             @ExcludeMissing
             notifyOnInvoicePayment: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("npac_user")
-            @ExcludeMissing
-            npacUser: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("onboarding_build_method")
             @ExcludeMissing
             onboardingBuildMethod: JsonField<List<String>> = JsonMissing.of(),
@@ -1661,7 +1630,6 @@ private constructor(
             lowBalanceThresholdAmount,
             notifyOnInvoiceAvailable,
             notifyOnInvoicePayment,
-            npacUser,
             onboardingBuildMethod,
             onboardingIndustries,
             onboardingMonthlyBudget,
@@ -1853,14 +1821,6 @@ private constructor(
          */
         fun notifyOnInvoicePayment(): Optional<Boolean> =
             notifyOnInvoicePayment.getOptional("notify_on_invoice_payment")
-
-        /**
-         * Whether the user is an NPAC user.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun npacUser(): Optional<Boolean> = npacUser.getOptional("npac_user")
 
         /**
          * Build methods reported during onboarding.
@@ -2184,13 +2144,6 @@ private constructor(
         fun _notifyOnInvoicePayment(): JsonField<Boolean> = notifyOnInvoicePayment
 
         /**
-         * Returns the raw JSON value of [npacUser].
-         *
-         * Unlike [npacUser], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("npac_user") @ExcludeMissing fun _npacUser(): JsonField<Boolean> = npacUser
-
-        /**
          * Returns the raw JSON value of [onboardingBuildMethod].
          *
          * Unlike [onboardingBuildMethod], this method doesn't throw if the JSON field has an
@@ -2391,7 +2344,6 @@ private constructor(
             private var lowBalanceThresholdAmount: JsonField<Double> = JsonMissing.of()
             private var notifyOnInvoiceAvailable: JsonField<Boolean> = JsonMissing.of()
             private var notifyOnInvoicePayment: JsonField<Boolean> = JsonMissing.of()
-            private var npacUser: JsonField<Boolean> = JsonMissing.of()
             private var onboardingBuildMethod: JsonField<MutableList<String>>? = null
             private var onboardingIndustries: JsonField<MutableList<String>>? = null
             private var onboardingMonthlyBudget: JsonField<MutableList<String>>? = null
@@ -2434,7 +2386,6 @@ private constructor(
                 lowBalanceThresholdAmount = body.lowBalanceThresholdAmount
                 notifyOnInvoiceAvailable = body.notifyOnInvoiceAvailable
                 notifyOnInvoicePayment = body.notifyOnInvoicePayment
-                npacUser = body.npacUser
                 onboardingBuildMethod = body.onboardingBuildMethod.map { it.toMutableList() }
                 onboardingIndustries = body.onboardingIndustries.map { it.toMutableList() }
                 onboardingMonthlyBudget = body.onboardingMonthlyBudget.map { it.toMutableList() }
@@ -2803,18 +2754,6 @@ private constructor(
             fun notifyOnInvoicePayment(notifyOnInvoicePayment: JsonField<Boolean>) = apply {
                 this.notifyOnInvoicePayment = notifyOnInvoicePayment
             }
-
-            /** Whether the user is an NPAC user. */
-            fun npacUser(npacUser: Boolean) = npacUser(JsonField.of(npacUser))
-
-            /**
-             * Sets [Builder.npacUser] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.npacUser] with a well-typed [Boolean] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun npacUser(npacUser: JsonField<Boolean>) = apply { this.npacUser = npacUser }
 
             /** Build methods reported during onboarding. */
             fun onboardingBuildMethod(onboardingBuildMethod: List<String>) =
@@ -3227,7 +3166,6 @@ private constructor(
                     lowBalanceThresholdAmount,
                     notifyOnInvoiceAvailable,
                     notifyOnInvoicePayment,
-                    npacUser,
                     (onboardingBuildMethod ?: JsonMissing.of()).map { it.toImmutable() },
                     (onboardingIndustries ?: JsonMissing.of()).map { it.toImmutable() },
                     (onboardingMonthlyBudget ?: JsonMissing.of()).map { it.toImmutable() },
@@ -3286,7 +3224,6 @@ private constructor(
             lowBalanceThresholdAmount()
             notifyOnInvoiceAvailable()
             notifyOnInvoicePayment()
-            npacUser()
             onboardingBuildMethod()
             onboardingIndustries()
             onboardingMonthlyBudget()
@@ -3343,7 +3280,6 @@ private constructor(
                 (if (lowBalanceThresholdAmount.asKnown().isPresent) 1 else 0) +
                 (if (notifyOnInvoiceAvailable.asKnown().isPresent) 1 else 0) +
                 (if (notifyOnInvoicePayment.asKnown().isPresent) 1 else 0) +
-                (if (npacUser.asKnown().isPresent) 1 else 0) +
                 (onboardingBuildMethod.asKnown().getOrNull()?.size ?: 0) +
                 (onboardingIndustries.asKnown().getOrNull()?.size ?: 0) +
                 (onboardingMonthlyBudget.asKnown().getOrNull()?.size ?: 0) +
@@ -3389,7 +3325,6 @@ private constructor(
                 lowBalanceThresholdAmount == other.lowBalanceThresholdAmount &&
                 notifyOnInvoiceAvailable == other.notifyOnInvoiceAvailable &&
                 notifyOnInvoicePayment == other.notifyOnInvoicePayment &&
-                npacUser == other.npacUser &&
                 onboardingBuildMethod == other.onboardingBuildMethod &&
                 onboardingIndustries == other.onboardingIndustries &&
                 onboardingMonthlyBudget == other.onboardingMonthlyBudget &&
@@ -3431,7 +3366,6 @@ private constructor(
                 lowBalanceThresholdAmount,
                 notifyOnInvoiceAvailable,
                 notifyOnInvoicePayment,
-                npacUser,
                 onboardingBuildMethod,
                 onboardingIndustries,
                 onboardingMonthlyBudget,
@@ -3456,7 +3390,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{address1=$address1, address2=$address2, businessName=$businessName, city=$city, companySize=$companySize, country=$country, dataLocality=$dataLocality, defaultManagedAccountAllowCustomPricing=$defaultManagedAccountAllowCustomPricing, defaultManagedAccountInheritEmergencyTermsOfService=$defaultManagedAccountInheritEmergencyTermsOfService, defaultManagedAccountRollupBilling=$defaultManagedAccountRollupBilling, defaultNotifyManagerAccount=$defaultNotifyManagerAccount, defaultNumbersExternalPin=$defaultNumbersExternalPin, firstName=$firstName, gotFreeNumberAtSignup=$gotFreeNumberAtSignup, lastName=$lastName, lowBalanceNotificationFrequency=$lowBalanceNotificationFrequency, lowBalanceThresholdAmount=$lowBalanceThresholdAmount, notifyOnInvoiceAvailable=$notifyOnInvoiceAvailable, notifyOnInvoicePayment=$notifyOnInvoicePayment, npacUser=$npacUser, onboardingBuildMethod=$onboardingBuildMethod, onboardingIndustries=$onboardingIndustries, onboardingMonthlyBudget=$onboardingMonthlyBudget, onboardingProductInterest=$onboardingProductInterest, onboardingProjectTypes=$onboardingProjectTypes, onboardingReasonsForConsideration=$onboardingReasonsForConsideration, onboardingReferrer=$onboardingReferrer, onboardingUseCasesOther=$onboardingUseCasesOther, phoneNumber=$phoneNumber, portOutPinValidation=$portOutPinValidation, primaryUseCase=$primaryUseCase, role=$role, state=$state, uiTheme=$uiTheme, useCases=$useCases, userSubscriptionOptIn=$userSubscriptionOptIn, zip=$zip, additionalProperties=$additionalProperties}"
+            "Body{address1=$address1, address2=$address2, businessName=$businessName, city=$city, companySize=$companySize, country=$country, dataLocality=$dataLocality, defaultManagedAccountAllowCustomPricing=$defaultManagedAccountAllowCustomPricing, defaultManagedAccountInheritEmergencyTermsOfService=$defaultManagedAccountInheritEmergencyTermsOfService, defaultManagedAccountRollupBilling=$defaultManagedAccountRollupBilling, defaultNotifyManagerAccount=$defaultNotifyManagerAccount, defaultNumbersExternalPin=$defaultNumbersExternalPin, firstName=$firstName, gotFreeNumberAtSignup=$gotFreeNumberAtSignup, lastName=$lastName, lowBalanceNotificationFrequency=$lowBalanceNotificationFrequency, lowBalanceThresholdAmount=$lowBalanceThresholdAmount, notifyOnInvoiceAvailable=$notifyOnInvoiceAvailable, notifyOnInvoicePayment=$notifyOnInvoicePayment, onboardingBuildMethod=$onboardingBuildMethod, onboardingIndustries=$onboardingIndustries, onboardingMonthlyBudget=$onboardingMonthlyBudget, onboardingProductInterest=$onboardingProductInterest, onboardingProjectTypes=$onboardingProjectTypes, onboardingReasonsForConsideration=$onboardingReasonsForConsideration, onboardingReferrer=$onboardingReferrer, onboardingUseCasesOther=$onboardingUseCasesOther, phoneNumber=$phoneNumber, portOutPinValidation=$portOutPinValidation, primaryUseCase=$primaryUseCase, role=$role, state=$state, uiTheme=$uiTheme, useCases=$useCases, userSubscriptionOptIn=$userSubscriptionOptIn, zip=$zip, additionalProperties=$additionalProperties}"
     }
 
     /**

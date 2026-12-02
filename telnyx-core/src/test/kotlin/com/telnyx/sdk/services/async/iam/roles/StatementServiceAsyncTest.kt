@@ -3,6 +3,7 @@
 package com.telnyx.sdk.services.async.iam.roles
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
+import com.telnyx.sdk.models.iam.roles.statements.IamRoleStatementConditions
 import com.telnyx.sdk.models.iam.roles.statements.StatementCreateParams
 import com.telnyx.sdk.models.iam.roles.statements.StatementDeleteParams
 import com.telnyx.sdk.models.iam.roles.statements.StatementUpdateParams
@@ -22,6 +23,7 @@ internal class StatementServiceAsyncTest {
                 StatementCreateParams.builder()
                     .roleId("8c4a9715-0246-4c6f-9eca-390e13bd8af0")
                     .actions(listOf("phone_numbers.list", "number_order.create", "number.update"))
+                    .conditions(IamRoleStatementConditions.builder().addIp("string").build())
                     .effect(StatementCreateParams.Effect.ALLOW)
                     .build()
             )
@@ -43,6 +45,7 @@ internal class StatementServiceAsyncTest {
                     .statementId("f319340f-b0f0-4c3e-a0e5-d5f65bc1bc4a")
                     .actions(listOf("number.*", "number_order.*", "phone_numbers.list"))
                     .effect(StatementUpdateParams.Effect.ALLOW)
+                    .conditions(IamRoleStatementConditions.builder().addIp("string").build())
                     .build()
             )
 

@@ -33,6 +33,7 @@ private constructor(
     private val dataLocalityUpdatedAt: JsonField<OffsetDateTime>,
     private val firstName: JsonField<String>,
     private val lastName: JsonField<String>,
+    private val npacUser: JsonField<Boolean>,
     private val phoneNumber: JsonField<String>,
     private val recordType: JsonField<RecordType>,
     private val state: JsonField<String>,
@@ -63,6 +64,7 @@ private constructor(
         dataLocalityUpdatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("first_name") @ExcludeMissing firstName: JsonField<String> = JsonMissing.of(),
         @JsonProperty("last_name") @ExcludeMissing lastName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("npac_user") @ExcludeMissing npacUser: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("phone_number")
         @ExcludeMissing
         phoneNumber: JsonField<String> = JsonMissing.of(),
@@ -87,6 +89,7 @@ private constructor(
         dataLocalityUpdatedAt,
         firstName,
         lastName,
+        npacUser,
         phoneNumber,
         recordType,
         state,
@@ -186,6 +189,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun lastName(): Optional<String> = lastName.getOptional("last_name")
+
+    /**
+     * Whether the user is an NPAC user.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun npacUser(): Optional<Boolean> = npacUser.getOptional("npac_user")
 
     /**
      * Contact phone number associated with the profile.
@@ -324,6 +335,13 @@ private constructor(
     @JsonProperty("last_name") @ExcludeMissing fun _lastName(): JsonField<String> = lastName
 
     /**
+     * Returns the raw JSON value of [npacUser].
+     *
+     * Unlike [npacUser], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("npac_user") @ExcludeMissing fun _npacUser(): JsonField<Boolean> = npacUser
+
+    /**
      * Returns the raw JSON value of [phoneNumber].
      *
      * Unlike [phoneNumber], this method doesn't throw if the JSON field has an unexpected type.
@@ -404,6 +422,7 @@ private constructor(
         private var dataLocalityUpdatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var firstName: JsonField<String> = JsonMissing.of()
         private var lastName: JsonField<String> = JsonMissing.of()
+        private var npacUser: JsonField<Boolean> = JsonMissing.of()
         private var phoneNumber: JsonField<String> = JsonMissing.of()
         private var recordType: JsonField<RecordType> = JsonMissing.of()
         private var state: JsonField<String> = JsonMissing.of()
@@ -425,6 +444,7 @@ private constructor(
             dataLocalityUpdatedAt = userProfile.dataLocalityUpdatedAt
             firstName = userProfile.firstName
             lastName = userProfile.lastName
+            npacUser = userProfile.npacUser
             phoneNumber = userProfile.phoneNumber
             recordType = userProfile.recordType
             state = userProfile.state
@@ -620,6 +640,18 @@ private constructor(
          */
         fun lastName(lastName: JsonField<String>) = apply { this.lastName = lastName }
 
+        /** Whether the user is an NPAC user. */
+        fun npacUser(npacUser: Boolean) = npacUser(JsonField.of(npacUser))
+
+        /**
+         * Sets [Builder.npacUser] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.npacUser] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun npacUser(npacUser: JsonField<Boolean>) = apply { this.npacUser = npacUser }
+
         /** Contact phone number associated with the profile. */
         fun phoneNumber(phoneNumber: String?) = phoneNumber(JsonField.ofNullable(phoneNumber))
 
@@ -735,6 +767,7 @@ private constructor(
                 dataLocalityUpdatedAt,
                 firstName,
                 lastName,
+                npacUser,
                 phoneNumber,
                 recordType,
                 state,
@@ -771,6 +804,7 @@ private constructor(
         dataLocalityUpdatedAt()
         firstName()
         lastName()
+        npacUser()
         phoneNumber()
         recordType().ifPresent { it.validate() }
         state()
@@ -806,6 +840,7 @@ private constructor(
             (if (dataLocalityUpdatedAt.asKnown().isPresent) 1 else 0) +
             (if (firstName.asKnown().isPresent) 1 else 0) +
             (if (lastName.asKnown().isPresent) 1 else 0) +
+            (if (npacUser.asKnown().isPresent) 1 else 0) +
             (if (phoneNumber.asKnown().isPresent) 1 else 0) +
             (recordType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (state.asKnown().isPresent) 1 else 0) +
@@ -1271,6 +1306,7 @@ private constructor(
             dataLocalityUpdatedAt == other.dataLocalityUpdatedAt &&
             firstName == other.firstName &&
             lastName == other.lastName &&
+            npacUser == other.npacUser &&
             phoneNumber == other.phoneNumber &&
             recordType == other.recordType &&
             state == other.state &&
@@ -1293,6 +1329,7 @@ private constructor(
             dataLocalityUpdatedAt,
             firstName,
             lastName,
+            npacUser,
             phoneNumber,
             recordType,
             state,
@@ -1306,5 +1343,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "UserProfile{id=$id, address1=$address1, address2=$address2, businessName=$businessName, city=$city, country=$country, dataLocality=$dataLocality, dataLocalityMigrationStatus=$dataLocalityMigrationStatus, dataLocalityUpdatedAt=$dataLocalityUpdatedAt, firstName=$firstName, lastName=$lastName, phoneNumber=$phoneNumber, recordType=$recordType, state=$state, updatedAt=$updatedAt, userId=$userId, zip=$zip, additionalProperties=$additionalProperties}"
+        "UserProfile{id=$id, address1=$address1, address2=$address2, businessName=$businessName, city=$city, country=$country, dataLocality=$dataLocality, dataLocalityMigrationStatus=$dataLocalityMigrationStatus, dataLocalityUpdatedAt=$dataLocalityUpdatedAt, firstName=$firstName, lastName=$lastName, npacUser=$npacUser, phoneNumber=$phoneNumber, recordType=$recordType, state=$state, updatedAt=$updatedAt, userId=$userId, zip=$zip, additionalProperties=$additionalProperties}"
 }

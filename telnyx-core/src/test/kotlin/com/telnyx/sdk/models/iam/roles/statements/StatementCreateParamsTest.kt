@@ -12,6 +12,7 @@ internal class StatementCreateParamsTest {
         StatementCreateParams.builder()
             .roleId("8c4a9715-0246-4c6f-9eca-390e13bd8af0")
             .actions(listOf("phone_numbers.list", "number_order.create", "number.update"))
+            .conditions(IamRoleStatementConditions.builder().addIp("string").build())
             .effect(StatementCreateParams.Effect.ALLOW)
             .build()
     }
@@ -35,6 +36,7 @@ internal class StatementCreateParamsTest {
             StatementCreateParams.builder()
                 .roleId("8c4a9715-0246-4c6f-9eca-390e13bd8af0")
                 .actions(listOf("phone_numbers.list", "number_order.create", "number.update"))
+                .conditions(IamRoleStatementConditions.builder().addIp("string").build())
                 .effect(StatementCreateParams.Effect.ALLOW)
                 .build()
 
@@ -42,6 +44,8 @@ internal class StatementCreateParamsTest {
 
         assertThat(body.actions())
             .containsExactly("phone_numbers.list", "number_order.create", "number.update")
+        assertThat(body.conditions())
+            .contains(IamRoleStatementConditions.builder().addIp("string").build())
         assertThat(body.effect()).contains(StatementCreateParams.Effect.ALLOW)
     }
 

@@ -81,22 +81,15 @@ internal class TranscriptionEngineDeepgramConfigTest {
     @Test
     fun ofDeepgramNova2Specialty() {
         val deepgramNova2Specialty =
-            TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig.builder()
-                .transcriptionEngine(
-                    TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig
-                        .TranscriptionEngine
-                        .DEEPGRAM
-                )
+            DeepgramNova2SpecialtyConfig.builder()
+                .transcriptionEngine(DeepgramNova2SpecialtyConfig.TranscriptionEngine.DEEPGRAM)
                 .transcriptionModel(
-                    TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig
-                        .TranscriptionModel
-                        .DEEPGRAM_NOVA_2_MEDICAL
+                    DeepgramNova2SpecialtyConfig.TranscriptionModel.DEEPGRAM_NOVA_2_MEDICAL
                 )
                 .hints(listOf("Telnyx", "LiveKit", "VoIP"))
                 .interimResults(true)
                 .keywordsBoosting(
-                    TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig.KeywordsBoosting
-                        .builder()
+                    DeepgramNova2SpecialtyConfig.KeywordsBoosting.builder()
                         .putAdditionalProperty("snuffleupagus", JsonValue.from(5))
                         .putAdditionalProperty("systrom", JsonValue.from(2))
                         .putAdditionalProperty("krieger", JsonValue.from(1))
@@ -124,23 +117,15 @@ internal class TranscriptionEngineDeepgramConfigTest {
         val jsonMapper = jsonMapper()
         val transcriptionEngineDeepgramConfig =
             TranscriptionEngineDeepgramConfig.ofDeepgramNova2Specialty(
-                TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig.builder()
-                    .transcriptionEngine(
-                        TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig
-                            .TranscriptionEngine
-                            .DEEPGRAM
-                    )
+                DeepgramNova2SpecialtyConfig.builder()
+                    .transcriptionEngine(DeepgramNova2SpecialtyConfig.TranscriptionEngine.DEEPGRAM)
                     .transcriptionModel(
-                        TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig
-                            .TranscriptionModel
-                            .DEEPGRAM_NOVA_2_MEDICAL
+                        DeepgramNova2SpecialtyConfig.TranscriptionModel.DEEPGRAM_NOVA_2_MEDICAL
                     )
                     .hints(listOf("Telnyx", "LiveKit", "VoIP"))
                     .interimResults(true)
                     .keywordsBoosting(
-                        TranscriptionEngineDeepgramConfig.DeepgramNova2SpecialtyConfig
-                            .KeywordsBoosting
-                            .builder()
+                        DeepgramNova2SpecialtyConfig.KeywordsBoosting.builder()
                             .putAdditionalProperty("snuffleupagus", JsonValue.from(5))
                             .putAdditionalProperty("systrom", JsonValue.from(2))
                             .putAdditionalProperty("krieger", JsonValue.from(1))
@@ -229,16 +214,15 @@ internal class TranscriptionEngineDeepgramConfigTest {
     @Test
     fun ofDeepgramNova3Medical() {
         val deepgramNova3Medical =
-            TranscriptionEngineDeepgramConfig.DeepgramNova3Medical.builder()
-                .transcriptionEngine(
-                    TranscriptionEngineDeepgramConfig.DeepgramNova3Medical.TranscriptionEngine
-                        .DEEPGRAM
+            DeepgramNova3MedicalConfig.builder()
+                .transcriptionEngine(DeepgramNova3MedicalConfig.TranscriptionEngine.DEEPGRAM)
+                .transcriptionModel(
+                    DeepgramNova3MedicalConfig.TranscriptionModel.DEEPGRAM_NOVA_3_MEDICAL
                 )
                 .interimResults(true)
                 .keyterms(listOf("Telnyx", "LiveKit", "VoIP"))
                 .keywordsBoosting(
-                    TranscriptionEngineDeepgramConfig.DeepgramNova3Medical.KeywordsBoosting
-                        .builder()
+                    DeepgramNova3MedicalConfig.KeywordsBoosting.builder()
                         .putAdditionalProperty("snuffleupagus", JsonValue.from(5))
                         .putAdditionalProperty("systrom", JsonValue.from(2))
                         .putAdditionalProperty("krieger", JsonValue.from(1))
@@ -266,16 +250,15 @@ internal class TranscriptionEngineDeepgramConfigTest {
         val jsonMapper = jsonMapper()
         val transcriptionEngineDeepgramConfig =
             TranscriptionEngineDeepgramConfig.ofDeepgramNova3Medical(
-                TranscriptionEngineDeepgramConfig.DeepgramNova3Medical.builder()
-                    .transcriptionEngine(
-                        TranscriptionEngineDeepgramConfig.DeepgramNova3Medical.TranscriptionEngine
-                            .DEEPGRAM
+                DeepgramNova3MedicalConfig.builder()
+                    .transcriptionEngine(DeepgramNova3MedicalConfig.TranscriptionEngine.DEEPGRAM)
+                    .transcriptionModel(
+                        DeepgramNova3MedicalConfig.TranscriptionModel.DEEPGRAM_NOVA_3_MEDICAL
                     )
                     .interimResults(true)
                     .keyterms(listOf("Telnyx", "LiveKit", "VoIP"))
                     .keywordsBoosting(
-                        TranscriptionEngineDeepgramConfig.DeepgramNova3Medical.KeywordsBoosting
-                            .builder()
+                        DeepgramNova3MedicalConfig.KeywordsBoosting.builder()
                             .putAdditionalProperty("snuffleupagus", JsonValue.from(5))
                             .putAdditionalProperty("systrom", JsonValue.from(2))
                             .putAdditionalProperty("krieger", JsonValue.from(1))
@@ -300,13 +283,12 @@ internal class TranscriptionEngineDeepgramConfigTest {
     @Test
     fun ofDeepgramFlux() {
         val deepgramFlux =
-            TranscriptionEngineDeepgramConfig.DeepgramFlux.builder()
-                .transcriptionEngine(
-                    TranscriptionEngineDeepgramConfig.DeepgramFlux.TranscriptionEngine.DEEPGRAM
-                )
+            DeepgramFluxConfig.builder()
+                .transcriptionEngine(DeepgramFluxConfig.TranscriptionEngine.DEEPGRAM)
+                .transcriptionModel(DeepgramFluxConfig.TranscriptionModel.DEEPGRAM_FLUX)
                 .interimResults(true)
                 .keyterms(listOf("Telnyx", "LiveKit", "VoIP"))
-                .language(TranscriptionEngineDeepgramConfig.DeepgramFlux.Language.EN)
+                .language(DeepgramFluxConfig.Language.EN)
                 .build()
 
         val transcriptionEngineDeepgramConfig =
@@ -325,13 +307,12 @@ internal class TranscriptionEngineDeepgramConfigTest {
         val jsonMapper = jsonMapper()
         val transcriptionEngineDeepgramConfig =
             TranscriptionEngineDeepgramConfig.ofDeepgramFlux(
-                TranscriptionEngineDeepgramConfig.DeepgramFlux.builder()
-                    .transcriptionEngine(
-                        TranscriptionEngineDeepgramConfig.DeepgramFlux.TranscriptionEngine.DEEPGRAM
-                    )
+                DeepgramFluxConfig.builder()
+                    .transcriptionEngine(DeepgramFluxConfig.TranscriptionEngine.DEEPGRAM)
+                    .transcriptionModel(DeepgramFluxConfig.TranscriptionModel.DEEPGRAM_FLUX)
                     .interimResults(true)
                     .keyterms(listOf("Telnyx", "LiveKit", "VoIP"))
-                    .language(TranscriptionEngineDeepgramConfig.DeepgramFlux.Language.EN)
+                    .language(DeepgramFluxConfig.Language.EN)
                     .build()
             )
 
@@ -348,13 +329,12 @@ internal class TranscriptionEngineDeepgramConfigTest {
     @Test
     fun ofDeepgramFluxMulti() {
         val deepgramFluxMulti =
-            TranscriptionEngineDeepgramConfig.DeepgramFluxMulti.builder()
-                .transcriptionEngine(
-                    TranscriptionEngineDeepgramConfig.DeepgramFluxMulti.TranscriptionEngine.DEEPGRAM
-                )
+            DeepgramFluxMultiConfig.builder()
+                .transcriptionEngine(DeepgramFluxMultiConfig.TranscriptionEngine.DEEPGRAM)
+                .transcriptionModel(DeepgramFluxMultiConfig.TranscriptionModel.DEEPGRAM_FLUX_MULTI)
                 .interimResults(true)
                 .keyterms(listOf("Telnyx", "LiveKit", "VoIP"))
-                .language(TranscriptionEngineDeepgramConfig.DeepgramFluxMulti.Language.ES)
+                .language(DeepgramFluxMultiConfig.Language.ES)
                 .build()
 
         val transcriptionEngineDeepgramConfig =
@@ -374,14 +354,14 @@ internal class TranscriptionEngineDeepgramConfigTest {
         val jsonMapper = jsonMapper()
         val transcriptionEngineDeepgramConfig =
             TranscriptionEngineDeepgramConfig.ofDeepgramFluxMulti(
-                TranscriptionEngineDeepgramConfig.DeepgramFluxMulti.builder()
-                    .transcriptionEngine(
-                        TranscriptionEngineDeepgramConfig.DeepgramFluxMulti.TranscriptionEngine
-                            .DEEPGRAM
+                DeepgramFluxMultiConfig.builder()
+                    .transcriptionEngine(DeepgramFluxMultiConfig.TranscriptionEngine.DEEPGRAM)
+                    .transcriptionModel(
+                        DeepgramFluxMultiConfig.TranscriptionModel.DEEPGRAM_FLUX_MULTI
                     )
                     .interimResults(true)
                     .keyterms(listOf("Telnyx", "LiveKit", "VoIP"))
-                    .language(TranscriptionEngineDeepgramConfig.DeepgramFluxMulti.Language.ES)
+                    .language(DeepgramFluxMultiConfig.Language.ES)
                     .build()
             )
 

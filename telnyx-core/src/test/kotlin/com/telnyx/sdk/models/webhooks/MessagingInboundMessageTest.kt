@@ -166,7 +166,7 @@ internal class MessagingInboundMessageTest {
                         .tcrCampaignId("TCPA3X7")
                         .tcrCampaignRegistered("REGISTERED")
                         .text("Hello, World!")
-                        .toOfUnionMember0(
+                        .toOfRecipientList(
                             listOf(
                                 MessagingInboundMessagePayload.To.Recipient.builder()
                                     .agentId("agent_id")
@@ -341,7 +341,7 @@ internal class MessagingInboundMessageTest {
                     .tcrCampaignId("TCPA3X7")
                     .tcrCampaignRegistered("REGISTERED")
                     .text("Hello, World!")
-                    .toOfUnionMember0(
+                    .toOfRecipientList(
                         listOf(
                             MessagingInboundMessagePayload.To.Recipient.builder()
                                 .agentId("agent_id")
@@ -521,7 +521,7 @@ internal class MessagingInboundMessageTest {
                         .tcrCampaignId("TCPA3X7")
                         .tcrCampaignRegistered("REGISTERED")
                         .text("Hello, World!")
-                        .toOfUnionMember0(
+                        .toOfRecipientList(
                             listOf(
                                 MessagingInboundMessagePayload.To.Recipient.builder()
                                     .agentId("agent_id")

@@ -6,8 +6,8 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
 import com.telnyx.sdk.models.phonenumbers.voice.CallForwarding
 import com.telnyx.sdk.models.phonenumbers.voice.CallRecording
-import com.telnyx.sdk.models.phonenumbers.voice.CnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.MediaFeatures
+import com.telnyx.sdk.models.phonenumbers.voice.NumbersCnamListing
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -39,7 +39,7 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
                     NumbersPhoneNumberWithVoiceSettings.CallerIdNameLookupTier.ENHANCED
                 )
                 .cnamListing(
-                    CnamListing.builder()
+                    NumbersCnamListing.builder()
                         .cnamListingDetails("example")
                         .cnamListingEnabled(true)
                         .build()
@@ -47,12 +47,10 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
                 .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                 .customerReference("customer-reference")
                 .emergency(
-                    NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
+                    EmergencySettings.builder()
                         .emergencyAddressId("1315261609962112019")
                         .emergencyEnabled(true)
-                        .emergencyStatus(
-                            NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
-                        )
+                        .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
                         .build()
                 )
                 .inboundCallScreening(
@@ -96,7 +94,10 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
             .contains(NumbersPhoneNumberWithVoiceSettings.CallerIdNameLookupTier.ENHANCED)
         assertThat(numbersPhoneNumberWithVoiceSettings.cnamListing())
             .contains(
-                CnamListing.builder().cnamListingDetails("example").cnamListingEnabled(true).build()
+                NumbersCnamListing.builder()
+                    .cnamListingDetails("example")
+                    .cnamListingEnabled(true)
+                    .build()
             )
         assertThat(numbersPhoneNumberWithVoiceSettings.connectionId())
             .contains("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
@@ -104,12 +105,10 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
             .contains("customer-reference")
         assertThat(numbersPhoneNumberWithVoiceSettings.emergency())
             .contains(
-                NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
+                EmergencySettings.builder()
                     .emergencyAddressId("1315261609962112019")
                     .emergencyEnabled(true)
-                    .emergencyStatus(
-                        NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
-                    )
+                    .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
                     .build()
             )
         assertThat(numbersPhoneNumberWithVoiceSettings.inboundCallScreening())
@@ -157,7 +156,7 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
                     NumbersPhoneNumberWithVoiceSettings.CallerIdNameLookupTier.ENHANCED
                 )
                 .cnamListing(
-                    CnamListing.builder()
+                    NumbersCnamListing.builder()
                         .cnamListingDetails("example")
                         .cnamListingEnabled(true)
                         .build()
@@ -165,12 +164,10 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
                 .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                 .customerReference("customer-reference")
                 .emergency(
-                    NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
+                    EmergencySettings.builder()
                         .emergencyAddressId("1315261609962112019")
                         .emergencyEnabled(true)
-                        .emergencyStatus(
-                            NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
-                        )
+                        .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
                         .build()
                 )
                 .inboundCallScreening(

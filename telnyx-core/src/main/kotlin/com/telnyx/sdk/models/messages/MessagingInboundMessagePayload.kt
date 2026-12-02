@@ -1163,8 +1163,9 @@ private constructor(
          */
         fun to(to: JsonField<To>) = apply { this.to = to }
 
-        /** Alias for calling [to] with `To.ofUnionMember0(unionMember0)`. */
-        fun toOfUnionMember0(unionMember0: List<To.Recipient>) = to(To.ofUnionMember0(unionMember0))
+        /** Alias for calling [to] with `To.ofRecipientList(recipientList)`. */
+        fun toOfRecipientList(recipientList: List<To.Recipient>) =
+            to(To.ofRecipientList(recipientList))
 
         /** Alias for calling [to] with `To.ofString(string)`. */
         fun to(string: String) = to(To.ofString(string))
@@ -6561,21 +6562,21 @@ private constructor(
     @JsonSerialize(using = To.Serializer::class)
     class To
     private constructor(
-        private val unionMember0: List<Recipient>? = null,
+        private val recipientList: List<Recipient>? = null,
         private val string: String? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        fun unionMember0(): Optional<List<Recipient>> = Optional.ofNullable(unionMember0)
+        fun recipientList(): Optional<List<Recipient>> = Optional.ofNullable(recipientList)
 
         /** WhatsApp receiving address in E.164 format. */
         fun string(): Optional<String> = Optional.ofNullable(string)
 
-        fun isUnionMember0(): Boolean = unionMember0 != null
+        fun isRecipientList(): Boolean = recipientList != null
 
         fun isString(): Boolean = string != null
 
-        fun asUnionMember0(): List<Recipient> = unionMember0.getOrThrow("unionMember0")
+        fun asRecipientList(): List<Recipient> = recipientList.getOrThrow("recipientList")
 
         /** WhatsApp receiving address in E.164 format. */
         fun asString(): String = string.getOrThrow("string")
@@ -6594,8 +6595,8 @@ private constructor(
          *
          * Optional<String> result = to.accept(new To.Visitor<Optional<String>>() {
          *     @Override
-         *     public Optional<String> visitUnionMember0(List<Recipient> unionMember0) {
-         *         return Optional.of(unionMember0.toString());
+         *     public Optional<String> visitRecipientList(List<Recipient> recipientList) {
+         *         return Optional.of(recipientList.toString());
          *     }
          *
          *     // ...
@@ -6613,7 +6614,7 @@ private constructor(
          */
         fun <T> accept(visitor: Visitor<T>): T =
             when {
-                unionMember0 != null -> visitor.visitUnionMember0(unionMember0)
+                recipientList != null -> visitor.visitRecipientList(recipientList)
                 string != null -> visitor.visitString(string)
                 else -> visitor.unknown(_json)
             }
@@ -6636,8 +6637,8 @@ private constructor(
 
             accept(
                 object : Visitor<Unit> {
-                    override fun visitUnionMember0(unionMember0: List<Recipient>) {
-                        unionMember0.forEach { it.validate() }
+                    override fun visitRecipientList(recipientList: List<Recipient>) {
+                        recipientList.forEach { it.validate() }
                     }
 
                     override fun visitString(string: String) {}
@@ -6664,8 +6665,8 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitUnionMember0(unionMember0: List<Recipient>) =
-                        unionMember0.sumOf { it.validity().toInt() }
+                    override fun visitRecipientList(recipientList: List<Recipient>) =
+                        recipientList.sumOf { it.validity().toInt() }
 
                     override fun visitString(string: String) = 1
 
@@ -6678,14 +6679,14 @@ private constructor(
                 return true
             }
 
-            return other is To && unionMember0 == other.unionMember0 && string == other.string
+            return other is To && recipientList == other.recipientList && string == other.string
         }
 
-        override fun hashCode(): Int = Objects.hash(unionMember0, string)
+        override fun hashCode(): Int = Objects.hash(recipientList, string)
 
         override fun toString(): String =
             when {
-                unionMember0 != null -> "To{unionMember0=$unionMember0}"
+                recipientList != null -> "To{recipientList=$recipientList}"
                 string != null -> "To{string=$string}"
                 _json != null -> "To{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid To")
@@ -6694,8 +6695,8 @@ private constructor(
         companion object {
 
             @JvmStatic
-            fun ofUnionMember0(unionMember0: List<Recipient>) =
-                To(unionMember0 = unionMember0.toImmutable())
+            fun ofRecipientList(recipientList: List<Recipient>) =
+                To(recipientList = recipientList.toImmutable())
 
             /** WhatsApp receiving address in E.164 format. */
             @JvmStatic fun ofString(string: String) = To(string = string)
@@ -6704,7 +6705,7 @@ private constructor(
         /** An interface that defines how to map each variant of [To] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitUnionMember0(unionMember0: List<Recipient>): T
+            fun visitRecipientList(recipientList: List<Recipient>): T
 
             /** WhatsApp receiving address in E.164 format. */
             fun visitString(string: String): T
@@ -6734,7 +6735,7 @@ private constructor(
                                 To(string = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<List<Recipient>>())?.let {
-                                To(unionMember0 = it, _json = json)
+                                To(recipientList = it, _json = json)
                             },
                         )
                         .filterNotNull()
@@ -6761,7 +6762,7 @@ private constructor(
                 provider: SerializerProvider,
             ) {
                 when {
-                    value.unionMember0 != null -> generator.writeObject(value.unionMember0)
+                    value.recipientList != null -> generator.writeObject(value.recipientList)
                     value.string != null -> generator.writeObject(value.string)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid To")

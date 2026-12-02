@@ -184,8 +184,8 @@ private constructor(
         /** Alias for calling [state] with `State.ofString(string)`. */
         fun state(string: String) = apply { body.state(string) }
 
-        /** Alias for calling [state] with `State.ofUnionMember1(unionMember1)`. */
-        fun state(unionMember1: State.UnionMember1) = apply { body.state(unionMember1) }
+        /** Alias for calling [state] with `State.ofContentObject(contentObject)`. */
+        fun state(contentObject: State.ContentObject) = apply { body.state(contentObject) }
 
         /** Alias for calling [state] with `State.ofJsonValues(jsonValues)`. */
         fun stateOfJsonValues(jsonValues: List<JsonValue>) = apply {
@@ -494,8 +494,9 @@ private constructor(
             /** Alias for calling [state] with `State.ofString(string)`. */
             fun state(string: String) = state(State.ofString(string))
 
-            /** Alias for calling [state] with `State.ofUnionMember1(unionMember1)`. */
-            fun state(unionMember1: State.UnionMember1) = state(State.ofUnionMember1(unionMember1))
+            /** Alias for calling [state] with `State.ofContentObject(contentObject)`. */
+            fun state(contentObject: State.ContentObject) =
+                state(State.ofContentObject(contentObject))
 
             /** Alias for calling [state] with `State.ofJsonValues(jsonValues)`. */
             fun stateOfJsonValues(jsonValues: List<JsonValue>) =
@@ -738,26 +739,26 @@ private constructor(
     class State
     private constructor(
         private val string: String? = null,
-        private val unionMember1: UnionMember1? = null,
+        private val contentObject: ContentObject? = null,
         private val jsonValues: List<JsonValue>? = null,
         private val _json: JsonValue? = null,
     ) {
 
         fun string(): Optional<String> = Optional.ofNullable(string)
 
-        fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+        fun contentObject(): Optional<ContentObject> = Optional.ofNullable(contentObject)
 
         fun jsonValues(): Optional<List<JsonValue>> = Optional.ofNullable(jsonValues)
 
         fun isString(): Boolean = string != null
 
-        fun isUnionMember1(): Boolean = unionMember1 != null
+        fun isContentObject(): Boolean = contentObject != null
 
         fun isJsonValues(): Boolean = jsonValues != null
 
         fun asString(): String = string.getOrThrow("string")
 
-        fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+        fun asContentObject(): ContentObject = contentObject.getOrThrow("contentObject")
 
         fun asJsonValues(): List<JsonValue> = jsonValues.getOrThrow("jsonValues")
 
@@ -795,7 +796,7 @@ private constructor(
         fun <T> accept(visitor: Visitor<T>): T =
             when {
                 string != null -> visitor.visitString(string)
-                unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
+                contentObject != null -> visitor.visitContentObject(contentObject)
                 jsonValues != null -> visitor.visitJsonValues(jsonValues)
                 else -> visitor.unknown(_json)
             }
@@ -820,8 +821,8 @@ private constructor(
                 object : Visitor<Unit> {
                     override fun visitString(string: String) {}
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) {
-                        unionMember1.validate()
+                    override fun visitContentObject(contentObject: ContentObject) {
+                        contentObject.validate()
                     }
 
                     override fun visitJsonValues(jsonValues: List<JsonValue>) {}
@@ -850,8 +851,8 @@ private constructor(
                 object : Visitor<Int> {
                     override fun visitString(string: String) = 1
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) =
-                        unionMember1.validity()
+                    override fun visitContentObject(contentObject: ContentObject) =
+                        contentObject.validity()
 
                     override fun visitJsonValues(jsonValues: List<JsonValue>) = jsonValues.size
 
@@ -866,16 +867,16 @@ private constructor(
 
             return other is State &&
                 string == other.string &&
-                unionMember1 == other.unionMember1 &&
+                contentObject == other.contentObject &&
                 jsonValues == other.jsonValues
         }
 
-        override fun hashCode(): Int = Objects.hash(string, unionMember1, jsonValues)
+        override fun hashCode(): Int = Objects.hash(string, contentObject, jsonValues)
 
         override fun toString(): String =
             when {
                 string != null -> "State{string=$string}"
-                unionMember1 != null -> "State{unionMember1=$unionMember1}"
+                contentObject != null -> "State{contentObject=$contentObject}"
                 jsonValues != null -> "State{jsonValues=$jsonValues}"
                 _json != null -> "State{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid State")
@@ -886,7 +887,7 @@ private constructor(
             @JvmStatic fun ofString(string: String) = State(string = string)
 
             @JvmStatic
-            fun ofUnionMember1(unionMember1: UnionMember1) = State(unionMember1 = unionMember1)
+            fun ofContentObject(contentObject: ContentObject) = State(contentObject = contentObject)
 
             @JvmStatic
             fun ofJsonValues(jsonValues: List<JsonValue>) =
@@ -898,7 +899,7 @@ private constructor(
 
             fun visitString(string: String): T
 
-            fun visitUnionMember1(unionMember1: UnionMember1): T
+            fun visitContentObject(contentObject: ContentObject): T
 
             fun visitJsonValues(jsonValues: List<JsonValue>): T
 
@@ -924,8 +925,8 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
-                                State(unionMember1 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<ContentObject>())?.let {
+                                State(contentObject = it, _json = json)
                             },
                             tryDeserialize(node, jacksonTypeRef<String>())?.let {
                                 State(string = it, _json = json)
@@ -959,7 +960,7 @@ private constructor(
             ) {
                 when {
                     value.string != null -> generator.writeObject(value.string)
-                    value.unionMember1 != null -> generator.writeObject(value.unionMember1)
+                    value.contentObject != null -> generator.writeObject(value.contentObject)
                     value.jsonValues != null -> generator.writeObject(value.jsonValues)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid State")
@@ -967,7 +968,7 @@ private constructor(
             }
         }
 
-        class UnionMember1
+        class ContentObject
         @JsonCreator
         private constructor(
             @com.fasterxml.jackson.annotation.JsonValue
@@ -982,18 +983,18 @@ private constructor(
 
             companion object {
 
-                /** Returns a mutable builder for constructing an instance of [UnionMember1]. */
+                /** Returns a mutable builder for constructing an instance of [ContentObject]. */
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnionMember1]. */
+            /** A builder for [ContentObject]. */
             class Builder internal constructor() {
 
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unionMember1: UnionMember1) = apply {
-                    additionalProperties = unionMember1.additionalProperties.toMutableMap()
+                internal fun from(contentObject: ContentObject) = apply {
+                    additionalProperties = contentObject.additionalProperties.toMutableMap()
                 }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
@@ -1019,11 +1020,11 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnionMember1].
+                 * Returns an immutable instance of [ContentObject].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  */
-                fun build(): UnionMember1 = UnionMember1(additionalProperties.toImmutable())
+                fun build(): ContentObject = ContentObject(additionalProperties.toImmutable())
             }
 
             private var validated: Boolean = false
@@ -1038,7 +1039,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnionMember1 = apply {
+            fun validate(): ContentObject = apply {
                 if (validated) {
                     return@apply
                 }
@@ -1069,14 +1070,14 @@ private constructor(
                     return true
                 }
 
-                return other is UnionMember1 && additionalProperties == other.additionalProperties
+                return other is ContentObject && additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
 
             override fun hashCode(): Int = hashCode
 
-            override fun toString() = "UnionMember1{additionalProperties=$additionalProperties}"
+            override fun toString() = "ContentObject{additionalProperties=$additionalProperties}"
         }
     }
 

@@ -5,8 +5,8 @@ package com.telnyx.sdk.models.phonenumbers.jobs
 import com.telnyx.sdk.core.http.QueryParams
 import com.telnyx.sdk.models.phonenumbers.voice.CallForwarding
 import com.telnyx.sdk.models.phonenumbers.voice.CallRecording
-import com.telnyx.sdk.models.phonenumbers.voice.CnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.MediaFeatures
+import com.telnyx.sdk.models.phonenumbers.voice.NumbersCnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.NumbersUpdatePhoneNumberVoiceSettingsRequest
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -74,7 +74,7 @@ internal class JobUpdateBatchParamsTest {
                         NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
                     )
                     .cnamListing(
-                        CnamListing.builder()
+                        NumbersCnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()
@@ -162,7 +162,7 @@ internal class JobUpdateBatchParamsTest {
                                 .ENHANCED
                         )
                         .cnamListing(
-                            CnamListing.builder()
+                            NumbersCnamListing.builder()
                                 .cnamListingDetails("example")
                                 .cnamListingEnabled(true)
                                 .build()
@@ -285,7 +285,7 @@ internal class JobUpdateBatchParamsTest {
                                 .ENHANCED
                         )
                         .cnamListing(
-                            CnamListing.builder()
+                            NumbersCnamListing.builder()
                                 .cnamListingDetails("example")
                                 .cnamListingEnabled(true)
                                 .build()
@@ -347,7 +347,7 @@ internal class JobUpdateBatchParamsTest {
                         NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
                     )
                     .cnamListing(
-                        CnamListing.builder()
+                        NumbersCnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()

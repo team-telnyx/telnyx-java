@@ -19,6 +19,7 @@ import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
@@ -30,8 +31,9 @@ import kotlin.jvm.optionals.getOrNull
  * A simulate names 1 to 10 roles of the organization and 1 to 50 requests, each an exact action ID.
  * A role of another organization, a wildcard, or an unknown action answers `422`. Simulate decides
  * from the given roles only, so it applies neither an API key's scope nor the actions a signed-in
- * user always keeps. The organization owner holds no roles, so the given roles do not change the
- * owner's decisions.
+ * user always keeps. It applies the organization's guardrail whether or not IAM is enabled, to the
+ * owner too. The organization owner holds no roles, so the given roles do not change the owner's
+ * decisions.
  *
  * Only the organization owner can call this endpoint. Its action is `iam.simulate`. Other users and
  * service account tokens get `403`.
@@ -855,13 +857,15 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val action: JsonField<String>,
+        private val ip: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
-            @JsonProperty("action") @ExcludeMissing action: JsonField<String> = JsonMissing.of()
-        ) : this(action, mutableMapOf())
+            @JsonProperty("action") @ExcludeMissing action: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("ip") @ExcludeMissing ip: JsonField<String> = JsonMissing.of(),
+        ) : this(action, ip, mutableMapOf())
 
         /**
          * An exact action ID from the catalog. A wildcard is refused.
@@ -872,11 +876,27 @@ private constructor(
         fun action(): String = action.getRequired("action")
 
         /**
+         * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a
+         * matching statement with an IP condition counts as a deny.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun ip(): Optional<String> = ip.getOptional("ip")
+
+        /**
          * Returns the raw JSON value of [action].
          *
          * Unlike [action], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("action") @ExcludeMissing fun _action(): JsonField<String> = action
+
+        /**
+         * Returns the raw JSON value of [ip].
+         *
+         * Unlike [ip], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("ip") @ExcludeMissing fun _ip(): JsonField<String> = ip
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -907,11 +927,13 @@ private constructor(
         class Builder internal constructor() {
 
             private var action: JsonField<String>? = null
+            private var ip: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(request: Request) = apply {
                 action = request.action
+                ip = request.ip
                 additionalProperties = request.additionalProperties.toMutableMap()
             }
 
@@ -926,6 +948,24 @@ private constructor(
              * supported value.
              */
             fun action(action: JsonField<String>) = apply { this.action = action }
+
+            /**
+             * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a
+             * matching statement with an IP condition counts as a deny.
+             */
+            fun ip(ip: String?) = ip(JsonField.ofNullable(ip))
+
+            /** Alias for calling [Builder.ip] with `ip.orElse(null)`. */
+            fun ip(ip: Optional<String>) = ip(ip.getOrNull())
+
+            /**
+             * Sets [Builder.ip] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.ip] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun ip(ip: JsonField<String>) = apply { this.ip = ip }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -959,7 +999,7 @@ private constructor(
              * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Request =
-                Request(checkRequired("action", action), additionalProperties.toMutableMap())
+                Request(checkRequired("action", action), ip, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
@@ -979,6 +1019,7 @@ private constructor(
             }
 
             action()
+            ip()
             validated = true
         }
 
@@ -996,7 +1037,9 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        @JvmSynthetic internal fun validity(): Int = (if (action.asKnown().isPresent) 1 else 0)
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (action.asKnown().isPresent) 1 else 0) + (if (ip.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1005,15 +1048,16 @@ private constructor(
 
             return other is Request &&
                 action == other.action &&
+                ip == other.ip &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(action, additionalProperties) }
+        private val hashCode: Int by lazy { Objects.hash(action, ip, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Request{action=$action, additionalProperties=$additionalProperties}"
+            "Request{action=$action, ip=$ip, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
