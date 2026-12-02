@@ -45,8 +45,10 @@ private constructor(
     fun to(): String = body.to()
 
     /**
-     * Automatically detect if an SMS message is unusually long and exceeds a recommended limit of
-     * message parts.
+     * When `true`, rejects the request with error `40328` if `text` is longer than 765 characters
+     * and can be encoded as GSM-7, or longer than 670 characters otherwise. This is a character
+     * limit on `text` as submitted, before smart encoding is applied, not a count of the parts the
+     * message is sent in. Not applied to MMS or to messages sent from an alphanumeric sender ID.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -295,8 +297,11 @@ private constructor(
         fun to(to: JsonField<String>) = apply { body.to(to) }
 
         /**
-         * Automatically detect if an SMS message is unusually long and exceeds a recommended limit
-         * of message parts.
+         * When `true`, rejects the request with error `40328` if `text` is longer than 765
+         * characters and can be encoded as GSM-7, or longer than 670 characters otherwise. This is
+         * a character limit on `text` as submitted, before smart encoding is applied, not a count
+         * of the parts the message is sent in. Not applied to MMS or to messages sent from an
+         * alphanumeric sender ID.
          */
         fun autoDetect(autoDetect: Boolean) = apply { body.autoDetect(autoDetect) }
 
@@ -684,8 +689,11 @@ private constructor(
         fun to(): String = to.getRequired("to")
 
         /**
-         * Automatically detect if an SMS message is unusually long and exceeds a recommended limit
-         * of message parts.
+         * When `true`, rejects the request with error `40328` if `text` is longer than 765
+         * characters and can be encoded as GSM-7, or longer than 670 characters otherwise. This is
+         * a character limit on `text` as submitted, before smart encoding is applied, not a count
+         * of the parts the message is sent in. Not applied to MMS or to messages sent from an
+         * alphanumeric sender ID.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -957,8 +965,11 @@ private constructor(
             fun to(to: JsonField<String>) = apply { this.to = to }
 
             /**
-             * Automatically detect if an SMS message is unusually long and exceeds a recommended
-             * limit of message parts.
+             * When `true`, rejects the request with error `40328` if `text` is longer than 765
+             * characters and can be encoded as GSM-7, or longer than 670 characters otherwise. This
+             * is a character limit on `text` as submitted, before smart encoding is applied, not a
+             * count of the parts the message is sent in. Not applied to MMS or to messages sent
+             * from an alphanumeric sender ID.
              */
             fun autoDetect(autoDetect: Boolean) = autoDetect(JsonField.of(autoDetect))
 

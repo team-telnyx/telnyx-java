@@ -11,6 +11,8 @@ import com.telnyx.sdk.core.ExcludeMissing
 import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
+import com.telnyx.sdk.core.checkKnown
+import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -1793,6 +1795,7 @@ private constructor(
         private val channels: JsonField<Channels>,
         private val enabled: JsonField<Boolean>,
         private val format: JsonField<Format>,
+        private val redaction: JsonField<List<Redaction>>,
         private val stopOnConversationEnd: JsonField<Boolean>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
@@ -1804,10 +1807,13 @@ private constructor(
             channels: JsonField<Channels> = JsonMissing.of(),
             @JsonProperty("enabled") @ExcludeMissing enabled: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("format") @ExcludeMissing format: JsonField<Format> = JsonMissing.of(),
+            @JsonProperty("redaction")
+            @ExcludeMissing
+            redaction: JsonField<List<Redaction>> = JsonMissing.of(),
             @JsonProperty("stop_on_conversation_end")
             @ExcludeMissing
             stopOnConversationEnd: JsonField<Boolean> = JsonMissing.of(),
-        ) : this(channels, enabled, format, stopOnConversationEnd, mutableMapOf())
+        ) : this(channels, enabled, format, redaction, stopOnConversationEnd, mutableMapOf())
 
         /**
          * The number of channels for the recording. 'single' for mono, 'dual' for stereo.
@@ -1833,6 +1839,18 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun format(): Optional<Format> = format.getOptional("format")
+
+        /**
+         * Silences spoken details of the given kinds in the call recording: `pci` (card number,
+         * expiry date, security code), `pii` (personal details such as names, phone numbers,
+         * addresses and other identifying numbers) and `phi` (health details such as medications,
+         * doses and conditions). An empty list (the default) records without redaction. Redaction
+         * works on English speech only.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun redaction(): Optional<List<Redaction>> = redaction.getOptional("redaction")
 
         /**
          * When enabled, the call recording will stop when the conversation ends (for example, when
@@ -1865,6 +1883,15 @@ private constructor(
          * Unlike [format], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("format") @ExcludeMissing fun _format(): JsonField<Format> = format
+
+        /**
+         * Returns the raw JSON value of [redaction].
+         *
+         * Unlike [redaction], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("redaction")
+        @ExcludeMissing
+        fun _redaction(): JsonField<List<Redaction>> = redaction
 
         /**
          * Returns the raw JSON value of [stopOnConversationEnd].
@@ -1900,6 +1927,7 @@ private constructor(
             private var channels: JsonField<Channels> = JsonMissing.of()
             private var enabled: JsonField<Boolean> = JsonMissing.of()
             private var format: JsonField<Format> = JsonMissing.of()
+            private var redaction: JsonField<MutableList<Redaction>>? = null
             private var stopOnConversationEnd: JsonField<Boolean> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -1908,6 +1936,7 @@ private constructor(
                 channels = recordingSettings.channels
                 enabled = recordingSettings.enabled
                 format = recordingSettings.format
+                redaction = recordingSettings.redaction.map { it.toMutableList() }
                 stopOnConversationEnd = recordingSettings.stopOnConversationEnd
                 additionalProperties = recordingSettings.additionalProperties.toMutableMap()
             }
@@ -1950,6 +1979,38 @@ private constructor(
              * supported value.
              */
             fun format(format: JsonField<Format>) = apply { this.format = format }
+
+            /**
+             * Silences spoken details of the given kinds in the call recording: `pci` (card number,
+             * expiry date, security code), `pii` (personal details such as names, phone numbers,
+             * addresses and other identifying numbers) and `phi` (health details such as
+             * medications, doses and conditions). An empty list (the default) records without
+             * redaction. Redaction works on English speech only.
+             */
+            fun redaction(redaction: List<Redaction>) = redaction(JsonField.of(redaction))
+
+            /**
+             * Sets [Builder.redaction] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.redaction] with a well-typed `List<Redaction>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun redaction(redaction: JsonField<List<Redaction>>) = apply {
+                this.redaction = redaction.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [Redaction] to [Builder.redaction].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addRedaction(redaction: Redaction) = apply {
+                this.redaction =
+                    (this.redaction ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("redaction", it).add(redaction)
+                    }
+            }
 
             /**
              * When enabled, the call recording will stop when the conversation ends (for example,
@@ -1999,6 +2060,7 @@ private constructor(
                     channels,
                     enabled,
                     format,
+                    (redaction ?: JsonMissing.of()).map { it.toImmutable() },
                     stopOnConversationEnd,
                     additionalProperties.toMutableMap(),
                 )
@@ -2023,6 +2085,7 @@ private constructor(
             channels().ifPresent { it.validate() }
             enabled()
             format().ifPresent { it.validate() }
+            redaction().ifPresent { it.forEach { it.validate() } }
             stopOnConversationEnd()
             validated = true
         }
@@ -2046,6 +2109,7 @@ private constructor(
             (channels.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (enabled.asKnown().isPresent) 1 else 0) +
                 (format.asKnown().getOrNull()?.validity() ?: 0) +
+                (redaction.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                 (if (stopOnConversationEnd.asKnown().isPresent) 1 else 0)
 
         /** The number of channels for the recording. 'single' for mono, 'dual' for stereo. */
@@ -2329,6 +2393,153 @@ private constructor(
             override fun toString() = value.toString()
         }
 
+        class Redaction @JsonCreator private constructor(private val value: JsonField<String>) :
+            Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val PCI = of("pci")
+
+                @JvmField val PII = of("pii")
+
+                @JvmField val PHI = of("phi")
+
+                @JvmStatic fun of(value: String) = Redaction(JsonField.of(value))
+            }
+
+            /** An enum containing [Redaction]'s known values. */
+            enum class Known {
+                PCI,
+                PII,
+                PHI,
+            }
+
+            /**
+             * An enum containing [Redaction]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Redaction] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                PCI,
+                PII,
+                PHI,
+                /**
+                 * An enum member indicating that [Redaction] was instantiated with an unknown
+                 * value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    PCI -> Value.PCI
+                    PII -> Value.PII
+                    PHI -> Value.PHI
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    PCI -> Known.PCI
+                    PII -> Known.PII
+                    PHI -> Known.PHI
+                    else -> throw TelnyxInvalidDataException("Unknown Redaction: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    TelnyxInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Redaction = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Redaction && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
+
         override fun equals(other: Any?): Boolean {
             if (this === other) {
                 return true
@@ -2338,18 +2549,26 @@ private constructor(
                 channels == other.channels &&
                 enabled == other.enabled &&
                 format == other.format &&
+                redaction == other.redaction &&
                 stopOnConversationEnd == other.stopOnConversationEnd &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(channels, enabled, format, stopOnConversationEnd, additionalProperties)
+            Objects.hash(
+                channels,
+                enabled,
+                format,
+                redaction,
+                stopOnConversationEnd,
+                additionalProperties,
+            )
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "RecordingSettings{channels=$channels, enabled=$enabled, format=$format, stopOnConversationEnd=$stopOnConversationEnd, additionalProperties=$additionalProperties}"
+            "RecordingSettings{channels=$channels, enabled=$enabled, format=$format, redaction=$redaction, stopOnConversationEnd=$stopOnConversationEnd, additionalProperties=$additionalProperties}"
     }
 
     /**

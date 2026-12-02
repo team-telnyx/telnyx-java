@@ -19,8 +19,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Updates one or more fields on an agent while its status is `CREATED`. Submitted agents cannot be
- * changed through this endpoint.
+ * Updates one or more fields on an agent while its status is `CREATED`. While Telnyx is still
+ * creating the agent with the provider, or any test device invitation is `PENDING`, the update
+ * returns `409`. Submitted agents cannot be changed through this endpoint.
  */
 class AgentUpdateParams
 private constructor(

@@ -18,9 +18,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Stop noise suppression previously started on an active call. This feature is currently in beta.
- */
+/** Stop noise suppression previously started on an active call. */
 class ActionStopNoiseSuppressionParams
 private constructor(
     private val callControlId: String?,

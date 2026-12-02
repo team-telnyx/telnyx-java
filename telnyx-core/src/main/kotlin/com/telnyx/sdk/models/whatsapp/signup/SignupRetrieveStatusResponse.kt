@@ -155,6 +155,7 @@ private constructor(
         private val createdAt: JsonField<OffsetDateTime>,
         private val customerId: JsonField<String>,
         private val errors: JsonField<List<String>>,
+        private val hostedSignupId: JsonField<String>,
         private val recordType: JsonField<RecordType>,
         private val sessionId: JsonField<String>,
         private val state: JsonField<State>,
@@ -176,6 +177,9 @@ private constructor(
             @JsonProperty("errors")
             @ExcludeMissing
             errors: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("hosted_signup_id")
+            @ExcludeMissing
+            hostedSignupId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("record_type")
             @ExcludeMissing
             recordType: JsonField<RecordType> = JsonMissing.of(),
@@ -193,6 +197,7 @@ private constructor(
             createdAt,
             customerId,
             errors,
+            hostedSignupId,
             recordType,
             sessionId,
             state,
@@ -224,6 +229,15 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun errors(): Optional<List<String>> = errors.getOptional("errors")
+
+        /**
+         * ID of the hosted signup URL that produced the session. Omitted for sessions not started
+         * from a hosted signup URL.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun hostedSignupId(): Optional<String> = hostedSignupId.getOptional("hosted_signup_id")
 
         /**
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -305,6 +319,16 @@ private constructor(
         @JsonProperty("errors") @ExcludeMissing fun _errors(): JsonField<List<String>> = errors
 
         /**
+         * Returns the raw JSON value of [hostedSignupId].
+         *
+         * Unlike [hostedSignupId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("hosted_signup_id")
+        @ExcludeMissing
+        fun _hostedSignupId(): JsonField<String> = hostedSignupId
+
+        /**
          * Returns the raw JSON value of [recordType].
          *
          * Unlike [recordType], this method doesn't throw if the JSON field has an unexpected type.
@@ -381,6 +405,7 @@ private constructor(
             private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var customerId: JsonField<String> = JsonMissing.of()
             private var errors: JsonField<MutableList<String>>? = null
+            private var hostedSignupId: JsonField<String> = JsonMissing.of()
             private var recordType: JsonField<RecordType> = JsonMissing.of()
             private var sessionId: JsonField<String> = JsonMissing.of()
             private var state: JsonField<State> = JsonMissing.of()
@@ -395,6 +420,7 @@ private constructor(
                 createdAt = data.createdAt
                 customerId = data.customerId
                 errors = data.errors.map { it.toMutableList() }
+                hostedSignupId = data.hostedSignupId
                 recordType = data.recordType
                 sessionId = data.sessionId
                 state = data.state
@@ -454,6 +480,24 @@ private constructor(
                     (errors ?: JsonField.of(mutableListOf())).also {
                         checkKnown("errors", it).add(error)
                     }
+            }
+
+            /**
+             * ID of the hosted signup URL that produced the session. Omitted for sessions not
+             * started from a hosted signup URL.
+             */
+            fun hostedSignupId(hostedSignupId: String) =
+                hostedSignupId(JsonField.of(hostedSignupId))
+
+            /**
+             * Sets [Builder.hostedSignupId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.hostedSignupId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun hostedSignupId(hostedSignupId: JsonField<String>) = apply {
+                this.hostedSignupId = hostedSignupId
             }
 
             fun recordType(recordType: RecordType) = recordType(JsonField.of(recordType))
@@ -577,6 +621,7 @@ private constructor(
                     createdAt,
                     customerId,
                     (errors ?: JsonMissing.of()).map { it.toImmutable() },
+                    hostedSignupId,
                     recordType,
                     sessionId,
                     state,
@@ -607,6 +652,7 @@ private constructor(
             createdAt()
             customerId()
             errors()
+            hostedSignupId()
             recordType().ifPresent { it.validate() }
             sessionId()
             state().ifPresent { it.validate() }
@@ -636,6 +682,7 @@ private constructor(
             (if (createdAt.asKnown().isPresent) 1 else 0) +
                 (if (customerId.asKnown().isPresent) 1 else 0) +
                 (errors.asKnown().getOrNull()?.size ?: 0) +
+                (if (hostedSignupId.asKnown().isPresent) 1 else 0) +
                 (recordType.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (sessionId.asKnown().isPresent) 1 else 0) +
                 (state.asKnown().getOrNull()?.validity() ?: 0) +
@@ -1116,6 +1163,7 @@ private constructor(
                 createdAt == other.createdAt &&
                 customerId == other.customerId &&
                 errors == other.errors &&
+                hostedSignupId == other.hostedSignupId &&
                 recordType == other.recordType &&
                 sessionId == other.sessionId &&
                 state == other.state &&
@@ -1131,6 +1179,7 @@ private constructor(
                 createdAt,
                 customerId,
                 errors,
+                hostedSignupId,
                 recordType,
                 sessionId,
                 state,
@@ -1145,7 +1194,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{createdAt=$createdAt, customerId=$customerId, errors=$errors, recordType=$recordType, sessionId=$sessionId, state=$state, status=$status, updatedAt=$updatedAt, userId=$userId, wabaId=$wabaId, additionalProperties=$additionalProperties}"
+            "Data{createdAt=$createdAt, customerId=$customerId, errors=$errors, hostedSignupId=$hostedSignupId, recordType=$recordType, sessionId=$sessionId, state=$state, status=$status, updatedAt=$updatedAt, userId=$userId, wabaId=$wabaId, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

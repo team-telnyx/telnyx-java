@@ -11,6 +11,8 @@ import com.telnyx.sdk.core.ExcludeMissing
 import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
+import com.telnyx.sdk.core.checkKnown
+import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -215,8 +217,9 @@ private constructor(
         )
 
         /**
-         * Identity information for the phone number's owner, including name and postal address.
-         * Populated when `type=caller-identity` is requested.
+         * Identity information for the phone number's owner — name and postal address plus
+         * additional identity, line, and demographic detail. Populated when `type=caller-identity`
+         * is requested. Person-only fields (name parts, demographics) are null for a business.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -471,8 +474,10 @@ private constructor(
             }
 
             /**
-             * Identity information for the phone number's owner, including name and postal address.
-             * Populated when `type=caller-identity` is requested.
+             * Identity information for the phone number's owner — name and postal address plus
+             * additional identity, line, and demographic detail. Populated when
+             * `type=caller-identity` is requested. Person-only fields (name parts, demographics)
+             * are null for a business.
              */
             fun callerIdentity(callerIdentity: CallerIdentity) =
                 callerIdentity(JsonField.of(callerIdentity))
@@ -755,16 +760,33 @@ private constructor(
                 (if (validNumber.asKnown().isPresent) 1 else 0)
 
         /**
-         * Identity information for the phone number's owner, including name and postal address.
-         * Populated when `type=caller-identity` is requested.
+         * Identity information for the phone number's owner — name and postal address plus
+         * additional identity, line, and demographic detail. Populated when `type=caller-identity`
+         * is requested. Person-only fields (name parts, demographics) are null for a business.
          */
         class CallerIdentity
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val address: JsonField<Address>,
+            private val alternateNames: JsonField<List<String>>,
+            private val carrier: JsonField<String>,
             private val confidenceScore: JsonField<Double>,
+            private val countryCallingCode: JsonField<String>,
+            private val demographics: JsonField<Demographics>,
+            private val entityLinkedSince: JsonField<String>,
+            private val entityType: JsonField<EntityType>,
             private val errorCode: JsonField<String>,
+            private val firstName: JsonField<String>,
+            private val industry: JsonField<List<String>>,
+            private val isCommercial: JsonField<Boolean>,
+            private val isPrepaid: JsonField<Boolean>,
+            private val isValidIdentity: JsonField<Boolean>,
+            private val lastName: JsonField<String>,
+            private val lineType: JsonField<LineType>,
+            private val middleName: JsonField<String>,
             private val name: JsonField<String>,
+            private val phoneNumber: JsonField<String>,
+            private val warnings: JsonField<List<Warning>>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
@@ -773,14 +795,84 @@ private constructor(
                 @JsonProperty("address")
                 @ExcludeMissing
                 address: JsonField<Address> = JsonMissing.of(),
+                @JsonProperty("alternate_names")
+                @ExcludeMissing
+                alternateNames: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("carrier")
+                @ExcludeMissing
+                carrier: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("confidence_score")
                 @ExcludeMissing
                 confidenceScore: JsonField<Double> = JsonMissing.of(),
+                @JsonProperty("country_calling_code")
+                @ExcludeMissing
+                countryCallingCode: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("demographics")
+                @ExcludeMissing
+                demographics: JsonField<Demographics> = JsonMissing.of(),
+                @JsonProperty("entity_linked_since")
+                @ExcludeMissing
+                entityLinkedSince: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("entity_type")
+                @ExcludeMissing
+                entityType: JsonField<EntityType> = JsonMissing.of(),
                 @JsonProperty("error_code")
                 @ExcludeMissing
                 errorCode: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("first_name")
+                @ExcludeMissing
+                firstName: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("industry")
+                @ExcludeMissing
+                industry: JsonField<List<String>> = JsonMissing.of(),
+                @JsonProperty("is_commercial")
+                @ExcludeMissing
+                isCommercial: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("is_prepaid")
+                @ExcludeMissing
+                isPrepaid: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("is_valid")
+                @ExcludeMissing
+                isValidIdentity: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("last_name")
+                @ExcludeMissing
+                lastName: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("line_type")
+                @ExcludeMissing
+                lineType: JsonField<LineType> = JsonMissing.of(),
+                @JsonProperty("middle_name")
+                @ExcludeMissing
+                middleName: JsonField<String> = JsonMissing.of(),
                 @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-            ) : this(address, confidenceScore, errorCode, name, mutableMapOf())
+                @JsonProperty("phone_number")
+                @ExcludeMissing
+                phoneNumber: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("warnings")
+                @ExcludeMissing
+                warnings: JsonField<List<Warning>> = JsonMissing.of(),
+            ) : this(
+                address,
+                alternateNames,
+                carrier,
+                confidenceScore,
+                countryCallingCode,
+                demographics,
+                entityLinkedSince,
+                entityType,
+                errorCode,
+                firstName,
+                industry,
+                isCommercial,
+                isPrepaid,
+                isValidIdentity,
+                lastName,
+                lineType,
+                middleName,
+                name,
+                phoneNumber,
+                warnings,
+                mutableMapOf(),
+            )
 
             /**
              * Postal address associated with the phone number's owner.
@@ -789,6 +881,24 @@ private constructor(
              *   the server responded with an unexpected value).
              */
             fun address(): Optional<Address> = address.getOptional("address")
+
+            /**
+             * Other names associated with the owner, de-duplicated. Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun alternateNames(): Optional<List<String>> =
+                alternateNames.getOptional("alternate_names")
+
+            /**
+             * The identity data source's view of the carrier. May differ from the LRN-derived
+             * carrier data. Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun carrier(): Optional<String> = carrier.getOptional("carrier")
 
             /**
              * How strongly the phone number is linked to the returned name, on a scale of 50 to 90
@@ -804,12 +914,116 @@ private constructor(
                 confidenceScore.getOptional("confidence_score")
 
             /**
+             * The number's country calling (dial) code. Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun countryCallingCode(): Optional<String> =
+                countryCallingCode.getOptional("country_calling_code")
+
+            /**
+             * Demographic detail for a person owner. Present on a successful lookup; its fields are
+             * null for a business.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun demographics(): Optional<Demographics> = demographics.getOptional("demographics")
+
+            /**
+             * Approximate date the owner was first associated with this phone number, if available.
+             * Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun entityLinkedSince(): Optional<String> =
+                entityLinkedSince.getOptional("entity_linked_since")
+
+            /**
+             * Whether the number's owner is a `person` or a `business`. Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun entityType(): Optional<EntityType> = entityType.getOptional("entity_type")
+
+            /**
              * A lookup-specific error code if the identity could not be resolved; otherwise null.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
              */
             fun errorCode(): Optional<String> = errorCode.getOptional("error_code")
+
+            /**
+             * Owner's first name. Returned for a person; null for a business.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun firstName(): Optional<String> = firstName.getOptional("first_name")
+
+            /**
+             * Industries associated with a business owner. Empty array when none; null on a failed
+             * lookup.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun industry(): Optional<List<String>> = industry.getOptional("industry")
+
+            /**
+             * Whether the line is commercial (a business indicator). Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun isCommercial(): Optional<Boolean> = isCommercial.getOptional("is_commercial")
+
+            /**
+             * Whether the line is prepaid. Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun isPrepaid(): Optional<Boolean> = isPrepaid.getOptional("is_prepaid")
+
+            /**
+             * The identity data source's view of whether the number is valid. May differ from the
+             * top-level `valid_number`, which comes from LRN data. Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun isValidIdentity(): Optional<Boolean> = isValidIdentity.getOptional("is_valid")
+
+            /**
+             * Owner's last name. Returned for a person; null for a business.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun lastName(): Optional<String> = lastName.getOptional("last_name")
+
+            /**
+             * The identity data source's view of the line type, at finer granularity than
+             * `portability.line_type`. May disagree with `portability.*`, which comes from LRN
+             * data. Null when not available.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun lineType(): Optional<LineType> = lineType.getOptional("line_type")
+
+            /**
+             * Owner's middle name. Returned for a person; null for a business.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun middleName(): Optional<String> = middleName.getOptional("middle_name")
 
             /**
              * The name associated with the phone number.
@@ -820,11 +1034,44 @@ private constructor(
             fun name(): Optional<String> = name.getOptional("name")
 
             /**
+             * The looked-up phone number, echoed back for request/response verification.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun phoneNumber(): Optional<String> = phoneNumber.getOptional("phone_number")
+
+            /**
+             * Warnings about the request, as Telnyx-owned codes. Null or empty when there are none.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun warnings(): Optional<List<Warning>> = warnings.getOptional("warnings")
+
+            /**
              * Returns the raw JSON value of [address].
              *
              * Unlike [address], this method doesn't throw if the JSON field has an unexpected type.
              */
             @JsonProperty("address") @ExcludeMissing fun _address(): JsonField<Address> = address
+
+            /**
+             * Returns the raw JSON value of [alternateNames].
+             *
+             * Unlike [alternateNames], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("alternate_names")
+            @ExcludeMissing
+            fun _alternateNames(): JsonField<List<String>> = alternateNames
+
+            /**
+             * Returns the raw JSON value of [carrier].
+             *
+             * Unlike [carrier], this method doesn't throw if the JSON field has an unexpected type.
+             */
+            @JsonProperty("carrier") @ExcludeMissing fun _carrier(): JsonField<String> = carrier
 
             /**
              * Returns the raw JSON value of [confidenceScore].
@@ -837,6 +1084,46 @@ private constructor(
             fun _confidenceScore(): JsonField<Double> = confidenceScore
 
             /**
+             * Returns the raw JSON value of [countryCallingCode].
+             *
+             * Unlike [countryCallingCode], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("country_calling_code")
+            @ExcludeMissing
+            fun _countryCallingCode(): JsonField<String> = countryCallingCode
+
+            /**
+             * Returns the raw JSON value of [demographics].
+             *
+             * Unlike [demographics], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("demographics")
+            @ExcludeMissing
+            fun _demographics(): JsonField<Demographics> = demographics
+
+            /**
+             * Returns the raw JSON value of [entityLinkedSince].
+             *
+             * Unlike [entityLinkedSince], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("entity_linked_since")
+            @ExcludeMissing
+            fun _entityLinkedSince(): JsonField<String> = entityLinkedSince
+
+            /**
+             * Returns the raw JSON value of [entityType].
+             *
+             * Unlike [entityType], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("entity_type")
+            @ExcludeMissing
+            fun _entityType(): JsonField<EntityType> = entityType
+
+            /**
              * Returns the raw JSON value of [errorCode].
              *
              * Unlike [errorCode], this method doesn't throw if the JSON field has an unexpected
@@ -847,11 +1134,109 @@ private constructor(
             fun _errorCode(): JsonField<String> = errorCode
 
             /**
+             * Returns the raw JSON value of [firstName].
+             *
+             * Unlike [firstName], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("first_name")
+            @ExcludeMissing
+            fun _firstName(): JsonField<String> = firstName
+
+            /**
+             * Returns the raw JSON value of [industry].
+             *
+             * Unlike [industry], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("industry")
+            @ExcludeMissing
+            fun _industry(): JsonField<List<String>> = industry
+
+            /**
+             * Returns the raw JSON value of [isCommercial].
+             *
+             * Unlike [isCommercial], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("is_commercial")
+            @ExcludeMissing
+            fun _isCommercial(): JsonField<Boolean> = isCommercial
+
+            /**
+             * Returns the raw JSON value of [isPrepaid].
+             *
+             * Unlike [isPrepaid], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("is_prepaid")
+            @ExcludeMissing
+            fun _isPrepaid(): JsonField<Boolean> = isPrepaid
+
+            /**
+             * Returns the raw JSON value of [isValidIdentity].
+             *
+             * Unlike [isValidIdentity], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("is_valid")
+            @ExcludeMissing
+            fun _isValidIdentity(): JsonField<Boolean> = isValidIdentity
+
+            /**
+             * Returns the raw JSON value of [lastName].
+             *
+             * Unlike [lastName], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("last_name") @ExcludeMissing fun _lastName(): JsonField<String> = lastName
+
+            /**
+             * Returns the raw JSON value of [lineType].
+             *
+             * Unlike [lineType], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("line_type")
+            @ExcludeMissing
+            fun _lineType(): JsonField<LineType> = lineType
+
+            /**
+             * Returns the raw JSON value of [middleName].
+             *
+             * Unlike [middleName], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("middle_name")
+            @ExcludeMissing
+            fun _middleName(): JsonField<String> = middleName
+
+            /**
              * Returns the raw JSON value of [name].
              *
              * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
              */
             @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+            /**
+             * Returns the raw JSON value of [phoneNumber].
+             *
+             * Unlike [phoneNumber], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("phone_number")
+            @ExcludeMissing
+            fun _phoneNumber(): JsonField<String> = phoneNumber
+
+            /**
+             * Returns the raw JSON value of [warnings].
+             *
+             * Unlike [warnings], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("warnings")
+            @ExcludeMissing
+            fun _warnings(): JsonField<List<Warning>> = warnings
 
             @JsonAnySetter
             private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -875,17 +1260,49 @@ private constructor(
             class Builder internal constructor() {
 
                 private var address: JsonField<Address> = JsonMissing.of()
+                private var alternateNames: JsonField<MutableList<String>>? = null
+                private var carrier: JsonField<String> = JsonMissing.of()
                 private var confidenceScore: JsonField<Double> = JsonMissing.of()
+                private var countryCallingCode: JsonField<String> = JsonMissing.of()
+                private var demographics: JsonField<Demographics> = JsonMissing.of()
+                private var entityLinkedSince: JsonField<String> = JsonMissing.of()
+                private var entityType: JsonField<EntityType> = JsonMissing.of()
                 private var errorCode: JsonField<String> = JsonMissing.of()
+                private var firstName: JsonField<String> = JsonMissing.of()
+                private var industry: JsonField<MutableList<String>>? = null
+                private var isCommercial: JsonField<Boolean> = JsonMissing.of()
+                private var isPrepaid: JsonField<Boolean> = JsonMissing.of()
+                private var isValidIdentity: JsonField<Boolean> = JsonMissing.of()
+                private var lastName: JsonField<String> = JsonMissing.of()
+                private var lineType: JsonField<LineType> = JsonMissing.of()
+                private var middleName: JsonField<String> = JsonMissing.of()
                 private var name: JsonField<String> = JsonMissing.of()
+                private var phoneNumber: JsonField<String> = JsonMissing.of()
+                private var warnings: JsonField<MutableList<Warning>>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(callerIdentity: CallerIdentity) = apply {
                     address = callerIdentity.address
+                    alternateNames = callerIdentity.alternateNames.map { it.toMutableList() }
+                    carrier = callerIdentity.carrier
                     confidenceScore = callerIdentity.confidenceScore
+                    countryCallingCode = callerIdentity.countryCallingCode
+                    demographics = callerIdentity.demographics
+                    entityLinkedSince = callerIdentity.entityLinkedSince
+                    entityType = callerIdentity.entityType
                     errorCode = callerIdentity.errorCode
+                    firstName = callerIdentity.firstName
+                    industry = callerIdentity.industry.map { it.toMutableList() }
+                    isCommercial = callerIdentity.isCommercial
+                    isPrepaid = callerIdentity.isPrepaid
+                    isValidIdentity = callerIdentity.isValidIdentity
+                    lastName = callerIdentity.lastName
+                    lineType = callerIdentity.lineType
+                    middleName = callerIdentity.middleName
                     name = callerIdentity.name
+                    phoneNumber = callerIdentity.phoneNumber
+                    warnings = callerIdentity.warnings.map { it.toMutableList() }
                     additionalProperties = callerIdentity.additionalProperties.toMutableMap()
                 }
 
@@ -900,6 +1317,59 @@ private constructor(
                  * yet supported value.
                  */
                 fun address(address: JsonField<Address>) = apply { this.address = address }
+
+                /**
+                 * Other names associated with the owner, de-duplicated. Null when not available.
+                 */
+                fun alternateNames(alternateNames: List<String>?) =
+                    alternateNames(JsonField.ofNullable(alternateNames))
+
+                /**
+                 * Alias for calling [Builder.alternateNames] with `alternateNames.orElse(null)`.
+                 */
+                fun alternateNames(alternateNames: Optional<List<String>>) =
+                    alternateNames(alternateNames.getOrNull())
+
+                /**
+                 * Sets [Builder.alternateNames] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.alternateNames] with a well-typed `List<String>`
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun alternateNames(alternateNames: JsonField<List<String>>) = apply {
+                    this.alternateNames = alternateNames.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [String] to [alternateNames].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addAlternateName(alternateName: String) = apply {
+                    alternateNames =
+                        (alternateNames ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("alternateNames", it).add(alternateName)
+                        }
+                }
+
+                /**
+                 * The identity data source's view of the carrier. May differ from the LRN-derived
+                 * carrier data. Null when not available.
+                 */
+                fun carrier(carrier: String?) = carrier(JsonField.ofNullable(carrier))
+
+                /** Alias for calling [Builder.carrier] with `carrier.orElse(null)`. */
+                fun carrier(carrier: Optional<String>) = carrier(carrier.getOrNull())
+
+                /**
+                 * Sets [Builder.carrier] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.carrier] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun carrier(carrier: JsonField<String>) = apply { this.carrier = carrier }
 
                 /**
                  * How strongly the phone number is linked to the returned name, on a scale of 50 to
@@ -936,6 +1406,97 @@ private constructor(
                     this.confidenceScore = confidenceScore
                 }
 
+                /** The number's country calling (dial) code. Null when not available. */
+                fun countryCallingCode(countryCallingCode: String?) =
+                    countryCallingCode(JsonField.ofNullable(countryCallingCode))
+
+                /**
+                 * Alias for calling [Builder.countryCallingCode] with
+                 * `countryCallingCode.orElse(null)`.
+                 */
+                fun countryCallingCode(countryCallingCode: Optional<String>) =
+                    countryCallingCode(countryCallingCode.getOrNull())
+
+                /**
+                 * Sets [Builder.countryCallingCode] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.countryCallingCode] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun countryCallingCode(countryCallingCode: JsonField<String>) = apply {
+                    this.countryCallingCode = countryCallingCode
+                }
+
+                /**
+                 * Demographic detail for a person owner. Present on a successful lookup; its fields
+                 * are null for a business.
+                 */
+                fun demographics(demographics: Demographics?) =
+                    demographics(JsonField.ofNullable(demographics))
+
+                /** Alias for calling [Builder.demographics] with `demographics.orElse(null)`. */
+                fun demographics(demographics: Optional<Demographics>) =
+                    demographics(demographics.getOrNull())
+
+                /**
+                 * Sets [Builder.demographics] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.demographics] with a well-typed [Demographics]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun demographics(demographics: JsonField<Demographics>) = apply {
+                    this.demographics = demographics
+                }
+
+                /**
+                 * Approximate date the owner was first associated with this phone number, if
+                 * available. Null when not available.
+                 */
+                fun entityLinkedSince(entityLinkedSince: String?) =
+                    entityLinkedSince(JsonField.ofNullable(entityLinkedSince))
+
+                /**
+                 * Alias for calling [Builder.entityLinkedSince] with
+                 * `entityLinkedSince.orElse(null)`.
+                 */
+                fun entityLinkedSince(entityLinkedSince: Optional<String>) =
+                    entityLinkedSince(entityLinkedSince.getOrNull())
+
+                /**
+                 * Sets [Builder.entityLinkedSince] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.entityLinkedSince] with a well-typed [String]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun entityLinkedSince(entityLinkedSince: JsonField<String>) = apply {
+                    this.entityLinkedSince = entityLinkedSince
+                }
+
+                /**
+                 * Whether the number's owner is a `person` or a `business`. Null when not
+                 * available.
+                 */
+                fun entityType(entityType: EntityType?) =
+                    entityType(JsonField.ofNullable(entityType))
+
+                /** Alias for calling [Builder.entityType] with `entityType.orElse(null)`. */
+                fun entityType(entityType: Optional<EntityType>) =
+                    entityType(entityType.getOrNull())
+
+                /**
+                 * Sets [Builder.entityType] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.entityType] with a well-typed [EntityType] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun entityType(entityType: JsonField<EntityType>) = apply {
+                    this.entityType = entityType
+                }
+
                 /**
                  * A lookup-specific error code if the identity could not be resolved; otherwise
                  * null.
@@ -954,6 +1515,186 @@ private constructor(
                  */
                 fun errorCode(errorCode: JsonField<String>) = apply { this.errorCode = errorCode }
 
+                /** Owner's first name. Returned for a person; null for a business. */
+                fun firstName(firstName: String?) = firstName(JsonField.ofNullable(firstName))
+
+                /** Alias for calling [Builder.firstName] with `firstName.orElse(null)`. */
+                fun firstName(firstName: Optional<String>) = firstName(firstName.getOrNull())
+
+                /**
+                 * Sets [Builder.firstName] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.firstName] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun firstName(firstName: JsonField<String>) = apply { this.firstName = firstName }
+
+                /**
+                 * Industries associated with a business owner. Empty array when none; null on a
+                 * failed lookup.
+                 */
+                fun industry(industry: List<String>?) = industry(JsonField.ofNullable(industry))
+
+                /** Alias for calling [Builder.industry] with `industry.orElse(null)`. */
+                fun industry(industry: Optional<List<String>>) = industry(industry.getOrNull())
+
+                /**
+                 * Sets [Builder.industry] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.industry] with a well-typed `List<String>` value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun industry(industry: JsonField<List<String>>) = apply {
+                    this.industry = industry.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [String] to [Builder.industry].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addIndustry(industry: String) = apply {
+                    this.industry =
+                        (this.industry ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("industry", it).add(industry)
+                        }
+                }
+
+                /**
+                 * Whether the line is commercial (a business indicator). Null when not available.
+                 */
+                fun isCommercial(isCommercial: Boolean?) =
+                    isCommercial(JsonField.ofNullable(isCommercial))
+
+                /**
+                 * Alias for [Builder.isCommercial].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun isCommercial(isCommercial: Boolean) = isCommercial(isCommercial as Boolean?)
+
+                /** Alias for calling [Builder.isCommercial] with `isCommercial.orElse(null)`. */
+                fun isCommercial(isCommercial: Optional<Boolean>) =
+                    isCommercial(isCommercial.getOrNull())
+
+                /**
+                 * Sets [Builder.isCommercial] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isCommercial] with a well-typed [Boolean] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun isCommercial(isCommercial: JsonField<Boolean>) = apply {
+                    this.isCommercial = isCommercial
+                }
+
+                /** Whether the line is prepaid. Null when not available. */
+                fun isPrepaid(isPrepaid: Boolean?) = isPrepaid(JsonField.ofNullable(isPrepaid))
+
+                /**
+                 * Alias for [Builder.isPrepaid].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun isPrepaid(isPrepaid: Boolean) = isPrepaid(isPrepaid as Boolean?)
+
+                /** Alias for calling [Builder.isPrepaid] with `isPrepaid.orElse(null)`. */
+                fun isPrepaid(isPrepaid: Optional<Boolean>) = isPrepaid(isPrepaid.getOrNull())
+
+                /**
+                 * Sets [Builder.isPrepaid] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isPrepaid] with a well-typed [Boolean] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun isPrepaid(isPrepaid: JsonField<Boolean>) = apply { this.isPrepaid = isPrepaid }
+
+                /**
+                 * The identity data source's view of whether the number is valid. May differ from
+                 * the top-level `valid_number`, which comes from LRN data. Null when not available.
+                 */
+                fun isValidIdentity(isValidIdentity: Boolean?) =
+                    isValidIdentity(JsonField.ofNullable(isValidIdentity))
+
+                /**
+                 * Alias for [Builder.isValidIdentity].
+                 *
+                 * This unboxed primitive overload exists for backwards compatibility.
+                 */
+                fun isValidIdentity(isValidIdentity: Boolean) =
+                    isValidIdentity(isValidIdentity as Boolean?)
+
+                /**
+                 * Alias for calling [Builder.isValidIdentity] with `isValidIdentity.orElse(null)`.
+                 */
+                fun isValidIdentity(isValidIdentity: Optional<Boolean>) =
+                    isValidIdentity(isValidIdentity.getOrNull())
+
+                /**
+                 * Sets [Builder.isValidIdentity] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isValidIdentity] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun isValidIdentity(isValidIdentity: JsonField<Boolean>) = apply {
+                    this.isValidIdentity = isValidIdentity
+                }
+
+                /** Owner's last name. Returned for a person; null for a business. */
+                fun lastName(lastName: String?) = lastName(JsonField.ofNullable(lastName))
+
+                /** Alias for calling [Builder.lastName] with `lastName.orElse(null)`. */
+                fun lastName(lastName: Optional<String>) = lastName(lastName.getOrNull())
+
+                /**
+                 * Sets [Builder.lastName] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.lastName] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun lastName(lastName: JsonField<String>) = apply { this.lastName = lastName }
+
+                /**
+                 * The identity data source's view of the line type, at finer granularity than
+                 * `portability.line_type`. May disagree with `portability.*`, which comes from LRN
+                 * data. Null when not available.
+                 */
+                fun lineType(lineType: LineType?) = lineType(JsonField.ofNullable(lineType))
+
+                /** Alias for calling [Builder.lineType] with `lineType.orElse(null)`. */
+                fun lineType(lineType: Optional<LineType>) = lineType(lineType.getOrNull())
+
+                /**
+                 * Sets [Builder.lineType] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.lineType] with a well-typed [LineType] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun lineType(lineType: JsonField<LineType>) = apply { this.lineType = lineType }
+
+                /** Owner's middle name. Returned for a person; null for a business. */
+                fun middleName(middleName: String?) = middleName(JsonField.ofNullable(middleName))
+
+                /** Alias for calling [Builder.middleName] with `middleName.orElse(null)`. */
+                fun middleName(middleName: Optional<String>) = middleName(middleName.getOrNull())
+
+                /**
+                 * Sets [Builder.middleName] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.middleName] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun middleName(middleName: JsonField<String>) = apply {
+                    this.middleName = middleName
+                }
+
                 /** The name associated with the phone number. */
                 fun name(name: String?) = name(JsonField.ofNullable(name))
 
@@ -968,6 +1709,57 @@ private constructor(
                  * supported value.
                  */
                 fun name(name: JsonField<String>) = apply { this.name = name }
+
+                /** The looked-up phone number, echoed back for request/response verification. */
+                fun phoneNumber(phoneNumber: String?) =
+                    phoneNumber(JsonField.ofNullable(phoneNumber))
+
+                /** Alias for calling [Builder.phoneNumber] with `phoneNumber.orElse(null)`. */
+                fun phoneNumber(phoneNumber: Optional<String>) =
+                    phoneNumber(phoneNumber.getOrNull())
+
+                /**
+                 * Sets [Builder.phoneNumber] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.phoneNumber] with a well-typed [String] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun phoneNumber(phoneNumber: JsonField<String>) = apply {
+                    this.phoneNumber = phoneNumber
+                }
+
+                /**
+                 * Warnings about the request, as Telnyx-owned codes. Null or empty when there are
+                 * none.
+                 */
+                fun warnings(warnings: List<Warning>?) = warnings(JsonField.ofNullable(warnings))
+
+                /** Alias for calling [Builder.warnings] with `warnings.orElse(null)`. */
+                fun warnings(warnings: Optional<List<Warning>>) = warnings(warnings.getOrNull())
+
+                /**
+                 * Sets [Builder.warnings] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.warnings] with a well-typed `List<Warning>`
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun warnings(warnings: JsonField<List<Warning>>) = apply {
+                    this.warnings = warnings.map { it.toMutableList() }
+                }
+
+                /**
+                 * Adds a single [Warning] to [warnings].
+                 *
+                 * @throws IllegalStateException if the field was previously set to a non-list.
+                 */
+                fun addWarning(warning: Warning) = apply {
+                    warnings =
+                        (warnings ?: JsonField.of(mutableListOf())).also {
+                            checkKnown("warnings", it).add(warning)
+                        }
+                }
 
                 fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                     this.additionalProperties.clear()
@@ -999,9 +1791,25 @@ private constructor(
                 fun build(): CallerIdentity =
                     CallerIdentity(
                         address,
+                        (alternateNames ?: JsonMissing.of()).map { it.toImmutable() },
+                        carrier,
                         confidenceScore,
+                        countryCallingCode,
+                        demographics,
+                        entityLinkedSince,
+                        entityType,
                         errorCode,
+                        firstName,
+                        (industry ?: JsonMissing.of()).map { it.toImmutable() },
+                        isCommercial,
+                        isPrepaid,
+                        isValidIdentity,
+                        lastName,
+                        lineType,
+                        middleName,
                         name,
+                        phoneNumber,
+                        (warnings ?: JsonMissing.of()).map { it.toImmutable() },
                         additionalProperties.toMutableMap(),
                     )
             }
@@ -1024,9 +1832,25 @@ private constructor(
                 }
 
                 address().ifPresent { it.validate() }
+                alternateNames()
+                carrier()
                 confidenceScore()
+                countryCallingCode()
+                demographics().ifPresent { it.validate() }
+                entityLinkedSince()
+                entityType().ifPresent { it.validate() }
                 errorCode()
+                firstName()
+                industry()
+                isCommercial()
+                isPrepaid()
+                isValidIdentity()
+                lastName()
+                lineType().ifPresent { it.validate() }
+                middleName()
                 name()
+                phoneNumber()
+                warnings().ifPresent { it.forEach { it.validate() } }
                 validated = true
             }
 
@@ -1047,9 +1871,25 @@ private constructor(
             @JvmSynthetic
             internal fun validity(): Int =
                 (address.asKnown().getOrNull()?.validity() ?: 0) +
+                    (alternateNames.asKnown().getOrNull()?.size ?: 0) +
+                    (if (carrier.asKnown().isPresent) 1 else 0) +
                     (if (confidenceScore.asKnown().isPresent) 1 else 0) +
+                    (if (countryCallingCode.asKnown().isPresent) 1 else 0) +
+                    (demographics.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (entityLinkedSince.asKnown().isPresent) 1 else 0) +
+                    (entityType.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (errorCode.asKnown().isPresent) 1 else 0) +
-                    (if (name.asKnown().isPresent) 1 else 0)
+                    (if (firstName.asKnown().isPresent) 1 else 0) +
+                    (industry.asKnown().getOrNull()?.size ?: 0) +
+                    (if (isCommercial.asKnown().isPresent) 1 else 0) +
+                    (if (isPrepaid.asKnown().isPresent) 1 else 0) +
+                    (if (isValidIdentity.asKnown().isPresent) 1 else 0) +
+                    (if (lastName.asKnown().isPresent) 1 else 0) +
+                    (lineType.asKnown().getOrNull()?.validity() ?: 0) +
+                    (if (middleName.asKnown().isPresent) 1 else 0) +
+                    (if (name.asKnown().isPresent) 1 else 0) +
+                    (if (phoneNumber.asKnown().isPresent) 1 else 0) +
+                    (warnings.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
             /** Postal address associated with the phone number's owner. */
             class Address
@@ -1057,6 +1897,10 @@ private constructor(
             private constructor(
                 private val city: JsonField<String>,
                 private val countryCode: JsonField<String>,
+                private val deliveryPoint: JsonField<String>,
+                private val entityLinkedSince: JsonField<String>,
+                private val isActive: JsonField<Boolean>,
+                private val locationType: JsonField<String>,
                 private val postalCode: JsonField<String>,
                 private val stateCode: JsonField<String>,
                 private val streetLine1: JsonField<String>,
@@ -1073,6 +1917,18 @@ private constructor(
                     @JsonProperty("country_code")
                     @ExcludeMissing
                     countryCode: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("delivery_point")
+                    @ExcludeMissing
+                    deliveryPoint: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("entity_linked_since")
+                    @ExcludeMissing
+                    entityLinkedSince: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("is_active")
+                    @ExcludeMissing
+                    isActive: JsonField<Boolean> = JsonMissing.of(),
+                    @JsonProperty("location_type")
+                    @ExcludeMissing
+                    locationType: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("postal_code")
                     @ExcludeMissing
                     postalCode: JsonField<String> = JsonMissing.of(),
@@ -1089,6 +1945,10 @@ private constructor(
                 ) : this(
                     city,
                     countryCode,
+                    deliveryPoint,
+                    entityLinkedSince,
+                    isActive,
+                    locationType,
                     postalCode,
                     stateCode,
                     streetLine1,
@@ -1112,6 +1972,42 @@ private constructor(
                  *   if the server responded with an unexpected value).
                  */
                 fun countryCode(): Optional<String> = countryCode.getOptional("country_code")
+
+                /**
+                 * Delivery-point classification of the address, for example `SingleUnit`,
+                 * `MultiUnit`, `POBox`, or `PartialAddress`. Null when not available.
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun deliveryPoint(): Optional<String> = deliveryPoint.getOptional("delivery_point")
+
+                /**
+                 * Approximate date the owner was first associated with this address, if available.
+                 * Null when not available.
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun entityLinkedSince(): Optional<String> =
+                    entityLinkedSince.getOptional("entity_linked_since")
+
+                /**
+                 * Whether the address is currently active for the owner. Null when not available.
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun isActive(): Optional<Boolean> = isActive.getOptional("is_active")
+
+                /**
+                 * Classification of the address, for example `Address` or `ZipPlus4`. Null when not
+                 * available.
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun locationType(): Optional<String> = locationType.getOptional("location_type")
 
                 /**
                  * Postal or ZIP code.
@@ -1170,6 +2066,46 @@ private constructor(
                 @JsonProperty("country_code")
                 @ExcludeMissing
                 fun _countryCode(): JsonField<String> = countryCode
+
+                /**
+                 * Returns the raw JSON value of [deliveryPoint].
+                 *
+                 * Unlike [deliveryPoint], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("delivery_point")
+                @ExcludeMissing
+                fun _deliveryPoint(): JsonField<String> = deliveryPoint
+
+                /**
+                 * Returns the raw JSON value of [entityLinkedSince].
+                 *
+                 * Unlike [entityLinkedSince], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("entity_linked_since")
+                @ExcludeMissing
+                fun _entityLinkedSince(): JsonField<String> = entityLinkedSince
+
+                /**
+                 * Returns the raw JSON value of [isActive].
+                 *
+                 * Unlike [isActive], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("is_active")
+                @ExcludeMissing
+                fun _isActive(): JsonField<Boolean> = isActive
+
+                /**
+                 * Returns the raw JSON value of [locationType].
+                 *
+                 * Unlike [locationType], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("location_type")
+                @ExcludeMissing
+                fun _locationType(): JsonField<String> = locationType
 
                 /**
                  * Returns the raw JSON value of [postalCode].
@@ -1242,6 +2178,10 @@ private constructor(
 
                     private var city: JsonField<String> = JsonMissing.of()
                     private var countryCode: JsonField<String> = JsonMissing.of()
+                    private var deliveryPoint: JsonField<String> = JsonMissing.of()
+                    private var entityLinkedSince: JsonField<String> = JsonMissing.of()
+                    private var isActive: JsonField<Boolean> = JsonMissing.of()
+                    private var locationType: JsonField<String> = JsonMissing.of()
                     private var postalCode: JsonField<String> = JsonMissing.of()
                     private var stateCode: JsonField<String> = JsonMissing.of()
                     private var streetLine1: JsonField<String> = JsonMissing.of()
@@ -1253,6 +2193,10 @@ private constructor(
                     internal fun from(address: Address) = apply {
                         city = address.city
                         countryCode = address.countryCode
+                        deliveryPoint = address.deliveryPoint
+                        entityLinkedSince = address.entityLinkedSince
+                        isActive = address.isActive
+                        locationType = address.locationType
                         postalCode = address.postalCode
                         stateCode = address.stateCode
                         streetLine1 = address.streetLine1
@@ -1293,6 +2237,104 @@ private constructor(
                      */
                     fun countryCode(countryCode: JsonField<String>) = apply {
                         this.countryCode = countryCode
+                    }
+
+                    /**
+                     * Delivery-point classification of the address, for example `SingleUnit`,
+                     * `MultiUnit`, `POBox`, or `PartialAddress`. Null when not available.
+                     */
+                    fun deliveryPoint(deliveryPoint: String?) =
+                        deliveryPoint(JsonField.ofNullable(deliveryPoint))
+
+                    /**
+                     * Alias for calling [Builder.deliveryPoint] with `deliveryPoint.orElse(null)`.
+                     */
+                    fun deliveryPoint(deliveryPoint: Optional<String>) =
+                        deliveryPoint(deliveryPoint.getOrNull())
+
+                    /**
+                     * Sets [Builder.deliveryPoint] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.deliveryPoint] with a well-typed [String]
+                     * value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun deliveryPoint(deliveryPoint: JsonField<String>) = apply {
+                        this.deliveryPoint = deliveryPoint
+                    }
+
+                    /**
+                     * Approximate date the owner was first associated with this address, if
+                     * available. Null when not available.
+                     */
+                    fun entityLinkedSince(entityLinkedSince: String?) =
+                        entityLinkedSince(JsonField.ofNullable(entityLinkedSince))
+
+                    /**
+                     * Alias for calling [Builder.entityLinkedSince] with
+                     * `entityLinkedSince.orElse(null)`.
+                     */
+                    fun entityLinkedSince(entityLinkedSince: Optional<String>) =
+                        entityLinkedSince(entityLinkedSince.getOrNull())
+
+                    /**
+                     * Sets [Builder.entityLinkedSince] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.entityLinkedSince] with a well-typed
+                     * [String] value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun entityLinkedSince(entityLinkedSince: JsonField<String>) = apply {
+                        this.entityLinkedSince = entityLinkedSince
+                    }
+
+                    /**
+                     * Whether the address is currently active for the owner. Null when not
+                     * available.
+                     */
+                    fun isActive(isActive: Boolean?) = isActive(JsonField.ofNullable(isActive))
+
+                    /**
+                     * Alias for [Builder.isActive].
+                     *
+                     * This unboxed primitive overload exists for backwards compatibility.
+                     */
+                    fun isActive(isActive: Boolean) = isActive(isActive as Boolean?)
+
+                    /** Alias for calling [Builder.isActive] with `isActive.orElse(null)`. */
+                    fun isActive(isActive: Optional<Boolean>) = isActive(isActive.getOrNull())
+
+                    /**
+                     * Sets [Builder.isActive] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.isActive] with a well-typed [Boolean] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun isActive(isActive: JsonField<Boolean>) = apply { this.isActive = isActive }
+
+                    /**
+                     * Classification of the address, for example `Address` or `ZipPlus4`. Null when
+                     * not available.
+                     */
+                    fun locationType(locationType: String?) =
+                        locationType(JsonField.ofNullable(locationType))
+
+                    /**
+                     * Alias for calling [Builder.locationType] with `locationType.orElse(null)`.
+                     */
+                    fun locationType(locationType: Optional<String>) =
+                        locationType(locationType.getOrNull())
+
+                    /**
+                     * Sets [Builder.locationType] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.locationType] with a well-typed [String]
+                     * value instead. This method is primarily for setting the field to an
+                     * undocumented or not yet supported value.
+                     */
+                    fun locationType(locationType: JsonField<String>) = apply {
+                        this.locationType = locationType
                     }
 
                     /** Postal or ZIP code. */
@@ -1415,6 +2457,10 @@ private constructor(
                         Address(
                             city,
                             countryCode,
+                            deliveryPoint,
+                            entityLinkedSince,
+                            isActive,
+                            locationType,
                             postalCode,
                             stateCode,
                             streetLine1,
@@ -1443,6 +2489,10 @@ private constructor(
 
                     city()
                     countryCode()
+                    deliveryPoint()
+                    entityLinkedSince()
+                    isActive()
+                    locationType()
                     postalCode()
                     stateCode()
                     streetLine1()
@@ -1469,6 +2519,10 @@ private constructor(
                 internal fun validity(): Int =
                     (if (city.asKnown().isPresent) 1 else 0) +
                         (if (countryCode.asKnown().isPresent) 1 else 0) +
+                        (if (deliveryPoint.asKnown().isPresent) 1 else 0) +
+                        (if (entityLinkedSince.asKnown().isPresent) 1 else 0) +
+                        (if (isActive.asKnown().isPresent) 1 else 0) +
+                        (if (locationType.asKnown().isPresent) 1 else 0) +
                         (if (postalCode.asKnown().isPresent) 1 else 0) +
                         (if (stateCode.asKnown().isPresent) 1 else 0) +
                         (if (streetLine1.asKnown().isPresent) 1 else 0) +
@@ -1483,6 +2537,10 @@ private constructor(
                     return other is Address &&
                         city == other.city &&
                         countryCode == other.countryCode &&
+                        deliveryPoint == other.deliveryPoint &&
+                        entityLinkedSince == other.entityLinkedSince &&
+                        isActive == other.isActive &&
+                        locationType == other.locationType &&
                         postalCode == other.postalCode &&
                         stateCode == other.stateCode &&
                         streetLine1 == other.streetLine1 &&
@@ -1495,6 +2553,10 @@ private constructor(
                     Objects.hash(
                         city,
                         countryCode,
+                        deliveryPoint,
+                        entityLinkedSince,
+                        isActive,
+                        locationType,
                         postalCode,
                         stateCode,
                         streetLine1,
@@ -1507,7 +2569,702 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Address{city=$city, countryCode=$countryCode, postalCode=$postalCode, stateCode=$stateCode, streetLine1=$streetLine1, streetLine2=$streetLine2, zip4=$zip4, additionalProperties=$additionalProperties}"
+                    "Address{city=$city, countryCode=$countryCode, deliveryPoint=$deliveryPoint, entityLinkedSince=$entityLinkedSince, isActive=$isActive, locationType=$locationType, postalCode=$postalCode, stateCode=$stateCode, streetLine1=$streetLine1, streetLine2=$streetLine2, zip4=$zip4, additionalProperties=$additionalProperties}"
+            }
+
+            /**
+             * Demographic detail for a person owner. Present on a successful lookup; its fields are
+             * null for a business.
+             */
+            class Demographics
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val ageRange: JsonField<String>,
+                private val gender: JsonField<String>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("age_range")
+                    @ExcludeMissing
+                    ageRange: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("gender")
+                    @ExcludeMissing
+                    gender: JsonField<String> = JsonMissing.of(),
+                ) : this(ageRange, gender, mutableMapOf())
+
+                /**
+                 * Owner's approximate age range. Null for a business or when not available.
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun ageRange(): Optional<String> = ageRange.getOptional("age_range")
+
+                /**
+                 * Owner's gender as provided by the identity data source. Null for a business or
+                 * when not available.
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun gender(): Optional<String> = gender.getOptional("gender")
+
+                /**
+                 * Returns the raw JSON value of [ageRange].
+                 *
+                 * Unlike [ageRange], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("age_range")
+                @ExcludeMissing
+                fun _ageRange(): JsonField<String> = ageRange
+
+                /**
+                 * Returns the raw JSON value of [gender].
+                 *
+                 * Unlike [gender], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("gender") @ExcludeMissing fun _gender(): JsonField<String> = gender
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /** Returns a mutable builder for constructing an instance of [Demographics]. */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [Demographics]. */
+                class Builder internal constructor() {
+
+                    private var ageRange: JsonField<String> = JsonMissing.of()
+                    private var gender: JsonField<String> = JsonMissing.of()
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(demographics: Demographics) = apply {
+                        ageRange = demographics.ageRange
+                        gender = demographics.gender
+                        additionalProperties = demographics.additionalProperties.toMutableMap()
+                    }
+
+                    /** Owner's approximate age range. Null for a business or when not available. */
+                    fun ageRange(ageRange: String?) = ageRange(JsonField.ofNullable(ageRange))
+
+                    /** Alias for calling [Builder.ageRange] with `ageRange.orElse(null)`. */
+                    fun ageRange(ageRange: Optional<String>) = ageRange(ageRange.getOrNull())
+
+                    /**
+                     * Sets [Builder.ageRange] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.ageRange] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun ageRange(ageRange: JsonField<String>) = apply { this.ageRange = ageRange }
+
+                    /**
+                     * Owner's gender as provided by the identity data source. Null for a business
+                     * or when not available.
+                     */
+                    fun gender(gender: String?) = gender(JsonField.ofNullable(gender))
+
+                    /** Alias for calling [Builder.gender] with `gender.orElse(null)`. */
+                    fun gender(gender: Optional<String>) = gender(gender.getOrNull())
+
+                    /**
+                     * Sets [Builder.gender] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.gender] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun gender(gender: JsonField<String>) = apply { this.gender = gender }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [Demographics].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     */
+                    fun build(): Demographics =
+                        Demographics(ageRange, gender, additionalProperties.toMutableMap())
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws TelnyxInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): Demographics = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    ageRange()
+                    gender()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: TelnyxInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (if (ageRange.asKnown().isPresent) 1 else 0) +
+                        (if (gender.asKnown().isPresent) 1 else 0)
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Demographics &&
+                        ageRange == other.ageRange &&
+                        gender == other.gender &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(ageRange, gender, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "Demographics{ageRange=$ageRange, gender=$gender, additionalProperties=$additionalProperties}"
+            }
+
+            /**
+             * Whether the number's owner is a `person` or a `business`. Null when not available.
+             */
+            class EntityType
+            @JsonCreator
+            private constructor(private val value: JsonField<String>) : Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val PERSON = of("person")
+
+                    @JvmField val BUSINESS = of("business")
+
+                    @JvmStatic fun of(value: String) = EntityType(JsonField.of(value))
+                }
+
+                /** An enum containing [EntityType]'s known values. */
+                enum class Known {
+                    PERSON,
+                    BUSINESS,
+                }
+
+                /**
+                 * An enum containing [EntityType]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [EntityType] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    PERSON,
+                    BUSINESS,
+                    /**
+                     * An enum member indicating that [EntityType] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        PERSON -> Value.PERSON
+                        BUSINESS -> Value.BUSINESS
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws TelnyxInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        PERSON -> Known.PERSON
+                        BUSINESS -> Known.BUSINESS
+                        else -> throw TelnyxInvalidDataException("Unknown EntityType: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws TelnyxInvalidDataException if this class instance's value does not have
+                 *   the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        TelnyxInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws TelnyxInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): EntityType = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: TelnyxInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is EntityType && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            /**
+             * The identity data source's view of the line type, at finer granularity than
+             * `portability.line_type`. May disagree with `portability.*`, which comes from LRN
+             * data. Null when not available.
+             */
+            class LineType @JsonCreator private constructor(private val value: JsonField<String>) :
+                Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val LANDLINE = of("landline")
+
+                    @JvmField val MOBILE = of("mobile")
+
+                    @JvmField val FIXED_VOIP = of("fixed_voip")
+
+                    @JvmField val NON_FIXED_VOIP = of("non_fixed_voip")
+
+                    @JvmField val PREMIUM = of("premium")
+
+                    @JvmField val TOLL_FREE = of("toll_free")
+
+                    @JvmField val VOICEMAIL = of("voicemail")
+
+                    @JvmField val OTHER = of("other")
+
+                    @JvmStatic fun of(value: String) = LineType(JsonField.of(value))
+                }
+
+                /** An enum containing [LineType]'s known values. */
+                enum class Known {
+                    LANDLINE,
+                    MOBILE,
+                    FIXED_VOIP,
+                    NON_FIXED_VOIP,
+                    PREMIUM,
+                    TOLL_FREE,
+                    VOICEMAIL,
+                    OTHER,
+                }
+
+                /**
+                 * An enum containing [LineType]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [LineType] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    LANDLINE,
+                    MOBILE,
+                    FIXED_VOIP,
+                    NON_FIXED_VOIP,
+                    PREMIUM,
+                    TOLL_FREE,
+                    VOICEMAIL,
+                    OTHER,
+                    /**
+                     * An enum member indicating that [LineType] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        LANDLINE -> Value.LANDLINE
+                        MOBILE -> Value.MOBILE
+                        FIXED_VOIP -> Value.FIXED_VOIP
+                        NON_FIXED_VOIP -> Value.NON_FIXED_VOIP
+                        PREMIUM -> Value.PREMIUM
+                        TOLL_FREE -> Value.TOLL_FREE
+                        VOICEMAIL -> Value.VOICEMAIL
+                        OTHER -> Value.OTHER
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws TelnyxInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        LANDLINE -> Known.LANDLINE
+                        MOBILE -> Known.MOBILE
+                        FIXED_VOIP -> Known.FIXED_VOIP
+                        NON_FIXED_VOIP -> Known.NON_FIXED_VOIP
+                        PREMIUM -> Known.PREMIUM
+                        TOLL_FREE -> Known.TOLL_FREE
+                        VOICEMAIL -> Known.VOICEMAIL
+                        OTHER -> Known.OTHER
+                        else -> throw TelnyxInvalidDataException("Unknown LineType: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws TelnyxInvalidDataException if this class instance's value does not have
+                 *   the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        TelnyxInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws TelnyxInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): LineType = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: TelnyxInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is LineType && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
+            }
+
+            class Warning @JsonCreator private constructor(private val value: JsonField<String>) :
+                Enum {
+
+                /**
+                 * Returns this class instance's raw value.
+                 *
+                 * This is usually only useful if this instance was deserialized from data that
+                 * doesn't match any known member, and you want to know that value. For example, if
+                 * the SDK is on an older version than the API, then the API may respond with new
+                 * members that the SDK is unaware of.
+                 */
+                @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+                companion object {
+
+                    @JvmField val INVALID_INPUT = of("invalid_input")
+
+                    @JvmField val MISSING_INPUT = of("missing_input")
+
+                    @JvmField val INTERNATIONAL_NOT_AUTHORIZED = of("international_not_authorized")
+
+                    @JvmField val NOT_AVAILABLE = of("not_available")
+
+                    @JvmStatic fun of(value: String) = Warning(JsonField.of(value))
+                }
+
+                /** An enum containing [Warning]'s known values. */
+                enum class Known {
+                    INVALID_INPUT,
+                    MISSING_INPUT,
+                    INTERNATIONAL_NOT_AUTHORIZED,
+                    NOT_AVAILABLE,
+                }
+
+                /**
+                 * An enum containing [Warning]'s known values, as well as an [_UNKNOWN] member.
+                 *
+                 * An instance of [Warning] can contain an unknown value in a couple of cases:
+                 * - It was deserialized from data that doesn't match any known member. For example,
+                 *   if the SDK is on an older version than the API, then the API may respond with
+                 *   new members that the SDK is unaware of.
+                 * - It was constructed with an arbitrary value using the [of] method.
+                 */
+                enum class Value {
+                    INVALID_INPUT,
+                    MISSING_INPUT,
+                    INTERNATIONAL_NOT_AUTHORIZED,
+                    NOT_AVAILABLE,
+                    /**
+                     * An enum member indicating that [Warning] was instantiated with an unknown
+                     * value.
+                     */
+                    _UNKNOWN,
+                }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value, or
+                 * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                 *
+                 * Use the [known] method instead if you're certain the value is always known or if
+                 * you want to throw for the unknown case.
+                 */
+                fun value(): Value =
+                    when (this) {
+                        INVALID_INPUT -> Value.INVALID_INPUT
+                        MISSING_INPUT -> Value.MISSING_INPUT
+                        INTERNATIONAL_NOT_AUTHORIZED -> Value.INTERNATIONAL_NOT_AUTHORIZED
+                        NOT_AVAILABLE -> Value.NOT_AVAILABLE
+                        else -> Value._UNKNOWN
+                    }
+
+                /**
+                 * Returns an enum member corresponding to this class instance's value.
+                 *
+                 * Use the [value] method instead if you're uncertain the value is always known and
+                 * don't want to throw for the unknown case.
+                 *
+                 * @throws TelnyxInvalidDataException if this class instance's value is a not a
+                 *   known member.
+                 */
+                fun known(): Known =
+                    when (this) {
+                        INVALID_INPUT -> Known.INVALID_INPUT
+                        MISSING_INPUT -> Known.MISSING_INPUT
+                        INTERNATIONAL_NOT_AUTHORIZED -> Known.INTERNATIONAL_NOT_AUTHORIZED
+                        NOT_AVAILABLE -> Known.NOT_AVAILABLE
+                        else -> throw TelnyxInvalidDataException("Unknown Warning: $value")
+                    }
+
+                /**
+                 * Returns this class instance's primitive wire representation.
+                 *
+                 * This differs from the [toString] method because that method is primarily for
+                 * debugging and generally doesn't throw.
+                 *
+                 * @throws TelnyxInvalidDataException if this class instance's value does not have
+                 *   the expected primitive type.
+                 */
+                fun asString(): String =
+                    _value().asString().orElseThrow {
+                        TelnyxInvalidDataException("Value is not a String")
+                    }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws TelnyxInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): Warning = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    known()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: TelnyxInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is Warning && value == other.value
+                }
+
+                override fun hashCode() = value.hashCode()
+
+                override fun toString() = value.toString()
             }
 
             override fun equals(other: Any?): Boolean {
@@ -1517,20 +3274,58 @@ private constructor(
 
                 return other is CallerIdentity &&
                     address == other.address &&
+                    alternateNames == other.alternateNames &&
+                    carrier == other.carrier &&
                     confidenceScore == other.confidenceScore &&
+                    countryCallingCode == other.countryCallingCode &&
+                    demographics == other.demographics &&
+                    entityLinkedSince == other.entityLinkedSince &&
+                    entityType == other.entityType &&
                     errorCode == other.errorCode &&
+                    firstName == other.firstName &&
+                    industry == other.industry &&
+                    isCommercial == other.isCommercial &&
+                    isPrepaid == other.isPrepaid &&
+                    isValidIdentity == other.isValidIdentity &&
+                    lastName == other.lastName &&
+                    lineType == other.lineType &&
+                    middleName == other.middleName &&
                     name == other.name &&
+                    phoneNumber == other.phoneNumber &&
+                    warnings == other.warnings &&
                     additionalProperties == other.additionalProperties
             }
 
             private val hashCode: Int by lazy {
-                Objects.hash(address, confidenceScore, errorCode, name, additionalProperties)
+                Objects.hash(
+                    address,
+                    alternateNames,
+                    carrier,
+                    confidenceScore,
+                    countryCallingCode,
+                    demographics,
+                    entityLinkedSince,
+                    entityType,
+                    errorCode,
+                    firstName,
+                    industry,
+                    isCommercial,
+                    isPrepaid,
+                    isValidIdentity,
+                    lastName,
+                    lineType,
+                    middleName,
+                    name,
+                    phoneNumber,
+                    warnings,
+                    additionalProperties,
+                )
             }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "CallerIdentity{address=$address, confidenceScore=$confidenceScore, errorCode=$errorCode, name=$name, additionalProperties=$additionalProperties}"
+                "CallerIdentity{address=$address, alternateNames=$alternateNames, carrier=$carrier, confidenceScore=$confidenceScore, countryCallingCode=$countryCallingCode, demographics=$demographics, entityLinkedSince=$entityLinkedSince, entityType=$entityType, errorCode=$errorCode, firstName=$firstName, industry=$industry, isCommercial=$isCommercial, isPrepaid=$isPrepaid, isValidIdentity=$isValidIdentity, lastName=$lastName, lineType=$lineType, middleName=$middleName, name=$name, phoneNumber=$phoneNumber, warnings=$warnings, additionalProperties=$additionalProperties}"
         }
 
         class CallerName

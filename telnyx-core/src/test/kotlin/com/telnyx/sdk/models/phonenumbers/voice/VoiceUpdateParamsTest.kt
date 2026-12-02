@@ -11,8 +11,8 @@ internal class VoiceUpdateParamsTest {
     fun create() {
         VoiceUpdateParams.builder()
             .id("1293384261075731499")
-            .updateVoiceSettings(
-                UpdateVoiceSettings.builder()
+            .numbersUpdatePhoneNumberVoiceSettingsRequest(
+                NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                     .callForwarding(
                         CallForwarding.builder()
                             .callForwardingEnabled(true)
@@ -32,13 +32,18 @@ internal class VoiceUpdateParamsTest {
                             .build()
                     )
                     .callerIdNameEnabled(true)
+                    .callerIdNameLookupTier(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
+                    )
                     .cnamListing(
                         CnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()
                     )
-                    .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                    .inboundCallScreening(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening.DISABLED
+                    )
                     .mediaFeatures(
                         MediaFeatures.builder()
                             .acceptAnyRtpPacketsEnabled(true)
@@ -48,7 +53,10 @@ internal class VoiceUpdateParamsTest {
                     )
                     .techPrefixEnabled(true)
                     .translatedNumber("+13035559999")
-                    .usagePaymentMethod(UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE)
+                    .usagePaymentMethod(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                            .PAY_PER_MINUTE
+                    )
                     .build()
             )
             .build()
@@ -59,7 +67,9 @@ internal class VoiceUpdateParamsTest {
         val params =
             VoiceUpdateParams.builder()
                 .id("1293384261075731499")
-                .updateVoiceSettings(UpdateVoiceSettings.builder().build())
+                .numbersUpdatePhoneNumberVoiceSettingsRequest(
+                    NumbersUpdatePhoneNumberVoiceSettingsRequest.builder().build()
+                )
                 .build()
 
         assertThat(params._pathParam(0)).isEqualTo("1293384261075731499")
@@ -72,8 +82,8 @@ internal class VoiceUpdateParamsTest {
         val params =
             VoiceUpdateParams.builder()
                 .id("1293384261075731499")
-                .updateVoiceSettings(
-                    UpdateVoiceSettings.builder()
+                .numbersUpdatePhoneNumberVoiceSettingsRequest(
+                    NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                         .callForwarding(
                             CallForwarding.builder()
                                 .callForwardingEnabled(true)
@@ -93,13 +103,20 @@ internal class VoiceUpdateParamsTest {
                                 .build()
                         )
                         .callerIdNameEnabled(true)
+                        .callerIdNameLookupTier(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier
+                                .ENHANCED
+                        )
                         .cnamListing(
                             CnamListing.builder()
                                 .cnamListingDetails("example")
                                 .cnamListingEnabled(true)
                                 .build()
                         )
-                        .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                        .inboundCallScreening(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening
+                                .DISABLED
+                        )
                         .mediaFeatures(
                             MediaFeatures.builder()
                                 .acceptAnyRtpPacketsEnabled(true)
@@ -109,7 +126,10 @@ internal class VoiceUpdateParamsTest {
                         )
                         .techPrefixEnabled(true)
                         .translatedNumber("+13035559999")
-                        .usagePaymentMethod(UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE)
+                        .usagePaymentMethod(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                                .PAY_PER_MINUTE
+                        )
                         .build()
                 )
                 .build()
@@ -118,7 +138,7 @@ internal class VoiceUpdateParamsTest {
 
         assertThat(body)
             .isEqualTo(
-                UpdateVoiceSettings.builder()
+                NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                     .callForwarding(
                         CallForwarding.builder()
                             .callForwardingEnabled(true)
@@ -138,13 +158,18 @@ internal class VoiceUpdateParamsTest {
                             .build()
                     )
                     .callerIdNameEnabled(true)
+                    .callerIdNameLookupTier(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
+                    )
                     .cnamListing(
                         CnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()
                     )
-                    .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                    .inboundCallScreening(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening.DISABLED
+                    )
                     .mediaFeatures(
                         MediaFeatures.builder()
                             .acceptAnyRtpPacketsEnabled(true)
@@ -154,7 +179,10 @@ internal class VoiceUpdateParamsTest {
                     )
                     .techPrefixEnabled(true)
                     .translatedNumber("+13035559999")
-                    .usagePaymentMethod(UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE)
+                    .usagePaymentMethod(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                            .PAY_PER_MINUTE
+                    )
                     .build()
             )
     }
@@ -164,11 +192,13 @@ internal class VoiceUpdateParamsTest {
         val params =
             VoiceUpdateParams.builder()
                 .id("1293384261075731499")
-                .updateVoiceSettings(UpdateVoiceSettings.builder().build())
+                .numbersUpdatePhoneNumberVoiceSettingsRequest(
+                    NumbersUpdatePhoneNumberVoiceSettingsRequest.builder().build()
+                )
                 .build()
 
         val body = params._body()
 
-        assertThat(body).isEqualTo(UpdateVoiceSettings.builder().build())
+        assertThat(body).isEqualTo(NumbersUpdatePhoneNumberVoiceSettingsRequest.builder().build())
     }
 }

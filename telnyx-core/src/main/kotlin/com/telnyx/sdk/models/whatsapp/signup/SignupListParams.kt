@@ -19,6 +19,7 @@ private constructor(
     private val filterCreatedAtGte: OffsetDateTime?,
     private val filterCreatedAtLte: OffsetDateTime?,
     private val filterCustomerId: String?,
+    private val filterHostedSignupId: String?,
     private val filterWabaId: String?,
     private val pageNumber: Long?,
     private val pageSize: Long?,
@@ -34,6 +35,9 @@ private constructor(
 
     /** Filter by the tech provider customer reference */
     fun filterCustomerId(): Optional<String> = Optional.ofNullable(filterCustomerId)
+
+    /** Filter by the hosted signup ID that produced the session */
+    fun filterHostedSignupId(): Optional<String> = Optional.ofNullable(filterHostedSignupId)
 
     /** Filter by Meta WABA ID */
     fun filterWabaId(): Optional<String> = Optional.ofNullable(filterWabaId)
@@ -64,6 +68,7 @@ private constructor(
         private var filterCreatedAtGte: OffsetDateTime? = null
         private var filterCreatedAtLte: OffsetDateTime? = null
         private var filterCustomerId: String? = null
+        private var filterHostedSignupId: String? = null
         private var filterWabaId: String? = null
         private var pageNumber: Long? = null
         private var pageSize: Long? = null
@@ -76,6 +81,7 @@ private constructor(
             filterCreatedAtGte = signupListParams.filterCreatedAtGte
             filterCreatedAtLte = signupListParams.filterCreatedAtLte
             filterCustomerId = signupListParams.filterCustomerId
+            filterHostedSignupId = signupListParams.filterHostedSignupId
             filterWabaId = signupListParams.filterWabaId
             pageNumber = signupListParams.pageNumber
             pageSize = signupListParams.pageSize
@@ -113,6 +119,18 @@ private constructor(
         /** Alias for calling [Builder.filterCustomerId] with `filterCustomerId.orElse(null)`. */
         fun filterCustomerId(filterCustomerId: Optional<String>) =
             filterCustomerId(filterCustomerId.getOrNull())
+
+        /** Filter by the hosted signup ID that produced the session */
+        fun filterHostedSignupId(filterHostedSignupId: String?) = apply {
+            this.filterHostedSignupId = filterHostedSignupId
+        }
+
+        /**
+         * Alias for calling [Builder.filterHostedSignupId] with
+         * `filterHostedSignupId.orElse(null)`.
+         */
+        fun filterHostedSignupId(filterHostedSignupId: Optional<String>) =
+            filterHostedSignupId(filterHostedSignupId.getOrNull())
 
         /** Filter by Meta WABA ID */
         fun filterWabaId(filterWabaId: String?) = apply { this.filterWabaId = filterWabaId }
@@ -253,6 +271,7 @@ private constructor(
                 filterCreatedAtGte,
                 filterCreatedAtLte,
                 filterCustomerId,
+                filterHostedSignupId,
                 filterWabaId,
                 pageNumber,
                 pageSize,
@@ -279,6 +298,7 @@ private constructor(
                     )
                 }
                 filterCustomerId?.let { put("filter[customer_id]", it) }
+                filterHostedSignupId?.let { put("filter[hosted_signup_id]", it) }
                 filterWabaId?.let { put("filter[waba_id]", it) }
                 pageNumber?.let { put("page[number]", it.toString()) }
                 pageSize?.let { put("page[size]", it.toString()) }
@@ -295,6 +315,7 @@ private constructor(
             filterCreatedAtGte == other.filterCreatedAtGte &&
             filterCreatedAtLte == other.filterCreatedAtLte &&
             filterCustomerId == other.filterCustomerId &&
+            filterHostedSignupId == other.filterHostedSignupId &&
             filterWabaId == other.filterWabaId &&
             pageNumber == other.pageNumber &&
             pageSize == other.pageSize &&
@@ -307,6 +328,7 @@ private constructor(
             filterCreatedAtGte,
             filterCreatedAtLte,
             filterCustomerId,
+            filterHostedSignupId,
             filterWabaId,
             pageNumber,
             pageSize,
@@ -315,5 +337,5 @@ private constructor(
         )
 
     override fun toString() =
-        "SignupListParams{filterCreatedAtGte=$filterCreatedAtGte, filterCreatedAtLte=$filterCreatedAtLte, filterCustomerId=$filterCustomerId, filterWabaId=$filterWabaId, pageNumber=$pageNumber, pageSize=$pageSize, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SignupListParams{filterCreatedAtGte=$filterCreatedAtGte, filterCreatedAtLte=$filterCreatedAtLte, filterCustomerId=$filterCustomerId, filterHostedSignupId=$filterHostedSignupId, filterWabaId=$filterWabaId, pageNumber=$pageNumber, pageSize=$pageSize, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

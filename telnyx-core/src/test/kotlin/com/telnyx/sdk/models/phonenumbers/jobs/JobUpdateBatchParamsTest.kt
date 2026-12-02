@@ -7,7 +7,7 @@ import com.telnyx.sdk.models.phonenumbers.voice.CallForwarding
 import com.telnyx.sdk.models.phonenumbers.voice.CallRecording
 import com.telnyx.sdk.models.phonenumbers.voice.CnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.MediaFeatures
-import com.telnyx.sdk.models.phonenumbers.voice.UpdateVoiceSettings
+import com.telnyx.sdk.models.phonenumbers.voice.NumbersUpdatePhoneNumberVoiceSettingsRequest
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -50,7 +50,7 @@ internal class JobUpdateBatchParamsTest {
             .hdVoiceEnabled(true)
             .addTag("tag")
             .voice(
-                UpdateVoiceSettings.builder()
+                NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                     .callForwarding(
                         CallForwarding.builder()
                             .callForwardingEnabled(true)
@@ -70,13 +70,18 @@ internal class JobUpdateBatchParamsTest {
                             .build()
                     )
                     .callerIdNameEnabled(true)
+                    .callerIdNameLookupTier(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
+                    )
                     .cnamListing(
                         CnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()
                     )
-                    .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                    .inboundCallScreening(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening.DISABLED
+                    )
                     .mediaFeatures(
                         MediaFeatures.builder()
                             .acceptAnyRtpPacketsEnabled(true)
@@ -86,7 +91,10 @@ internal class JobUpdateBatchParamsTest {
                     )
                     .techPrefixEnabled(true)
                     .translatedNumber("+13035559999")
-                    .usagePaymentMethod(UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE)
+                    .usagePaymentMethod(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                            .PAY_PER_MINUTE
+                    )
                     .build()
             )
             .build()
@@ -129,7 +137,7 @@ internal class JobUpdateBatchParamsTest {
                 .hdVoiceEnabled(true)
                 .addTag("tag")
                 .voice(
-                    UpdateVoiceSettings.builder()
+                    NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                         .callForwarding(
                             CallForwarding.builder()
                                 .callForwardingEnabled(true)
@@ -149,13 +157,20 @@ internal class JobUpdateBatchParamsTest {
                                 .build()
                         )
                         .callerIdNameEnabled(true)
+                        .callerIdNameLookupTier(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier
+                                .ENHANCED
+                        )
                         .cnamListing(
                             CnamListing.builder()
                                 .cnamListingDetails("example")
                                 .cnamListingEnabled(true)
                                 .build()
                         )
-                        .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                        .inboundCallScreening(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening
+                                .DISABLED
+                        )
                         .mediaFeatures(
                             MediaFeatures.builder()
                                 .acceptAnyRtpPacketsEnabled(true)
@@ -165,7 +180,10 @@ internal class JobUpdateBatchParamsTest {
                         )
                         .techPrefixEnabled(true)
                         .translatedNumber("+13035559999")
-                        .usagePaymentMethod(UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE)
+                        .usagePaymentMethod(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                                .PAY_PER_MINUTE
+                        )
                         .build()
                 )
                 .build()
@@ -242,7 +260,7 @@ internal class JobUpdateBatchParamsTest {
                 .hdVoiceEnabled(true)
                 .addTag("tag")
                 .voice(
-                    UpdateVoiceSettings.builder()
+                    NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                         .callForwarding(
                             CallForwarding.builder()
                                 .callForwardingEnabled(true)
@@ -262,13 +280,20 @@ internal class JobUpdateBatchParamsTest {
                                 .build()
                         )
                         .callerIdNameEnabled(true)
+                        .callerIdNameLookupTier(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier
+                                .ENHANCED
+                        )
                         .cnamListing(
                             CnamListing.builder()
                                 .cnamListingDetails("example")
                                 .cnamListingEnabled(true)
                                 .build()
                         )
-                        .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                        .inboundCallScreening(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening
+                                .DISABLED
+                        )
                         .mediaFeatures(
                             MediaFeatures.builder()
                                 .acceptAnyRtpPacketsEnabled(true)
@@ -278,7 +303,10 @@ internal class JobUpdateBatchParamsTest {
                         )
                         .techPrefixEnabled(true)
                         .translatedNumber("+13035559999")
-                        .usagePaymentMethod(UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE)
+                        .usagePaymentMethod(
+                            NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                                .PAY_PER_MINUTE
+                        )
                         .build()
                 )
                 .build()
@@ -295,7 +323,7 @@ internal class JobUpdateBatchParamsTest {
         assertThat(body.tags().getOrNull()).containsExactly("tag")
         assertThat(body.voice())
             .contains(
-                UpdateVoiceSettings.builder()
+                NumbersUpdatePhoneNumberVoiceSettingsRequest.builder()
                     .callForwarding(
                         CallForwarding.builder()
                             .callForwardingEnabled(true)
@@ -315,13 +343,18 @@ internal class JobUpdateBatchParamsTest {
                             .build()
                     )
                     .callerIdNameEnabled(true)
+                    .callerIdNameLookupTier(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
+                    )
                     .cnamListing(
                         CnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()
                     )
-                    .inboundCallScreening(UpdateVoiceSettings.InboundCallScreening.DISABLED)
+                    .inboundCallScreening(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening.DISABLED
+                    )
                     .mediaFeatures(
                         MediaFeatures.builder()
                             .acceptAnyRtpPacketsEnabled(true)
@@ -331,7 +364,10 @@ internal class JobUpdateBatchParamsTest {
                     )
                     .techPrefixEnabled(true)
                     .translatedNumber("+13035559999")
-                    .usagePaymentMethod(UpdateVoiceSettings.UsagePaymentMethod.PAY_PER_MINUTE)
+                    .usagePaymentMethod(
+                        NumbersUpdatePhoneNumberVoiceSettingsRequest.UsagePaymentMethod
+                            .PAY_PER_MINUTE
+                    )
                     .build()
             )
     }

@@ -158,21 +158,13 @@ internal class MessagingInboundMessagePayloadTest {
                 .text("Hello, World!")
                 .toOfUnionMember0(
                     listOf(
-                        MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0.builder()
+                        MessagingInboundMessagePayload.To.Recipient.builder()
                             .agentId("agent_id")
                             .agentName("agent_name")
                             .carrier("TELNYX LLC")
-                            .lineType(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .LineType
-                                    .VO_IP
-                            )
+                            .lineType(MessagingInboundMessagePayload.To.Recipient.LineType.VO_IP)
                             .phoneNumber("+18445550001")
-                            .status(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .Status
-                                    .DELIVERED
-                            )
+                            .status(MessagingInboundMessagePayload.To.Recipient.Status.DELIVERED)
                             .build()
                     )
                 )
@@ -339,21 +331,13 @@ internal class MessagingInboundMessagePayloadTest {
             .contains(
                 MessagingInboundMessagePayload.To.ofUnionMember0(
                     listOf(
-                        MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0.builder()
+                        MessagingInboundMessagePayload.To.Recipient.builder()
                             .agentId("agent_id")
                             .agentName("agent_name")
                             .carrier("TELNYX LLC")
-                            .lineType(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .LineType
-                                    .VO_IP
-                            )
+                            .lineType(MessagingInboundMessagePayload.To.Recipient.LineType.VO_IP)
                             .phoneNumber("+18445550001")
-                            .status(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .Status
-                                    .DELIVERED
-                            )
+                            .status(MessagingInboundMessagePayload.To.Recipient.Status.DELIVERED)
                             .build()
                     )
                 )
@@ -514,21 +498,13 @@ internal class MessagingInboundMessagePayloadTest {
                 .text("Hello, World!")
                 .toOfUnionMember0(
                     listOf(
-                        MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0.builder()
+                        MessagingInboundMessagePayload.To.Recipient.builder()
                             .agentId("agent_id")
                             .agentName("agent_name")
                             .carrier("TELNYX LLC")
-                            .lineType(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .LineType
-                                    .VO_IP
-                            )
+                            .lineType(MessagingInboundMessagePayload.To.Recipient.LineType.VO_IP)
                             .phoneNumber("+18445550001")
-                            .status(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .Status
-                                    .DELIVERED
-                            )
+                            .status(MessagingInboundMessagePayload.To.Recipient.Status.DELIVERED)
                             .build()
                     )
                 )

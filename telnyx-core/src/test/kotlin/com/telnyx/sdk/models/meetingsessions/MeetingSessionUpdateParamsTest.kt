@@ -12,7 +12,7 @@ internal class MeetingSessionUpdateParamsTest {
     fun create() {
         MeetingSessionUpdateParams.builder()
             .id("mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
-            .botName("x")
+            .botName("P")
             .joinAt(OffsetDateTime.parse("2026-08-05T17:00:00Z"))
             .build()
     }
@@ -34,13 +34,13 @@ internal class MeetingSessionUpdateParamsTest {
         val params =
             MeetingSessionUpdateParams.builder()
                 .id("mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890")
-                .botName("x")
+                .botName("P")
                 .joinAt(OffsetDateTime.parse("2026-08-05T17:00:00Z"))
                 .build()
 
         val body = params._body()
 
-        assertThat(body.botName()).contains("x")
+        assertThat(body.botName()).contains("P")
         assertThat(body.joinAt()).contains(OffsetDateTime.parse("2026-08-05T17:00:00Z"))
     }
 

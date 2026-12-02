@@ -33,9 +33,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * **Beta API.** Choose telnyx/decision-flash for the lowest cost and latency, or
- * telnyx/decision-pro for decisions that require long context, including inputs beyond Jev’s 32k
- * per-decision limit. Omitted model defaults to telnyx/decision-flash.
+ * Choose telnyx/decision-flash for the lowest cost and latency, or telnyx/decision-pro for
+ * decisions that require long context, including inputs beyond Jev’s 32k per-decision limit.
+ * Omitted model defaults to telnyx/decision-flash.
  *
  * Evaluate shared context using named choice, noul (yes/no), and score questions. Returns TypeSafe
  * System One-compatible answer shapes, the selected public model alias, and token usage. See the
@@ -354,7 +354,7 @@ private constructor(
     override fun _queryParams(): QueryParams = additionalQueryParams
 
     /**
-     * Decision Models beta request. Choose a public model alias; omitted model defaults to
+     * Decision Models request. Choose a public model alias; omitted model defaults to
      * telnyx/decision-flash. Telnyx manages the underlying models behind these aliases.
      */
     class Body

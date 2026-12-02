@@ -14,7 +14,7 @@ import com.telnyx.sdk.core.checkKnown
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import com.telnyx.sdk.models.authenticationproviders.PaginationMeta
-import com.telnyx.sdk.models.phonenumbers.actions.PhoneNumberWithVoiceSettings
+import com.telnyx.sdk.models.phonenumbers.actions.NumbersPhoneNumberWithVoiceSettings
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -23,7 +23,7 @@ import kotlin.jvm.optionals.getOrNull
 class VoiceListPageResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val data: JsonField<List<PhoneNumberWithVoiceSettings>>,
+    private val data: JsonField<List<NumbersPhoneNumberWithVoiceSettings>>,
     private val meta: JsonField<PaginationMeta>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -32,7 +32,7 @@ private constructor(
     private constructor(
         @JsonProperty("data")
         @ExcludeMissing
-        data: JsonField<List<PhoneNumberWithVoiceSettings>> = JsonMissing.of(),
+        data: JsonField<List<NumbersPhoneNumberWithVoiceSettings>> = JsonMissing.of(),
         @JsonProperty("meta") @ExcludeMissing meta: JsonField<PaginationMeta> = JsonMissing.of(),
     ) : this(data, meta, mutableMapOf())
 
@@ -40,7 +40,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun data(): Optional<List<PhoneNumberWithVoiceSettings>> = data.getOptional("data")
+    fun data(): Optional<List<NumbersPhoneNumberWithVoiceSettings>> = data.getOptional("data")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -55,7 +55,7 @@ private constructor(
      */
     @JsonProperty("data")
     @ExcludeMissing
-    fun _data(): JsonField<List<PhoneNumberWithVoiceSettings>> = data
+    fun _data(): JsonField<List<NumbersPhoneNumberWithVoiceSettings>> = data
 
     /**
      * Returns the raw JSON value of [meta].
@@ -85,7 +85,7 @@ private constructor(
     /** A builder for [VoiceListPageResponse]. */
     class Builder internal constructor() {
 
-        private var data: JsonField<MutableList<PhoneNumberWithVoiceSettings>>? = null
+        private var data: JsonField<MutableList<NumbersPhoneNumberWithVoiceSettings>>? = null
         private var meta: JsonField<PaginationMeta> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -96,25 +96,25 @@ private constructor(
             additionalProperties = voiceListPageResponse.additionalProperties.toMutableMap()
         }
 
-        fun data(data: List<PhoneNumberWithVoiceSettings>) = data(JsonField.of(data))
+        fun data(data: List<NumbersPhoneNumberWithVoiceSettings>) = data(JsonField.of(data))
 
         /**
          * Sets [Builder.data] to an arbitrary JSON value.
          *
          * You should usually call [Builder.data] with a well-typed
-         * `List<PhoneNumberWithVoiceSettings>` value instead. This method is primarily for setting
-         * the field to an undocumented or not yet supported value.
+         * `List<NumbersPhoneNumberWithVoiceSettings>` value instead. This method is primarily for
+         * setting the field to an undocumented or not yet supported value.
          */
-        fun data(data: JsonField<List<PhoneNumberWithVoiceSettings>>) = apply {
+        fun data(data: JsonField<List<NumbersPhoneNumberWithVoiceSettings>>) = apply {
             this.data = data.map { it.toMutableList() }
         }
 
         /**
-         * Adds a single [PhoneNumberWithVoiceSettings] to [Builder.data].
+         * Adds a single [NumbersPhoneNumberWithVoiceSettings] to [Builder.data].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addData(data: PhoneNumberWithVoiceSettings) = apply {
+        fun addData(data: NumbersPhoneNumberWithVoiceSettings) = apply {
             this.data =
                 (this.data ?: JsonField.of(mutableListOf())).also {
                     checkKnown("data", it).add(data)

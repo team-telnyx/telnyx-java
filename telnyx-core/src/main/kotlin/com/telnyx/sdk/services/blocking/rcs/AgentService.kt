@@ -37,9 +37,11 @@ interface AgentService {
     fun testDevices(): TestDeviceService
 
     /**
-     * Creates an editable RCS agent draft under a brand. The `Idempotency-Key` is scoped to the
-     * authenticated organization. Reusing the key with the same request returns the original agent,
-     * while reusing it with a different request returns a conflict.
+     * Creates an editable RCS agent draft under a brand. The brand does not need to be submitted.
+     * When the brand status is no longer `CREATED`, Telnyx also creates the agent with the provider
+     * so test devices can be added before the agent is submitted. The `Idempotency-Key` is scoped
+     * to the authenticated organization. Reusing the key with the same request returns the original
+     * agent, while reusing it with a different request returns a conflict.
      */
     fun create(params: AgentCreateParams): AgentResponse = create(params, RequestOptions.none())
 
@@ -83,8 +85,9 @@ interface AgentService {
         retrieve(id, AgentRetrieveParams.none(), requestOptions)
 
     /**
-     * Updates one or more fields on an agent while its status is `CREATED`. Submitted agents cannot
-     * be changed through this endpoint.
+     * Updates one or more fields on an agent while its status is `CREATED`. While Telnyx is still
+     * creating the agent with the provider, or any test device invitation is `PENDING`, the update
+     * returns `409`. Submitted agents cannot be changed through this endpoint.
      */
     fun update(id: String): AgentResponse = update(id, AgentUpdateParams.none())
 
@@ -131,8 +134,11 @@ interface AgentService {
 
     /**
      * Adds the campaign and testing configuration, then starts asynchronous carrier launch. Agent
-     * basics must already be submitted. Repeating a launch that is already in progress returns the
-     * current agent without creating new work.
+     * basics must already be submitted. Submitting for launch charges the one-time launch fee and
+     * starts the monthly agent fee; a repeated launch does not charge them again. Carrier rejection
+     * or a technical failure does not refund the charges or stop the monthly fee automatically;
+     * contact support for billing adjustments. Repeating a launch that is already in progress
+     * returns the current agent without creating new work.
      */
     fun launch(id: String, params: AgentLaunchParams): AgentResponse =
         launch(id, params, RequestOptions.none())
@@ -194,8 +200,12 @@ interface AgentService {
 
     /**
      * Starts asynchronous provider provisioning and submits the agent's basic configuration. The
-     * brand must be `VERIFIED`. Repeating this request for an in-progress agent returns its current
-     * state without creating new work.
+     * brand must be submitted (`SUBMITTED`, `REVIEWING`, `VETTING`, or `VERIFIED`). Submitting
+     * charges a one-time vetting fee for the agent; a repeated submission does not charge it again.
+     * The agent's branding images are fetched and checked again. While the agent is still being
+     * created with the provider, or any test device invitation is `PENDING`, the submission returns
+     * `409`. Repeating this request for an in-progress agent returns its current state without
+     * creating new work.
      */
     fun submit(id: String): AgentResponse = submit(id, AgentSubmitParams.none())
 

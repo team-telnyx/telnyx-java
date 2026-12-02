@@ -123,6 +123,7 @@ internal class CallServiceTest {
                             .preferredCodecs("PCMA,PCMU")
                             .record(false)
                             .recordingChannels(CallCallsParams.Body.WithUrl.RecordingChannels.DUAL)
+                            .recordingRedaction("pci,pii")
                             .recordingStatusCallback(
                                 "https://example.com/recording_status_callback"
                             )
@@ -132,6 +133,7 @@ internal class CallServiceTest {
                             )
                             .recordingTimeout(5L)
                             .recordingTrack(CallCallsParams.Body.WithUrl.RecordingTrack.INBOUND)
+                            .sendDigits("wwww1234#")
                             .sendRecordingUrl(false)
                             .sipAuthPassword("1234")
                             .sipAuthUsername("user")
@@ -141,6 +143,21 @@ internal class CallServiceTest {
                             .statusCallbackMethod(
                                 CallCallsParams.Body.WithUrl.StatusCallbackMethod.GET
                             )
+                            .streamAuthToken("your-auth-token")
+                            .streamBidirectionalCodec(
+                                CallCallsParams.Body.WithUrl.StreamBidirectionalCodec.G722
+                            )
+                            .streamBidirectionalMode(
+                                CallCallsParams.Body.WithUrl.StreamBidirectionalMode.RTP
+                            )
+                            .streamBidirectionalSamplingRate(
+                                CallCallsParams.Body.WithUrl.StreamBidirectionalSamplingRate
+                                    .RATE_16000
+                            )
+                            .streamCodec(CallCallsParams.Body.WithUrl.StreamCodec.PCMA)
+                            .streamEstablishBeforeCallOriginate(true)
+                            .streamTrack(CallCallsParams.Body.WithUrl.StreamTrack.BOTH_TRACKS)
+                            .streamUrl("wss://www.example.com/websocket")
                             .superviseCallSid(
                                 "v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg"
                             )

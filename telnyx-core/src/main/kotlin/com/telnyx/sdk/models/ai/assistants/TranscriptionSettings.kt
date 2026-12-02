@@ -61,8 +61,10 @@ private constructor(
     )
 
     /**
-     * Integration secret identifier for the transcription provider API key. Currently used for
-     * Azure transcription regions that require a customer-provided API key.
+     * Integration secret identifier for the key the transcription provider is called with. Required
+     * with a community STT engine, whose key belongs to that engine (switching engines needs the
+     * new engine's key). Also used for Azure transcription regions that require a customer-provided
+     * API key.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -98,21 +100,22 @@ private constructor(
      * models will automatically detect the language. For `deepgram/flux`, supported values are:
      * `auto` (Telnyx language detection controls the language hint), `multi` (no language hint),
      * and language-specific hints `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`, `ja`, `it`, and `nl`.
-     * For `soniox/stt-rt-v4` and `soniox/stt-rt-v5`, `auto` omits the language hint and lets Soniox
-     * auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward that language;
-     * `settings.language_hints` can pin multiple languages at once instead. For `humain/realtime`,
-     * supported values are `ar`, `en`, `codeswitch` (Arabic/English code-switching), and `auto`
-     * (resolves server-side to code-switching). Unlike other models, `humain/realtime` does not
-     * fall back to `auto` when `language` is omitted — omitting it applies `en` instead. For
-     * `reson8/turns`, supported values are `auto` (or unset) for automatic language detection, and
-     * the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the
-     * transcription language. For `cohere/ar-stt`, supported values are `ar` and `en`; unlike other
-     * models, this model does not auto-detect and defaults to `ar` when `language` is omitted. For
-     * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics' Realtime
-     * language list (67 language codes, including `es-bilingual-en` for Spanish and English
-     * bilingual, and the spelling and script variants `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and
-     * `cmn-Hant`; `en` alone uses the default spelling); unset defaults to `en`, while an explicit
-     * `auto`, `auto_beta`, or `multi` is rejected with a 400.
+     * For `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto` omits the language
+     * hint and lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
+     * that language; `settings.language_hints` can pin multiple languages at once instead. For
+     * `humain/realtime`, supported values are `ar`, `en`, `codeswitch` (Arabic/English
+     * code-switching), and `auto` (resolves server-side to code-switching). Unlike other models,
+     * `humain/realtime` does not fall back to `auto` when `language` is omitted — omitting it
+     * applies `en` instead. For `reson8/turns`, supported values are `auto` (or unset) for
+     * automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`,
+     * `pl`, `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`, supported
+     * values are `ar` and `en`; unlike other models, this model does not auto-detect and defaults
+     * to `ar` when `language` is omitted. For `speechmatics/linden-1`, there is no auto-detect; set
+     * a code from Speechmatics' Realtime language list (67 language codes, including
+     * `es-bilingual-en` for Spanish and English bilingual, and the spelling and script variants
+     * `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default spelling);
+     * unset defaults to `en`, while an explicit `auto`, `auto_beta`, or `multi` is rejected with
+     * a 400.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -134,9 +137,9 @@ private constructor(
      *   model with configurable turn detection. The legacy aliases `assemblyai/universal-3-5-pro`
      *   and `assemblyai/universal-streaming` are still accepted and run the same model.
      * - `xai/grok-stt` is a multilingual Grok STT model.
-     * - `soniox/stt-rt-v4` and `soniox/stt-rt-v5` are multilingual streaming models with automatic
-     *   language detection, configurable endpointing, term biasing (`context`), and
-     *   `language_hints`.
+     * - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual streaming
+     *   models with automatic language detection, configurable endpointing, term biasing
+     *   (`context`), and `language_hints`.
      * - `nvidia/parakeet-v3` is a multilingual transcription model with automatic language
      *   detection.
      * - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
@@ -147,6 +150,11 @@ private constructor(
      *   automatic language detection.
      * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
      * - `telnyx/basira` is a non-streaming Arabic transcription model.
+     * - Any other `model` is the name of a community STT engine published by another organization
+     *   or registered by you (its default model is used), or `<engine>/<model>` for one of that
+     *   engine's own models, called with your own key (`api_key_ref`, required). See
+     *   [Community STT engines](/docs/voice/stt/community-engines) and the
+     *   [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -266,8 +274,10 @@ private constructor(
         }
 
         /**
-         * Integration secret identifier for the transcription provider API key. Currently used for
-         * Azure transcription regions that require a customer-provided API key.
+         * Integration secret identifier for the key the transcription provider is called with.
+         * Required with a community STT engine, whose key belongs to that engine (switching engines
+         * needs the new engine's key). Also used for Azure transcription regions that require a
+         * customer-provided API key.
          */
         fun apiKeyRef(apiKeyRef: String) = apiKeyRef(JsonField.of(apiKeyRef))
 
@@ -346,15 +356,15 @@ private constructor(
          * models will automatically detect the language. For `deepgram/flux`, supported values are:
          * `auto` (Telnyx language detection controls the language hint), `multi` (no language
          * hint), and language-specific hints `en`, `es`, `fr`, `de`, `hi`, `ru`, `pt`, `ja`, `it`,
-         * and `nl`. For `soniox/stt-rt-v4` and `soniox/stt-rt-v5`, `auto` omits the language hint
-         * and lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward that
-         * language; `settings.language_hints` can pin multiple languages at once instead. For
-         * `humain/realtime`, supported values are `ar`, `en`, `codeswitch` (Arabic/English
-         * code-switching), and `auto` (resolves server-side to code-switching). Unlike other
-         * models, `humain/realtime` does not fall back to `auto` when `language` is omitted —
-         * omitting it applies `en` instead. For `reson8/turns`, supported values are `auto` (or
-         * unset) for automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`,
-         * `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
+         * and `nl`. For `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto`
+         * omits the language hint and lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`)
+         * bias detection toward that language; `settings.language_hints` can pin multiple languages
+         * at once instead. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
+         * (Arabic/English code-switching), and `auto` (resolves server-side to code-switching).
+         * Unlike other models, `humain/realtime` does not fall back to `auto` when `language` is
+         * omitted — omitting it applies `en` instead. For `reson8/turns`, supported values are
+         * `auto` (or unset) for automatic language detection, and the language codes `nl`, `en`,
+         * `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
          * `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this model does
          * not auto-detect and defaults to `ar` when `language` is omitted. For
          * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics' Realtime
@@ -391,9 +401,9 @@ private constructor(
          *   `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming` are still accepted
          *   and run the same model.
          * - `xai/grok-stt` is a multilingual Grok STT model.
-         * - `soniox/stt-rt-v4` and `soniox/stt-rt-v5` are multilingual streaming models with
-         *   automatic language detection, configurable endpointing, term biasing (`context`), and
-         *   `language_hints`.
+         * - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual
+         *   streaming models with automatic language detection, configurable endpointing, term
+         *   biasing (`context`), and `language_hints`.
          * - `nvidia/parakeet-v3` is a multilingual transcription model with automatic language
          *   detection.
          * - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
@@ -404,6 +414,11 @@ private constructor(
          *   automatic language detection.
          * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
          * - `telnyx/basira` is a non-streaming Arabic transcription model.
+         * - Any other `model` is the name of a community STT engine published by another
+         *   organization or registered by you (its default model is used), or `<engine>/<model>`
+         *   for one of that engine's own models, called with your own key (`api_key_ref`,
+         *   required). See [Community STT engines](/docs/voice/stt/community-engines) and the
+         *   [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
          */
         fun model(model: Model) = model(JsonField.of(model))
 
@@ -414,6 +429,14 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun model(model: JsonField<Model>) = apply { this.model = model }
+
+        /**
+         * Sets [model] to an arbitrary [String].
+         *
+         * You should usually call [model] with a well-typed [Model] constant instead. This method
+         * is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun model(value: String) = model(Model.of(value))
 
         /**
          * Region on third party cloud providers (currently Azure) if using one of their models.
@@ -498,7 +521,7 @@ private constructor(
         challenger().ifPresent { it.validate() }
         fallbackModels().ifPresent { it.forEach { it.validate() } }
         language()
-        model().ifPresent { it.validate() }
+        model()
         region()
         settings().ifPresent { it.validate() }
         validated = true
@@ -523,7 +546,7 @@ private constructor(
             (challenger.asKnown().getOrNull()?.validity() ?: 0) +
             (fallbackModels.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (language.asKnown().isPresent) 1 else 0) +
-            (model.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (model.asKnown().isPresent) 1 else 0) +
             (if (region.asKnown().isPresent) 1 else 0) +
             (settings.asKnown().getOrNull()?.validity() ?: 0)
 
@@ -542,9 +565,9 @@ private constructor(
      *   model with configurable turn detection. The legacy aliases `assemblyai/universal-3-5-pro`
      *   and `assemblyai/universal-streaming` are still accepted and run the same model.
      * - `xai/grok-stt` is a multilingual Grok STT model.
-     * - `soniox/stt-rt-v4` and `soniox/stt-rt-v5` are multilingual streaming models with automatic
-     *   language detection, configurable endpointing, term biasing (`context`), and
-     *   `language_hints`.
+     * - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual streaming
+     *   models with automatic language detection, configurable endpointing, term biasing
+     *   (`context`), and `language_hints`.
      * - `nvidia/parakeet-v3` is a multilingual transcription model with automatic language
      *   detection.
      * - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
@@ -555,6 +578,11 @@ private constructor(
      *   automatic language detection.
      * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
      * - `telnyx/basira` is a non-streaming Arabic transcription model.
+     * - Any other `model` is the name of a community STT engine published by another organization
+     *   or registered by you (its default model is used), or `<engine>/<model>` for one of that
+     *   engine's own models, called with your own key (`api_key_ref`, required). See
+     *   [Community STT engines](/docs/voice/stt/community-engines) and the
+     *   [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine).
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -594,6 +622,8 @@ private constructor(
 
             @JvmField val SONIOX_STT_RT_V5 = of("soniox/stt-rt-v5")
 
+            @JvmField val SONIOX_STT_RT_V6 = of("soniox/stt-rt-v6")
+
             @JvmField val NVIDIA_PARAKEET_V3 = of("nvidia/parakeet-v3")
 
             @JvmField val OMI_HEALTH_OMI_MED_STT_V1 = of("omi-health/omi-med-stt-v1")
@@ -627,6 +657,7 @@ private constructor(
             XAI_GROK_STT,
             SONIOX_STT_RT_V4,
             SONIOX_STT_RT_V5,
+            SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
@@ -659,6 +690,7 @@ private constructor(
             XAI_GROK_STT,
             SONIOX_STT_RT_V4,
             SONIOX_STT_RT_V5,
+            SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
@@ -692,6 +724,7 @@ private constructor(
                 XAI_GROK_STT -> Value.XAI_GROK_STT
                 SONIOX_STT_RT_V4 -> Value.SONIOX_STT_RT_V4
                 SONIOX_STT_RT_V5 -> Value.SONIOX_STT_RT_V5
+                SONIOX_STT_RT_V6 -> Value.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Value.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Value.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
@@ -726,6 +759,7 @@ private constructor(
                 XAI_GROK_STT -> Known.XAI_GROK_STT
                 SONIOX_STT_RT_V4 -> Known.SONIOX_STT_RT_V4
                 SONIOX_STT_RT_V5 -> Known.SONIOX_STT_RT_V5
+                SONIOX_STT_RT_V6 -> Known.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Known.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Known.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Known.HUMAIN_REALTIME

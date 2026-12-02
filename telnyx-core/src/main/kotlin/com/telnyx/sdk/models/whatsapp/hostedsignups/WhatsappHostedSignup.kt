@@ -53,7 +53,8 @@ private constructor(
     ) : this(id, appId, createdAt, expiresAt, jwt, recordType, solutionId, url, mutableMapOf())
 
     /**
-     * Hosted signup ID
+     * Hosted signup ID. Not a signup session ID. Telnyx returns it as `hosted_signup_id` on the
+     * signup session the URL produces.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -218,7 +219,10 @@ private constructor(
             additionalProperties = whatsappHostedSignup.additionalProperties.toMutableMap()
         }
 
-        /** Hosted signup ID */
+        /**
+         * Hosted signup ID. Not a signup session ID. Telnyx returns it as `hosted_signup_id` on the
+         * signup session the URL produces.
+         */
         fun id(id: String) = id(JsonField.of(id))
 
         /**

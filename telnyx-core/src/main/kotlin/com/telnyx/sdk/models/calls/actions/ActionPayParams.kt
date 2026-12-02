@@ -43,6 +43,7 @@ import kotlin.jvm.optionals.getOrNull
  * **Expected Webhooks:**
  * - `call.payment.progress`
  * - `call.payment.completed`
+ * - `call.speak.failed` (only when a prompt cannot be played)
  *
  * **Test mode card numbers:** `4111111111111111` (Visa), `5555555555554444` (Mastercard),
  * `378282246310005` (American Express), `6011111111111117` (Discover), `3065930009020004` (Diners
@@ -95,12 +96,15 @@ private constructor(
     fun connectorName(): Optional<String> = body.connectorName()
 
     /**
-     * Currency used for the transaction. Pay currently supports USD only.
+     * ISO 4217 alphabetic currency code for the transaction, in upper or lower case. Pay accepts
+     * every code in ISO 4217 List One, including fund codes, except codes without a minor unit
+     * (precious metals, SDR, bond-market units, `XTS`, and `XXX`). Pay does not check whether the
+     * payment processor supports the currency; the processor rejects unsupported currencies.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun currency(): Optional<Currency> = body.currency()
+    fun currency(): Optional<String> = body.currency()
 
     /**
      * Optional description forwarded with the payment transaction.
@@ -236,13 +240,25 @@ private constructor(
 
     /**
      * Voice used for payment prompts. Accepts `male`, `female`, or a provider voice in
-     * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna` or
-     * `Telnyx.KokoroTTS.af`.
+     * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna`, `Telnyx.KokoroTTS.af`,
+     * or `ElevenLabs.eleven_flash_v2_5.<voice_id>`. ElevenLabs voices, including cloned and library
+     * voices referenced by their ElevenLabs voice ID, require `voice_settings.api_key_ref`. The
+     * voice is used for every prompt in the Pay session, including custom `prompts`. Community TTS
+     * voices are not supported for Pay prompts.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun voice(): Optional<String> = body.voice()
+
+    /**
+     * Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and ignores every
+     * other key. Required for ElevenLabs voices.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun voiceSettings(): Optional<VoiceSettings> = body.voiceSettings()
 
     /**
      * Returns the raw JSON value of [amount].
@@ -277,7 +293,7 @@ private constructor(
      *
      * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
      */
-    fun _currency(): JsonField<Currency> = body._currency()
+    fun _currency(): JsonField<String> = body._currency()
 
     /**
      * Returns the raw JSON value of [description].
@@ -393,6 +409,13 @@ private constructor(
      */
     fun _voice(): JsonField<String> = body._voice()
 
+    /**
+     * Returns the raw JSON value of [voiceSettings].
+     *
+     * Unlike [voiceSettings], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _voiceSettings(): JsonField<VoiceSettings> = body._voiceSettings()
+
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
     /** Additional headers to send with the request. */
@@ -500,17 +523,22 @@ private constructor(
             body.connectorName(connectorName)
         }
 
-        /** Currency used for the transaction. Pay currently supports USD only. */
-        fun currency(currency: Currency) = apply { body.currency(currency) }
+        /**
+         * ISO 4217 alphabetic currency code for the transaction, in upper or lower case. Pay
+         * accepts every code in ISO 4217 List One, including fund codes, except codes without a
+         * minor unit (precious metals, SDR, bond-market units, `XTS`, and `XXX`). Pay does not
+         * check whether the payment processor supports the currency; the processor rejects
+         * unsupported currencies.
+         */
+        fun currency(currency: String) = apply { body.currency(currency) }
 
         /**
          * Sets [Builder.currency] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.currency] with a well-typed [Currency] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.currency] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun currency(currency: JsonField<Currency>) = apply { body.currency(currency) }
+        fun currency(currency: JsonField<String>) = apply { body.currency(currency) }
 
         /** Optional description forwarded with the payment transaction. */
         fun description(description: String) = apply { body.description(description) }
@@ -753,8 +781,11 @@ private constructor(
 
         /**
          * Voice used for payment prompts. Accepts `male`, `female`, or a provider voice in
-         * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna` or
-         * `Telnyx.KokoroTTS.af`.
+         * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna`,
+         * `Telnyx.KokoroTTS.af`, or `ElevenLabs.eleven_flash_v2_5.<voice_id>`. ElevenLabs voices,
+         * including cloned and library voices referenced by their ElevenLabs voice ID, require
+         * `voice_settings.api_key_ref`. The voice is used for every prompt in the Pay session,
+         * including custom `prompts`. Community TTS voices are not supported for Pay prompts.
          */
         fun voice(voice: String) = apply { body.voice(voice) }
 
@@ -765,6 +796,25 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun voice(voice: JsonField<String>) = apply { body.voice(voice) }
+
+        /**
+         * Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and ignores
+         * every other key. Required for ElevenLabs voices.
+         */
+        fun voiceSettings(voiceSettings: VoiceSettings) = apply {
+            body.voiceSettings(voiceSettings)
+        }
+
+        /**
+         * Sets [Builder.voiceSettings] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.voiceSettings] with a well-typed [VoiceSettings] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun voiceSettings(voiceSettings: JsonField<VoiceSettings>) = apply {
+            body.voiceSettings(voiceSettings)
+        }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -917,7 +967,7 @@ private constructor(
         private val clientState: JsonField<String>,
         private val commandId: JsonField<String>,
         private val connectorName: JsonField<String>,
-        private val currency: JsonField<Currency>,
+        private val currency: JsonField<String>,
         private val description: JsonField<String>,
         private val interDigitTimeoutMillis: JsonField<Int>,
         private val language: JsonField<String>,
@@ -934,6 +984,7 @@ private constructor(
         private val transactionType: JsonField<TransactionType>,
         private val validCardTypes: JsonField<List<ValidCardType>>,
         private val voice: JsonField<String>,
+        private val voiceSettings: JsonField<VoiceSettings>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -951,7 +1002,7 @@ private constructor(
             connectorName: JsonField<String> = JsonMissing.of(),
             @JsonProperty("currency")
             @ExcludeMissing
-            currency: JsonField<Currency> = JsonMissing.of(),
+            currency: JsonField<String> = JsonMissing.of(),
             @JsonProperty("description")
             @ExcludeMissing
             description: JsonField<String> = JsonMissing.of(),
@@ -996,6 +1047,9 @@ private constructor(
             @ExcludeMissing
             validCardTypes: JsonField<List<ValidCardType>> = JsonMissing.of(),
             @JsonProperty("voice") @ExcludeMissing voice: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("voice_settings")
+            @ExcludeMissing
+            voiceSettings: JsonField<VoiceSettings> = JsonMissing.of(),
         ) : this(
             amount,
             clientState,
@@ -1018,6 +1072,7 @@ private constructor(
             transactionType,
             validCardTypes,
             voice,
+            voiceSettings,
             mutableMapOf(),
         )
 
@@ -1055,12 +1110,16 @@ private constructor(
         fun connectorName(): Optional<String> = connectorName.getOptional("connector_name")
 
         /**
-         * Currency used for the transaction. Pay currently supports USD only.
+         * ISO 4217 alphabetic currency code for the transaction, in upper or lower case. Pay
+         * accepts every code in ISO 4217 List One, including fund codes, except codes without a
+         * minor unit (precious metals, SDR, bond-market units, `XTS`, and `XXX`). Pay does not
+         * check whether the payment processor supports the currency; the processor rejects
+         * unsupported currencies.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
-        fun currency(): Optional<Currency> = currency.getOptional("currency")
+        fun currency(): Optional<String> = currency.getOptional("currency")
 
         /**
          * Optional description forwarded with the payment transaction.
@@ -1201,13 +1260,25 @@ private constructor(
 
         /**
          * Voice used for payment prompts. Accepts `male`, `female`, or a provider voice in
-         * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna` or
-         * `Telnyx.KokoroTTS.af`.
+         * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna`,
+         * `Telnyx.KokoroTTS.af`, or `ElevenLabs.eleven_flash_v2_5.<voice_id>`. ElevenLabs voices,
+         * including cloned and library voices referenced by their ElevenLabs voice ID, require
+         * `voice_settings.api_key_ref`. The voice is used for every prompt in the Pay session,
+         * including custom `prompts`. Community TTS voices are not supported for Pay prompts.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun voice(): Optional<String> = voice.getOptional("voice")
+
+        /**
+         * Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and ignores
+         * every other key. Required for ElevenLabs voices.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun voiceSettings(): Optional<VoiceSettings> = voiceSettings.getOptional("voice_settings")
 
         /**
          * Returns the raw JSON value of [amount].
@@ -1247,7 +1318,7 @@ private constructor(
          *
          * Unlike [currency], this method doesn't throw if the JSON field has an unexpected type.
          */
-        @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<Currency> = currency
+        @JsonProperty("currency") @ExcludeMissing fun _currency(): JsonField<String> = currency
 
         /**
          * Returns the raw JSON value of [description].
@@ -1393,6 +1464,16 @@ private constructor(
          */
         @JsonProperty("voice") @ExcludeMissing fun _voice(): JsonField<String> = voice
 
+        /**
+         * Returns the raw JSON value of [voiceSettings].
+         *
+         * Unlike [voiceSettings], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("voice_settings")
+        @ExcludeMissing
+        fun _voiceSettings(): JsonField<VoiceSettings> = voiceSettings
+
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -1418,7 +1499,7 @@ private constructor(
             private var clientState: JsonField<String> = JsonMissing.of()
             private var commandId: JsonField<String> = JsonMissing.of()
             private var connectorName: JsonField<String> = JsonMissing.of()
-            private var currency: JsonField<Currency> = JsonMissing.of()
+            private var currency: JsonField<String> = JsonMissing.of()
             private var description: JsonField<String> = JsonMissing.of()
             private var interDigitTimeoutMillis: JsonField<Int> = JsonMissing.of()
             private var language: JsonField<String> = JsonMissing.of()
@@ -1435,6 +1516,7 @@ private constructor(
             private var transactionType: JsonField<TransactionType> = JsonMissing.of()
             private var validCardTypes: JsonField<MutableList<ValidCardType>>? = null
             private var voice: JsonField<String> = JsonMissing.of()
+            private var voiceSettings: JsonField<VoiceSettings> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -1460,6 +1542,7 @@ private constructor(
                 transactionType = body.transactionType
                 validCardTypes = body.validCardTypes.map { it.toMutableList() }
                 voice = body.voice
+                voiceSettings = body.voiceSettings
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -1518,17 +1601,23 @@ private constructor(
                 this.connectorName = connectorName
             }
 
-            /** Currency used for the transaction. Pay currently supports USD only. */
-            fun currency(currency: Currency) = currency(JsonField.of(currency))
+            /**
+             * ISO 4217 alphabetic currency code for the transaction, in upper or lower case. Pay
+             * accepts every code in ISO 4217 List One, including fund codes, except codes without a
+             * minor unit (precious metals, SDR, bond-market units, `XTS`, and `XXX`). Pay does not
+             * check whether the payment processor supports the currency; the processor rejects
+             * unsupported currencies.
+             */
+            fun currency(currency: String) = currency(JsonField.of(currency))
 
             /**
              * Sets [Builder.currency] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.currency] with a well-typed [Currency] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * You should usually call [Builder.currency] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
              * supported value.
              */
-            fun currency(currency: JsonField<Currency>) = apply { this.currency = currency }
+            fun currency(currency: JsonField<String>) = apply { this.currency = currency }
 
             /** Optional description forwarded with the payment transaction. */
             fun description(description: String) = description(JsonField.of(description))
@@ -1781,8 +1870,12 @@ private constructor(
 
             /**
              * Voice used for payment prompts. Accepts `male`, `female`, or a provider voice in
-             * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna` or
-             * `Telnyx.KokoroTTS.af`.
+             * `<Provider>.<Model>.<VoiceId>` format, for example `AWS.Polly.Joanna`,
+             * `Telnyx.KokoroTTS.af`, or `ElevenLabs.eleven_flash_v2_5.<voice_id>`. ElevenLabs
+             * voices, including cloned and library voices referenced by their ElevenLabs voice ID,
+             * require `voice_settings.api_key_ref`. The voice is used for every prompt in the Pay
+             * session, including custom `prompts`. Community TTS voices are not supported for Pay
+             * prompts.
              */
             fun voice(voice: String) = voice(JsonField.of(voice))
 
@@ -1794,6 +1887,24 @@ private constructor(
              * supported value.
              */
             fun voice(voice: JsonField<String>) = apply { this.voice = voice }
+
+            /**
+             * Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and ignores
+             * every other key. Required for ElevenLabs voices.
+             */
+            fun voiceSettings(voiceSettings: VoiceSettings) =
+                voiceSettings(JsonField.of(voiceSettings))
+
+            /**
+             * Sets [Builder.voiceSettings] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.voiceSettings] with a well-typed [VoiceSettings]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun voiceSettings(voiceSettings: JsonField<VoiceSettings>) = apply {
+                this.voiceSettings = voiceSettings
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -1842,6 +1953,7 @@ private constructor(
                     transactionType,
                     (validCardTypes ?: JsonMissing.of()).map { it.toImmutable() },
                     voice,
+                    voiceSettings,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -1866,7 +1978,7 @@ private constructor(
             clientState()
             commandId()
             connectorName()
-            currency().ifPresent { it.validate() }
+            currency()
             description()
             interDigitTimeoutMillis()
             language()
@@ -1883,6 +1995,7 @@ private constructor(
             transactionType().ifPresent { it.validate() }
             validCardTypes().ifPresent { it.forEach { it.validate() } }
             voice()
+            voiceSettings().ifPresent { it.validate() }
             validated = true
         }
 
@@ -1906,7 +2019,7 @@ private constructor(
                 (if (clientState.asKnown().isPresent) 1 else 0) +
                 (if (commandId.asKnown().isPresent) 1 else 0) +
                 (if (connectorName.asKnown().isPresent) 1 else 0) +
-                (currency.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (currency.asKnown().isPresent) 1 else 0) +
                 (if (description.asKnown().isPresent) 1 else 0) +
                 (if (interDigitTimeoutMillis.asKnown().isPresent) 1 else 0) +
                 (if (language.asKnown().isPresent) 1 else 0) +
@@ -1922,7 +2035,8 @@ private constructor(
                 (if (timeoutMillis.asKnown().isPresent) 1 else 0) +
                 (transactionType.asKnown().getOrNull()?.validity() ?: 0) +
                 (validCardTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-                (if (voice.asKnown().isPresent) 1 else 0)
+                (if (voice.asKnown().isPresent) 1 else 0) +
+                (voiceSettings.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1951,6 +2065,7 @@ private constructor(
                 transactionType == other.transactionType &&
                 validCardTypes == other.validCardTypes &&
                 voice == other.voice &&
+                voiceSettings == other.voiceSettings &&
                 additionalProperties == other.additionalProperties
         }
 
@@ -1977,6 +2092,7 @@ private constructor(
                 transactionType,
                 validCardTypes,
                 voice,
+                voiceSettings,
                 additionalProperties,
             )
         }
@@ -1984,142 +2100,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{amount=$amount, clientState=$clientState, commandId=$commandId, connectorName=$connectorName, currency=$currency, description=$description, interDigitTimeoutMillis=$interDigitTimeoutMillis, language=$language, maxAttempts=$maxAttempts, metadata=$metadata, minPostalCodeLength=$minPostalCodeLength, parameters=$parameters, paymentMethod=$paymentMethod, paymentToken=$paymentToken, postalCode=$postalCode, prompts=$prompts, serviceLevel=$serviceLevel, timeoutMillis=$timeoutMillis, transactionType=$transactionType, validCardTypes=$validCardTypes, voice=$voice, additionalProperties=$additionalProperties}"
-    }
-
-    /** Currency used for the transaction. Pay currently supports USD only. */
-    class Currency @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
-
-        /**
-         * Returns this class instance's raw value.
-         *
-         * This is usually only useful if this instance was deserialized from data that doesn't
-         * match any known member, and you want to know that value. For example, if the SDK is on an
-         * older version than the API, then the API may respond with new members that the SDK is
-         * unaware of.
-         */
-        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
-
-        companion object {
-
-            @JvmField val USD_UPPERCASE = of("USD")
-
-            @JvmField val USD_LOWERCASE = of("usd")
-
-            @JvmStatic fun of(value: String) = Currency(JsonField.of(value))
-        }
-
-        /** An enum containing [Currency]'s known values. */
-        enum class Known {
-            USD_UPPERCASE,
-            USD_LOWERCASE,
-        }
-
-        /**
-         * An enum containing [Currency]'s known values, as well as an [_UNKNOWN] member.
-         *
-         * An instance of [Currency] can contain an unknown value in a couple of cases:
-         * - It was deserialized from data that doesn't match any known member. For example, if the
-         *   SDK is on an older version than the API, then the API may respond with new members that
-         *   the SDK is unaware of.
-         * - It was constructed with an arbitrary value using the [of] method.
-         */
-        enum class Value {
-            USD_UPPERCASE,
-            USD_LOWERCASE,
-            /** An enum member indicating that [Currency] was instantiated with an unknown value. */
-            _UNKNOWN,
-        }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
-         * if the class was instantiated with an unknown value.
-         *
-         * Use the [known] method instead if you're certain the value is always known or if you want
-         * to throw for the unknown case.
-         */
-        fun value(): Value =
-            when (this) {
-                USD_UPPERCASE -> Value.USD_UPPERCASE
-                USD_LOWERCASE -> Value.USD_LOWERCASE
-                else -> Value._UNKNOWN
-            }
-
-        /**
-         * Returns an enum member corresponding to this class instance's value.
-         *
-         * Use the [value] method instead if you're uncertain the value is always known and don't
-         * want to throw for the unknown case.
-         *
-         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
-         *   member.
-         */
-        fun known(): Known =
-            when (this) {
-                USD_UPPERCASE -> Known.USD_UPPERCASE
-                USD_LOWERCASE -> Known.USD_LOWERCASE
-                else -> throw TelnyxInvalidDataException("Unknown Currency: $value")
-            }
-
-        /**
-         * Returns this class instance's primitive wire representation.
-         *
-         * This differs from the [toString] method because that method is primarily for debugging
-         * and generally doesn't throw.
-         *
-         * @throws TelnyxInvalidDataException if this class instance's value does not have the
-         *   expected primitive type.
-         */
-        fun asString(): String =
-            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
-
-        private var validated: Boolean = false
-
-        /**
-         * Validates that the types of all values in this object match their expected types
-         * recursively.
-         *
-         * This method is _not_ forwards compatible with new types from the API for existing fields.
-         *
-         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
-         *   expected type.
-         */
-        fun validate(): Currency = apply {
-            if (validated) {
-                return@apply
-            }
-
-            known()
-            validated = true
-        }
-
-        fun isValid(): Boolean =
-            try {
-                validate()
-                true
-            } catch (e: TelnyxInvalidDataException) {
-                false
-            }
-
-        /**
-         * Returns a score indicating how many valid values are contained in this object
-         * recursively.
-         *
-         * Used for best match union deserialization.
-         */
-        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
-
-        override fun equals(other: Any?): Boolean {
-            if (this === other) {
-                return true
-            }
-
-            return other is Currency && value == other.value
-        }
-
-        override fun hashCode() = value.hashCode()
-
-        override fun toString() = value.toString()
+            "Body{amount=$amount, clientState=$clientState, commandId=$commandId, connectorName=$connectorName, currency=$currency, description=$description, interDigitTimeoutMillis=$interDigitTimeoutMillis, language=$language, maxAttempts=$maxAttempts, metadata=$metadata, minPostalCodeLength=$minPostalCodeLength, parameters=$parameters, paymentMethod=$paymentMethod, paymentToken=$paymentToken, postalCode=$postalCode, prompts=$prompts, serviceLevel=$serviceLevel, timeoutMillis=$timeoutMillis, transactionType=$transactionType, validCardTypes=$validCardTypes, voice=$voice, voiceSettings=$voiceSettings, additionalProperties=$additionalProperties}"
     }
 
     /** Metadata forwarded to the Pay connector. */
@@ -3459,6 +3440,173 @@ private constructor(
         override fun hashCode() = value.hashCode()
 
         override fun toString() = value.toString()
+    }
+
+    /**
+     * Provider credentials for the prompt `voice`. Pay uses only `api_key_ref` and ignores every
+     * other key. Required for ElevenLabs voices.
+     */
+    class VoiceSettings
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val apiKeyRef: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("api_key_ref")
+            @ExcludeMissing
+            apiKeyRef: JsonField<String> = JsonMissing.of()
+        ) : this(apiKeyRef, mutableMapOf())
+
+        /**
+         * The `identifier` of an
+         * [integration secret](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
+         * that holds the ElevenLabs API key. The key must belong to a workspace on the global
+         * ElevenLabs API; keys from ElevenLabs data-residency workspaces are not supported for Pay
+         * prompts.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun apiKeyRef(): Optional<String> = apiKeyRef.getOptional("api_key_ref")
+
+        /**
+         * Returns the raw JSON value of [apiKeyRef].
+         *
+         * Unlike [apiKeyRef], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("api_key_ref") @ExcludeMissing fun _apiKeyRef(): JsonField<String> = apiKeyRef
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [VoiceSettings]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [VoiceSettings]. */
+        class Builder internal constructor() {
+
+            private var apiKeyRef: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(voiceSettings: VoiceSettings) = apply {
+                apiKeyRef = voiceSettings.apiKeyRef
+                additionalProperties = voiceSettings.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * The `identifier` of an
+             * [integration secret](https://developers.telnyx.com/api-reference/integration-secrets/create-a-secret)
+             * that holds the ElevenLabs API key. The key must belong to a workspace on the global
+             * ElevenLabs API; keys from ElevenLabs data-residency workspaces are not supported for
+             * Pay prompts.
+             */
+            fun apiKeyRef(apiKeyRef: String) = apiKeyRef(JsonField.of(apiKeyRef))
+
+            /**
+             * Sets [Builder.apiKeyRef] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.apiKeyRef] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun apiKeyRef(apiKeyRef: JsonField<String>) = apply { this.apiKeyRef = apiKeyRef }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [VoiceSettings].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): VoiceSettings =
+                VoiceSettings(apiKeyRef, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): VoiceSettings = apply {
+            if (validated) {
+                return@apply
+            }
+
+            apiKeyRef()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = (if (apiKeyRef.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is VoiceSettings &&
+                apiKeyRef == other.apiKeyRef &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(apiKeyRef, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "VoiceSettings{apiKeyRef=$apiKeyRef, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -32,7 +32,6 @@ import com.telnyx.sdk.models.InworldVoiceSettings
 import com.telnyx.sdk.models.MinimaxVoiceSettings
 import com.telnyx.sdk.models.ResembleVoiceSettings
 import com.telnyx.sdk.models.XaiVoiceSettings
-import com.telnyx.sdk.models.calls.actions.AssemblyAiVoiceSettings
 import com.telnyx.sdk.models.calls.actions.AwsVoiceSettings
 import com.telnyx.sdk.models.calls.actions.ElevenLabsVoiceSettings
 import com.telnyx.sdk.models.calls.actions.SonioxVoiceSettings
@@ -100,8 +99,8 @@ private constructor(
      *   `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`), supported
      *   by `TTS2` only.
      * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`, `s1`.
-     *   `VoiceId` is a Fish Voice-Library reference ID.
+     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId` is
+     *   a Fish Voice-Library reference ID.
      * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
      *   model: `tts-rt-v2`. Browse the catalog via the
      *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -341,8 +340,8 @@ private constructor(
          *   Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`),
          *   supported by `TTS2` only.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`, `s1`.
-         *   `VoiceId` is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId`
+         *   is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -499,11 +498,6 @@ private constructor(
 
         /** Alias for calling [voiceSettings] with `VoiceSettings.ofSoniox(soniox)`. */
         fun voiceSettings(soniox: SonioxVoiceSettings) = apply { body.voiceSettings(soniox) }
-
-        /** Alias for calling [voiceSettings] with `VoiceSettings.ofAssemblyai(assemblyai)`. */
-        fun voiceSettings(assemblyai: AssemblyAiVoiceSettings) = apply {
-            body.voiceSettings(assemblyai)
-        }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -754,8 +748,8 @@ private constructor(
          *   Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`),
          *   supported by `TTS2` only.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`, `s1`.
-         *   `VoiceId` is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId`
+         *   is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -999,7 +993,7 @@ private constructor(
              *   `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`,
              *   `CREATIVE`), supported by `TTS2` only.
              * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-             *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`, `s1`.
+             *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
              *   `VoiceId` is a Fish Voice-Library reference ID.
              * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
              *   Supported model: `tts-rt-v2`. Browse the catalog via the
@@ -1166,10 +1160,6 @@ private constructor(
             /** Alias for calling [voiceSettings] with `VoiceSettings.ofSoniox(soniox)`. */
             fun voiceSettings(soniox: SonioxVoiceSettings) =
                 voiceSettings(VoiceSettings.ofSoniox(soniox))
-
-            /** Alias for calling [voiceSettings] with `VoiceSettings.ofAssemblyai(assemblyai)`. */
-            fun voiceSettings(assemblyai: AssemblyAiVoiceSettings) =
-                voiceSettings(VoiceSettings.ofAssemblyai(assemblyai))
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -1760,7 +1750,6 @@ private constructor(
         private val inworld: InworldVoiceSettings? = null,
         private val xai: XaiVoiceSettings? = null,
         private val soniox: SonioxVoiceSettings? = null,
-        private val assemblyai: AssemblyAiVoiceSettings? = null,
         private val _json: JsonValue? = null,
     ) {
 
@@ -1782,8 +1771,6 @@ private constructor(
 
         fun soniox(): Optional<SonioxVoiceSettings> = Optional.ofNullable(soniox)
 
-        fun assemblyai(): Optional<AssemblyAiVoiceSettings> = Optional.ofNullable(assemblyai)
-
         fun isElevenlabs(): Boolean = elevenlabs != null
 
         fun isTelnyx(): Boolean = telnyx != null
@@ -1802,8 +1789,6 @@ private constructor(
 
         fun isSoniox(): Boolean = soniox != null
 
-        fun isAssemblyai(): Boolean = assemblyai != null
-
         fun asElevenlabs(): ElevenLabsVoiceSettings = elevenlabs.getOrThrow("elevenlabs")
 
         fun asTelnyx(): TelnyxVoiceSettings = telnyx.getOrThrow("telnyx")
@@ -1821,8 +1806,6 @@ private constructor(
         fun asXai(): XaiVoiceSettings = xai.getOrThrow("xai")
 
         fun asSoniox(): SonioxVoiceSettings = soniox.getOrThrow("soniox")
-
-        fun asAssemblyai(): AssemblyAiVoiceSettings = assemblyai.getOrThrow("assemblyai")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -1866,7 +1849,6 @@ private constructor(
                 inworld != null -> visitor.visitInworld(inworld)
                 xai != null -> visitor.visitXai(xai)
                 soniox != null -> visitor.visitSoniox(soniox)
-                assemblyai != null -> visitor.visitAssemblyai(assemblyai)
                 else -> visitor.unknown(_json)
             }
 
@@ -1923,10 +1905,6 @@ private constructor(
                     override fun visitSoniox(soniox: SonioxVoiceSettings) {
                         soniox.validate()
                     }
-
-                    override fun visitAssemblyai(assemblyai: AssemblyAiVoiceSettings) {
-                        assemblyai.validate()
-                    }
                 }
             )
             validated = true
@@ -1970,9 +1948,6 @@ private constructor(
 
                     override fun visitSoniox(soniox: SonioxVoiceSettings) = soniox.validity()
 
-                    override fun visitAssemblyai(assemblyai: AssemblyAiVoiceSettings) =
-                        assemblyai.validity()
-
                     override fun unknown(json: JsonValue?) = 0
                 }
             )
@@ -1991,23 +1966,11 @@ private constructor(
                 resemble == other.resemble &&
                 inworld == other.inworld &&
                 xai == other.xai &&
-                soniox == other.soniox &&
-                assemblyai == other.assemblyai
+                soniox == other.soniox
         }
 
         override fun hashCode(): Int =
-            Objects.hash(
-                elevenlabs,
-                telnyx,
-                aws,
-                minimax,
-                azure,
-                resemble,
-                inworld,
-                xai,
-                soniox,
-                assemblyai,
-            )
+            Objects.hash(elevenlabs, telnyx, aws, minimax, azure, resemble, inworld, xai, soniox)
 
         override fun toString(): String =
             when {
@@ -2020,7 +1983,6 @@ private constructor(
                 inworld != null -> "VoiceSettings{inworld=$inworld}"
                 xai != null -> "VoiceSettings{xai=$xai}"
                 soniox != null -> "VoiceSettings{soniox=$soniox}"
-                assemblyai != null -> "VoiceSettings{assemblyai=$assemblyai}"
                 _json != null -> "VoiceSettings{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid VoiceSettings")
             }
@@ -2049,10 +2011,6 @@ private constructor(
             @JvmStatic fun ofXai(xai: XaiVoiceSettings) = VoiceSettings(xai = xai)
 
             @JvmStatic fun ofSoniox(soniox: SonioxVoiceSettings) = VoiceSettings(soniox = soniox)
-
-            @JvmStatic
-            fun ofAssemblyai(assemblyai: AssemblyAiVoiceSettings) =
-                VoiceSettings(assemblyai = assemblyai)
         }
 
         /**
@@ -2078,8 +2036,6 @@ private constructor(
             fun visitXai(xai: XaiVoiceSettings): T
 
             fun visitSoniox(soniox: SonioxVoiceSettings): T
-
-            fun visitAssemblyai(assemblyai: AssemblyAiVoiceSettings): T
 
             /**
              * Maps an unknown variant of [VoiceSettings] to a value of type [T].
@@ -2148,11 +2104,6 @@ private constructor(
                             VoiceSettings(soniox = it, _json = json)
                         } ?: VoiceSettings(_json = json)
                     }
-                    "assemblyai" -> {
-                        return tryDeserialize(node, jacksonTypeRef<AssemblyAiVoiceSettings>())
-                            ?.let { VoiceSettings(assemblyai = it, _json = json) }
-                            ?: VoiceSettings(_json = json)
-                    }
                 }
 
                 return VoiceSettings(_json = json)
@@ -2176,7 +2127,6 @@ private constructor(
                     value.inworld != null -> generator.writeObject(value.inworld)
                     value.xai != null -> generator.writeObject(value.xai)
                     value.soniox != null -> generator.writeObject(value.soniox)
-                    value.assemblyai != null -> generator.writeObject(value.assemblyai)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid VoiceSettings")
                 }

@@ -52,7 +52,7 @@ internal class CalendarConnectionServiceAsyncTest {
                 CalendarConnectionUpdateParams.builder()
                     .id("id")
                     .autoJoinPolicy(CalendarConnectionUpdateParams.AutoJoinPolicy.ALL_MEETINGS)
-                    .botName("x")
+                    .botName("P")
                     .defaultAssistant(
                         CalendarConnectionUpdateParams.DefaultAssistant.builder()
                             .id("x")

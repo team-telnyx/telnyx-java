@@ -1164,8 +1164,7 @@ private constructor(
         fun to(to: JsonField<To>) = apply { this.to = to }
 
         /** Alias for calling [to] with `To.ofUnionMember0(unionMember0)`. */
-        fun toOfUnionMember0(unionMember0: List<To.UnnamedSchemaWithArrayParent0>) =
-            to(To.ofUnionMember0(unionMember0))
+        fun toOfUnionMember0(unionMember0: List<To.Recipient>) = to(To.ofUnionMember0(unionMember0))
 
         /** Alias for calling [to] with `To.ofString(string)`. */
         fun to(string: String) = to(To.ofString(string))
@@ -6562,13 +6561,12 @@ private constructor(
     @JsonSerialize(using = To.Serializer::class)
     class To
     private constructor(
-        private val unionMember0: List<UnnamedSchemaWithArrayParent0>? = null,
+        private val unionMember0: List<Recipient>? = null,
         private val string: String? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        fun unionMember0(): Optional<List<UnnamedSchemaWithArrayParent0>> =
-            Optional.ofNullable(unionMember0)
+        fun unionMember0(): Optional<List<Recipient>> = Optional.ofNullable(unionMember0)
 
         /** WhatsApp receiving address in E.164 format. */
         fun string(): Optional<String> = Optional.ofNullable(string)
@@ -6577,8 +6575,7 @@ private constructor(
 
         fun isString(): Boolean = string != null
 
-        fun asUnionMember0(): List<UnnamedSchemaWithArrayParent0> =
-            unionMember0.getOrThrow("unionMember0")
+        fun asUnionMember0(): List<Recipient> = unionMember0.getOrThrow("unionMember0")
 
         /** WhatsApp receiving address in E.164 format. */
         fun asString(): String = string.getOrThrow("string")
@@ -6597,7 +6594,7 @@ private constructor(
          *
          * Optional<String> result = to.accept(new To.Visitor<Optional<String>>() {
          *     @Override
-         *     public Optional<String> visitUnionMember0(List<UnnamedSchemaWithArrayParent0> unionMember0) {
+         *     public Optional<String> visitUnionMember0(List<Recipient> unionMember0) {
          *         return Optional.of(unionMember0.toString());
          *     }
          *
@@ -6639,9 +6636,7 @@ private constructor(
 
             accept(
                 object : Visitor<Unit> {
-                    override fun visitUnionMember0(
-                        unionMember0: List<UnnamedSchemaWithArrayParent0>
-                    ) {
+                    override fun visitUnionMember0(unionMember0: List<Recipient>) {
                         unionMember0.forEach { it.validate() }
                     }
 
@@ -6669,9 +6664,8 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitUnionMember0(
-                        unionMember0: List<UnnamedSchemaWithArrayParent0>
-                    ) = unionMember0.sumOf { it.validity().toInt() }
+                    override fun visitUnionMember0(unionMember0: List<Recipient>) =
+                        unionMember0.sumOf { it.validity().toInt() }
 
                     override fun visitString(string: String) = 1
 
@@ -6700,7 +6694,7 @@ private constructor(
         companion object {
 
             @JvmStatic
-            fun ofUnionMember0(unionMember0: List<UnnamedSchemaWithArrayParent0>) =
+            fun ofUnionMember0(unionMember0: List<Recipient>) =
                 To(unionMember0 = unionMember0.toImmutable())
 
             /** WhatsApp receiving address in E.164 format. */
@@ -6710,7 +6704,7 @@ private constructor(
         /** An interface that defines how to map each variant of [To] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitUnionMember0(unionMember0: List<UnnamedSchemaWithArrayParent0>): T
+            fun visitUnionMember0(unionMember0: List<Recipient>): T
 
             /** WhatsApp receiving address in E.164 format. */
             fun visitString(string: String): T
@@ -6739,11 +6733,9 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<String>())?.let {
                                 To(string = it, _json = json)
                             },
-                            tryDeserialize(
-                                    node,
-                                    jacksonTypeRef<List<UnnamedSchemaWithArrayParent0>>(),
-                                )
-                                ?.let { To(unionMember0 = it, _json = json) },
+                            tryDeserialize(node, jacksonTypeRef<List<Recipient>>())?.let {
+                                To(unionMember0 = it, _json = json)
+                            },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }
@@ -6777,7 +6769,7 @@ private constructor(
             }
         }
 
-        class UnnamedSchemaWithArrayParent0
+        class Recipient
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val agentId: JsonField<String>,
@@ -6920,14 +6912,11 @@ private constructor(
 
             companion object {
 
-                /**
-                 * Returns a mutable builder for constructing an instance of
-                 * [UnnamedSchemaWithArrayParent0].
-                 */
+                /** Returns a mutable builder for constructing an instance of [Recipient]. */
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [UnnamedSchemaWithArrayParent0]. */
+            /** A builder for [Recipient]. */
             class Builder internal constructor() {
 
                 private var agentId: JsonField<String> = JsonMissing.of()
@@ -6939,17 +6928,15 @@ private constructor(
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(unnamedSchemaWithArrayParent0: UnnamedSchemaWithArrayParent0) =
-                    apply {
-                        agentId = unnamedSchemaWithArrayParent0.agentId
-                        agentName = unnamedSchemaWithArrayParent0.agentName
-                        carrier = unnamedSchemaWithArrayParent0.carrier
-                        lineType = unnamedSchemaWithArrayParent0.lineType
-                        phoneNumber = unnamedSchemaWithArrayParent0.phoneNumber
-                        status = unnamedSchemaWithArrayParent0.status
-                        additionalProperties =
-                            unnamedSchemaWithArrayParent0.additionalProperties.toMutableMap()
-                    }
+                internal fun from(recipient: Recipient) = apply {
+                    agentId = recipient.agentId
+                    agentName = recipient.agentName
+                    carrier = recipient.carrier
+                    lineType = recipient.lineType
+                    phoneNumber = recipient.phoneNumber
+                    status = recipient.status
+                    additionalProperties = recipient.additionalProperties.toMutableMap()
+                }
 
                 /** RCS agent identifier. */
                 fun agentId(agentId: String) = agentId(JsonField.of(agentId))
@@ -7047,12 +7034,12 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [UnnamedSchemaWithArrayParent0].
+                 * Returns an immutable instance of [Recipient].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  */
-                fun build(): UnnamedSchemaWithArrayParent0 =
-                    UnnamedSchemaWithArrayParent0(
+                fun build(): Recipient =
+                    Recipient(
                         agentId,
                         agentName,
                         carrier,
@@ -7075,7 +7062,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): UnnamedSchemaWithArrayParent0 = apply {
+            fun validate(): Recipient = apply {
                 if (validated) {
                     return@apply
                 }
@@ -7460,7 +7447,7 @@ private constructor(
                     return true
                 }
 
-                return other is UnnamedSchemaWithArrayParent0 &&
+                return other is Recipient &&
                     agentId == other.agentId &&
                     agentName == other.agentName &&
                     carrier == other.carrier &&
@@ -7485,7 +7472,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "UnnamedSchemaWithArrayParent0{agentId=$agentId, agentName=$agentName, carrier=$carrier, lineType=$lineType, phoneNumber=$phoneNumber, status=$status, additionalProperties=$additionalProperties}"
+                "Recipient{agentId=$agentId, agentName=$agentName, carrier=$carrier, lineType=$lineType, phoneNumber=$phoneNumber, status=$status, additionalProperties=$additionalProperties}"
         }
     }
 

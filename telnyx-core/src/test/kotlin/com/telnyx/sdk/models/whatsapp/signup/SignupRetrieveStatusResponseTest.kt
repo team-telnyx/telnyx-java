@@ -19,6 +19,7 @@ internal class SignupRetrieveStatusResponseTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .customerId("customer_id")
                         .addError("string")
+                        .hostedSignupId("hosted_signup_id")
                         .recordType(
                             SignupRetrieveStatusResponse.Data.RecordType.WHATSAPP_SESSION_ID
                         )
@@ -38,6 +39,7 @@ internal class SignupRetrieveStatusResponseTest {
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .customerId("customer_id")
                     .addError("string")
+                    .hostedSignupId("hosted_signup_id")
                     .recordType(SignupRetrieveStatusResponse.Data.RecordType.WHATSAPP_SESSION_ID)
                     .sessionId("session_id")
                     .state(SignupRetrieveStatusResponse.Data.State.SUBSCRIBE_WEBHOOKS)
@@ -59,6 +61,7 @@ internal class SignupRetrieveStatusResponseTest {
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .customerId("customer_id")
                         .addError("string")
+                        .hostedSignupId("hosted_signup_id")
                         .recordType(
                             SignupRetrieveStatusResponse.Data.RecordType.WHATSAPP_SESSION_ID
                         )

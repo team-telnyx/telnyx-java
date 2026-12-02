@@ -12,8 +12,11 @@ import kotlin.jvm.optionals.getOrNull
 
 /**
  * Starts asynchronous provider provisioning and submits the agent's basic configuration. The brand
- * must be `VERIFIED`. Repeating this request for an in-progress agent returns its current state
- * without creating new work.
+ * must be submitted (`SUBMITTED`, `REVIEWING`, `VETTING`, or `VERIFIED`). Submitting charges a
+ * one-time vetting fee for the agent; a repeated submission does not charge it again. The agent's
+ * branding images are fetched and checked again. While the agent is still being created with the
+ * provider, or any test device invitation is `PENDING`, the submission returns `409`. Repeating
+ * this request for an in-progress agent returns its current state without creating new work.
  */
 class AgentSubmitParams
 private constructor(

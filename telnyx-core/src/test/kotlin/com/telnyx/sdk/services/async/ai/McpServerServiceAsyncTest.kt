@@ -5,6 +5,7 @@ package com.telnyx.sdk.services.async.ai
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.models.ai.mcpservers.McpServerCreateParams
 import com.telnyx.sdk.models.ai.mcpservers.McpServerUpdateParams
+import com.telnyx.sdk.models.ai.mcpservers.McpStoreFieldMapping
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -26,6 +27,13 @@ internal class McpServerServiceAsyncTest {
                     .url("Url")
                     .addAllowedTool("string")
                     .apiKeyRef("api_key_ref")
+                    .addStoreFieldsAsVariable(
+                        McpStoreFieldMapping.builder()
+                            .name("customer_email")
+                            .toolName("lookup_customer")
+                            .valuePath("customer.email")
+                            .build()
+                    )
                     .build()
             )
 
@@ -60,6 +68,13 @@ internal class McpServerServiceAsyncTest {
                     .apiKeyRef("api_key_ref")
                     .createdAt(OffsetDateTime.parse("2024-01-23T18:10:02.574Z"))
                     .name("Name")
+                    .addStoreFieldsAsVariable(
+                        McpStoreFieldMapping.builder()
+                            .name("customer_email")
+                            .toolName("lookup_customer")
+                            .valuePath("customer.email")
+                            .build()
+                    )
                     .type("Type")
                     .url("Url")
                     .build()

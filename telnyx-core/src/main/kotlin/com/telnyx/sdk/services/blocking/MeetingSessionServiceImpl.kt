@@ -20,11 +20,15 @@ import com.telnyx.sdk.models.meetingsessions.MeetingSessionCreateParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteRecordingMediaParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteRecordingMediaResponse
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteTranscriptParams
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionDeleteTranscriptResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionListParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionListResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveEventsParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveEventsResponse
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveMeetingParams
+import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveMeetingResponse
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveRecordingsParams
 import com.telnyx.sdk.models.meetingsessions.MeetingSessionRetrieveRecordingsResponse
@@ -102,12 +106,26 @@ class MeetingSessionServiceImpl internal constructor(private val clientOptions: 
         // delete /meeting_sessions/{id}/recording_media
         withRawResponse().deleteRecordingMedia(params, requestOptions).parse()
 
+    override fun deleteTranscript(
+        params: MeetingSessionDeleteTranscriptParams,
+        requestOptions: RequestOptions,
+    ): MeetingSessionDeleteTranscriptResponse =
+        // delete /meeting_sessions/{id}/transcript
+        withRawResponse().deleteTranscript(params, requestOptions).parse()
+
     override fun retrieveEvents(
         params: MeetingSessionRetrieveEventsParams,
         requestOptions: RequestOptions,
     ): MeetingSessionRetrieveEventsResponse =
         // get /meeting_sessions/{id}/events
         withRawResponse().retrieveEvents(params, requestOptions).parse()
+
+    override fun retrieveMeeting(
+        params: MeetingSessionRetrieveMeetingParams,
+        requestOptions: RequestOptions,
+    ): MeetingSessionRetrieveMeetingResponse =
+        // get /meeting_sessions/{id}/meeting
+        withRawResponse().retrieveMeeting(params, requestOptions).parse()
 
     override fun retrieveRecordings(
         params: MeetingSessionRetrieveRecordingsParams,
@@ -329,6 +347,37 @@ class MeetingSessionServiceImpl internal constructor(private val clientOptions: 
             }
         }
 
+        private val deleteTranscriptHandler: Handler<MeetingSessionDeleteTranscriptResponse> =
+            jsonHandler<MeetingSessionDeleteTranscriptResponse>(clientOptions.jsonMapper)
+
+        override fun deleteTranscript(
+            params: MeetingSessionDeleteTranscriptParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MeetingSessionDeleteTranscriptResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.DELETE)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("meeting_sessions", params._pathParam(0), "transcript")
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { deleteTranscriptHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
         private val retrieveEventsHandler: Handler<MeetingSessionRetrieveEventsResponse> =
             jsonHandler<MeetingSessionRetrieveEventsResponse>(clientOptions.jsonMapper)
 
@@ -351,6 +400,36 @@ class MeetingSessionServiceImpl internal constructor(private val clientOptions: 
             return errorHandler.handle(response).parseable {
                 response
                     .use { retrieveEventsHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val retrieveMeetingHandler: Handler<MeetingSessionRetrieveMeetingResponse> =
+            jsonHandler<MeetingSessionRetrieveMeetingResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveMeeting(
+            params: MeetingSessionRetrieveMeetingParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<MeetingSessionRetrieveMeetingResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("meeting_sessions", params._pathParam(0), "meeting")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveMeetingHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()

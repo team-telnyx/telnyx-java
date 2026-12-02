@@ -18,6 +18,10 @@ import com.telnyx.sdk.core.prepare
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesPage
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesPageResponse
 import com.telnyx.sdk.models.ai.AiRetrieveConversationHistoriesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxAccessResponse
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesParams
+import com.telnyx.sdk.models.ai.AiRetrieveSandboxGpuTypesResponse
 import com.telnyx.sdk.models.ai.AiSummarizeParams
 import com.telnyx.sdk.models.ai.AiSummarizeResponse
 import com.telnyx.sdk.services.blocking.ai.AnthropicService
@@ -38,8 +42,6 @@ import com.telnyx.sdk.services.blocking.ai.ConversationService
 import com.telnyx.sdk.services.blocking.ai.ConversationServiceImpl
 import com.telnyx.sdk.services.blocking.ai.EmbeddingService
 import com.telnyx.sdk.services.blocking.ai.EmbeddingServiceImpl
-import com.telnyx.sdk.services.blocking.ai.FineTuningService
-import com.telnyx.sdk.services.blocking.ai.FineTuningServiceImpl
 import com.telnyx.sdk.services.blocking.ai.IntegrationService
 import com.telnyx.sdk.services.blocking.ai.IntegrationServiceImpl
 import com.telnyx.sdk.services.blocking.ai.KnowledgeService
@@ -52,6 +54,8 @@ import com.telnyx.sdk.services.blocking.ai.MissionService
 import com.telnyx.sdk.services.blocking.ai.MissionServiceImpl
 import com.telnyx.sdk.services.blocking.ai.OpenAIService
 import com.telnyx.sdk.services.blocking.ai.OpenAIServiceImpl
+import com.telnyx.sdk.services.blocking.ai.SandboxService
+import com.telnyx.sdk.services.blocking.ai.SandboxServiceImpl
 import com.telnyx.sdk.services.blocking.ai.TestService
 import com.telnyx.sdk.services.blocking.ai.TestServiceImpl
 import com.telnyx.sdk.services.blocking.ai.ToolService
@@ -82,8 +86,6 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
 
     private val embeddings: EmbeddingService by lazy { EmbeddingServiceImpl(clientOptions) }
 
-    private val fineTuning: FineTuningService by lazy { FineTuningServiceImpl(clientOptions) }
-
     private val integrations: IntegrationService by lazy { IntegrationServiceImpl(clientOptions) }
 
     private val mcpServers: McpServerService by lazy { McpServerServiceImpl(clientOptions) }
@@ -105,6 +107,8 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
     private val avatars: AvatarService by lazy { AvatarServiceImpl(clientOptions) }
 
     private val tests: TestService by lazy { TestServiceImpl(clientOptions) }
+
+    private val sandboxes: SandboxService by lazy { SandboxServiceImpl(clientOptions) }
 
     override fun withRawResponse(): AiService.WithRawResponse = withRawResponse
 
@@ -133,8 +137,6 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
     /** Embed documents and perform text searches */
     override fun embeddings(): EmbeddingService = embeddings
 
-    override fun fineTuning(): FineTuningService = fineTuning
-
     override fun integrations(): IntegrationService = integrations
 
     override fun mcpServers(): McpServerService = mcpServers
@@ -159,12 +161,28 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
 
     override fun tests(): TestService = tests
 
+    override fun sandboxes(): SandboxService = sandboxes
+
     override fun retrieveConversationHistories(
         params: AiRetrieveConversationHistoriesParams,
         requestOptions: RequestOptions,
     ): AiRetrieveConversationHistoriesPage =
         // get /ai/conversation_histories
         withRawResponse().retrieveConversationHistories(params, requestOptions).parse()
+
+    override fun retrieveSandboxAccess(
+        params: AiRetrieveSandboxAccessParams,
+        requestOptions: RequestOptions,
+    ): AiRetrieveSandboxAccessResponse =
+        // get /ai/sandbox-access
+        withRawResponse().retrieveSandboxAccess(params, requestOptions).parse()
+
+    override fun retrieveSandboxGpuTypes(
+        params: AiRetrieveSandboxGpuTypesParams,
+        requestOptions: RequestOptions,
+    ): AiRetrieveSandboxGpuTypesResponse =
+        // get /ai/sandbox-gpu-types
+        withRawResponse().retrieveSandboxGpuTypes(params, requestOptions).parse()
 
     override fun summarize(
         params: AiSummarizeParams,
@@ -205,10 +223,6 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
 
         private val embeddings: EmbeddingService.WithRawResponse by lazy {
             EmbeddingServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val fineTuning: FineTuningService.WithRawResponse by lazy {
-            FineTuningServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val integrations: IntegrationService.WithRawResponse by lazy {
@@ -255,6 +269,10 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
             TestServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val sandboxes: SandboxService.WithRawResponse by lazy {
+            SandboxServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): AiService.WithRawResponse =
@@ -284,8 +302,6 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
         /** Embed documents and perform text searches */
         override fun embeddings(): EmbeddingService.WithRawResponse = embeddings
 
-        override fun fineTuning(): FineTuningService.WithRawResponse = fineTuning
-
         override fun integrations(): IntegrationService.WithRawResponse = integrations
 
         override fun mcpServers(): McpServerService.WithRawResponse = mcpServers
@@ -309,6 +325,8 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
         override fun avatars(): AvatarService.WithRawResponse = avatars
 
         override fun tests(): TestService.WithRawResponse = tests
+
+        override fun sandboxes(): SandboxService.WithRawResponse = sandboxes
 
         private val retrieveConversationHistoriesHandler:
             Handler<AiRetrieveConversationHistoriesPageResponse> =
@@ -341,6 +359,60 @@ class AiServiceImpl internal constructor(private val clientOptions: ClientOption
                             .params(params)
                             .response(it)
                             .build()
+                    }
+            }
+        }
+
+        private val retrieveSandboxAccessHandler: Handler<AiRetrieveSandboxAccessResponse> =
+            jsonHandler<AiRetrieveSandboxAccessResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveSandboxAccess(
+            params: AiRetrieveSandboxAccessParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AiRetrieveSandboxAccessResponse> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("ai", "sandbox-access")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveSandboxAccessHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val retrieveSandboxGpuTypesHandler: Handler<AiRetrieveSandboxGpuTypesResponse> =
+            jsonHandler<AiRetrieveSandboxGpuTypesResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveSandboxGpuTypes(
+            params: AiRetrieveSandboxGpuTypesParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<AiRetrieveSandboxGpuTypesResponse> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("ai", "sandbox-gpu-types")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveSandboxGpuTypesHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
                     }
             }
         }

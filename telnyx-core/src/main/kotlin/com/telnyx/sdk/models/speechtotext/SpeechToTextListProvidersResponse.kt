@@ -221,6 +221,7 @@ private constructor(
     class Data
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val community: JsonField<Boolean>,
         private val hosted: JsonField<Boolean>,
         private val model: JsonField<String>,
         private val provider: JsonField<String>,
@@ -230,6 +231,9 @@ private constructor(
 
         @JsonCreator
         private constructor(
+            @JsonProperty("community")
+            @ExcludeMissing
+            community: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("hosted") @ExcludeMissing hosted: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("model") @ExcludeMissing model: JsonField<String> = JsonMissing.of(),
             @JsonProperty("provider")
@@ -238,11 +242,21 @@ private constructor(
             @JsonProperty("service_types")
             @ExcludeMissing
             serviceTypes: JsonField<List<ServiceType>> = JsonMissing.of(),
-        ) : this(hosted, model, provider, serviceTypes, mutableMapOf())
+        ) : this(community, hosted, model, provider, serviceTypes, mutableMapOf())
+
+        /**
+         * Whether this entry is a community STT engine (`true`), registered by a Telnyx customer,
+         * rather than a built-in provider (`false`). Your organization's own engines are listed in
+         * every status they can be used in, drafts included.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun community(): Boolean = community.getRequired("community")
 
         /**
          * Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided by a
-         * third-party vendor (`false`).
+         * third-party vendor or a community engine (`false`).
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -250,7 +264,8 @@ private constructor(
         fun hosted(): Boolean = hosted.getRequired("hosted")
 
         /**
-         * Provider-scoped model name.
+         * Provider-scoped model name, `<provider>/<model>`. For a community engine,
+         * `<engine>/<model>`.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -258,7 +273,7 @@ private constructor(
         fun model(): String = model.getRequired("model")
 
         /**
-         * STT provider name.
+         * STT provider name: a built-in provider, or a community engine's registered name.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -273,6 +288,13 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun serviceTypes(): List<ServiceType> = serviceTypes.getRequired("service_types")
+
+        /**
+         * Returns the raw JSON value of [community].
+         *
+         * Unlike [community], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("community") @ExcludeMissing fun _community(): JsonField<Boolean> = community
 
         /**
          * Returns the raw JSON value of [hosted].
@@ -324,6 +346,7 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .community()
              * .hosted()
              * .model()
              * .provider()
@@ -336,6 +359,7 @@ private constructor(
         /** A builder for [Data]. */
         class Builder internal constructor() {
 
+            private var community: JsonField<Boolean>? = null
             private var hosted: JsonField<Boolean>? = null
             private var model: JsonField<String>? = null
             private var provider: JsonField<String>? = null
@@ -344,6 +368,7 @@ private constructor(
 
             @JvmSynthetic
             internal fun from(data: Data) = apply {
+                community = data.community
                 hosted = data.hosted
                 model = data.model
                 provider = data.provider
@@ -352,8 +377,24 @@ private constructor(
             }
 
             /**
+             * Whether this entry is a community STT engine (`true`), registered by a Telnyx
+             * customer, rather than a built-in provider (`false`). Your organization's own engines
+             * are listed in every status they can be used in, drafts included.
+             */
+            fun community(community: Boolean) = community(JsonField.of(community))
+
+            /**
+             * Sets [Builder.community] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.community] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun community(community: JsonField<Boolean>) = apply { this.community = community }
+
+            /**
              * Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided by a
-             * third-party vendor (`false`).
+             * third-party vendor or a community engine (`false`).
              */
             fun hosted(hosted: Boolean) = hosted(JsonField.of(hosted))
 
@@ -366,7 +407,10 @@ private constructor(
              */
             fun hosted(hosted: JsonField<Boolean>) = apply { this.hosted = hosted }
 
-            /** Provider-scoped model name. */
+            /**
+             * Provider-scoped model name, `<provider>/<model>`. For a community engine,
+             * `<engine>/<model>`.
+             */
             fun model(model: String) = model(JsonField.of(model))
 
             /**
@@ -378,7 +422,7 @@ private constructor(
              */
             fun model(model: JsonField<String>) = apply { this.model = model }
 
-            /** STT provider name. */
+            /** STT provider name: a built-in provider, or a community engine's registered name. */
             fun provider(provider: String) = provider(JsonField.of(provider))
 
             /**
@@ -446,6 +490,7 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .community()
              * .hosted()
              * .model()
              * .provider()
@@ -456,6 +501,7 @@ private constructor(
              */
             fun build(): Data =
                 Data(
+                    checkRequired("community", community),
                     checkRequired("hosted", hosted),
                     checkRequired("model", model),
                     checkRequired("provider", provider),
@@ -480,6 +526,7 @@ private constructor(
                 return@apply
             }
 
+            community()
             hosted()
             model()
             provider()
@@ -503,7 +550,8 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (hosted.asKnown().isPresent) 1 else 0) +
+            (if (community.asKnown().isPresent) 1 else 0) +
+                (if (hosted.asKnown().isPresent) 1 else 0) +
                 (if (model.asKnown().isPresent) 1 else 0) +
                 (if (provider.asKnown().isPresent) 1 else 0) +
                 (serviceTypes.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
@@ -533,7 +581,9 @@ private constructor(
 
             /**
              * Languages accepted on this service surface, in the provider's native code format.
-             * `auto` indicates the provider performs language detection.
+             * `auto` indicates the provider performs language detection. For a community engine's
+             * model that lists no languages, the array is empty: the engine accepts any language
+             * code.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
              *   unexpectedly missing or null (e.g. if the server responded with an unexpected
@@ -612,7 +662,9 @@ private constructor(
 
                 /**
                  * Languages accepted on this service surface, in the provider's native code format.
-                 * `auto` indicates the provider performs language detection.
+                 * `auto` indicates the provider performs language detection. For a community
+                 * engine's model that lists no languages, the array is empty: the engine accepts
+                 * any language code.
                  */
                 fun languages(languages: List<String>) = languages(JsonField.of(languages))
 
@@ -767,6 +819,7 @@ private constructor(
             }
 
             return other is Data &&
+                community == other.community &&
                 hosted == other.hosted &&
                 model == other.model &&
                 provider == other.provider &&
@@ -775,13 +828,13 @@ private constructor(
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(hosted, model, provider, serviceTypes, additionalProperties)
+            Objects.hash(community, hosted, model, provider, serviceTypes, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Data{hosted=$hosted, model=$model, provider=$provider, serviceTypes=$serviceTypes, additionalProperties=$additionalProperties}"
+            "Data{community=$community, hosted=$hosted, model=$model, provider=$provider, serviceTypes=$serviceTypes, additionalProperties=$additionalProperties}"
     }
 
     class Meta

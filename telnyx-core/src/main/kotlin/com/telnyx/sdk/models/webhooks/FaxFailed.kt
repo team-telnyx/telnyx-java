@@ -693,7 +693,8 @@ private constructor(
 
             /**
              * Customer-facing cause of the fax failure. Mapped from the more granular
-             * `internal_failure_reason`.
+             * `internal_failure_reason`. For the possible values, see
+             * [Possible failure reasons](https://developers.telnyx.com/docs/programmable-fax/send-a-fax-api#possible-failure-reasons).
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -972,7 +973,8 @@ private constructor(
 
                 /**
                  * Customer-facing cause of the fax failure. Mapped from the more granular
-                 * `internal_failure_reason`.
+                 * `internal_failure_reason`. For the possible values, see
+                 * [Possible failure reasons](https://developers.telnyx.com/docs/programmable-fax/send-a-fax-api#possible-failure-reasons).
                  */
                 fun failureReason(failureReason: String) =
                     failureReason(JsonField.of(failureReason))

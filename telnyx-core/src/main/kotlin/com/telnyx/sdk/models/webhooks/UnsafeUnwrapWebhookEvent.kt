@@ -115,11 +115,14 @@ private constructor(
         null,
     private val numberReputationNumberFlagged: NumberReputationNumberFlaggedWebhookEvent? = null,
     private val numberReputationNumberRemoved: NumberReputationNumberRemovedWebhookEvent? = null,
+    private val recordingDeleted: RecordingDeletedWebhookEvent? = null,
+    private val recordingDeletionFailed: RecordingDeletionFailedWebhookEvent? = null,
     private val recordingExportFailed: RecordingExportFailedWebhookEvent? = null,
     private val recordingExported: RecordingExportedWebhookEvent? = null,
     private val replacedLinkClick: ReplacedLinkClickWebhookEvent? = null,
     private val sessionStatusChanged: SessionStatusChangedWebhookEvent? = null,
     private val transcriptCompleted: TranscriptCompletedWebhookEvent? = null,
+    private val transcriptDeleted: TranscriptDeletedWebhookEvent? = null,
     private val transcription: TranscriptionWebhookEvent? = null,
     private val whatsappAccountUpdate: WhatsappAccountUpdate? = null,
     private val whatsappMessageEcho: WhatsappMessageEcho? = null,
@@ -344,6 +347,12 @@ private constructor(
     fun numberReputationNumberRemoved(): Optional<NumberReputationNumberRemovedWebhookEvent> =
         Optional.ofNullable(numberReputationNumberRemoved)
 
+    fun recordingDeleted(): Optional<RecordingDeletedWebhookEvent> =
+        Optional.ofNullable(recordingDeleted)
+
+    fun recordingDeletionFailed(): Optional<RecordingDeletionFailedWebhookEvent> =
+        Optional.ofNullable(recordingDeletionFailed)
+
     fun recordingExportFailed(): Optional<RecordingExportFailedWebhookEvent> =
         Optional.ofNullable(recordingExportFailed)
 
@@ -358,6 +367,9 @@ private constructor(
 
     fun transcriptCompleted(): Optional<TranscriptCompletedWebhookEvent> =
         Optional.ofNullable(transcriptCompleted)
+
+    fun transcriptDeleted(): Optional<TranscriptDeletedWebhookEvent> =
+        Optional.ofNullable(transcriptDeleted)
 
     fun transcription(): Optional<TranscriptionWebhookEvent> = Optional.ofNullable(transcription)
 
@@ -525,6 +537,10 @@ private constructor(
 
     fun isNumberReputationNumberRemoved(): Boolean = numberReputationNumberRemoved != null
 
+    fun isRecordingDeleted(): Boolean = recordingDeleted != null
+
+    fun isRecordingDeletionFailed(): Boolean = recordingDeletionFailed != null
+
     fun isRecordingExportFailed(): Boolean = recordingExportFailed != null
 
     fun isRecordingExported(): Boolean = recordingExported != null
@@ -534,6 +550,8 @@ private constructor(
     fun isSessionStatusChanged(): Boolean = sessionStatusChanged != null
 
     fun isTranscriptCompleted(): Boolean = transcriptCompleted != null
+
+    fun isTranscriptDeleted(): Boolean = transcriptDeleted != null
 
     fun isTranscription(): Boolean = transcription != null
 
@@ -758,6 +776,12 @@ private constructor(
     fun asNumberReputationNumberRemoved(): NumberReputationNumberRemovedWebhookEvent =
         numberReputationNumberRemoved.getOrThrow("numberReputationNumberRemoved")
 
+    fun asRecordingDeleted(): RecordingDeletedWebhookEvent =
+        recordingDeleted.getOrThrow("recordingDeleted")
+
+    fun asRecordingDeletionFailed(): RecordingDeletionFailedWebhookEvent =
+        recordingDeletionFailed.getOrThrow("recordingDeletionFailed")
+
     fun asRecordingExportFailed(): RecordingExportFailedWebhookEvent =
         recordingExportFailed.getOrThrow("recordingExportFailed")
 
@@ -772,6 +796,9 @@ private constructor(
 
     fun asTranscriptCompleted(): TranscriptCompletedWebhookEvent =
         transcriptCompleted.getOrThrow("transcriptCompleted")
+
+    fun asTranscriptDeleted(): TranscriptDeletedWebhookEvent =
+        transcriptDeleted.getOrThrow("transcriptDeleted")
 
     fun asTranscription(): TranscriptionWebhookEvent = transcription.getOrThrow("transcription")
 
@@ -930,12 +957,16 @@ private constructor(
                 visitor.visitNumberReputationNumberFlagged(numberReputationNumberFlagged)
             numberReputationNumberRemoved != null ->
                 visitor.visitNumberReputationNumberRemoved(numberReputationNumberRemoved)
+            recordingDeleted != null -> visitor.visitRecordingDeleted(recordingDeleted)
+            recordingDeletionFailed != null ->
+                visitor.visitRecordingDeletionFailed(recordingDeletionFailed)
             recordingExportFailed != null ->
                 visitor.visitRecordingExportFailed(recordingExportFailed)
             recordingExported != null -> visitor.visitRecordingExported(recordingExported)
             replacedLinkClick != null -> visitor.visitReplacedLinkClick(replacedLinkClick)
             sessionStatusChanged != null -> visitor.visitSessionStatusChanged(sessionStatusChanged)
             transcriptCompleted != null -> visitor.visitTranscriptCompleted(transcriptCompleted)
+            transcriptDeleted != null -> visitor.visitTranscriptDeleted(transcriptDeleted)
             transcription != null -> visitor.visitTranscription(transcription)
             whatsappAccountUpdate != null ->
                 visitor.visitWhatsappAccountUpdate(whatsappAccountUpdate)
@@ -1364,6 +1395,16 @@ private constructor(
                     numberReputationNumberRemoved.validate()
                 }
 
+                override fun visitRecordingDeleted(recordingDeleted: RecordingDeletedWebhookEvent) {
+                    recordingDeleted.validate()
+                }
+
+                override fun visitRecordingDeletionFailed(
+                    recordingDeletionFailed: RecordingDeletionFailedWebhookEvent
+                ) {
+                    recordingDeletionFailed.validate()
+                }
+
                 override fun visitRecordingExportFailed(
                     recordingExportFailed: RecordingExportFailedWebhookEvent
                 ) {
@@ -1392,6 +1433,12 @@ private constructor(
                     transcriptCompleted: TranscriptCompletedWebhookEvent
                 ) {
                     transcriptCompleted.validate()
+                }
+
+                override fun visitTranscriptDeleted(
+                    transcriptDeleted: TranscriptDeletedWebhookEvent
+                ) {
+                    transcriptDeleted.validate()
                 }
 
                 override fun visitTranscription(transcription: TranscriptionWebhookEvent) {
@@ -1710,6 +1757,13 @@ private constructor(
                     numberReputationNumberRemoved: NumberReputationNumberRemovedWebhookEvent
                 ) = numberReputationNumberRemoved.validity()
 
+                override fun visitRecordingDeleted(recordingDeleted: RecordingDeletedWebhookEvent) =
+                    recordingDeleted.validity()
+
+                override fun visitRecordingDeletionFailed(
+                    recordingDeletionFailed: RecordingDeletionFailedWebhookEvent
+                ) = recordingDeletionFailed.validity()
+
                 override fun visitRecordingExportFailed(
                     recordingExportFailed: RecordingExportFailedWebhookEvent
                 ) = recordingExportFailed.validity()
@@ -1729,6 +1783,10 @@ private constructor(
                 override fun visitTranscriptCompleted(
                     transcriptCompleted: TranscriptCompletedWebhookEvent
                 ) = transcriptCompleted.validity()
+
+                override fun visitTranscriptDeleted(
+                    transcriptDeleted: TranscriptDeletedWebhookEvent
+                ) = transcriptDeleted.validity()
 
                 override fun visitTranscription(transcription: TranscriptionWebhookEvent) =
                     transcription.validity()
@@ -1832,11 +1890,14 @@ private constructor(
                 other.numberReputationExternalVerificationStatusChanged &&
             numberReputationNumberFlagged == other.numberReputationNumberFlagged &&
             numberReputationNumberRemoved == other.numberReputationNumberRemoved &&
+            recordingDeleted == other.recordingDeleted &&
+            recordingDeletionFailed == other.recordingDeletionFailed &&
             recordingExportFailed == other.recordingExportFailed &&
             recordingExported == other.recordingExported &&
             replacedLinkClick == other.replacedLinkClick &&
             sessionStatusChanged == other.sessionStatusChanged &&
             transcriptCompleted == other.transcriptCompleted &&
+            transcriptDeleted == other.transcriptDeleted &&
             transcription == other.transcription &&
             whatsappAccountUpdate == other.whatsappAccountUpdate &&
             whatsappMessageEcho == other.whatsappMessageEcho &&
@@ -1921,11 +1982,14 @@ private constructor(
             numberReputationExternalVerificationStatusChanged,
             numberReputationNumberFlagged,
             numberReputationNumberRemoved,
+            recordingDeleted,
+            recordingDeletionFailed,
             recordingExportFailed,
             recordingExported,
             replacedLinkClick,
             sessionStatusChanged,
             transcriptCompleted,
+            transcriptDeleted,
             transcription,
             whatsappAccountUpdate,
             whatsappMessageEcho,
@@ -2064,6 +2128,10 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{numberReputationNumberFlagged=$numberReputationNumberFlagged}"
             numberReputationNumberRemoved != null ->
                 "UnsafeUnwrapWebhookEvent{numberReputationNumberRemoved=$numberReputationNumberRemoved}"
+            recordingDeleted != null ->
+                "UnsafeUnwrapWebhookEvent{recordingDeleted=$recordingDeleted}"
+            recordingDeletionFailed != null ->
+                "UnsafeUnwrapWebhookEvent{recordingDeletionFailed=$recordingDeletionFailed}"
             recordingExportFailed != null ->
                 "UnsafeUnwrapWebhookEvent{recordingExportFailed=$recordingExportFailed}"
             recordingExported != null ->
@@ -2074,6 +2142,8 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{sessionStatusChanged=$sessionStatusChanged}"
             transcriptCompleted != null ->
                 "UnsafeUnwrapWebhookEvent{transcriptCompleted=$transcriptCompleted}"
+            transcriptDeleted != null ->
+                "UnsafeUnwrapWebhookEvent{transcriptDeleted=$transcriptDeleted}"
             transcription != null -> "UnsafeUnwrapWebhookEvent{transcription=$transcription}"
             whatsappAccountUpdate != null ->
                 "UnsafeUnwrapWebhookEvent{whatsappAccountUpdate=$whatsappAccountUpdate}"
@@ -2456,6 +2526,15 @@ private constructor(
         ) = UnsafeUnwrapWebhookEvent(numberReputationNumberRemoved = numberReputationNumberRemoved)
 
         @JvmStatic
+        fun ofRecordingDeleted(recordingDeleted: RecordingDeletedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(recordingDeleted = recordingDeleted)
+
+        @JvmStatic
+        fun ofRecordingDeletionFailed(
+            recordingDeletionFailed: RecordingDeletionFailedWebhookEvent
+        ) = UnsafeUnwrapWebhookEvent(recordingDeletionFailed = recordingDeletionFailed)
+
+        @JvmStatic
         fun ofRecordingExportFailed(recordingExportFailed: RecordingExportFailedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(recordingExportFailed = recordingExportFailed)
 
@@ -2474,6 +2553,10 @@ private constructor(
         @JvmStatic
         fun ofTranscriptCompleted(transcriptCompleted: TranscriptCompletedWebhookEvent) =
             UnsafeUnwrapWebhookEvent(transcriptCompleted = transcriptCompleted)
+
+        @JvmStatic
+        fun ofTranscriptDeleted(transcriptDeleted: TranscriptDeletedWebhookEvent) =
+            UnsafeUnwrapWebhookEvent(transcriptDeleted = transcriptDeleted)
 
         @JvmStatic
         fun ofTranscription(transcription: TranscriptionWebhookEvent) =
@@ -2710,6 +2793,12 @@ private constructor(
             numberReputationNumberRemoved: NumberReputationNumberRemovedWebhookEvent
         ): T
 
+        fun visitRecordingDeleted(recordingDeleted: RecordingDeletedWebhookEvent): T
+
+        fun visitRecordingDeletionFailed(
+            recordingDeletionFailed: RecordingDeletionFailedWebhookEvent
+        ): T
+
         fun visitRecordingExportFailed(recordingExportFailed: RecordingExportFailedWebhookEvent): T
 
         fun visitRecordingExported(recordingExported: RecordingExportedWebhookEvent): T
@@ -2719,6 +2808,8 @@ private constructor(
         fun visitSessionStatusChanged(sessionStatusChanged: SessionStatusChangedWebhookEvent): T
 
         fun visitTranscriptCompleted(transcriptCompleted: TranscriptCompletedWebhookEvent): T
+
+        fun visitTranscriptDeleted(transcriptDeleted: TranscriptDeletedWebhookEvent): T
 
         fun visitTranscription(transcription: TranscriptionWebhookEvent): T
 
@@ -3161,6 +3252,13 @@ private constructor(
                                     _json = json,
                                 )
                             },
+                        tryDeserialize(node, jacksonTypeRef<RecordingDeletedWebhookEvent>())?.let {
+                            UnsafeUnwrapWebhookEvent(recordingDeleted = it, _json = json)
+                        },
+                        tryDeserialize(node, jacksonTypeRef<RecordingDeletionFailedWebhookEvent>())
+                            ?.let {
+                                UnsafeUnwrapWebhookEvent(recordingDeletionFailed = it, _json = json)
+                            },
                         tryDeserialize(node, jacksonTypeRef<RecordingExportFailedWebhookEvent>())
                             ?.let {
                                 UnsafeUnwrapWebhookEvent(recordingExportFailed = it, _json = json)
@@ -3179,6 +3277,9 @@ private constructor(
                             ?.let {
                                 UnsafeUnwrapWebhookEvent(transcriptCompleted = it, _json = json)
                             },
+                        tryDeserialize(node, jacksonTypeRef<TranscriptDeletedWebhookEvent>())?.let {
+                            UnsafeUnwrapWebhookEvent(transcriptDeleted = it, _json = json)
+                        },
                         tryDeserialize(node, jacksonTypeRef<TranscriptionWebhookEvent>())?.let {
                             UnsafeUnwrapWebhookEvent(transcription = it, _json = json)
                         },
@@ -3331,6 +3432,9 @@ private constructor(
                     generator.writeObject(value.numberReputationNumberFlagged)
                 value.numberReputationNumberRemoved != null ->
                     generator.writeObject(value.numberReputationNumberRemoved)
+                value.recordingDeleted != null -> generator.writeObject(value.recordingDeleted)
+                value.recordingDeletionFailed != null ->
+                    generator.writeObject(value.recordingDeletionFailed)
                 value.recordingExportFailed != null ->
                     generator.writeObject(value.recordingExportFailed)
                 value.recordingExported != null -> generator.writeObject(value.recordingExported)
@@ -3339,6 +3443,7 @@ private constructor(
                     generator.writeObject(value.sessionStatusChanged)
                 value.transcriptCompleted != null ->
                     generator.writeObject(value.transcriptCompleted)
+                value.transcriptDeleted != null -> generator.writeObject(value.transcriptDeleted)
                 value.transcription != null -> generator.writeObject(value.transcription)
                 value.whatsappAccountUpdate != null ->
                     generator.writeObject(value.whatsappAccountUpdate)

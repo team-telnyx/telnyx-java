@@ -590,6 +590,7 @@ interface ActionService {
      * **Expected Webhooks:**
      * - `call.payment.progress`
      * - `call.payment.completed`
+     * - `call.speak.failed` (only when a prompt cannot be played)
      *
      * **Test mode card numbers:** `4111111111111111` (Visa), `5555555555554444` (Mastercard),
      * `378282246310005` (American Express), `6011111111111117` (Discover), `3065930009020004`
@@ -950,10 +951,7 @@ interface ActionService {
     ): ActionStartForkingResponse =
         startForking(callControlId, ActionStartForkingParams.none(), requestOptions)
 
-    /**
-     * Start noise suppression on an active call to reduce background noise. This feature is
-     * currently in beta.
-     */
+    /** Start noise suppression on an active call to reduce background noise. */
     fun startNoiseSuppression(callControlId: String): ActionStartNoiseSuppressionResponse =
         startNoiseSuppression(callControlId, ActionStartNoiseSuppressionParams.none())
 
@@ -1125,6 +1123,11 @@ interface ActionService {
      *
      * Please find more details about media streaming messages specification under the
      * [link](https://developers.telnyx.com/docs/voice/programmable-voice/media-streaming).
+     *
+     * **Expected Webhooks:**
+     * - `streaming.started`
+     * - `streaming.stopped`
+     * - `streaming.failed`
      */
     fun startStreaming(callControlId: String): ActionStartStreamingResponse =
         startStreaming(callControlId, ActionStartStreamingParams.none())
@@ -1354,10 +1357,7 @@ interface ActionService {
     ): ActionStopGatherResponse =
         stopGather(callControlId, ActionStopGatherParams.none(), requestOptions)
 
-    /**
-     * Stop noise suppression previously started on an active call. This feature is currently in
-     * beta.
-     */
+    /** Stop noise suppression previously started on an active call. */
     fun stopNoiseSuppression(callControlId: String): ActionStopNoiseSuppressionResponse =
         stopNoiseSuppression(callControlId, ActionStopNoiseSuppressionParams.none())
 
