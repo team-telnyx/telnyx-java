@@ -34,7 +34,7 @@ internal class NumbersUpdatePhoneNumberVoiceSettingsRequestTest {
                     NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
                 )
                 .cnamListing(
-                    CnamListing.builder()
+                    NumbersCnamListing.builder()
                         .cnamListingDetails("example")
                         .cnamListingEnabled(true)
                         .build()
@@ -78,7 +78,10 @@ internal class NumbersUpdatePhoneNumberVoiceSettingsRequestTest {
             .contains(NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED)
         assertThat(numbersUpdatePhoneNumberVoiceSettingsRequest.cnamListing())
             .contains(
-                CnamListing.builder().cnamListingDetails("example").cnamListingEnabled(true).build()
+                NumbersCnamListing.builder()
+                    .cnamListingDetails("example")
+                    .cnamListingEnabled(true)
+                    .build()
             )
         assertThat(numbersUpdatePhoneNumberVoiceSettingsRequest.inboundCallScreening())
             .contains(NumbersUpdatePhoneNumberVoiceSettingsRequest.InboundCallScreening.DISABLED)
@@ -125,7 +128,7 @@ internal class NumbersUpdatePhoneNumberVoiceSettingsRequestTest {
                     NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
                 )
                 .cnamListing(
-                    CnamListing.builder()
+                    NumbersCnamListing.builder()
                         .cnamListingDetails("example")
                         .cnamListingEnabled(true)
                         .build()

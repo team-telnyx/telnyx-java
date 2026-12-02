@@ -51,7 +51,6 @@ internal class UserProfileServiceAsyncTest {
                     .lowBalanceThresholdAmount(10.0)
                     .notifyOnInvoiceAvailable(true)
                     .notifyOnInvoicePayment(false)
-                    .npacUser(false)
                     .addOnboardingBuildMethod("API")
                     .addOnboardingIndustry("software")
                     .addOnboardingMonthlyBudget("1000-5000")

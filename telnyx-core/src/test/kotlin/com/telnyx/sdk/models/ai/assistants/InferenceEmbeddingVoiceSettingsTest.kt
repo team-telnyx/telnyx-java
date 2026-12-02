@@ -16,13 +16,13 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                 .voice("voice")
                 .apiKeyRef("api_key_ref")
                 .backgroundAudio(
-                    InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0.builder()
+                    InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia.builder()
                         .type(
-                            InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0.Type
+                            InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia.Type
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0
+                            InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia
                                 .PredefinedMediaValue
                                 .SILENCE
                         )
@@ -33,17 +33,16 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                 .language("language")
                 .languageBoost(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
                 .similarityBoost(0.0)
-                .speed(0.0)
                 .style(0.0)
                 .temperature(0.0)
                 .toolCallAudio(
-                    InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.builder()
+                    InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia.builder()
                         .type(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Type
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia.Type
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia
                                 .ToolCallPredefinedMediaValue
                                 .TYPING
                         )
@@ -58,14 +57,14 @@ internal class InferenceEmbeddingVoiceSettingsTest {
         assertThat(inferenceEmbeddingVoiceSettings.apiKeyRef()).contains("api_key_ref")
         assertThat(inferenceEmbeddingVoiceSettings.backgroundAudio())
             .contains(
-                InferenceEmbeddingVoiceSettings.BackgroundAudio.ofUnionMember0(
-                    InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0.builder()
+                InferenceEmbeddingVoiceSettings.BackgroundAudio.ofPredefinedMedia(
+                    InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia.builder()
                         .type(
-                            InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0.Type
+                            InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia.Type
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0
+                            InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia
                                 .PredefinedMediaValue
                                 .SILENCE
                         )
@@ -78,19 +77,18 @@ internal class InferenceEmbeddingVoiceSettingsTest {
         assertThat(inferenceEmbeddingVoiceSettings.languageBoost())
             .contains(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
         assertThat(inferenceEmbeddingVoiceSettings.similarityBoost()).contains(0.0)
-        assertThat(inferenceEmbeddingVoiceSettings.speed()).contains(0.0)
         assertThat(inferenceEmbeddingVoiceSettings.style()).contains(0.0)
         assertThat(inferenceEmbeddingVoiceSettings.temperature()).contains(0.0)
         assertThat(inferenceEmbeddingVoiceSettings.toolCallAudio())
             .contains(
-                InferenceEmbeddingVoiceSettings.ToolCallAudio.ofUnionMember0(
-                    InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.builder()
+                InferenceEmbeddingVoiceSettings.ToolCallAudio.ofPredefinedMedia(
+                    InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia.builder()
                         .type(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Type
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia.Type
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia
                                 .ToolCallPredefinedMediaValue
                                 .TYPING
                         )
@@ -110,13 +108,13 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                 .voice("voice")
                 .apiKeyRef("api_key_ref")
                 .backgroundAudio(
-                    InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0.builder()
+                    InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia.builder()
                         .type(
-                            InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0.Type
+                            InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia.Type
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.BackgroundAudio.UnionMember0
+                            InferenceEmbeddingVoiceSettings.BackgroundAudio.PredefinedMedia
                                 .PredefinedMediaValue
                                 .SILENCE
                         )
@@ -127,17 +125,16 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                 .language("language")
                 .languageBoost(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
                 .similarityBoost(0.0)
-                .speed(0.0)
                 .style(0.0)
                 .temperature(0.0)
                 .toolCallAudio(
-                    InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.builder()
+                    InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia.builder()
                         .type(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0.Type
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia.Type
                                 .PREDEFINED_MEDIA
                         )
                         .value(
-                            InferenceEmbeddingVoiceSettings.ToolCallAudio.UnionMember0
+                            InferenceEmbeddingVoiceSettings.ToolCallAudio.PredefinedMedia
                                 .ToolCallPredefinedMediaValue
                                 .TYPING
                         )

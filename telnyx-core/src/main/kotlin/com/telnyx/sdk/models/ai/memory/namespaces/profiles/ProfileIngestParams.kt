@@ -133,8 +133,18 @@ private constructor(
         fun body(ingestPayloadObject: Body.IngestPayloadObject) =
             body(Body.ofIngestPayloadObject(ingestPayloadObject))
 
-        /** Alias for calling [body] with `Body.ofUnionMember1(unionMember1)`. */
-        fun body(unionMember1: Body.UnionMember1) = body(Body.ofUnionMember1(unionMember1))
+        /** Alias for calling [body] with `Body.ofIngestPayloadList(ingestPayloadList)`. */
+        fun bodyOfIngestPayloadList(ingestPayloadList: List<JsonValue>) =
+            body(Body.ofIngestPayloadList(ingestPayloadList))
+
+        /** Alias for calling [body] with `Body.ofString(string)`. */
+        fun body(string: String) = body(Body.ofString(string))
+
+        /** Alias for calling [body] with `Body.ofNumber(number)`. */
+        fun body(number: Double) = body(Body.ofNumber(number))
+
+        /** Alias for calling [body] with `Body.ofBool(bool)`. */
+        fun body(bool: Boolean) = body(Body.ofBool(bool))
 
         fun additionalHeaders(additionalHeaders: com.telnyx.sdk.core.http.Headers) = apply {
             this.additionalHeaders.clear()
@@ -288,23 +298,45 @@ private constructor(
     class Body
     private constructor(
         private val ingestPayloadObject: IngestPayloadObject? = null,
-        private val unionMember1: UnionMember1? = null,
+        private val ingestPayloadList: List<JsonValue>? = null,
+        private val string: String? = null,
+        private val number: Double? = null,
+        private val bool: Boolean? = null,
         private val _json: JsonValue? = null,
     ) {
 
         fun ingestPayloadObject(): Optional<IngestPayloadObject> =
             Optional.ofNullable(ingestPayloadObject)
 
-        fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+        fun ingestPayloadList(): Optional<List<JsonValue>> = Optional.ofNullable(ingestPayloadList)
+
+        fun string(): Optional<String> = Optional.ofNullable(string)
+
+        fun number(): Optional<Double> = Optional.ofNullable(number)
+
+        fun bool(): Optional<Boolean> = Optional.ofNullable(bool)
 
         fun isIngestPayloadObject(): Boolean = ingestPayloadObject != null
 
-        fun isUnionMember1(): Boolean = unionMember1 != null
+        fun isIngestPayloadList(): Boolean = ingestPayloadList != null
+
+        fun isString(): Boolean = string != null
+
+        fun isNumber(): Boolean = number != null
+
+        fun isBool(): Boolean = bool != null
 
         fun asIngestPayloadObject(): IngestPayloadObject =
             ingestPayloadObject.getOrThrow("ingestPayloadObject")
 
-        fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+        fun asIngestPayloadList(): List<JsonValue> =
+            ingestPayloadList.getOrThrow("ingestPayloadList")
+
+        fun asString(): String = string.getOrThrow("string")
+
+        fun asNumber(): Double = number.getOrThrow("number")
+
+        fun asBool(): Boolean = bool.getOrThrow("bool")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -340,7 +372,10 @@ private constructor(
         fun <T> accept(visitor: Visitor<T>): T =
             when {
                 ingestPayloadObject != null -> visitor.visitIngestPayloadObject(ingestPayloadObject)
-                unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
+                ingestPayloadList != null -> visitor.visitIngestPayloadList(ingestPayloadList)
+                string != null -> visitor.visitString(string)
+                number != null -> visitor.visitNumber(number)
+                bool != null -> visitor.visitBool(bool)
                 else -> visitor.unknown(_json)
             }
 
@@ -368,9 +403,13 @@ private constructor(
                         ingestPayloadObject.validate()
                     }
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) {
-                        unionMember1.validate()
-                    }
+                    override fun visitIngestPayloadList(ingestPayloadList: List<JsonValue>) {}
+
+                    override fun visitString(string: String) {}
+
+                    override fun visitNumber(number: Double) {}
+
+                    override fun visitBool(bool: Boolean) {}
                 }
             )
             validated = true
@@ -398,8 +437,14 @@ private constructor(
                         ingestPayloadObject: IngestPayloadObject
                     ) = ingestPayloadObject.validity()
 
-                    override fun visitUnionMember1(unionMember1: UnionMember1) =
-                        unionMember1.validity()
+                    override fun visitIngestPayloadList(ingestPayloadList: List<JsonValue>) =
+                        ingestPayloadList.size
+
+                    override fun visitString(string: String) = 1
+
+                    override fun visitNumber(number: Double) = 1
+
+                    override fun visitBool(bool: Boolean) = 1
 
                     override fun unknown(json: JsonValue?) = 0
                 }
@@ -412,15 +457,22 @@ private constructor(
 
             return other is Body &&
                 ingestPayloadObject == other.ingestPayloadObject &&
-                unionMember1 == other.unionMember1
+                ingestPayloadList == other.ingestPayloadList &&
+                string == other.string &&
+                number == other.number &&
+                bool == other.bool
         }
 
-        override fun hashCode(): Int = Objects.hash(ingestPayloadObject, unionMember1)
+        override fun hashCode(): Int =
+            Objects.hash(ingestPayloadObject, ingestPayloadList, string, number, bool)
 
         override fun toString(): String =
             when {
                 ingestPayloadObject != null -> "Body{ingestPayloadObject=$ingestPayloadObject}"
-                unionMember1 != null -> "Body{unionMember1=$unionMember1}"
+                ingestPayloadList != null -> "Body{ingestPayloadList=$ingestPayloadList}"
+                string != null -> "Body{string=$string}"
+                number != null -> "Body{number=$number}"
+                bool != null -> "Body{bool=$bool}"
                 _json != null -> "Body{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Body")
             }
@@ -432,7 +484,14 @@ private constructor(
                 Body(ingestPayloadObject = ingestPayloadObject)
 
             @JvmStatic
-            fun ofUnionMember1(unionMember1: UnionMember1) = Body(unionMember1 = unionMember1)
+            fun ofIngestPayloadList(ingestPayloadList: List<JsonValue>) =
+                Body(ingestPayloadList = ingestPayloadList.toImmutable())
+
+            @JvmStatic fun ofString(string: String) = Body(string = string)
+
+            @JvmStatic fun ofNumber(number: Double) = Body(number = number)
+
+            @JvmStatic fun ofBool(bool: Boolean) = Body(bool = bool)
         }
 
         /** An interface that defines how to map each variant of [Body] to a value of type [T]. */
@@ -440,7 +499,13 @@ private constructor(
 
             fun visitIngestPayloadObject(ingestPayloadObject: IngestPayloadObject): T
 
-            fun visitUnionMember1(unionMember1: UnionMember1): T
+            fun visitIngestPayloadList(ingestPayloadList: List<JsonValue>): T
+
+            fun visitString(string: String): T
+
+            fun visitNumber(number: Double): T
+
+            fun visitBool(bool: Boolean): T
 
             /**
              * Maps an unknown variant of [Body] to a value of type [T].
@@ -466,8 +531,17 @@ private constructor(
                             tryDeserialize(node, jacksonTypeRef<IngestPayloadObject>())?.let {
                                 Body(ingestPayloadObject = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
-                                Body(unionMember1 = it, _json = json)
+                            tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                Body(string = it, _json = json)
+                            },
+                            tryDeserialize(node, jacksonTypeRef<List<JsonValue>>())?.let {
+                                Body(ingestPayloadList = it, _json = json)
+                            },
+                            tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                                Body(number = it, _json = json)
+                            },
+                            tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
+                                Body(bool = it, _json = json)
                             },
                         )
                         .filterNotNull()
@@ -496,7 +570,11 @@ private constructor(
                 when {
                     value.ingestPayloadObject != null ->
                         generator.writeObject(value.ingestPayloadObject)
-                    value.unionMember1 != null -> generator.writeObject(value.unionMember1)
+                    value.ingestPayloadList != null ->
+                        generator.writeObject(value.ingestPayloadList)
+                    value.string != null -> generator.writeObject(value.string)
+                    value.number != null -> generator.writeObject(value.number)
+                    value.bool != null -> generator.writeObject(value.bool)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Body")
                 }
@@ -618,294 +696,6 @@ private constructor(
 
             override fun toString() =
                 "IngestPayloadObject{additionalProperties=$additionalProperties}"
-        }
-
-        @JsonDeserialize(using = UnionMember1.Deserializer::class)
-        @JsonSerialize(using = UnionMember1.Serializer::class)
-        class UnionMember1
-        private constructor(
-            private val ingestPayloadValue: List<JsonValue>? = null,
-            private val ingestPayloadValue2: String? = null,
-            private val ingestPayloadValue3: Double? = null,
-            private val ingestPayloadValue4: Boolean? = null,
-            private val _json: JsonValue? = null,
-        ) {
-
-            fun ingestPayloadValue(): Optional<List<JsonValue>> =
-                Optional.ofNullable(ingestPayloadValue)
-
-            fun ingestPayloadValue2(): Optional<String> = Optional.ofNullable(ingestPayloadValue2)
-
-            fun ingestPayloadValue3(): Optional<Double> = Optional.ofNullable(ingestPayloadValue3)
-
-            fun ingestPayloadValue4(): Optional<Boolean> = Optional.ofNullable(ingestPayloadValue4)
-
-            fun isIngestPayloadValue(): Boolean = ingestPayloadValue != null
-
-            fun isIngestPayloadValue2(): Boolean = ingestPayloadValue2 != null
-
-            fun isIngestPayloadValue3(): Boolean = ingestPayloadValue3 != null
-
-            fun isIngestPayloadValue4(): Boolean = ingestPayloadValue4 != null
-
-            fun asIngestPayloadValue(): List<JsonValue> =
-                ingestPayloadValue.getOrThrow("ingestPayloadValue")
-
-            fun asIngestPayloadValue2(): String =
-                ingestPayloadValue2.getOrThrow("ingestPayloadValue2")
-
-            fun asIngestPayloadValue3(): Double =
-                ingestPayloadValue3.getOrThrow("ingestPayloadValue3")
-
-            fun asIngestPayloadValue4(): Boolean =
-                ingestPayloadValue4.getOrThrow("ingestPayloadValue4")
-
-            fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-            /**
-             * Maps this instance's current variant to a value of type [T] using the given
-             * [visitor].
-             *
-             * Note that this method is _not_ forwards compatible with new variants from the API,
-             * unless [visitor] overrides [Visitor.unknown]. To handle variants not known to this
-             * version of the SDK gracefully, consider overriding [Visitor.unknown]:
-             * ```java
-             * import com.telnyx.sdk.core.JsonValue;
-             * import java.util.Optional;
-             *
-             * Optional<String> result = unionMember1.accept(new UnionMember1.Visitor<Optional<String>>() {
-             *     @Override
-             *     public Optional<String> visitIngestPayloadValue(List<JsonValue> ingestPayloadValue) {
-             *         return Optional.of(ingestPayloadValue.toString());
-             *     }
-             *
-             *     // ...
-             *
-             *     @Override
-             *     public Optional<String> unknown(JsonValue json) {
-             *         // Or inspect the `json`.
-             *         return Optional.empty();
-             *     }
-             * });
-             * ```
-             *
-             * @throws TelnyxInvalidDataException if [Visitor.unknown] is not overridden in
-             *   [visitor] and the current variant is unknown.
-             */
-            fun <T> accept(visitor: Visitor<T>): T =
-                when {
-                    ingestPayloadValue != null ->
-                        visitor.visitIngestPayloadValue(ingestPayloadValue)
-                    ingestPayloadValue2 != null ->
-                        visitor.visitIngestPayloadValue2(ingestPayloadValue2)
-                    ingestPayloadValue3 != null ->
-                        visitor.visitIngestPayloadValue3(ingestPayloadValue3)
-                    ingestPayloadValue4 != null ->
-                        visitor.visitIngestPayloadValue4(ingestPayloadValue4)
-                    else -> visitor.unknown(_json)
-                }
-
-            private var validated: Boolean = false
-
-            /**
-             * Validates that the types of all values in this object match their expected types
-             * recursively.
-             *
-             * This method is _not_ forwards compatible with new types from the API for existing
-             * fields.
-             *
-             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
-             *   expected type.
-             */
-            fun validate(): UnionMember1 = apply {
-                if (validated) {
-                    return@apply
-                }
-
-                accept(
-                    object : Visitor<Unit> {
-                        override fun visitIngestPayloadValue(ingestPayloadValue: List<JsonValue>) {}
-
-                        override fun visitIngestPayloadValue2(ingestPayloadValue2: String) {}
-
-                        override fun visitIngestPayloadValue3(ingestPayloadValue3: Double) {}
-
-                        override fun visitIngestPayloadValue4(ingestPayloadValue4: Boolean) {}
-                    }
-                )
-                validated = true
-            }
-
-            fun isValid(): Boolean =
-                try {
-                    validate()
-                    true
-                } catch (e: TelnyxInvalidDataException) {
-                    false
-                }
-
-            /**
-             * Returns a score indicating how many valid values are contained in this object
-             * recursively.
-             *
-             * Used for best match union deserialization.
-             */
-            @JvmSynthetic
-            internal fun validity(): Int =
-                accept(
-                    object : Visitor<Int> {
-                        override fun visitIngestPayloadValue(ingestPayloadValue: List<JsonValue>) =
-                            ingestPayloadValue.size
-
-                        override fun visitIngestPayloadValue2(ingestPayloadValue2: String) = 1
-
-                        override fun visitIngestPayloadValue3(ingestPayloadValue3: Double) = 1
-
-                        override fun visitIngestPayloadValue4(ingestPayloadValue4: Boolean) = 1
-
-                        override fun unknown(json: JsonValue?) = 0
-                    }
-                )
-
-            override fun equals(other: Any?): Boolean {
-                if (this === other) {
-                    return true
-                }
-
-                return other is UnionMember1 &&
-                    ingestPayloadValue == other.ingestPayloadValue &&
-                    ingestPayloadValue2 == other.ingestPayloadValue2 &&
-                    ingestPayloadValue3 == other.ingestPayloadValue3 &&
-                    ingestPayloadValue4 == other.ingestPayloadValue4
-            }
-
-            override fun hashCode(): Int =
-                Objects.hash(
-                    ingestPayloadValue,
-                    ingestPayloadValue2,
-                    ingestPayloadValue3,
-                    ingestPayloadValue4,
-                )
-
-            override fun toString(): String =
-                when {
-                    ingestPayloadValue != null ->
-                        "UnionMember1{ingestPayloadValue=$ingestPayloadValue}"
-                    ingestPayloadValue2 != null ->
-                        "UnionMember1{ingestPayloadValue2=$ingestPayloadValue2}"
-                    ingestPayloadValue3 != null ->
-                        "UnionMember1{ingestPayloadValue3=$ingestPayloadValue3}"
-                    ingestPayloadValue4 != null ->
-                        "UnionMember1{ingestPayloadValue4=$ingestPayloadValue4}"
-                    _json != null -> "UnionMember1{_unknown=$_json}"
-                    else -> throw IllegalStateException("Invalid UnionMember1")
-                }
-
-            companion object {
-
-                @JvmStatic
-                fun ofIngestPayloadValue(ingestPayloadValue: List<JsonValue>) =
-                    UnionMember1(ingestPayloadValue = ingestPayloadValue.toImmutable())
-
-                @JvmStatic
-                fun ofIngestPayloadValue2(ingestPayloadValue2: String) =
-                    UnionMember1(ingestPayloadValue2 = ingestPayloadValue2)
-
-                @JvmStatic
-                fun ofIngestPayloadValue3(ingestPayloadValue3: Double) =
-                    UnionMember1(ingestPayloadValue3 = ingestPayloadValue3)
-
-                @JvmStatic
-                fun ofIngestPayloadValue4(ingestPayloadValue4: Boolean) =
-                    UnionMember1(ingestPayloadValue4 = ingestPayloadValue4)
-            }
-
-            /**
-             * An interface that defines how to map each variant of [UnionMember1] to a value of
-             * type [T].
-             */
-            interface Visitor<out T> {
-
-                fun visitIngestPayloadValue(ingestPayloadValue: List<JsonValue>): T
-
-                fun visitIngestPayloadValue2(ingestPayloadValue2: String): T
-
-                fun visitIngestPayloadValue3(ingestPayloadValue3: Double): T
-
-                fun visitIngestPayloadValue4(ingestPayloadValue4: Boolean): T
-
-                /**
-                 * Maps an unknown variant of [UnionMember1] to a value of type [T].
-                 *
-                 * An instance of [UnionMember1] can contain an unknown variant if it was
-                 * deserialized from data that doesn't match any known variant. For example, if the
-                 * SDK is on an older version than the API, then the API may respond with new
-                 * variants that the SDK is unaware of.
-                 *
-                 * @throws TelnyxInvalidDataException in the default implementation.
-                 */
-                fun unknown(json: JsonValue?): T {
-                    throw TelnyxInvalidDataException("Unknown UnionMember1: $json")
-                }
-            }
-
-            internal class Deserializer : BaseDeserializer<UnionMember1>(UnionMember1::class) {
-
-                override fun ObjectCodec.deserialize(node: JsonNode): UnionMember1 {
-                    val json = JsonValue.fromJsonNode(node)
-
-                    val bestMatches =
-                        sequenceOf(
-                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
-                                    UnionMember1(ingestPayloadValue2 = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<List<JsonValue>>())?.let {
-                                    UnionMember1(ingestPayloadValue = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<Double>())?.let {
-                                    UnionMember1(ingestPayloadValue3 = it, _json = json)
-                                },
-                                tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
-                                    UnionMember1(ingestPayloadValue4 = it, _json = json)
-                                },
-                            )
-                            .filterNotNull()
-                            .allMaxBy { it.validity() }
-                            .toList()
-                    return when (bestMatches.size) {
-                        // This can happen if what we're deserializing is completely incompatible
-                        // with all the possible variants (e.g. deserializing from object).
-                        0 -> UnionMember1(_json = json)
-                        1 -> bestMatches.single()
-                        // If there's more than one match with the highest validity, then use the
-                        // first completely valid match, or simply the first match if none are
-                        // completely valid.
-                        else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-                    }
-                }
-            }
-
-            internal class Serializer : BaseSerializer<UnionMember1>(UnionMember1::class) {
-
-                override fun serialize(
-                    value: UnionMember1,
-                    generator: JsonGenerator,
-                    provider: SerializerProvider,
-                ) {
-                    when {
-                        value.ingestPayloadValue != null ->
-                            generator.writeObject(value.ingestPayloadValue)
-                        value.ingestPayloadValue2 != null ->
-                            generator.writeObject(value.ingestPayloadValue2)
-                        value.ingestPayloadValue3 != null ->
-                            generator.writeObject(value.ingestPayloadValue3)
-                        value.ingestPayloadValue4 != null ->
-                            generator.writeObject(value.ingestPayloadValue4)
-                        value._json != null -> generator.writeObject(value._json)
-                        else -> throw IllegalStateException("Invalid UnionMember1")
-                    }
-                }
-            }
         }
     }
 

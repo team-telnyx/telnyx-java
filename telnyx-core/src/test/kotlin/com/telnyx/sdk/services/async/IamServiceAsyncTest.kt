@@ -24,6 +24,7 @@ internal class IamServiceAsyncTest {
                     .action("number_order.create")
                     .principalId("e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2")
                     .principalType(IamExplainParams.PrincipalType.SERVICE_ACCOUNT)
+                    .ip("ip")
                     .build()
             )
 
@@ -71,9 +72,14 @@ internal class IamServiceAsyncTest {
                     .principalId("b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13")
                     .principalType(IamSimulateParams.PrincipalType.USER)
                     .addRequest(
-                        IamSimulateParams.Request.builder().action("number_order.create").build()
+                        IamSimulateParams.Request.builder()
+                            .action("number_order.create")
+                            .ip("ip")
+                            .build()
                     )
-                    .addRequest(IamSimulateParams.Request.builder().action("number.delete").build())
+                    .addRequest(
+                        IamSimulateParams.Request.builder().action("number.delete").ip("ip").build()
+                    )
                     .addWithRoleId("8c4a9715-0246-4c6f-9eca-390e13bd8af0")
                     .build()
             )

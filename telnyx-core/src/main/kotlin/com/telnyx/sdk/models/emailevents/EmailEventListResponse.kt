@@ -706,8 +706,8 @@ private constructor(
             fun bcc(emailWebhookRecipient: EmailWebhookRecipient) =
                 bcc(Bcc.ofEmailWebhookRecipient(emailWebhookRecipient))
 
-            /** Alias for calling [bcc] with `Bcc.ofUnionMember1(unionMember1)`. */
-            fun bcc(unionMember1: Bcc.UnionMember1) = bcc(Bcc.ofUnionMember1(unionMember1))
+            /** Alias for calling [bcc] with `Bcc.ofRedacted(redacted)`. */
+            fun bcc(redacted: Bcc.Redacted) = bcc(Bcc.ofRedacted(redacted))
 
             /** Legacy message-scoped address, or an empty string when absent. */
             fun cc(cc: Cc) = cc(JsonField.of(cc))
@@ -1184,23 +1184,23 @@ private constructor(
         class Bcc
         private constructor(
             private val emailWebhookRecipient: EmailWebhookRecipient? = null,
-            private val unionMember1: UnionMember1? = null,
+            private val redacted: Redacted? = null,
             private val _json: JsonValue? = null,
         ) {
 
             fun emailWebhookRecipient(): Optional<EmailWebhookRecipient> =
                 Optional.ofNullable(emailWebhookRecipient)
 
-            fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+            fun redacted(): Optional<Redacted> = Optional.ofNullable(redacted)
 
             fun isEmailWebhookRecipient(): Boolean = emailWebhookRecipient != null
 
-            fun isUnionMember1(): Boolean = unionMember1 != null
+            fun isRedacted(): Boolean = redacted != null
 
             fun asEmailWebhookRecipient(): EmailWebhookRecipient =
                 emailWebhookRecipient.getOrThrow("emailWebhookRecipient")
 
-            fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+            fun asRedacted(): Redacted = redacted.getOrThrow("redacted")
 
             fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -1238,7 +1238,7 @@ private constructor(
                 when {
                     emailWebhookRecipient != null ->
                         visitor.visitEmailWebhookRecipient(emailWebhookRecipient)
-                    unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
+                    redacted != null -> visitor.visitRedacted(redacted)
                     else -> visitor.unknown(_json)
                 }
 
@@ -1267,8 +1267,8 @@ private constructor(
                             emailWebhookRecipient.validate()
                         }
 
-                        override fun visitUnionMember1(unionMember1: UnionMember1) {
-                            unionMember1.validate()
+                        override fun visitRedacted(redacted: Redacted) {
+                            redacted.validate()
                         }
                     }
                 )
@@ -1297,8 +1297,7 @@ private constructor(
                             emailWebhookRecipient: EmailWebhookRecipient
                         ) = emailWebhookRecipient.validity()
 
-                        override fun visitUnionMember1(unionMember1: UnionMember1) =
-                            unionMember1.validity()
+                        override fun visitRedacted(redacted: Redacted) = redacted.validity()
 
                         override fun unknown(json: JsonValue?) = 0
                     }
@@ -1311,16 +1310,16 @@ private constructor(
 
                 return other is Bcc &&
                     emailWebhookRecipient == other.emailWebhookRecipient &&
-                    unionMember1 == other.unionMember1
+                    redacted == other.redacted
             }
 
-            override fun hashCode(): Int = Objects.hash(emailWebhookRecipient, unionMember1)
+            override fun hashCode(): Int = Objects.hash(emailWebhookRecipient, redacted)
 
             override fun toString(): String =
                 when {
                     emailWebhookRecipient != null ->
                         "Bcc{emailWebhookRecipient=$emailWebhookRecipient}"
-                    unionMember1 != null -> "Bcc{unionMember1=$unionMember1}"
+                    redacted != null -> "Bcc{redacted=$redacted}"
                     _json != null -> "Bcc{_unknown=$_json}"
                     else -> throw IllegalStateException("Invalid Bcc")
                 }
@@ -1331,8 +1330,7 @@ private constructor(
                 fun ofEmailWebhookRecipient(emailWebhookRecipient: EmailWebhookRecipient) =
                     Bcc(emailWebhookRecipient = emailWebhookRecipient)
 
-                @JvmStatic
-                fun ofUnionMember1(unionMember1: UnionMember1) = Bcc(unionMember1 = unionMember1)
+                @JvmStatic fun ofRedacted(redacted: Redacted) = Bcc(redacted = redacted)
             }
 
             /**
@@ -1342,7 +1340,7 @@ private constructor(
 
                 fun visitEmailWebhookRecipient(emailWebhookRecipient: EmailWebhookRecipient): T
 
-                fun visitUnionMember1(unionMember1: UnionMember1): T
+                fun visitRedacted(redacted: Redacted): T
 
                 /**
                  * Maps an unknown variant of [Bcc] to a value of type [T].
@@ -1369,8 +1367,8 @@ private constructor(
                                 tryDeserialize(node, jacksonTypeRef<EmailWebhookRecipient>())?.let {
                                     Bcc(emailWebhookRecipient = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
-                                    Bcc(unionMember1 = it, _json = json)
+                                tryDeserialize(node, jacksonTypeRef<Redacted>())?.let {
+                                    Bcc(redacted = it, _json = json)
                                 },
                             )
                             .filterNotNull()
@@ -1399,16 +1397,15 @@ private constructor(
                     when {
                         value.emailWebhookRecipient != null ->
                             generator.writeObject(value.emailWebhookRecipient)
-                        value.unionMember1 != null -> generator.writeObject(value.unionMember1)
+                        value.redacted != null -> generator.writeObject(value.redacted)
                         value._json != null -> generator.writeObject(value._json)
                         else -> throw IllegalStateException("Invalid Bcc")
                     }
                 }
             }
 
-            class UnionMember1
-            @JsonCreator
-            private constructor(private val value: JsonField<String>) : Enum {
+            class Redacted @JsonCreator private constructor(private val value: JsonField<String>) :
+                Enum {
 
                 /**
                  * Returns this class instance's raw value.
@@ -1424,19 +1421,18 @@ private constructor(
 
                     @JvmField val REDACTED = of("redacted")
 
-                    @JvmStatic fun of(value: String) = UnionMember1(JsonField.of(value))
+                    @JvmStatic fun of(value: String) = Redacted(JsonField.of(value))
                 }
 
-                /** An enum containing [UnionMember1]'s known values. */
+                /** An enum containing [Redacted]'s known values. */
                 enum class Known {
                     REDACTED
                 }
 
                 /**
-                 * An enum containing [UnionMember1]'s known values, as well as an [_UNKNOWN]
-                 * member.
+                 * An enum containing [Redacted]'s known values, as well as an [_UNKNOWN] member.
                  *
-                 * An instance of [UnionMember1] can contain an unknown value in a couple of cases:
+                 * An instance of [Redacted] can contain an unknown value in a couple of cases:
                  * - It was deserialized from data that doesn't match any known member. For example,
                  *   if the SDK is on an older version than the API, then the API may respond with
                  *   new members that the SDK is unaware of.
@@ -1445,8 +1441,8 @@ private constructor(
                 enum class Value {
                     REDACTED,
                     /**
-                     * An enum member indicating that [UnionMember1] was instantiated with an
-                     * unknown value.
+                     * An enum member indicating that [Redacted] was instantiated with an unknown
+                     * value.
                      */
                     _UNKNOWN,
                 }
@@ -1476,7 +1472,7 @@ private constructor(
                 fun known(): Known =
                     when (this) {
                         REDACTED -> Known.REDACTED
-                        else -> throw TelnyxInvalidDataException("Unknown UnionMember1: $value")
+                        else -> throw TelnyxInvalidDataException("Unknown Redacted: $value")
                     }
 
                 /**
@@ -1505,7 +1501,7 @@ private constructor(
                  * @throws TelnyxInvalidDataException if any value type in this object doesn't match
                  *   its expected type.
                  */
-                fun validate(): UnionMember1 = apply {
+                fun validate(): Redacted = apply {
                     if (validated) {
                         return@apply
                     }
@@ -1535,7 +1531,7 @@ private constructor(
                         return true
                     }
 
-                    return other is UnionMember1 && value == other.value
+                    return other is Redacted && value == other.value
                 }
 
                 override fun hashCode() = value.hashCode()

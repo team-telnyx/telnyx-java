@@ -13,7 +13,7 @@ internal class ExportCreateParamsTest {
         ExportCreateParams.builder()
             .id("id")
             .endpoint("https://api.honeycomb.io/v1/logs")
-            .headers(
+            .exportHeaders(
                 ExportCreateParams.Headers.builder()
                     .putAdditionalProperty("x-honeycomb-team", JsonValue.from("abc123"))
                     .build()
@@ -29,7 +29,7 @@ internal class ExportCreateParamsTest {
             ExportCreateParams.builder()
                 .id("id")
                 .endpoint("https://api.honeycomb.io/v1/logs")
-                .headers(
+                .exportHeaders(
                     ExportCreateParams.Headers.builder()
                         .putAdditionalProperty("x-honeycomb-team", JsonValue.from("abc123"))
                         .build()
@@ -49,7 +49,7 @@ internal class ExportCreateParamsTest {
             ExportCreateParams.builder()
                 .id("id")
                 .endpoint("https://api.honeycomb.io/v1/logs")
-                .headers(
+                .exportHeaders(
                     ExportCreateParams.Headers.builder()
                         .putAdditionalProperty("x-honeycomb-team", JsonValue.from("abc123"))
                         .build()
@@ -61,7 +61,7 @@ internal class ExportCreateParamsTest {
         val body = params._body()
 
         assertThat(body.endpoint()).isEqualTo("https://api.honeycomb.io/v1/logs")
-        assertThat(body.headers())
+        assertThat(body.exportHeaders())
             .isEqualTo(
                 ExportCreateParams.Headers.builder()
                     .putAdditionalProperty("x-honeycomb-team", JsonValue.from("abc123"))

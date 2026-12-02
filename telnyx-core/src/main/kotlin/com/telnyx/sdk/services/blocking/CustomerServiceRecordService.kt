@@ -137,8 +137,8 @@ interface CustomerServiceRecordService {
         ): CustomerServiceRecordService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `post /customer_service_records`, but is otherwise the
-         * same as [CustomerServiceRecordService.create].
+         * Returns a raw HTTP response for `post /porting/customer_service_records`, but is
+         * otherwise the same as [CustomerServiceRecordService.create].
          */
         @MustBeClosed
         fun create(
@@ -155,8 +155,8 @@ interface CustomerServiceRecordService {
 
         /**
          * Returns a raw HTTP response for `get
-         * /customer_service_records/{customer_service_record_id}`, but is otherwise the same as
-         * [CustomerServiceRecordService.retrieve].
+         * /porting/customer_service_records/{customer_service_record_id}`, but is otherwise the
+         * same as [CustomerServiceRecordService.retrieve].
          */
         @MustBeClosed
         fun retrieve(
@@ -212,8 +212,8 @@ interface CustomerServiceRecordService {
             )
 
         /**
-         * Returns a raw HTTP response for `get /customer_service_records`, but is otherwise the
-         * same as [CustomerServiceRecordService.list].
+         * Returns a raw HTTP response for `get /porting/customer_service_records`, but is otherwise
+         * the same as [CustomerServiceRecordService.list].
          */
         @MustBeClosed
         fun list(): HttpResponseFor<CustomerServiceRecordListPage> =
@@ -238,8 +238,9 @@ interface CustomerServiceRecordService {
             list(CustomerServiceRecordListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `post /customer_service_records/phone_number_coverages`,
-         * but is otherwise the same as [CustomerServiceRecordService.verifyPhoneNumberCoverage].
+         * Returns a raw HTTP response for `post
+         * /porting/customer_service_records/phone_number_coverages`, but is otherwise the same as
+         * [CustomerServiceRecordService.verifyPhoneNumberCoverage].
          */
         @MustBeClosed
         fun verifyPhoneNumberCoverage(

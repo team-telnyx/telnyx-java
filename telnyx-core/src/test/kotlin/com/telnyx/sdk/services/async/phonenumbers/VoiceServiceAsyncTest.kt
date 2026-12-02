@@ -5,8 +5,8 @@ package com.telnyx.sdk.services.async.phonenumbers
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.models.phonenumbers.voice.CallForwarding
 import com.telnyx.sdk.models.phonenumbers.voice.CallRecording
-import com.telnyx.sdk.models.phonenumbers.voice.CnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.MediaFeatures
+import com.telnyx.sdk.models.phonenumbers.voice.NumbersCnamListing
 import com.telnyx.sdk.models.phonenumbers.voice.NumbersUpdatePhoneNumberVoiceSettingsRequest
 import com.telnyx.sdk.models.phonenumbers.voice.VoiceUpdateParams
 import org.junit.jupiter.api.Disabled
@@ -62,7 +62,7 @@ internal class VoiceServiceAsyncTest {
                                     .ENHANCED
                             )
                             .cnamListing(
-                                CnamListing.builder()
+                                NumbersCnamListing.builder()
                                     .cnamListingDetails("example")
                                     .cnamListingEnabled(true)
                                     .build()

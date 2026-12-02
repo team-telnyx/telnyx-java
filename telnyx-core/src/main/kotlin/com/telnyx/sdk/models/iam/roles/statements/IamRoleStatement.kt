@@ -25,6 +25,7 @@ class IamRoleStatement
 private constructor(
     private val id: JsonField<String>,
     private val actions: JsonField<List<String>>,
+    private val conditions: JsonField<IamRoleStatementConditions>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val effect: JsonField<Effect>,
     private val recordType: JsonField<RecordType>,
@@ -39,6 +40,9 @@ private constructor(
         @JsonProperty("actions")
         @ExcludeMissing
         actions: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("conditions")
+        @ExcludeMissing
+        conditions: JsonField<IamRoleStatementConditions> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -50,7 +54,17 @@ private constructor(
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-    ) : this(id, actions, createdAt, effect, recordType, roleId, updatedAt, mutableMapOf())
+    ) : this(
+        id,
+        actions,
+        conditions,
+        createdAt,
+        effect,
+        recordType,
+        roleId,
+        updatedAt,
+        mutableMapOf(),
+    )
 
     /**
      * The statement's ID.
@@ -67,6 +81,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun actions(): List<String> = actions.getRequired("actions")
+
+    /**
+     * The statement's conditions. `ip` is `null` when the statement has no IP condition.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun conditions(): IamRoleStatementConditions = conditions.getRequired("conditions")
 
     /**
      * When the statement was created.
@@ -121,6 +143,15 @@ private constructor(
      * Unlike [actions], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("actions") @ExcludeMissing fun _actions(): JsonField<List<String>> = actions
+
+    /**
+     * Returns the raw JSON value of [conditions].
+     *
+     * Unlike [conditions], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("conditions")
+    @ExcludeMissing
+    fun _conditions(): JsonField<IamRoleStatementConditions> = conditions
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -184,6 +215,7 @@ private constructor(
          * ```java
          * .id()
          * .actions()
+         * .conditions()
          * .createdAt()
          * .effect()
          * .recordType()
@@ -199,6 +231,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var actions: JsonField<MutableList<String>>? = null
+        private var conditions: JsonField<IamRoleStatementConditions>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var effect: JsonField<Effect>? = null
         private var recordType: JsonField<RecordType>? = null
@@ -210,6 +243,7 @@ private constructor(
         internal fun from(iamRoleStatement: IamRoleStatement) = apply {
             id = iamRoleStatement.id
             actions = iamRoleStatement.actions.map { it.toMutableList() }
+            conditions = iamRoleStatement.conditions
             createdAt = iamRoleStatement.createdAt
             effect = iamRoleStatement.effect
             recordType = iamRoleStatement.recordType
@@ -253,6 +287,21 @@ private constructor(
                 (actions ?: JsonField.of(mutableListOf())).also {
                     checkKnown("actions", it).add(action)
                 }
+        }
+
+        /** The statement's conditions. `ip` is `null` when the statement has no IP condition. */
+        fun conditions(conditions: IamRoleStatementConditions) =
+            conditions(JsonField.of(conditions))
+
+        /**
+         * Sets [Builder.conditions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.conditions] with a well-typed
+         * [IamRoleStatementConditions] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun conditions(conditions: JsonField<IamRoleStatementConditions>) = apply {
+            this.conditions = conditions
         }
 
         /** When the statement was created. */
@@ -341,6 +390,7 @@ private constructor(
          * ```java
          * .id()
          * .actions()
+         * .conditions()
          * .createdAt()
          * .effect()
          * .recordType()
@@ -354,6 +404,7 @@ private constructor(
             IamRoleStatement(
                 checkRequired("id", id),
                 checkRequired("actions", actions).map { it.toImmutable() },
+                checkRequired("conditions", conditions),
                 checkRequired("createdAt", createdAt),
                 checkRequired("effect", effect),
                 checkRequired("recordType", recordType),
@@ -380,6 +431,7 @@ private constructor(
 
         id()
         actions()
+        conditions().validate()
         createdAt()
         effect().validate()
         recordType().validate()
@@ -405,6 +457,7 @@ private constructor(
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
             (actions.asKnown().getOrNull()?.size ?: 0) +
+            (conditions.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (effect.asKnown().getOrNull()?.validity() ?: 0) +
             (recordType.asKnown().getOrNull()?.validity() ?: 0) +
@@ -685,6 +738,7 @@ private constructor(
         return other is IamRoleStatement &&
             id == other.id &&
             actions == other.actions &&
+            conditions == other.conditions &&
             createdAt == other.createdAt &&
             effect == other.effect &&
             recordType == other.recordType &&
@@ -697,6 +751,7 @@ private constructor(
         Objects.hash(
             id,
             actions,
+            conditions,
             createdAt,
             effect,
             recordType,
@@ -709,5 +764,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "IamRoleStatement{id=$id, actions=$actions, createdAt=$createdAt, effect=$effect, recordType=$recordType, roleId=$roleId, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "IamRoleStatement{id=$id, actions=$actions, conditions=$conditions, createdAt=$createdAt, effect=$effect, recordType=$recordType, roleId=$roleId, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

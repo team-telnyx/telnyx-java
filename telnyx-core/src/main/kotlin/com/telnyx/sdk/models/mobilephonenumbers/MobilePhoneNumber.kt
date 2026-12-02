@@ -141,6 +141,9 @@ private constructor(
     fun id(): Optional<String> = id.getOptional("id")
 
     /**
+     * The call forwarding settings for this mobile phone number. Call forwarding is the same
+     * feature as on SIP trunking phone numbers.
+     *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -575,6 +578,10 @@ private constructor(
          */
         fun id(id: JsonField<String>) = apply { this.id = id }
 
+        /**
+         * The call forwarding settings for this mobile phone number. Call forwarding is the same
+         * feature as on SIP trunking phone numbers.
+         */
         fun callForwarding(callForwarding: CallForwarding) =
             callForwarding(JsonField.of(callForwarding))
 
@@ -1016,6 +1023,10 @@ private constructor(
             (tags.asKnown().getOrNull()?.size ?: 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
 
+    /**
+     * The call forwarding settings for this mobile phone number. Call forwarding is the same
+     * feature as on SIP trunking phone numbers.
+     */
     class CallForwarding
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -1039,6 +1050,9 @@ private constructor(
         ) : this(callForwardingEnabled, forwardingType, forwardsTo, mutableMapOf())
 
         /**
+         * Indicates whether call forwarding is enabled for this number. Call forwarding takes
+         * effect when forwards_to and forwarding_type are set.
+         *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
@@ -1046,6 +1060,8 @@ private constructor(
             callForwardingEnabled.getOptional("call_forwarding_enabled")
 
         /**
+         * Call forwarding type. 'forwards_to' must be set for this to have an effect.
+         *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
@@ -1053,6 +1069,10 @@ private constructor(
             forwardingType.getOptional("forwarding_type")
 
         /**
+         * The phone number to which inbound calls to this number are forwarded. Inbound calls will
+         * not be forwarded if this field is left blank. If set, must be a +E.164-formatted phone
+         * number.
+         *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
@@ -1121,6 +1141,10 @@ private constructor(
                 additionalProperties = callForwarding.additionalProperties.toMutableMap()
             }
 
+            /**
+             * Indicates whether call forwarding is enabled for this number. Call forwarding takes
+             * effect when forwards_to and forwarding_type are set.
+             */
             fun callForwardingEnabled(callForwardingEnabled: Boolean) =
                 callForwardingEnabled(JsonField.of(callForwardingEnabled))
 
@@ -1135,6 +1159,7 @@ private constructor(
                 this.callForwardingEnabled = callForwardingEnabled
             }
 
+            /** Call forwarding type. 'forwards_to' must be set for this to have an effect. */
             fun forwardingType(forwardingType: ForwardingType?) =
                 forwardingType(JsonField.ofNullable(forwardingType))
 
@@ -1153,6 +1178,11 @@ private constructor(
                 this.forwardingType = forwardingType
             }
 
+            /**
+             * The phone number to which inbound calls to this number are forwarded. Inbound calls
+             * will not be forwarded if this field is left blank. If set, must be a +E.164-formatted
+             * phone number.
+             */
             fun forwardsTo(forwardsTo: String?) = forwardsTo(JsonField.ofNullable(forwardsTo))
 
             /** Alias for calling [Builder.forwardsTo] with `forwardsTo.orElse(null)`. */
@@ -1242,6 +1272,7 @@ private constructor(
                 (forwardingType.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (forwardsTo.asKnown().isPresent) 1 else 0)
 
+        /** Call forwarding type. 'forwards_to' must be set for this to have an effect. */
         class ForwardingType
         @JsonCreator
         private constructor(private val value: JsonField<String>) : Enum {

@@ -17,6 +17,7 @@ import com.telnyx.sdk.core.http.QueryParams
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
@@ -24,10 +25,11 @@ import kotlin.jvm.optionals.getOrNull
  * the principal's current grants, with the roles behind the decision. Nothing is changed.
  *
  * The action is an exact action ID, and a wildcard or an unknown action answers `422`. Explain
- * decides for the principal, not for a credential, so it does not apply an API key's scope. For a
- * user other than the owner and one of the seven actions a signed-in user always keeps, it answers
- * `allow` whether or not IAM is enabled. Explain does not check that the principal exists, so an
- * unknown ID is decided like a principal without grants.
+ * decides for the principal, not for a credential, so it does not apply an API key's scope. While
+ * the organization has enabled IAM, explain applies the organization's guardrail, to the owner too.
+ * For a user other than the owner and one of the seven actions a signed-in user always keeps, it
+ * answers `allow` whether or not IAM is enabled. Explain does not check that the principal exists,
+ * so an unknown ID is decided like a principal without grants.
  *
  * Only the organization owner can call this endpoint. Its action is `iam.explain`. Other users and
  * service account tokens get `403`.
@@ -64,6 +66,15 @@ private constructor(
     fun principalType(): PrincipalType = body.principalType()
 
     /**
+     * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a matching
+     * statement with an IP condition counts as a deny.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun ip(): Optional<String> = body.ip()
+
+    /**
      * Returns the raw JSON value of [action].
      *
      * Unlike [action], this method doesn't throw if the JSON field has an unexpected type.
@@ -83,6 +94,13 @@ private constructor(
      * Unlike [principalType], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _principalType(): JsonField<PrincipalType> = body._principalType()
+
+    /**
+     * Returns the raw JSON value of [ip].
+     *
+     * Unlike [ip], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _ip(): JsonField<String> = body._ip()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -132,6 +150,7 @@ private constructor(
          * - [action]
          * - [principalId]
          * - [principalType]
+         * - [ip]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -173,6 +192,23 @@ private constructor(
         fun principalType(principalType: JsonField<PrincipalType>) = apply {
             body.principalType(principalType)
         }
+
+        /**
+         * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a
+         * matching statement with an IP condition counts as a deny.
+         */
+        fun ip(ip: String?) = apply { body.ip(ip) }
+
+        /** Alias for calling [Builder.ip] with `ip.orElse(null)`. */
+        fun ip(ip: Optional<String>) = ip(ip.getOrNull())
+
+        /**
+         * Sets [Builder.ip] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.ip] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun ip(ip: JsonField<String>) = apply { body.ip(ip) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -322,6 +358,7 @@ private constructor(
         private val action: JsonField<String>,
         private val principalId: JsonField<String>,
         private val principalType: JsonField<PrincipalType>,
+        private val ip: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -334,7 +371,8 @@ private constructor(
             @JsonProperty("principal_type")
             @ExcludeMissing
             principalType: JsonField<PrincipalType> = JsonMissing.of(),
-        ) : this(action, principalId, principalType, mutableMapOf())
+            @JsonProperty("ip") @ExcludeMissing ip: JsonField<String> = JsonMissing.of(),
+        ) : this(action, principalId, principalType, ip, mutableMapOf())
 
         /**
          * An exact action ID from the catalog. A wildcard is refused.
@@ -361,6 +399,15 @@ private constructor(
         fun principalType(): PrincipalType = principalType.getRequired("principal_type")
 
         /**
+         * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a
+         * matching statement with an IP condition counts as a deny.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun ip(): Optional<String> = ip.getOptional("ip")
+
+        /**
          * Returns the raw JSON value of [action].
          *
          * Unlike [action], this method doesn't throw if the JSON field has an unexpected type.
@@ -385,6 +432,13 @@ private constructor(
         @JsonProperty("principal_type")
         @ExcludeMissing
         fun _principalType(): JsonField<PrincipalType> = principalType
+
+        /**
+         * Returns the raw JSON value of [ip].
+         *
+         * Unlike [ip], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("ip") @ExcludeMissing fun _ip(): JsonField<String> = ip
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -419,6 +473,7 @@ private constructor(
             private var action: JsonField<String>? = null
             private var principalId: JsonField<String>? = null
             private var principalType: JsonField<PrincipalType>? = null
+            private var ip: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
@@ -426,6 +481,7 @@ private constructor(
                 action = body.action
                 principalId = body.principalId
                 principalType = body.principalType
+                ip = body.ip
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -470,6 +526,24 @@ private constructor(
                 this.principalType = principalType
             }
 
+            /**
+             * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a
+             * matching statement with an IP condition counts as a deny.
+             */
+            fun ip(ip: String?) = ip(JsonField.ofNullable(ip))
+
+            /** Alias for calling [Builder.ip] with `ip.orElse(null)`. */
+            fun ip(ip: Optional<String>) = ip(ip.getOrNull())
+
+            /**
+             * Sets [Builder.ip] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.ip] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun ip(ip: JsonField<String>) = apply { this.ip = ip }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -508,6 +582,7 @@ private constructor(
                     checkRequired("action", action),
                     checkRequired("principalId", principalId),
                     checkRequired("principalType", principalType),
+                    ip,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -531,6 +606,7 @@ private constructor(
             action()
             principalId()
             principalType().validate()
+            ip()
             validated = true
         }
 
@@ -552,7 +628,8 @@ private constructor(
         internal fun validity(): Int =
             (if (action.asKnown().isPresent) 1 else 0) +
                 (if (principalId.asKnown().isPresent) 1 else 0) +
-                (principalType.asKnown().getOrNull()?.validity() ?: 0)
+                (principalType.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (ip.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -563,17 +640,18 @@ private constructor(
                 action == other.action &&
                 principalId == other.principalId &&
                 principalType == other.principalType &&
+                ip == other.ip &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(action, principalId, principalType, additionalProperties)
+            Objects.hash(action, principalId, principalType, ip, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{action=$action, principalId=$principalId, principalType=$principalType, additionalProperties=$additionalProperties}"
+            "Body{action=$action, principalId=$principalId, principalType=$principalType, ip=$ip, additionalProperties=$additionalProperties}"
     }
 
     /** Whether the principal is a user or a service account. */

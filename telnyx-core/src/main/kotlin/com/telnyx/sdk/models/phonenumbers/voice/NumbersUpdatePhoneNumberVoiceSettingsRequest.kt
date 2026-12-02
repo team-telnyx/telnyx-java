@@ -24,7 +24,7 @@ private constructor(
     private val callRecording: JsonField<CallRecording>,
     private val callerIdNameEnabled: JsonField<Boolean>,
     private val callerIdNameLookupTier: JsonField<CallerIdNameLookupTier>,
-    private val cnamListing: JsonField<CnamListing>,
+    private val cnamListing: JsonField<NumbersCnamListing>,
     private val inboundCallScreening: JsonField<InboundCallScreening>,
     private val mediaFeatures: JsonField<MediaFeatures>,
     private val techPrefixEnabled: JsonField<Boolean>,
@@ -49,7 +49,7 @@ private constructor(
         callerIdNameLookupTier: JsonField<CallerIdNameLookupTier> = JsonMissing.of(),
         @JsonProperty("cnam_listing")
         @ExcludeMissing
-        cnamListing: JsonField<CnamListing> = JsonMissing.of(),
+        cnamListing: JsonField<NumbersCnamListing> = JsonMissing.of(),
         @JsonProperty("inbound_call_screening")
         @ExcludeMissing
         inboundCallScreening: JsonField<InboundCallScreening> = JsonMissing.of(),
@@ -116,12 +116,14 @@ private constructor(
         callerIdNameLookupTier.getOptional("caller_id_name_lookup_tier")
 
     /**
-     * The CNAM listing settings for a phone number.
+     * The CNAM listing settings for a phone number. See the
+     * [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+     * for setup steps and coverage details.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun cnamListing(): Optional<CnamListing> = cnamListing.getOptional("cnam_listing")
+    fun cnamListing(): Optional<NumbersCnamListing> = cnamListing.getOptional("cnam_listing")
 
     /**
      * The inbound_call_screening setting is a phone number configuration option variable that
@@ -216,7 +218,7 @@ private constructor(
      */
     @JsonProperty("cnam_listing")
     @ExcludeMissing
-    fun _cnamListing(): JsonField<CnamListing> = cnamListing
+    fun _cnamListing(): JsonField<NumbersCnamListing> = cnamListing
 
     /**
      * Returns the raw JSON value of [inboundCallScreening].
@@ -295,7 +297,7 @@ private constructor(
         private var callRecording: JsonField<CallRecording> = JsonMissing.of()
         private var callerIdNameEnabled: JsonField<Boolean> = JsonMissing.of()
         private var callerIdNameLookupTier: JsonField<CallerIdNameLookupTier> = JsonMissing.of()
-        private var cnamListing: JsonField<CnamListing> = JsonMissing.of()
+        private var cnamListing: JsonField<NumbersCnamListing> = JsonMissing.of()
         private var inboundCallScreening: JsonField<InboundCallScreening> = JsonMissing.of()
         private var mediaFeatures: JsonField<MediaFeatures> = JsonMissing.of()
         private var techPrefixEnabled: JsonField<Boolean> = JsonMissing.of()
@@ -389,17 +391,21 @@ private constructor(
                 this.callerIdNameLookupTier = callerIdNameLookupTier
             }
 
-        /** The CNAM listing settings for a phone number. */
-        fun cnamListing(cnamListing: CnamListing) = cnamListing(JsonField.of(cnamListing))
+        /**
+         * The CNAM listing settings for a phone number. See the
+         * [Caller ID & CNAM guide](https://developers.telnyx.com/docs/numbers/phone-numbers/caller-id-cnam)
+         * for setup steps and coverage details.
+         */
+        fun cnamListing(cnamListing: NumbersCnamListing) = cnamListing(JsonField.of(cnamListing))
 
         /**
          * Sets [Builder.cnamListing] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.cnamListing] with a well-typed [CnamListing] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.cnamListing] with a well-typed [NumbersCnamListing]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun cnamListing(cnamListing: JsonField<CnamListing>) = apply {
+        fun cnamListing(cnamListing: JsonField<NumbersCnamListing>) = apply {
             this.cnamListing = cnamListing
         }
 
