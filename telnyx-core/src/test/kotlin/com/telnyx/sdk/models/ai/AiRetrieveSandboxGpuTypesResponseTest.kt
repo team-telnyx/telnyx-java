@@ -18,12 +18,12 @@ internal class AiRetrieveSandboxGpuTypesResponseTest {
                         .addAllowedCount(0L)
                         .cpu(
                             AiRetrieveSandboxGpuTypesResponse.Data.Cpu.builder()
-                                .default_(0.0)
+                                .defaultValue(0.0)
                                 .max(0.0)
                                 .build()
                         )
-                        .diskGib(IntRange.builder().default_(0L).max(0L).build())
-                        .memoryMib(IntRange.builder().default_(0L).max(0L).build())
+                        .diskGib(IntRange.builder().defaultValue(0L).max(0L).build())
+                        .memoryMib(IntRange.builder().defaultValue(0L).max(0L).build())
                         .addPrice(
                             AiRetrieveSandboxGpuTypesResponse.Data.Price.builder()
                                 .amount("amount")
@@ -52,12 +52,12 @@ internal class AiRetrieveSandboxGpuTypesResponseTest {
                     .addAllowedCount(0L)
                     .cpu(
                         AiRetrieveSandboxGpuTypesResponse.Data.Cpu.builder()
-                            .default_(0.0)
+                            .defaultValue(0.0)
                             .max(0.0)
                             .build()
                     )
-                    .diskGib(IntRange.builder().default_(0L).max(0L).build())
-                    .memoryMib(IntRange.builder().default_(0L).max(0L).build())
+                    .diskGib(IntRange.builder().defaultValue(0L).max(0L).build())
+                    .memoryMib(IntRange.builder().defaultValue(0L).max(0L).build())
                     .addPrice(
                         AiRetrieveSandboxGpuTypesResponse.Data.Price.builder()
                             .amount("amount")
@@ -91,12 +91,12 @@ internal class AiRetrieveSandboxGpuTypesResponseTest {
                         .addAllowedCount(0L)
                         .cpu(
                             AiRetrieveSandboxGpuTypesResponse.Data.Cpu.builder()
-                                .default_(0.0)
+                                .defaultValue(0.0)
                                 .max(0.0)
                                 .build()
                         )
-                        .diskGib(IntRange.builder().default_(0L).max(0L).build())
-                        .memoryMib(IntRange.builder().default_(0L).max(0L).build())
+                        .diskGib(IntRange.builder().defaultValue(0L).max(0L).build())
+                        .memoryMib(IntRange.builder().defaultValue(0L).max(0L).build())
                         .addPrice(
                             AiRetrieveSandboxGpuTypesResponse.Data.Price.builder()
                                 .amount("amount")

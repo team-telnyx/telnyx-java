@@ -12953,23 +12953,17 @@ internal class UnwrapWebhookEventTest {
                                 .text("Hello, World!")
                                 .toOfUnionMember0(
                                     listOf(
-                                        MessagingInboundMessagePayload.To
-                                            .UnnamedSchemaWithArrayParent0
-                                            .builder()
+                                        MessagingInboundMessagePayload.To.Recipient.builder()
                                             .agentId("agent_id")
                                             .agentName("agent_name")
                                             .carrier("TELNYX LLC")
                                             .lineType(
-                                                MessagingInboundMessagePayload.To
-                                                    .UnnamedSchemaWithArrayParent0
-                                                    .LineType
+                                                MessagingInboundMessagePayload.To.Recipient.LineType
                                                     .VO_IP
                                             )
                                             .phoneNumber("+18445550001")
                                             .status(
-                                                MessagingInboundMessagePayload.To
-                                                    .UnnamedSchemaWithArrayParent0
-                                                    .Status
+                                                MessagingInboundMessagePayload.To.Recipient.Status
                                                     .DELIVERED
                                             )
                                             .build()
@@ -13259,22 +13253,18 @@ internal class UnwrapWebhookEventTest {
                                     .text("Hello, World!")
                                     .toOfUnionMember0(
                                         listOf(
-                                            MessagingInboundMessagePayload.To
-                                                .UnnamedSchemaWithArrayParent0
-                                                .builder()
+                                            MessagingInboundMessagePayload.To.Recipient.builder()
                                                 .agentId("agent_id")
                                                 .agentName("agent_name")
                                                 .carrier("TELNYX LLC")
                                                 .lineType(
-                                                    MessagingInboundMessagePayload.To
-                                                        .UnnamedSchemaWithArrayParent0
+                                                    MessagingInboundMessagePayload.To.Recipient
                                                         .LineType
                                                         .VO_IP
                                                 )
                                                 .phoneNumber("+18445550001")
                                                 .status(
-                                                    MessagingInboundMessagePayload.To
-                                                        .UnnamedSchemaWithArrayParent0
+                                                    MessagingInboundMessagePayload.To.Recipient
                                                         .Status
                                                         .DELIVERED
                                                 )

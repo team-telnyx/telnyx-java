@@ -153,7 +153,8 @@ internal class CallServiceAsyncTest {
                                 CallCallsParams.Body.WithUrl.StreamBidirectionalMode.RTP
                             )
                             .streamBidirectionalSamplingRate(
-                                CallCallsParams.Body.WithUrl.StreamBidirectionalSamplingRate._16000
+                                CallCallsParams.Body.WithUrl.StreamBidirectionalSamplingRate
+                                    .RATE_16000
                             )
                             .streamCodec(CallCallsParams.Body.WithUrl.StreamCodec.PCMA)
                             .streamEstablishBeforeCallOriginate(true)

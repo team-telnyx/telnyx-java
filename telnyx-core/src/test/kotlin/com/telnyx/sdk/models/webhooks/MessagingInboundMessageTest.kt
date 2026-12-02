@@ -168,23 +168,16 @@ internal class MessagingInboundMessageTest {
                         .text("Hello, World!")
                         .toOfUnionMember0(
                             listOf(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .builder()
+                                MessagingInboundMessagePayload.To.Recipient.builder()
                                     .agentId("agent_id")
                                     .agentName("agent_name")
                                     .carrier("TELNYX LLC")
                                     .lineType(
-                                        MessagingInboundMessagePayload.To
-                                            .UnnamedSchemaWithArrayParent0
-                                            .LineType
-                                            .VO_IP
+                                        MessagingInboundMessagePayload.To.Recipient.LineType.VO_IP
                                     )
                                     .phoneNumber("+18445550001")
                                     .status(
-                                        MessagingInboundMessagePayload.To
-                                            .UnnamedSchemaWithArrayParent0
-                                            .Status
-                                            .DELIVERED
+                                        MessagingInboundMessagePayload.To.Recipient.Status.DELIVERED
                                     )
                                     .build()
                             )
@@ -350,21 +343,16 @@ internal class MessagingInboundMessageTest {
                     .text("Hello, World!")
                     .toOfUnionMember0(
                         listOf(
-                            MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                .builder()
+                            MessagingInboundMessagePayload.To.Recipient.builder()
                                 .agentId("agent_id")
                                 .agentName("agent_name")
                                 .carrier("TELNYX LLC")
                                 .lineType(
-                                    MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                        .LineType
-                                        .VO_IP
+                                    MessagingInboundMessagePayload.To.Recipient.LineType.VO_IP
                                 )
                                 .phoneNumber("+18445550001")
                                 .status(
-                                    MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                        .Status
-                                        .DELIVERED
+                                    MessagingInboundMessagePayload.To.Recipient.Status.DELIVERED
                                 )
                                 .build()
                         )
@@ -535,23 +523,16 @@ internal class MessagingInboundMessageTest {
                         .text("Hello, World!")
                         .toOfUnionMember0(
                             listOf(
-                                MessagingInboundMessagePayload.To.UnnamedSchemaWithArrayParent0
-                                    .builder()
+                                MessagingInboundMessagePayload.To.Recipient.builder()
                                     .agentId("agent_id")
                                     .agentName("agent_name")
                                     .carrier("TELNYX LLC")
                                     .lineType(
-                                        MessagingInboundMessagePayload.To
-                                            .UnnamedSchemaWithArrayParent0
-                                            .LineType
-                                            .VO_IP
+                                        MessagingInboundMessagePayload.To.Recipient.LineType.VO_IP
                                     )
                                     .phoneNumber("+18445550001")
                                     .status(
-                                        MessagingInboundMessagePayload.To
-                                            .UnnamedSchemaWithArrayParent0
-                                            .Status
-                                            .DELIVERED
+                                        MessagingInboundMessagePayload.To.Recipient.Status.DELIVERED
                                     )
                                     .build()
                             )

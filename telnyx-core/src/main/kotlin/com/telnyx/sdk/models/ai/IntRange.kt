@@ -19,16 +19,16 @@ import java.util.Objects
 class IntRange
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val default_: JsonField<Long>,
+    private val defaultValue: JsonField<Long>,
     private val max: JsonField<Long>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("default") @ExcludeMissing default_: JsonField<Long> = JsonMissing.of(),
+        @JsonProperty("default") @ExcludeMissing defaultValue: JsonField<Long> = JsonMissing.of(),
         @JsonProperty("max") @ExcludeMissing max: JsonField<Long> = JsonMissing.of(),
-    ) : this(default_, max, mutableMapOf())
+    ) : this(defaultValue, max, mutableMapOf())
 
     /**
      * Per GPU: what a sandbox of this type gets, multiplied by its GPU count.
@@ -36,7 +36,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun default_(): Long = default_.getRequired("default")
+    fun defaultValue(): Long = defaultValue.getRequired("default")
 
     /**
      * Equal to `default`.
@@ -47,11 +47,11 @@ private constructor(
     fun max(): Long = max.getRequired("max")
 
     /**
-     * Returns the raw JSON value of [default_].
+     * Returns the raw JSON value of [defaultValue].
      *
-     * Unlike [default_], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [defaultValue], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("default") @ExcludeMissing fun _default_(): JsonField<Long> = default_
+    @JsonProperty("default") @ExcludeMissing fun _defaultValue(): JsonField<Long> = defaultValue
 
     /**
      * Returns the raw JSON value of [max].
@@ -79,7 +79,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .default_()
+         * .defaultValue()
          * .max()
          * ```
          */
@@ -89,27 +89,28 @@ private constructor(
     /** A builder for [IntRange]. */
     class Builder internal constructor() {
 
-        private var default_: JsonField<Long>? = null
+        private var defaultValue: JsonField<Long>? = null
         private var max: JsonField<Long>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(intRange: IntRange) = apply {
-            default_ = intRange.default_
+            defaultValue = intRange.defaultValue
             max = intRange.max
             additionalProperties = intRange.additionalProperties.toMutableMap()
         }
 
         /** Per GPU: what a sandbox of this type gets, multiplied by its GPU count. */
-        fun default_(default_: Long) = default_(JsonField.of(default_))
+        fun defaultValue(defaultValue: Long) = defaultValue(JsonField.of(defaultValue))
 
         /**
-         * Sets [Builder.default_] to an arbitrary JSON value.
+         * Sets [Builder.defaultValue] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.default_] with a well-typed [Long] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.defaultValue] with a well-typed [Long] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun default_(default_: JsonField<Long>) = apply { this.default_ = default_ }
+        fun defaultValue(defaultValue: JsonField<Long>) = apply { this.defaultValue = defaultValue }
 
         /** Equal to `default`. */
         fun max(max: Long) = max(JsonField.of(max))
@@ -148,7 +149,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .default_()
+         * .defaultValue()
          * .max()
          * ```
          *
@@ -156,7 +157,7 @@ private constructor(
          */
         fun build(): IntRange =
             IntRange(
-                checkRequired("default_", default_),
+                checkRequired("defaultValue", defaultValue),
                 checkRequired("max", max),
                 additionalProperties.toMutableMap(),
             )
@@ -177,7 +178,7 @@ private constructor(
             return@apply
         }
 
-        default_()
+        defaultValue()
         max()
         validated = true
     }
@@ -197,7 +198,7 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (default_.asKnown().isPresent) 1 else 0) + (if (max.asKnown().isPresent) 1 else 0)
+        (if (defaultValue.asKnown().isPresent) 1 else 0) + (if (max.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -205,15 +206,15 @@ private constructor(
         }
 
         return other is IntRange &&
-            default_ == other.default_ &&
+            defaultValue == other.defaultValue &&
             max == other.max &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(default_, max, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(defaultValue, max, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "IntRange{default_=$default_, max=$max, additionalProperties=$additionalProperties}"
+        "IntRange{defaultValue=$defaultValue, max=$max, additionalProperties=$additionalProperties}"
 }

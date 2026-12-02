@@ -659,7 +659,7 @@ private constructor(
         class Cpu
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
-            private val default_: JsonField<Double>,
+            private val defaultValue: JsonField<Double>,
             private val max: JsonField<Double>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
@@ -668,9 +668,9 @@ private constructor(
             private constructor(
                 @JsonProperty("default")
                 @ExcludeMissing
-                default_: JsonField<Double> = JsonMissing.of(),
+                defaultValue: JsonField<Double> = JsonMissing.of(),
                 @JsonProperty("max") @ExcludeMissing max: JsonField<Double> = JsonMissing.of(),
-            ) : this(default_, max, mutableMapOf())
+            ) : this(defaultValue, max, mutableMapOf())
 
             /**
              * Per GPU: what a sandbox of this type gets, multiplied by its GPU count.
@@ -679,7 +679,7 @@ private constructor(
              *   unexpectedly missing or null (e.g. if the server responded with an unexpected
              *   value).
              */
-            fun default_(): Double = default_.getRequired("default")
+            fun defaultValue(): Double = defaultValue.getRequired("default")
 
             /**
              * Equal to `default`.
@@ -691,12 +691,14 @@ private constructor(
             fun max(): Double = max.getRequired("max")
 
             /**
-             * Returns the raw JSON value of [default_].
+             * Returns the raw JSON value of [defaultValue].
              *
-             * Unlike [default_], this method doesn't throw if the JSON field has an unexpected
+             * Unlike [defaultValue], this method doesn't throw if the JSON field has an unexpected
              * type.
              */
-            @JsonProperty("default") @ExcludeMissing fun _default_(): JsonField<Double> = default_
+            @JsonProperty("default")
+            @ExcludeMissing
+            fun _defaultValue(): JsonField<Double> = defaultValue
 
             /**
              * Returns the raw JSON value of [max].
@@ -724,7 +726,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```java
-                 * .default_()
+                 * .defaultValue()
                  * .max()
                  * ```
                  */
@@ -734,28 +736,30 @@ private constructor(
             /** A builder for [Cpu]. */
             class Builder internal constructor() {
 
-                private var default_: JsonField<Double>? = null
+                private var defaultValue: JsonField<Double>? = null
                 private var max: JsonField<Double>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(cpu: Cpu) = apply {
-                    default_ = cpu.default_
+                    defaultValue = cpu.defaultValue
                     max = cpu.max
                     additionalProperties = cpu.additionalProperties.toMutableMap()
                 }
 
                 /** Per GPU: what a sandbox of this type gets, multiplied by its GPU count. */
-                fun default_(default_: Double) = default_(JsonField.of(default_))
+                fun defaultValue(defaultValue: Double) = defaultValue(JsonField.of(defaultValue))
 
                 /**
-                 * Sets [Builder.default_] to an arbitrary JSON value.
+                 * Sets [Builder.defaultValue] to an arbitrary JSON value.
                  *
-                 * You should usually call [Builder.default_] with a well-typed [Double] value
+                 * You should usually call [Builder.defaultValue] with a well-typed [Double] value
                  * instead. This method is primarily for setting the field to an undocumented or not
                  * yet supported value.
                  */
-                fun default_(default_: JsonField<Double>) = apply { this.default_ = default_ }
+                fun defaultValue(defaultValue: JsonField<Double>) = apply {
+                    this.defaultValue = defaultValue
+                }
 
                 /** Equal to `default`. */
                 fun max(max: Double) = max(JsonField.of(max))
@@ -798,7 +802,7 @@ private constructor(
                  *
                  * The following fields are required:
                  * ```java
-                 * .default_()
+                 * .defaultValue()
                  * .max()
                  * ```
                  *
@@ -806,7 +810,7 @@ private constructor(
                  */
                 fun build(): Cpu =
                     Cpu(
-                        checkRequired("default_", default_),
+                        checkRequired("defaultValue", defaultValue),
                         checkRequired("max", max),
                         additionalProperties.toMutableMap(),
                     )
@@ -829,7 +833,7 @@ private constructor(
                     return@apply
                 }
 
-                default_()
+                defaultValue()
                 max()
                 validated = true
             }
@@ -850,7 +854,7 @@ private constructor(
              */
             @JvmSynthetic
             internal fun validity(): Int =
-                (if (default_.asKnown().isPresent) 1 else 0) +
+                (if (defaultValue.asKnown().isPresent) 1 else 0) +
                     (if (max.asKnown().isPresent) 1 else 0)
 
             override fun equals(other: Any?): Boolean {
@@ -859,17 +863,19 @@ private constructor(
                 }
 
                 return other is Cpu &&
-                    default_ == other.default_ &&
+                    defaultValue == other.defaultValue &&
                     max == other.max &&
                     additionalProperties == other.additionalProperties
             }
 
-            private val hashCode: Int by lazy { Objects.hash(default_, max, additionalProperties) }
+            private val hashCode: Int by lazy {
+                Objects.hash(defaultValue, max, additionalProperties)
+            }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "Cpu{default_=$default_, max=$max, additionalProperties=$additionalProperties}"
+                "Cpu{defaultValue=$defaultValue, max=$max, additionalProperties=$additionalProperties}"
         }
 
         /** One billed unit. */

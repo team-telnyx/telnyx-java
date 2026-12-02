@@ -780,7 +780,7 @@ private constructor(
             private val industry: JsonField<List<String>>,
             private val isCommercial: JsonField<Boolean>,
             private val isPrepaid: JsonField<Boolean>,
-            private val isValid_: JsonField<Boolean>,
+            private val isValidIdentity: JsonField<Boolean>,
             private val lastName: JsonField<String>,
             private val lineType: JsonField<LineType>,
             private val middleName: JsonField<String>,
@@ -833,7 +833,7 @@ private constructor(
                 isPrepaid: JsonField<Boolean> = JsonMissing.of(),
                 @JsonProperty("is_valid")
                 @ExcludeMissing
-                isValid_: JsonField<Boolean> = JsonMissing.of(),
+                isValidIdentity: JsonField<Boolean> = JsonMissing.of(),
                 @JsonProperty("last_name")
                 @ExcludeMissing
                 lastName: JsonField<String> = JsonMissing.of(),
@@ -864,7 +864,7 @@ private constructor(
                 industry,
                 isCommercial,
                 isPrepaid,
-                isValid_,
+                isValidIdentity,
                 lastName,
                 lineType,
                 middleName,
@@ -997,7 +997,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
              */
-            fun isValid_(): Optional<Boolean> = isValid_.getOptional("is_valid")
+            fun isValidIdentity(): Optional<Boolean> = isValidIdentity.getOptional("is_valid")
 
             /**
              * Owner's last name. Returned for a person; null for a business.
@@ -1174,12 +1174,14 @@ private constructor(
             fun _isPrepaid(): JsonField<Boolean> = isPrepaid
 
             /**
-             * Returns the raw JSON value of [isValid_].
+             * Returns the raw JSON value of [isValidIdentity].
              *
-             * Unlike [isValid_], this method doesn't throw if the JSON field has an unexpected
-             * type.
+             * Unlike [isValidIdentity], this method doesn't throw if the JSON field has an
+             * unexpected type.
              */
-            @JsonProperty("is_valid") @ExcludeMissing fun _isValid_(): JsonField<Boolean> = isValid_
+            @JsonProperty("is_valid")
+            @ExcludeMissing
+            fun _isValidIdentity(): JsonField<Boolean> = isValidIdentity
 
             /**
              * Returns the raw JSON value of [lastName].
@@ -1270,7 +1272,7 @@ private constructor(
                 private var industry: JsonField<MutableList<String>>? = null
                 private var isCommercial: JsonField<Boolean> = JsonMissing.of()
                 private var isPrepaid: JsonField<Boolean> = JsonMissing.of()
-                private var isValid_: JsonField<Boolean> = JsonMissing.of()
+                private var isValidIdentity: JsonField<Boolean> = JsonMissing.of()
                 private var lastName: JsonField<String> = JsonMissing.of()
                 private var lineType: JsonField<LineType> = JsonMissing.of()
                 private var middleName: JsonField<String> = JsonMissing.of()
@@ -1294,7 +1296,7 @@ private constructor(
                     industry = callerIdentity.industry.map { it.toMutableList() }
                     isCommercial = callerIdentity.isCommercial
                     isPrepaid = callerIdentity.isPrepaid
-                    isValid_ = callerIdentity.isValid_
+                    isValidIdentity = callerIdentity.isValidIdentity
                     lastName = callerIdentity.lastName
                     lineType = callerIdentity.lineType
                     middleName = callerIdentity.middleName
@@ -1614,26 +1616,33 @@ private constructor(
                  * The identity data source's view of whether the number is valid. May differ from
                  * the top-level `valid_number`, which comes from LRN data. Null when not available.
                  */
-                fun isValid_(isValid_: Boolean?) = isValid_(JsonField.ofNullable(isValid_))
+                fun isValidIdentity(isValidIdentity: Boolean?) =
+                    isValidIdentity(JsonField.ofNullable(isValidIdentity))
 
                 /**
-                 * Alias for [Builder.isValid_].
+                 * Alias for [Builder.isValidIdentity].
                  *
                  * This unboxed primitive overload exists for backwards compatibility.
                  */
-                fun isValid_(isValid_: Boolean) = isValid_(isValid_ as Boolean?)
-
-                /** Alias for calling [Builder.isValid_] with `isValid_.orElse(null)`. */
-                fun isValid_(isValid_: Optional<Boolean>) = isValid_(isValid_.getOrNull())
+                fun isValidIdentity(isValidIdentity: Boolean) =
+                    isValidIdentity(isValidIdentity as Boolean?)
 
                 /**
-                 * Sets [Builder.isValid_] to an arbitrary JSON value.
-                 *
-                 * You should usually call [Builder.isValid_] with a well-typed [Boolean] value
-                 * instead. This method is primarily for setting the field to an undocumented or not
-                 * yet supported value.
+                 * Alias for calling [Builder.isValidIdentity] with `isValidIdentity.orElse(null)`.
                  */
-                fun isValid_(isValid_: JsonField<Boolean>) = apply { this.isValid_ = isValid_ }
+                fun isValidIdentity(isValidIdentity: Optional<Boolean>) =
+                    isValidIdentity(isValidIdentity.getOrNull())
+
+                /**
+                 * Sets [Builder.isValidIdentity] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.isValidIdentity] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun isValidIdentity(isValidIdentity: JsonField<Boolean>) = apply {
+                    this.isValidIdentity = isValidIdentity
+                }
 
                 /** Owner's last name. Returned for a person; null for a business. */
                 fun lastName(lastName: String?) = lastName(JsonField.ofNullable(lastName))
@@ -1794,7 +1803,7 @@ private constructor(
                         (industry ?: JsonMissing.of()).map { it.toImmutable() },
                         isCommercial,
                         isPrepaid,
-                        isValid_,
+                        isValidIdentity,
                         lastName,
                         lineType,
                         middleName,
@@ -1835,7 +1844,7 @@ private constructor(
                 industry()
                 isCommercial()
                 isPrepaid()
-                isValid_()
+                isValidIdentity()
                 lastName()
                 lineType().ifPresent { it.validate() }
                 middleName()
@@ -1874,7 +1883,7 @@ private constructor(
                     (industry.asKnown().getOrNull()?.size ?: 0) +
                     (if (isCommercial.asKnown().isPresent) 1 else 0) +
                     (if (isPrepaid.asKnown().isPresent) 1 else 0) +
-                    (if (isValid_.asKnown().isPresent) 1 else 0) +
+                    (if (isValidIdentity.asKnown().isPresent) 1 else 0) +
                     (if (lastName.asKnown().isPresent) 1 else 0) +
                     (lineType.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (middleName.asKnown().isPresent) 1 else 0) +
@@ -3277,7 +3286,7 @@ private constructor(
                     industry == other.industry &&
                     isCommercial == other.isCommercial &&
                     isPrepaid == other.isPrepaid &&
-                    isValid_ == other.isValid_ &&
+                    isValidIdentity == other.isValidIdentity &&
                     lastName == other.lastName &&
                     lineType == other.lineType &&
                     middleName == other.middleName &&
@@ -3302,7 +3311,7 @@ private constructor(
                     industry,
                     isCommercial,
                     isPrepaid,
-                    isValid_,
+                    isValidIdentity,
                     lastName,
                     lineType,
                     middleName,
@@ -3316,7 +3325,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "CallerIdentity{address=$address, alternateNames=$alternateNames, carrier=$carrier, confidenceScore=$confidenceScore, countryCallingCode=$countryCallingCode, demographics=$demographics, entityLinkedSince=$entityLinkedSince, entityType=$entityType, errorCode=$errorCode, firstName=$firstName, industry=$industry, isCommercial=$isCommercial, isPrepaid=$isPrepaid, isValid_=$isValid_, lastName=$lastName, lineType=$lineType, middleName=$middleName, name=$name, phoneNumber=$phoneNumber, warnings=$warnings, additionalProperties=$additionalProperties}"
+                "CallerIdentity{address=$address, alternateNames=$alternateNames, carrier=$carrier, confidenceScore=$confidenceScore, countryCallingCode=$countryCallingCode, demographics=$demographics, entityLinkedSince=$entityLinkedSince, entityType=$entityType, errorCode=$errorCode, firstName=$firstName, industry=$industry, isCommercial=$isCommercial, isPrepaid=$isPrepaid, isValidIdentity=$isValidIdentity, lastName=$lastName, lineType=$lineType, middleName=$middleName, name=$name, phoneNumber=$phoneNumber, warnings=$warnings, additionalProperties=$additionalProperties}"
         }
 
         class CallerName

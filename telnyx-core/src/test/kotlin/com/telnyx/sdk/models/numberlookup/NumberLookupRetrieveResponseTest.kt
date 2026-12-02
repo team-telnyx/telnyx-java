@@ -54,7 +54,7 @@ internal class NumberLookupRetrieveResponseTest {
                                 .addIndustry("Telecommunications")
                                 .isCommercial(false)
                                 .isPrepaid(false)
-                                .isValid_(true)
+                                .isValidIdentity(true)
                                 .lastName("Doe")
                                 .lineType(
                                     NumberLookupRetrieveResponse.Data.CallerIdentity.LineType.MOBILE
@@ -169,7 +169,7 @@ internal class NumberLookupRetrieveResponseTest {
                             .addIndustry("Telecommunications")
                             .isCommercial(false)
                             .isPrepaid(false)
-                            .isValid_(true)
+                            .isValidIdentity(true)
                             .lastName("Doe")
                             .lineType(
                                 NumberLookupRetrieveResponse.Data.CallerIdentity.LineType.MOBILE
@@ -288,7 +288,7 @@ internal class NumberLookupRetrieveResponseTest {
                                 .addIndustry("Telecommunications")
                                 .isCommercial(false)
                                 .isPrepaid(false)
-                                .isValid_(true)
+                                .isValidIdentity(true)
                                 .lastName("Doe")
                                 .lineType(
                                     NumberLookupRetrieveResponse.Data.CallerIdentity.LineType.MOBILE

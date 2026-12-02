@@ -11,16 +11,16 @@ internal class IntRangeTest {
 
     @Test
     fun create() {
-        val intRange = IntRange.builder().default_(0L).max(0L).build()
+        val intRange = IntRange.builder().defaultValue(0L).max(0L).build()
 
-        assertThat(intRange.default_()).isEqualTo(0L)
+        assertThat(intRange.defaultValue()).isEqualTo(0L)
         assertThat(intRange.max()).isEqualTo(0L)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val intRange = IntRange.builder().default_(0L).max(0L).build()
+        val intRange = IntRange.builder().defaultValue(0L).max(0L).build()
 
         val roundtrippedIntRange =
             jsonMapper.readValue(
