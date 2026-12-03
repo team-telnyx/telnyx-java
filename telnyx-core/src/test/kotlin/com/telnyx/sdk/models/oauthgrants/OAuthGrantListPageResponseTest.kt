@@ -4,7 +4,7 @@ package com.telnyx.sdk.models.oauthgrants
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.oauthclients.OAuthOAuthPaginationMeta
+import com.telnyx.sdk.models.oauthclients.PaginationMetaOAuth
 import java.time.OffsetDateTime
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -27,10 +27,10 @@ internal class OAuthGrantListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    OAuthOAuthPaginationMeta.builder()
+                    PaginationMetaOAuth.builder()
                         .pageNumber(0L)
-                        .pageSize(0L)
                         .totalPages(0L)
+                        .pageSize(0L)
                         .totalResults(0L)
                         .build()
                 )
@@ -49,10 +49,10 @@ internal class OAuthGrantListPageResponseTest {
             )
         assertThat(oauthGrantListPageResponse.meta())
             .contains(
-                OAuthOAuthPaginationMeta.builder()
+                PaginationMetaOAuth.builder()
                     .pageNumber(0L)
-                    .pageSize(0L)
                     .totalPages(0L)
+                    .pageSize(0L)
                     .totalResults(0L)
                     .build()
             )
@@ -74,10 +74,10 @@ internal class OAuthGrantListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    OAuthOAuthPaginationMeta.builder()
+                    PaginationMetaOAuth.builder()
                         .pageNumber(0L)
-                        .pageSize(0L)
                         .totalPages(0L)
+                        .pageSize(0L)
                         .totalResults(0L)
                         .build()
                 )

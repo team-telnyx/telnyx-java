@@ -2,6 +2,7 @@
 
 package com.telnyx.sdk.models.messages
 
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -15,7 +16,9 @@ internal class MessageSendWithAlphanumericSenderParamsTest {
             .messagingProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .text("text")
             .to("+E.164")
+            .addTag("string")
             .useProfileWebhooks(true)
+            .validityPeriodSecs(0.0)
             .webhookFailoverUrl("webhook_failover_url")
             .webhookUrl("webhook_url")
             .build()
@@ -30,7 +33,9 @@ internal class MessageSendWithAlphanumericSenderParamsTest {
                 .messagingProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .text("text")
                 .to("+E.164")
+                .addTag("string")
                 .useProfileWebhooks(true)
+                .validityPeriodSecs(0.0)
                 .webhookFailoverUrl("webhook_failover_url")
                 .webhookUrl("webhook_url")
                 .build()
@@ -69,7 +74,9 @@ internal class MessageSendWithAlphanumericSenderParamsTest {
                 .messagingProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .text("text")
                 .to("+E.164")
+                .addTag("string")
                 .useProfileWebhooks(true)
+                .validityPeriodSecs(0.0)
                 .webhookFailoverUrl("webhook_failover_url")
                 .webhookUrl("webhook_url")
                 .build()
@@ -80,7 +87,9 @@ internal class MessageSendWithAlphanumericSenderParamsTest {
         assertThat(body.messagingProfileId()).isEqualTo("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(body.text()).isEqualTo("text")
         assertThat(body.to()).isEqualTo("+E.164")
+        assertThat(body.tags().getOrNull()).containsExactly("string")
         assertThat(body.useProfileWebhooks()).contains(true)
+        assertThat(body.validityPeriodSecs()).contains(0.0)
         assertThat(body.webhookFailoverUrl()).contains("webhook_failover_url")
         assertThat(body.webhookUrl()).contains("webhook_url")
     }

@@ -34,6 +34,8 @@ interface CallService {
      * Dial a number or SIP URI from a given connection. A successful response will include a
      * `call_leg_id` which can be used to correlate the command with subsequent webhooks.
      *
+     * Emergency calls are not supported.
+     *
      * To place the call with an AI assistant from the start, include `assistant.id` and any
      * per-call overrides in the `assistant` object; Telnyx attempts to warm up the assistant before
      * placing the call and starts it automatically when the called party answers.

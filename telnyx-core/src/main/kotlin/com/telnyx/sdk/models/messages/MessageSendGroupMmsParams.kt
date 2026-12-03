@@ -52,7 +52,7 @@ private constructor(
     fun to(): List<String> = body.to()
 
     /**
-     * A list of media URLs. The total media size must be less than 1 MB.
+     * A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5 MiB.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -66,6 +66,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun subject(): Optional<String> = body.subject()
+
+    /**
+     * A list of user-defined tags to help organize and report on messages.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun tags(): Optional<List<String>> = body.tags()
 
     /**
      * Message body (i.e., content) as a non-empty string.
@@ -84,6 +92,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun useProfileWebhooks(): Optional<Boolean> = body.useProfileWebhooks()
+
+    /**
+     * The number of milliseconds for which the message is valid for delivery. Note: despite the
+     * field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun validityPeriodSecs(): Optional<Double> = body.validityPeriodSecs()
 
     /**
      * The failover URL where webhooks related to this message will be sent if sending to the
@@ -131,6 +148,13 @@ private constructor(
     fun _subject(): JsonField<String> = body._subject()
 
     /**
+     * Returns the raw JSON value of [tags].
+     *
+     * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _tags(): JsonField<List<String>> = body._tags()
+
+    /**
      * Returns the raw JSON value of [text].
      *
      * Unlike [text], this method doesn't throw if the JSON field has an unexpected type.
@@ -144,6 +168,14 @@ private constructor(
      * type.
      */
     fun _useProfileWebhooks(): JsonField<Boolean> = body._useProfileWebhooks()
+
+    /**
+     * Returns the raw JSON value of [validityPeriodSecs].
+     *
+     * Unlike [validityPeriodSecs], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _validityPeriodSecs(): JsonField<Double> = body._validityPeriodSecs()
 
     /**
      * Returns the raw JSON value of [webhookFailoverUrl].
@@ -216,7 +248,7 @@ private constructor(
          * - [to]
          * - [mediaUrls]
          * - [subject]
-         * - [text]
+         * - [tags]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -250,7 +282,10 @@ private constructor(
          */
         fun addTo(to: String) = apply { body.addTo(to) }
 
-        /** A list of media URLs. The total media size must be less than 1 MB. */
+        /**
+         * A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5
+         * MiB.
+         */
         fun mediaUrls(mediaUrls: List<String>) = apply { body.mediaUrls(mediaUrls) }
 
         /**
@@ -279,6 +314,25 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun subject(subject: JsonField<String>) = apply { body.subject(subject) }
+
+        /** A list of user-defined tags to help organize and report on messages. */
+        fun tags(tags: List<String>) = apply { body.tags(tags) }
+
+        /**
+         * Sets [Builder.tags] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tags] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun tags(tags: JsonField<List<String>>) = apply { body.tags(tags) }
+
+        /**
+         * Adds a single [String] to [tags].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addTag(tag: String) = apply { body.addTag(tag) }
 
         /** Message body (i.e., content) as a non-empty string. */
         fun text(text: String) = apply { body.text(text) }
@@ -309,6 +363,25 @@ private constructor(
          */
         fun useProfileWebhooks(useProfileWebhooks: JsonField<Boolean>) = apply {
             body.useProfileWebhooks(useProfileWebhooks)
+        }
+
+        /**
+         * The number of milliseconds for which the message is valid for delivery. Note: despite the
+         * field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+         */
+        fun validityPeriodSecs(validityPeriodSecs: Double) = apply {
+            body.validityPeriodSecs(validityPeriodSecs)
+        }
+
+        /**
+         * Sets [Builder.validityPeriodSecs] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.validityPeriodSecs] with a well-typed [Double] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun validityPeriodSecs(validityPeriodSecs: JsonField<Double>) = apply {
+            body.validityPeriodSecs(validityPeriodSecs)
         }
 
         /**
@@ -501,8 +574,10 @@ private constructor(
         private val to: JsonField<List<String>>,
         private val mediaUrls: JsonField<List<String>>,
         private val subject: JsonField<String>,
+        private val tags: JsonField<List<String>>,
         private val text: JsonField<String>,
         private val useProfileWebhooks: JsonField<Boolean>,
+        private val validityPeriodSecs: JsonField<Double>,
         private val webhookFailoverUrl: JsonField<String>,
         private val webhookUrl: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -516,10 +591,14 @@ private constructor(
             @ExcludeMissing
             mediaUrls: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("subject") @ExcludeMissing subject: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("tags") @ExcludeMissing tags: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of(),
             @JsonProperty("use_profile_webhooks")
             @ExcludeMissing
             useProfileWebhooks: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("validity_period_secs")
+            @ExcludeMissing
+            validityPeriodSecs: JsonField<Double> = JsonMissing.of(),
             @JsonProperty("webhook_failover_url")
             @ExcludeMissing
             webhookFailoverUrl: JsonField<String> = JsonMissing.of(),
@@ -531,8 +610,10 @@ private constructor(
             to,
             mediaUrls,
             subject,
+            tags,
             text,
             useProfileWebhooks,
+            validityPeriodSecs,
             webhookFailoverUrl,
             webhookUrl,
             mutableMapOf(),
@@ -555,7 +636,8 @@ private constructor(
         fun to(): List<String> = to.getRequired("to")
 
         /**
-         * A list of media URLs. The total media size must be less than 1 MB.
+         * A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5
+         * MiB.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -569,6 +651,14 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun subject(): Optional<String> = subject.getOptional("subject")
+
+        /**
+         * A list of user-defined tags to help organize and report on messages.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun tags(): Optional<List<String>> = tags.getOptional("tags")
 
         /**
          * Message body (i.e., content) as a non-empty string.
@@ -588,6 +678,16 @@ private constructor(
          */
         fun useProfileWebhooks(): Optional<Boolean> =
             useProfileWebhooks.getOptional("use_profile_webhooks")
+
+        /**
+         * The number of milliseconds for which the message is valid for delivery. Note: despite the
+         * field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun validityPeriodSecs(): Optional<Double> =
+            validityPeriodSecs.getOptional("validity_period_secs")
 
         /**
          * The failover URL where webhooks related to this message will be sent if sending to the
@@ -638,6 +738,13 @@ private constructor(
         @JsonProperty("subject") @ExcludeMissing fun _subject(): JsonField<String> = subject
 
         /**
+         * Returns the raw JSON value of [tags].
+         *
+         * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<List<String>> = tags
+
+        /**
          * Returns the raw JSON value of [text].
          *
          * Unlike [text], this method doesn't throw if the JSON field has an unexpected type.
@@ -653,6 +760,16 @@ private constructor(
         @JsonProperty("use_profile_webhooks")
         @ExcludeMissing
         fun _useProfileWebhooks(): JsonField<Boolean> = useProfileWebhooks
+
+        /**
+         * Returns the raw JSON value of [validityPeriodSecs].
+         *
+         * Unlike [validityPeriodSecs], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("validity_period_secs")
+        @ExcludeMissing
+        fun _validityPeriodSecs(): JsonField<Double> = validityPeriodSecs
 
         /**
          * Returns the raw JSON value of [webhookFailoverUrl].
@@ -706,8 +823,10 @@ private constructor(
             private var to: JsonField<MutableList<String>>? = null
             private var mediaUrls: JsonField<MutableList<String>>? = null
             private var subject: JsonField<String> = JsonMissing.of()
+            private var tags: JsonField<MutableList<String>>? = null
             private var text: JsonField<String> = JsonMissing.of()
             private var useProfileWebhooks: JsonField<Boolean> = JsonMissing.of()
+            private var validityPeriodSecs: JsonField<Double> = JsonMissing.of()
             private var webhookFailoverUrl: JsonField<String> = JsonMissing.of()
             private var webhookUrl: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -718,8 +837,10 @@ private constructor(
                 to = body.to.map { it.toMutableList() }
                 mediaUrls = body.mediaUrls.map { it.toMutableList() }
                 subject = body.subject
+                tags = body.tags.map { it.toMutableList() }
                 text = body.text
                 useProfileWebhooks = body.useProfileWebhooks
+                validityPeriodSecs = body.validityPeriodSecs
                 webhookFailoverUrl = body.webhookFailoverUrl
                 webhookUrl = body.webhookUrl
                 additionalProperties = body.additionalProperties.toMutableMap()
@@ -759,7 +880,10 @@ private constructor(
                     (this.to ?: JsonField.of(mutableListOf())).also { checkKnown("to", it).add(to) }
             }
 
-            /** A list of media URLs. The total media size must be less than 1 MB. */
+            /**
+             * A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5
+             * MiB.
+             */
             fun mediaUrls(mediaUrls: List<String>) = mediaUrls(JsonField.of(mediaUrls))
 
             /**
@@ -797,6 +921,30 @@ private constructor(
              */
             fun subject(subject: JsonField<String>) = apply { this.subject = subject }
 
+            /** A list of user-defined tags to help organize and report on messages. */
+            fun tags(tags: List<String>) = tags(JsonField.of(tags))
+
+            /**
+             * Sets [Builder.tags] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.tags] with a well-typed `List<String>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun tags(tags: JsonField<List<String>>) = apply {
+                this.tags = tags.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [tags].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addTag(tag: String) = apply {
+                tags =
+                    (tags ?: JsonField.of(mutableListOf())).also { checkKnown("tags", it).add(tag) }
+            }
+
             /** Message body (i.e., content) as a non-empty string. */
             fun text(text: String) = text(JsonField.of(text))
 
@@ -826,6 +974,24 @@ private constructor(
              */
             fun useProfileWebhooks(useProfileWebhooks: JsonField<Boolean>) = apply {
                 this.useProfileWebhooks = useProfileWebhooks
+            }
+
+            /**
+             * The number of milliseconds for which the message is valid for delivery. Note: despite
+             * the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+             */
+            fun validityPeriodSecs(validityPeriodSecs: Double) =
+                validityPeriodSecs(JsonField.of(validityPeriodSecs))
+
+            /**
+             * Sets [Builder.validityPeriodSecs] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.validityPeriodSecs] with a well-typed [Double] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun validityPeriodSecs(validityPeriodSecs: JsonField<Double>) = apply {
+                this.validityPeriodSecs = validityPeriodSecs
             }
 
             /**
@@ -896,8 +1062,10 @@ private constructor(
                     checkRequired("to", to).map { it.toImmutable() },
                     (mediaUrls ?: JsonMissing.of()).map { it.toImmutable() },
                     subject,
+                    (tags ?: JsonMissing.of()).map { it.toImmutable() },
                     text,
                     useProfileWebhooks,
+                    validityPeriodSecs,
                     webhookFailoverUrl,
                     webhookUrl,
                     additionalProperties.toMutableMap(),
@@ -924,8 +1092,10 @@ private constructor(
             to()
             mediaUrls()
             subject()
+            tags()
             text()
             useProfileWebhooks()
+            validityPeriodSecs()
             webhookFailoverUrl()
             webhookUrl()
             validated = true
@@ -951,8 +1121,10 @@ private constructor(
                 (to.asKnown().getOrNull()?.size ?: 0) +
                 (mediaUrls.asKnown().getOrNull()?.size ?: 0) +
                 (if (subject.asKnown().isPresent) 1 else 0) +
+                (tags.asKnown().getOrNull()?.size ?: 0) +
                 (if (text.asKnown().isPresent) 1 else 0) +
                 (if (useProfileWebhooks.asKnown().isPresent) 1 else 0) +
+                (if (validityPeriodSecs.asKnown().isPresent) 1 else 0) +
                 (if (webhookFailoverUrl.asKnown().isPresent) 1 else 0) +
                 (if (webhookUrl.asKnown().isPresent) 1 else 0)
 
@@ -966,8 +1138,10 @@ private constructor(
                 to == other.to &&
                 mediaUrls == other.mediaUrls &&
                 subject == other.subject &&
+                tags == other.tags &&
                 text == other.text &&
                 useProfileWebhooks == other.useProfileWebhooks &&
+                validityPeriodSecs == other.validityPeriodSecs &&
                 webhookFailoverUrl == other.webhookFailoverUrl &&
                 webhookUrl == other.webhookUrl &&
                 additionalProperties == other.additionalProperties
@@ -979,8 +1153,10 @@ private constructor(
                 to,
                 mediaUrls,
                 subject,
+                tags,
                 text,
                 useProfileWebhooks,
+                validityPeriodSecs,
                 webhookFailoverUrl,
                 webhookUrl,
                 additionalProperties,
@@ -990,7 +1166,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{from=$from, to=$to, mediaUrls=$mediaUrls, subject=$subject, text=$text, useProfileWebhooks=$useProfileWebhooks, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
+            "Body{from=$from, to=$to, mediaUrls=$mediaUrls, subject=$subject, tags=$tags, text=$text, useProfileWebhooks=$useProfileWebhooks, validityPeriodSecs=$validityPeriodSecs, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

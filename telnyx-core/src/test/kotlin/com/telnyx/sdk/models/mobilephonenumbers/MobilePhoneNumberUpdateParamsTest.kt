@@ -42,6 +42,7 @@ internal class MobilePhoneNumberUpdateParamsTest {
             )
             .connectionId("connection_id")
             .customerReference("customer_reference")
+            .hdVoiceEnabled(true)
             .inbound(
                 MobilePhoneNumberUpdateParams.Inbound.builder()
                     .interceptionAppId("interception_app_id")
@@ -103,6 +104,7 @@ internal class MobilePhoneNumberUpdateParamsTest {
                 )
                 .connectionId("connection_id")
                 .customerReference("customer_reference")
+                .hdVoiceEnabled(true)
                 .inbound(
                     MobilePhoneNumberUpdateParams.Inbound.builder()
                         .interceptionAppId("interception_app_id")
@@ -153,6 +155,7 @@ internal class MobilePhoneNumberUpdateParamsTest {
             )
         assertThat(body.connectionId()).contains("connection_id")
         assertThat(body.customerReference()).contains("customer_reference")
+        assertThat(body.hdVoiceEnabled()).contains(true)
         assertThat(body.inbound())
             .contains(
                 MobilePhoneNumberUpdateParams.Inbound.builder()

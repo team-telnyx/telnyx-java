@@ -15,12 +15,14 @@ internal class UrlShortenerSettingsTest {
             UrlShortenerSettings.builder()
                 .domain("example.ex")
                 .prefix("")
+                .preventAdditionalSegments(true)
                 .replaceBlacklistOnly(true)
                 .sendWebhooks(false)
                 .build()
 
         assertThat(urlShortenerSettings.domain()).isEqualTo("example.ex")
         assertThat(urlShortenerSettings.prefix()).contains("")
+        assertThat(urlShortenerSettings.preventAdditionalSegments()).contains(true)
         assertThat(urlShortenerSettings.replaceBlacklistOnly()).contains(true)
         assertThat(urlShortenerSettings.sendWebhooks()).contains(false)
     }
@@ -32,6 +34,7 @@ internal class UrlShortenerSettingsTest {
             UrlShortenerSettings.builder()
                 .domain("example.ex")
                 .prefix("")
+                .preventAdditionalSegments(true)
                 .replaceBlacklistOnly(true)
                 .sendWebhooks(false)
                 .build()

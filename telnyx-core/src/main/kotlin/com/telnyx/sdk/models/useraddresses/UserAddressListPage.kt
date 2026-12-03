@@ -18,15 +18,14 @@ private constructor(
     private val service: UserAddressService,
     private val params: UserAddressListParams,
     private val response: UserAddressListPageResponse,
-) : Page<UserAddressesUserAddress> {
+) : Page<UserAddress> {
 
     /**
      * Delegates to [UserAddressListPageResponse], but gracefully handles missing data.
      *
      * @see UserAddressListPageResponse.data
      */
-    fun data(): List<UserAddressesUserAddress> =
-        response._data().getOptional("data").getOrNull() ?: emptyList()
+    fun data(): List<UserAddress> = response._data().getOptional("data").getOrNull() ?: emptyList()
 
     /**
      * Delegates to [UserAddressListPageResponse], but gracefully handles missing data.
@@ -35,7 +34,7 @@ private constructor(
      */
     fun meta(): Optional<PaginationMeta> = response._meta().getOptional("meta")
 
-    override fun items(): List<UserAddressesUserAddress> = data()
+    override fun items(): List<UserAddress> = data()
 
     override fun hasNextPage(): Boolean {
         if (items().isEmpty()) {
@@ -64,7 +63,7 @@ private constructor(
 
     override fun nextPage(): UserAddressListPage = service.list(nextPageParams())
 
-    fun autoPager(): AutoPager<UserAddressesUserAddress> = AutoPager.from(this)
+    fun autoPager(): AutoPager<UserAddress> = AutoPager.from(this)
 
     /** The parameters that were used to request this page. */
     fun params(): UserAddressListParams = params

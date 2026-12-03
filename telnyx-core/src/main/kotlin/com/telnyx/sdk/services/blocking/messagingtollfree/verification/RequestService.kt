@@ -7,15 +7,15 @@ import com.telnyx.sdk.core.ClientOptions
 import com.telnyx.sdk.core.RequestOptions
 import com.telnyx.sdk.core.http.HttpResponse
 import com.telnyx.sdk.core.http.HttpResponseFor
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationTfVerificationRequest
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationVerificationRequestEgress
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestCreateParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestDeleteParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListPage
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveParams
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveResponse
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestUpdateParams
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.TfVerificationRequest
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.VerificationRequestEgress
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.VerificationRequestStatus
 import java.util.function.Consumer
 
 /** Manage your tollfree verification requests */
@@ -34,77 +34,64 @@ interface RequestService {
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): RequestService
 
     /** Submit a new tollfree verification request */
-    fun create(
-        params: RequestCreateParams
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
+    fun create(params: RequestCreateParams): VerificationRequestEgress =
         create(params, RequestOptions.none())
 
     /** @see create */
     fun create(
         params: RequestCreateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): MessagingTollFreeVerificationVerificationRequestEgress
+    ): VerificationRequestEgress
 
     /** @see create */
     fun create(
-        messagingTollFreeVerificationTfVerificationRequest:
-            MessagingTollFreeVerificationTfVerificationRequest,
+        tfVerificationRequest: TfVerificationRequest,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
+    ): VerificationRequestEgress =
         create(
-            RequestCreateParams.builder()
-                .messagingTollFreeVerificationTfVerificationRequest(
-                    messagingTollFreeVerificationTfVerificationRequest
-                )
-                .build(),
+            RequestCreateParams.builder().tfVerificationRequest(tfVerificationRequest).build(),
             requestOptions,
         )
 
     /** @see create */
-    fun create(
-        messagingTollFreeVerificationTfVerificationRequest:
-            MessagingTollFreeVerificationTfVerificationRequest
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
-        create(messagingTollFreeVerificationTfVerificationRequest, RequestOptions.none())
+    fun create(tfVerificationRequest: TfVerificationRequest): VerificationRequestEgress =
+        create(tfVerificationRequest, RequestOptions.none())
 
     /** Get a single verification request by its ID. */
-    fun retrieve(id: String): RequestRetrieveResponse = retrieve(id, RequestRetrieveParams.none())
+    fun retrieve(id: String): VerificationRequestStatus = retrieve(id, RequestRetrieveParams.none())
 
     /** @see retrieve */
     fun retrieve(
         id: String,
         params: RequestRetrieveParams = RequestRetrieveParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): RequestRetrieveResponse = retrieve(params.toBuilder().id(id).build(), requestOptions)
+    ): VerificationRequestStatus = retrieve(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see retrieve */
     fun retrieve(
         id: String,
         params: RequestRetrieveParams = RequestRetrieveParams.none(),
-    ): RequestRetrieveResponse = retrieve(id, params, RequestOptions.none())
+    ): VerificationRequestStatus = retrieve(id, params, RequestOptions.none())
 
     /** @see retrieve */
     fun retrieve(
         params: RequestRetrieveParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): RequestRetrieveResponse
+    ): VerificationRequestStatus
 
     /** @see retrieve */
-    fun retrieve(params: RequestRetrieveParams): RequestRetrieveResponse =
+    fun retrieve(params: RequestRetrieveParams): VerificationRequestStatus =
         retrieve(params, RequestOptions.none())
 
     /** @see retrieve */
-    fun retrieve(id: String, requestOptions: RequestOptions): RequestRetrieveResponse =
+    fun retrieve(id: String, requestOptions: RequestOptions): VerificationRequestStatus =
         retrieve(id, RequestRetrieveParams.none(), requestOptions)
 
     /**
      * Update an existing tollfree verification request. This is particularly useful when there are
      * pending customer actions to be taken.
      */
-    fun update(
-        id: String,
-        params: RequestUpdateParams,
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
+    fun update(id: String, params: RequestUpdateParams): VerificationRequestEgress =
         update(id, params, RequestOptions.none())
 
     /** @see update */
@@ -112,20 +99,17 @@ interface RequestService {
         id: String,
         params: RequestUpdateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
-        update(params.toBuilder().id(id).build(), requestOptions)
+    ): VerificationRequestEgress = update(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see update */
-    fun update(
-        params: RequestUpdateParams
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
+    fun update(params: RequestUpdateParams): VerificationRequestEgress =
         update(params, RequestOptions.none())
 
     /** @see update */
     fun update(
         params: RequestUpdateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): MessagingTollFreeVerificationVerificationRequestEgress
+    ): VerificationRequestEgress
 
     /** Get a list of previously-submitted tollfree verification requests */
     fun list(params: RequestListParams): RequestListPage = list(params, RequestOptions.none())
@@ -182,9 +166,7 @@ interface RequestService {
          * otherwise the same as [RequestService.create].
          */
         @MustBeClosed
-        fun create(
-            params: RequestCreateParams
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> =
+        fun create(params: RequestCreateParams): HttpResponseFor<VerificationRequestEgress> =
             create(params, RequestOptions.none())
 
         /** @see create */
@@ -192,38 +174,32 @@ interface RequestService {
         fun create(
             params: RequestCreateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress>
+        ): HttpResponseFor<VerificationRequestEgress>
 
         /** @see create */
         @MustBeClosed
         fun create(
-            messagingTollFreeVerificationTfVerificationRequest:
-                MessagingTollFreeVerificationTfVerificationRequest,
+            tfVerificationRequest: TfVerificationRequest,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> =
+        ): HttpResponseFor<VerificationRequestEgress> =
             create(
-                RequestCreateParams.builder()
-                    .messagingTollFreeVerificationTfVerificationRequest(
-                        messagingTollFreeVerificationTfVerificationRequest
-                    )
-                    .build(),
+                RequestCreateParams.builder().tfVerificationRequest(tfVerificationRequest).build(),
                 requestOptions,
             )
 
         /** @see create */
         @MustBeClosed
         fun create(
-            messagingTollFreeVerificationTfVerificationRequest:
-                MessagingTollFreeVerificationTfVerificationRequest
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> =
-            create(messagingTollFreeVerificationTfVerificationRequest, RequestOptions.none())
+            tfVerificationRequest: TfVerificationRequest
+        ): HttpResponseFor<VerificationRequestEgress> =
+            create(tfVerificationRequest, RequestOptions.none())
 
         /**
          * Returns a raw HTTP response for `get /messaging_tollfree/verification/requests/{id}`, but
          * is otherwise the same as [RequestService.retrieve].
          */
         @MustBeClosed
-        fun retrieve(id: String): HttpResponseFor<RequestRetrieveResponse> =
+        fun retrieve(id: String): HttpResponseFor<VerificationRequestStatus> =
             retrieve(id, RequestRetrieveParams.none())
 
         /** @see retrieve */
@@ -232,7 +208,7 @@ interface RequestService {
             id: String,
             params: RequestRetrieveParams = RequestRetrieveParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<RequestRetrieveResponse> =
+        ): HttpResponseFor<VerificationRequestStatus> =
             retrieve(params.toBuilder().id(id).build(), requestOptions)
 
         /** @see retrieve */
@@ -240,18 +216,18 @@ interface RequestService {
         fun retrieve(
             id: String,
             params: RequestRetrieveParams = RequestRetrieveParams.none(),
-        ): HttpResponseFor<RequestRetrieveResponse> = retrieve(id, params, RequestOptions.none())
+        ): HttpResponseFor<VerificationRequestStatus> = retrieve(id, params, RequestOptions.none())
 
         /** @see retrieve */
         @MustBeClosed
         fun retrieve(
             params: RequestRetrieveParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<RequestRetrieveResponse>
+        ): HttpResponseFor<VerificationRequestStatus>
 
         /** @see retrieve */
         @MustBeClosed
-        fun retrieve(params: RequestRetrieveParams): HttpResponseFor<RequestRetrieveResponse> =
+        fun retrieve(params: RequestRetrieveParams): HttpResponseFor<VerificationRequestStatus> =
             retrieve(params, RequestOptions.none())
 
         /** @see retrieve */
@@ -259,7 +235,7 @@ interface RequestService {
         fun retrieve(
             id: String,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<RequestRetrieveResponse> =
+        ): HttpResponseFor<VerificationRequestStatus> =
             retrieve(id, RequestRetrieveParams.none(), requestOptions)
 
         /**
@@ -270,8 +246,7 @@ interface RequestService {
         fun update(
             id: String,
             params: RequestUpdateParams,
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> =
-            update(id, params, RequestOptions.none())
+        ): HttpResponseFor<VerificationRequestEgress> = update(id, params, RequestOptions.none())
 
         /** @see update */
         @MustBeClosed
@@ -279,14 +254,12 @@ interface RequestService {
             id: String,
             params: RequestUpdateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> =
+        ): HttpResponseFor<VerificationRequestEgress> =
             update(params.toBuilder().id(id).build(), requestOptions)
 
         /** @see update */
         @MustBeClosed
-        fun update(
-            params: RequestUpdateParams
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> =
+        fun update(params: RequestUpdateParams): HttpResponseFor<VerificationRequestEgress> =
             update(params, RequestOptions.none())
 
         /** @see update */
@@ -294,7 +267,7 @@ interface RequestService {
         fun update(
             params: RequestUpdateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress>
+        ): HttpResponseFor<VerificationRequestEgress>
 
         /**
          * Returns a raw HTTP response for `get /messaging_tollfree/verification/requests`, but is

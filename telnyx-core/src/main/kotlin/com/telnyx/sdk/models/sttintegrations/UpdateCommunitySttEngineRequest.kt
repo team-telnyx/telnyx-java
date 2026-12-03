@@ -167,11 +167,11 @@ private constructor(
      * (`api_key_ref`). 1-64 characters: lowercase letters, digits, hyphens and underscores,
      * starting with a letter or digit. Vendor names (`deepgram`, `azure`, `telnyx`, `google`,
      * `xai`, `assemblyai`, `speechmatics`, `soniox`, `parakeet`, `nvidia`, `omi-health`, `humain`,
-     * `reson8`, `cohere`, `openai`, `distil-whisper`, and the spellings `omi_health`,
-     * `distil_whisper`, `deepgram-flux` and `deepgram_flux`), Deepgram's models written without the
-     * vendor (`flux`, `flux-multi`, `nova-2`, `nova-3` and `nova-3-medical`), the legacy engine
-     * codes `a` and `b`, and `custom` are reserved. Unique across all Telnyx accounts and cannot be
-     * changed after creation.
+     * `reson8`, `cohere`, `fish`, `fishaudio`, `fish-audio`, `openai`, `distil-whisper`, and the
+     * spellings `omi_health`, `distil_whisper`, `fish_audio`, `deepgram-flux` and `deepgram_flux`),
+     * Deepgram's models written without the vendor (`flux`, `flux-multi`, `nova-2`, `nova-3` and
+     * `nova-3-medical`), the legacy engine codes `a` and `b`, and `custom` are reserved. Unique
+     * across all Telnyx accounts and cannot be changed after creation.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -546,11 +546,12 @@ private constructor(
          * key (`api_key_ref`). 1-64 characters: lowercase letters, digits, hyphens and underscores,
          * starting with a letter or digit. Vendor names (`deepgram`, `azure`, `telnyx`, `google`,
          * `xai`, `assemblyai`, `speechmatics`, `soniox`, `parakeet`, `nvidia`, `omi-health`,
-         * `humain`, `reson8`, `cohere`, `openai`, `distil-whisper`, and the spellings `omi_health`,
-         * `distil_whisper`, `deepgram-flux` and `deepgram_flux`), Deepgram's models written without
-         * the vendor (`flux`, `flux-multi`, `nova-2`, `nova-3` and `nova-3-medical`), the legacy
-         * engine codes `a` and `b`, and `custom` are reserved. Unique across all Telnyx accounts
-         * and cannot be changed after creation.
+         * `humain`, `reson8`, `cohere`, `fish`, `fishaudio`, `fish-audio`, `openai`,
+         * `distil-whisper`, and the spellings `omi_health`, `distil_whisper`, `fish_audio`,
+         * `deepgram-flux` and `deepgram_flux`), Deepgram's models written without the vendor
+         * (`flux`, `flux-multi`, `nova-2`, `nova-3` and `nova-3-medical`), the legacy engine codes
+         * `a` and `b`, and `custom` are reserved. Unique across all Telnyx accounts and cannot be
+         * changed after creation.
          */
         fun name(name: String) = name(JsonField.of(name))
 

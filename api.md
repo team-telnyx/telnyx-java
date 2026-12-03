@@ -100,7 +100,7 @@ Methods:
 
 - <code title="post /oauth_clients">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">create</a>(params)</code>
 - <code title="get /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">retrieve</a>(params)</code>
-- <code title="put /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">update</a>(params)</code>
+- <code title="patch /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">update</a>(params)</code>
 - <code title="get /oauth_clients">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">list</a>(params)</code>
 - <code title="delete /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">delete</a>(params)</code>
 
@@ -1151,7 +1151,7 @@ Methods:
 
 Methods:
 
-- <code title="get /global_ip_assignments_usage">client.globalIpAssignmentsUsage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpAssignmentsUsageService.kt">retrieve</a>(params)</code>
+- <code title="get /global_ip_assignments/usage">client.globalIpAssignmentsUsage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpAssignmentsUsageService.kt">retrieve</a>(params)</code>
 
 # GlobalIpHealthCheckTypes
 
@@ -2834,9 +2834,9 @@ Methods:
 
 Methods:
 
-- <code title="get /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">update</a>(params)</code>
-- <code title="delete /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">delete</a>(params)</code>
+- <code title="get /whatsapp/message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">update</a>(params)</code>
+- <code title="delete /whatsapp/message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">delete</a>(params)</code>
 
 # X402
 

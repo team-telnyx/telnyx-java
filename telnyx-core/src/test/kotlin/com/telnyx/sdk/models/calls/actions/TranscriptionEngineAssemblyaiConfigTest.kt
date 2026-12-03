@@ -19,7 +19,7 @@ internal class TranscriptionEngineAssemblyaiConfigTest {
                 )
                 .transcriptionModel(
                     TranscriptionEngineAssemblyaiConfig.TranscriptionModel
-                        .ASSEMBLYAI_UNIVERSAL_3_6_PRO
+                        .ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 )
                 .build()
 
@@ -28,7 +28,8 @@ internal class TranscriptionEngineAssemblyaiConfigTest {
             .contains(TranscriptionEngineAssemblyaiConfig.TranscriptionEngine.ASSEMBLY_AI)
         assertThat(transcriptionEngineAssemblyaiConfig.transcriptionModel())
             .contains(
-                TranscriptionEngineAssemblyaiConfig.TranscriptionModel.ASSEMBLYAI_UNIVERSAL_3_6_PRO
+                TranscriptionEngineAssemblyaiConfig.TranscriptionModel
+                    .ASSEMBLYAI_STT_3_7_REALTIME_AGENT
             )
     }
 
@@ -43,7 +44,7 @@ internal class TranscriptionEngineAssemblyaiConfigTest {
                 )
                 .transcriptionModel(
                     TranscriptionEngineAssemblyaiConfig.TranscriptionModel
-                        .ASSEMBLYAI_UNIVERSAL_3_6_PRO
+                        .ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 )
                 .build()
 

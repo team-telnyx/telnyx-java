@@ -46,21 +46,21 @@ internal constructor(private val clientOptions: ClientOptions) : WhatsappMessage
         params: WhatsappMessageTemplateRetrieveParams,
         requestOptions: RequestOptions,
     ): WhatsappMessageTemplateRetrieveResponse =
-        // get /v2/whatsapp_message_templates/{id}
+        // get /whatsapp/message_templates/{id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun update(
         params: WhatsappMessageTemplateUpdateParams,
         requestOptions: RequestOptions,
     ): WhatsappMessageTemplateUpdateResponse =
-        // patch /v2/whatsapp_message_templates/{id}
+        // patch /whatsapp/message_templates/{id}
         withRawResponse().update(params, requestOptions).parse()
 
     override fun delete(
         params: WhatsappMessageTemplateDeleteParams,
         requestOptions: RequestOptions,
     ) {
-        // delete /v2/whatsapp_message_templates/{id}
+        // delete /whatsapp/message_templates/{id}
         withRawResponse().delete(params, requestOptions)
     }
 
@@ -91,7 +91,7 @@ internal constructor(private val clientOptions: ClientOptions) : WhatsappMessage
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp_message_templates", params._pathParam(0))
+                    .addPathSegments("whatsapp", "message_templates", params._pathParam(0))
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -121,7 +121,7 @@ internal constructor(private val clientOptions: ClientOptions) : WhatsappMessage
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp_message_templates", params._pathParam(0))
+                    .addPathSegments("whatsapp", "message_templates", params._pathParam(0))
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -151,7 +151,7 @@ internal constructor(private val clientOptions: ClientOptions) : WhatsappMessage
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp_message_templates", params._pathParam(0))
+                    .addPathSegments("whatsapp", "message_templates", params._pathParam(0))
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)

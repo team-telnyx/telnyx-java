@@ -20,15 +20,15 @@ import com.telnyx.sdk.core.http.parseable
 import com.telnyx.sdk.core.mapCancellable
 import com.telnyx.sdk.core.ownResponse
 import com.telnyx.sdk.core.prepareAsync
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationVerificationRequestEgress
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestCreateParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestDeleteParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListPageAsync
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListPageResponse
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveParams
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveResponse
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestUpdateParams
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.VerificationRequestEgress
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.VerificationRequestStatus
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -49,21 +49,21 @@ class RequestServiceAsyncImpl internal constructor(private val clientOptions: Cl
     override fun create(
         params: RequestCreateParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<MessagingTollFreeVerificationVerificationRequestEgress> =
+    ): CompletableFuture<VerificationRequestEgress> =
         // post /messaging_tollfree/verification/requests
         withRawResponse().create(params, requestOptions).mapCancellable { it.parse() }
 
     override fun retrieve(
         params: RequestRetrieveParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<RequestRetrieveResponse> =
+    ): CompletableFuture<VerificationRequestStatus> =
         // get /messaging_tollfree/verification/requests/{id}
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
 
     override fun update(
         params: RequestUpdateParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<MessagingTollFreeVerificationVerificationRequestEgress> =
+    ): CompletableFuture<VerificationRequestEgress> =
         // patch /messaging_tollfree/verification/requests/{id}
         withRawResponse().update(params, requestOptions).mapCancellable { it.parse() }
 
@@ -94,17 +94,13 @@ class RequestServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<MessagingTollFreeVerificationVerificationRequestEgress> =
-            jsonHandler<MessagingTollFreeVerificationVerificationRequestEgress>(
-                clientOptions.jsonMapper
-            )
+        private val createHandler: Handler<VerificationRequestEgress> =
+            jsonHandler<VerificationRequestEgress>(clientOptions.jsonMapper)
 
         override fun create(
             params: RequestCreateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<
-            HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress>
-        > {
+        ): CompletableFuture<HttpResponseFor<VerificationRequestEgress>> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -131,13 +127,13 @@ class RequestServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 }
         }
 
-        private val retrieveHandler: Handler<RequestRetrieveResponse> =
-            jsonHandler<RequestRetrieveResponse>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<VerificationRequestStatus> =
+            jsonHandler<VerificationRequestStatus>(clientOptions.jsonMapper)
 
         override fun retrieve(
             params: RequestRetrieveParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<RequestRetrieveResponse>> {
+        ): CompletableFuture<HttpResponseFor<VerificationRequestStatus>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -171,17 +167,13 @@ class RequestServiceAsyncImpl internal constructor(private val clientOptions: Cl
                 }
         }
 
-        private val updateHandler: Handler<MessagingTollFreeVerificationVerificationRequestEgress> =
-            jsonHandler<MessagingTollFreeVerificationVerificationRequestEgress>(
-                clientOptions.jsonMapper
-            )
+        private val updateHandler: Handler<VerificationRequestEgress> =
+            jsonHandler<VerificationRequestEgress>(clientOptions.jsonMapper)
 
         override fun update(
             params: RequestUpdateParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<
-            HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress>
-        > {
+        ): CompletableFuture<HttpResponseFor<VerificationRequestEgress>> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())

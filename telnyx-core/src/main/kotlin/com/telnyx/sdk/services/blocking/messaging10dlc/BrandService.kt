@@ -94,24 +94,31 @@ interface BrandService {
         retrieve(brandId, BrandRetrieveParams.none(), requestOptions)
 
     /** Update a brand's attributes by `brandId`. */
-    fun update(brandId: String, params: BrandUpdateParams): TelnyxBrand =
-        update(brandId, params, RequestOptions.none())
+    fun update(brandId: String): TelnyxBrand = update(brandId, BrandUpdateParams.none())
 
     /** @see update */
     fun update(
         brandId: String,
-        params: BrandUpdateParams,
+        params: BrandUpdateParams = BrandUpdateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): TelnyxBrand = update(params.toBuilder().brandId(brandId).build(), requestOptions)
 
     /** @see update */
-    fun update(params: BrandUpdateParams): TelnyxBrand = update(params, RequestOptions.none())
+    fun update(brandId: String, params: BrandUpdateParams = BrandUpdateParams.none()): TelnyxBrand =
+        update(brandId, params, RequestOptions.none())
 
     /** @see update */
     fun update(
         params: BrandUpdateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): TelnyxBrand
+
+    /** @see update */
+    fun update(params: BrandUpdateParams): TelnyxBrand = update(params, RequestOptions.none())
+
+    /** @see update */
+    fun update(brandId: String, requestOptions: RequestOptions): TelnyxBrand =
+        update(brandId, BrandUpdateParams.none(), requestOptions)
 
     /** This endpoint is used to list all brands associated with your organization. */
     fun list(): BrandListPage = list(BrandListParams.none())
@@ -472,17 +479,31 @@ interface BrandService {
          * as [BrandService.update].
          */
         @MustBeClosed
-        fun update(brandId: String, params: BrandUpdateParams): HttpResponseFor<TelnyxBrand> =
-            update(brandId, params, RequestOptions.none())
+        fun update(brandId: String): HttpResponseFor<TelnyxBrand> =
+            update(brandId, BrandUpdateParams.none())
 
         /** @see update */
         @MustBeClosed
         fun update(
             brandId: String,
-            params: BrandUpdateParams,
+            params: BrandUpdateParams = BrandUpdateParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<TelnyxBrand> =
             update(params.toBuilder().brandId(brandId).build(), requestOptions)
+
+        /** @see update */
+        @MustBeClosed
+        fun update(
+            brandId: String,
+            params: BrandUpdateParams = BrandUpdateParams.none(),
+        ): HttpResponseFor<TelnyxBrand> = update(brandId, params, RequestOptions.none())
+
+        /** @see update */
+        @MustBeClosed
+        fun update(
+            params: BrandUpdateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<TelnyxBrand>
 
         /** @see update */
         @MustBeClosed
@@ -491,10 +512,8 @@ interface BrandService {
 
         /** @see update */
         @MustBeClosed
-        fun update(
-            params: BrandUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<TelnyxBrand>
+        fun update(brandId: String, requestOptions: RequestOptions): HttpResponseFor<TelnyxBrand> =
+            update(brandId, BrandUpdateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /10dlc/brand`, but is otherwise the same as

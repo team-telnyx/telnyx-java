@@ -38,6 +38,8 @@ import kotlin.jvm.optionals.getOrNull
  * Dial a number or SIP URI from a given connection. A successful response will include a
  * `call_leg_id` which can be used to correlate the command with subsequent webhooks.
  *
+ * Emergency calls are not supported.
+ *
  * To place the call with an AI assistant from the start, include `assistant.id` and any per-call
  * overrides in the `assistant` object; Telnyx attempts to warm up the assistant before placing the
  * call and starts it automatically when the called party answers.
@@ -342,7 +344,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun parkAfterUnbridge(): Optional<String> = body.parkAfterUnbridge()
+    fun parkAfterUnbridge(): Optional<ParkAfterUnbridge> = body.parkAfterUnbridge()
 
     /**
      * The list of comma-separated codecs in a preferred order for the forked media to be received.
@@ -652,8 +654,8 @@ private constructor(
      * Sets the maximum duration of a Call Control Leg in seconds. If the time limit is reached, the
      * call will hangup and a `call.hangup` webhook with a `hangup_cause` of `time_limit` will be
      * sent. For example, by setting a time limit of 120 seconds, a Call Leg will be automatically
-     * terminated two minutes after being answered. The default time limit is 14400 seconds or 4
-     * hours and this is also the maximum allowed call length.
+     * terminated two minutes after being answered. The default time limit is 14,400 seconds (4
+     * hours). The maximum allowed call length is 43,200 seconds (12 hours).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -914,7 +916,7 @@ private constructor(
      * Unlike [parkAfterUnbridge], this method doesn't throw if the JSON field has an unexpected
      * type.
      */
-    fun _parkAfterUnbridge(): JsonField<String> = body._parkAfterUnbridge()
+    fun _parkAfterUnbridge(): JsonField<ParkAfterUnbridge> = body._parkAfterUnbridge()
 
     /**
      * Returns the raw JSON value of [preferredCodecs].
@@ -1759,18 +1761,18 @@ private constructor(
          * set, the default behavior is to hang up the leg. When park_after_unbridge is set, link_to
          * becomes required.
          */
-        fun parkAfterUnbridge(parkAfterUnbridge: String) = apply {
+        fun parkAfterUnbridge(parkAfterUnbridge: ParkAfterUnbridge) = apply {
             body.parkAfterUnbridge(parkAfterUnbridge)
         }
 
         /**
          * Sets [Builder.parkAfterUnbridge] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.parkAfterUnbridge] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.parkAfterUnbridge] with a well-typed [ParkAfterUnbridge]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun parkAfterUnbridge(parkAfterUnbridge: JsonField<String>) = apply {
+        fun parkAfterUnbridge(parkAfterUnbridge: JsonField<ParkAfterUnbridge>) = apply {
             body.parkAfterUnbridge(parkAfterUnbridge)
         }
 
@@ -2362,7 +2364,7 @@ private constructor(
          * the call will hangup and a `call.hangup` webhook with a `hangup_cause` of `time_limit`
          * will be sent. For example, by setting a time limit of 120 seconds, a Call Leg will be
          * automatically terminated two minutes after being answered. The default time limit is
-         * 14400 seconds or 4 hours and this is also the maximum allowed call length.
+         * 14,400 seconds (4 hours). The maximum allowed call length is 43,200 seconds (12 hours).
          */
         fun timeLimitSecs(timeLimitSecs: Int) = apply { body.timeLimitSecs(timeLimitSecs) }
 
@@ -2677,7 +2679,7 @@ private constructor(
         private val linkTo: JsonField<String>,
         private val mediaEncryption: JsonField<MediaEncryption>,
         private val mediaName: JsonField<String>,
-        private val parkAfterUnbridge: JsonField<String>,
+        private val parkAfterUnbridge: JsonField<ParkAfterUnbridge>,
         private val preferredCodecs: JsonField<String>,
         private val preventDoubleBridge: JsonField<Boolean>,
         private val privacy: JsonField<Privacy>,
@@ -2794,7 +2796,7 @@ private constructor(
             mediaName: JsonField<String> = JsonMissing.of(),
             @JsonProperty("park_after_unbridge")
             @ExcludeMissing
-            parkAfterUnbridge: JsonField<String> = JsonMissing.of(),
+            parkAfterUnbridge: JsonField<ParkAfterUnbridge> = JsonMissing.of(),
             @JsonProperty("preferred_codecs")
             @ExcludeMissing
             preferredCodecs: JsonField<String> = JsonMissing.of(),
@@ -3272,7 +3274,7 @@ private constructor(
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
-        fun parkAfterUnbridge(): Optional<String> =
+        fun parkAfterUnbridge(): Optional<ParkAfterUnbridge> =
             parkAfterUnbridge.getOptional("park_after_unbridge")
 
         /**
@@ -3597,7 +3599,7 @@ private constructor(
          * the call will hangup and a `call.hangup` webhook with a `hangup_cause` of `time_limit`
          * will be sent. For example, by setting a time limit of 120 seconds, a Call Leg will be
          * automatically terminated two minutes after being answered. The default time limit is
-         * 14400 seconds or 4 hours and this is also the maximum allowed call length.
+         * 14,400 seconds (4 hours). The maximum allowed call length is 43,200 seconds (12 hours).
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -3906,7 +3908,7 @@ private constructor(
          */
         @JsonProperty("park_after_unbridge")
         @ExcludeMissing
-        fun _parkAfterUnbridge(): JsonField<String> = parkAfterUnbridge
+        fun _parkAfterUnbridge(): JsonField<ParkAfterUnbridge> = parkAfterUnbridge
 
         /**
          * Returns the raw JSON value of [preferredCodecs].
@@ -4372,7 +4374,7 @@ private constructor(
             private var linkTo: JsonField<String> = JsonMissing.of()
             private var mediaEncryption: JsonField<MediaEncryption> = JsonMissing.of()
             private var mediaName: JsonField<String> = JsonMissing.of()
-            private var parkAfterUnbridge: JsonField<String> = JsonMissing.of()
+            private var parkAfterUnbridge: JsonField<ParkAfterUnbridge> = JsonMissing.of()
             private var preferredCodecs: JsonField<String> = JsonMissing.of()
             private var preventDoubleBridge: JsonField<Boolean> = JsonMissing.of()
             private var privacy: JsonField<Privacy> = JsonMissing.of()
@@ -4968,17 +4970,17 @@ private constructor(
              * not set, the default behavior is to hang up the leg. When park_after_unbridge is set,
              * link_to becomes required.
              */
-            fun parkAfterUnbridge(parkAfterUnbridge: String) =
+            fun parkAfterUnbridge(parkAfterUnbridge: ParkAfterUnbridge) =
                 parkAfterUnbridge(JsonField.of(parkAfterUnbridge))
 
             /**
              * Sets [Builder.parkAfterUnbridge] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.parkAfterUnbridge] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.parkAfterUnbridge] with a well-typed
+             * [ParkAfterUnbridge] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
              */
-            fun parkAfterUnbridge(parkAfterUnbridge: JsonField<String>) = apply {
+            fun parkAfterUnbridge(parkAfterUnbridge: JsonField<ParkAfterUnbridge>) = apply {
                 this.parkAfterUnbridge = parkAfterUnbridge
             }
 
@@ -5572,8 +5574,8 @@ private constructor(
              * reached, the call will hangup and a `call.hangup` webhook with a `hangup_cause` of
              * `time_limit` will be sent. For example, by setting a time limit of 120 seconds, a
              * Call Leg will be automatically terminated two minutes after being answered. The
-             * default time limit is 14400 seconds or 4 hours and this is also the maximum allowed
-             * call length.
+             * default time limit is 14,400 seconds (4 hours). The maximum allowed call length is
+             * 43,200 seconds (12 hours).
              */
             fun timeLimitSecs(timeLimitSecs: Int) = timeLimitSecs(JsonField.of(timeLimitSecs))
 
@@ -5863,7 +5865,7 @@ private constructor(
             linkTo()
             mediaEncryption().ifPresent { it.validate() }
             mediaName()
-            parkAfterUnbridge()
+            parkAfterUnbridge().ifPresent { it.validate() }
             preferredCodecs()
             preventDoubleBridge()
             privacy().ifPresent { it.validate() }
@@ -5949,7 +5951,7 @@ private constructor(
                 (if (linkTo.asKnown().isPresent) 1 else 0) +
                 (mediaEncryption.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (mediaName.asKnown().isPresent) 1 else 0) +
-                (if (parkAfterUnbridge.asKnown().isPresent) 1 else 0) +
+                (parkAfterUnbridge.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (preferredCodecs.asKnown().isPresent) 1 else 0) +
                 (if (preventDoubleBridge.asKnown().isPresent) 1 else 0) +
                 (privacy.asKnown().getOrNull()?.validity() ?: 0) +
@@ -9318,6 +9320,143 @@ private constructor(
             }
 
             return other is MediaEncryption && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * If supplied with the value `self`, the current leg will be parked after unbridge. If not set,
+     * the default behavior is to hang up the leg. When park_after_unbridge is set, link_to becomes
+     * required.
+     */
+    class ParkAfterUnbridge @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val SELF = of("self")
+
+            @JvmStatic fun of(value: String) = ParkAfterUnbridge(JsonField.of(value))
+        }
+
+        /** An enum containing [ParkAfterUnbridge]'s known values. */
+        enum class Known {
+            SELF
+        }
+
+        /**
+         * An enum containing [ParkAfterUnbridge]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [ParkAfterUnbridge] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            SELF,
+            /**
+             * An enum member indicating that [ParkAfterUnbridge] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                SELF -> Value.SELF
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                SELF -> Known.SELF
+                else -> throw TelnyxInvalidDataException("Unknown ParkAfterUnbridge: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ParkAfterUnbridge = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ParkAfterUnbridge && value == other.value
         }
 
         override fun hashCode() = value.hashCode()

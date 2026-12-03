@@ -18,14 +18,14 @@ private constructor(
     private val service: WirelessBlocklistService,
     private val params: WirelessBlocklistListParams,
     private val response: WirelessBlocklistListPageResponse,
-) : Page<WirelessWirelessBlocklist> {
+) : Page<WirelessBlocklist> {
 
     /**
      * Delegates to [WirelessBlocklistListPageResponse], but gracefully handles missing data.
      *
      * @see WirelessBlocklistListPageResponse.data
      */
-    fun data(): List<WirelessWirelessBlocklist> =
+    fun data(): List<WirelessBlocklist> =
         response._data().getOptional("data").getOrNull() ?: emptyList()
 
     /**
@@ -35,7 +35,7 @@ private constructor(
      */
     fun meta(): Optional<PaginationMeta> = response._meta().getOptional("meta")
 
-    override fun items(): List<WirelessWirelessBlocklist> = data()
+    override fun items(): List<WirelessBlocklist> = data()
 
     override fun hasNextPage(): Boolean {
         if (items().isEmpty()) {
@@ -64,7 +64,7 @@ private constructor(
 
     override fun nextPage(): WirelessBlocklistListPage = service.list(nextPageParams())
 
-    fun autoPager(): AutoPager<WirelessWirelessBlocklist> = AutoPager.from(this)
+    fun autoPager(): AutoPager<WirelessBlocklist> = AutoPager.from(this)
 
     /** The parameters that were used to request this page. */
     fun params(): WirelessBlocklistListParams = params

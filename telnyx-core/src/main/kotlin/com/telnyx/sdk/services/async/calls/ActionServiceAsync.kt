@@ -229,16 +229,13 @@ interface ActionServiceAsync {
      * - `call.bridged` for Leg A
      * - `call.bridged` for Leg B
      */
-    fun bridge(
-        callControlIdToBridge: String,
-        params: ActionBridgeParams,
-    ): CompletableFuture<ActionBridgeResponse> =
-        bridge(callControlIdToBridge, params, RequestOptions.none())
+    fun bridge(callControlIdToBridge: String): CompletableFuture<ActionBridgeResponse> =
+        bridge(callControlIdToBridge, ActionBridgeParams.none())
 
     /** @see bridge */
     fun bridge(
         callControlIdToBridge: String,
-        params: ActionBridgeParams,
+        params: ActionBridgeParams = ActionBridgeParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<ActionBridgeResponse> =
         bridge(
@@ -247,14 +244,28 @@ interface ActionServiceAsync {
         )
 
     /** @see bridge */
-    fun bridge(params: ActionBridgeParams): CompletableFuture<ActionBridgeResponse> =
-        bridge(params, RequestOptions.none())
+    fun bridge(
+        callControlIdToBridge: String,
+        params: ActionBridgeParams = ActionBridgeParams.none(),
+    ): CompletableFuture<ActionBridgeResponse> =
+        bridge(callControlIdToBridge, params, RequestOptions.none())
 
     /** @see bridge */
     fun bridge(
         params: ActionBridgeParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<ActionBridgeResponse>
+
+    /** @see bridge */
+    fun bridge(params: ActionBridgeParams): CompletableFuture<ActionBridgeResponse> =
+        bridge(params, RequestOptions.none())
+
+    /** @see bridge */
+    fun bridge(
+        callControlIdToBridge: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ActionBridgeResponse> =
+        bridge(callControlIdToBridge, ActionBridgeParams.none(), requestOptions)
 
     /**
      * Places the call into a queue, where it waits until it is removed or bridged to another leg.
@@ -1904,15 +1915,14 @@ interface ActionServiceAsync {
          * otherwise the same as [ActionServiceAsync.bridge].
          */
         fun bridge(
-            callControlIdToBridge: String,
-            params: ActionBridgeParams,
+            callControlIdToBridge: String
         ): CompletableFuture<HttpResponseFor<ActionBridgeResponse>> =
-            bridge(callControlIdToBridge, params, RequestOptions.none())
+            bridge(callControlIdToBridge, ActionBridgeParams.none())
 
         /** @see bridge */
         fun bridge(
             callControlIdToBridge: String,
-            params: ActionBridgeParams,
+            params: ActionBridgeParams = ActionBridgeParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<ActionBridgeResponse>> =
             bridge(
@@ -1922,15 +1932,29 @@ interface ActionServiceAsync {
 
         /** @see bridge */
         fun bridge(
-            params: ActionBridgeParams
+            callControlIdToBridge: String,
+            params: ActionBridgeParams = ActionBridgeParams.none(),
         ): CompletableFuture<HttpResponseFor<ActionBridgeResponse>> =
-            bridge(params, RequestOptions.none())
+            bridge(callControlIdToBridge, params, RequestOptions.none())
 
         /** @see bridge */
         fun bridge(
             params: ActionBridgeParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<ActionBridgeResponse>>
+
+        /** @see bridge */
+        fun bridge(
+            params: ActionBridgeParams
+        ): CompletableFuture<HttpResponseFor<ActionBridgeResponse>> =
+            bridge(params, RequestOptions.none())
+
+        /** @see bridge */
+        fun bridge(
+            callControlIdToBridge: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ActionBridgeResponse>> =
+            bridge(callControlIdToBridge, ActionBridgeParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /calls/{call_control_id}/actions/enqueue`, but is

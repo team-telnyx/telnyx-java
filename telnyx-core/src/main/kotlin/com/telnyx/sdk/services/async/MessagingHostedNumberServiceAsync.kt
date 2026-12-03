@@ -69,19 +69,29 @@ interface MessagingHostedNumberServiceAsync {
         retrieve(id, MessagingHostedNumberRetrieveParams.none(), requestOptions)
 
     /** Update the messaging settings for a hosted number. */
+    fun update(id: String): CompletableFuture<MessagingHostedNumberUpdateResponse> =
+        update(id, MessagingHostedNumberUpdateParams.none())
+
+    /** @see update */
     fun update(
         id: String,
-        params: MessagingHostedNumberUpdateParams,
+        params: MessagingHostedNumberUpdateParams = MessagingHostedNumberUpdateParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<MessagingHostedNumberUpdateResponse> =
+        update(params.toBuilder().id(id).build(), requestOptions)
+
+    /** @see update */
+    fun update(
+        id: String,
+        params: MessagingHostedNumberUpdateParams = MessagingHostedNumberUpdateParams.none(),
     ): CompletableFuture<MessagingHostedNumberUpdateResponse> =
         update(id, params, RequestOptions.none())
 
     /** @see update */
     fun update(
-        id: String,
         params: MessagingHostedNumberUpdateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<MessagingHostedNumberUpdateResponse> =
-        update(params.toBuilder().id(id).build(), requestOptions)
+    ): CompletableFuture<MessagingHostedNumberUpdateResponse>
 
     /** @see update */
     fun update(
@@ -91,9 +101,10 @@ interface MessagingHostedNumberServiceAsync {
 
     /** @see update */
     fun update(
-        params: MessagingHostedNumberUpdateParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<MessagingHostedNumberUpdateResponse>
+        id: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<MessagingHostedNumberUpdateResponse> =
+        update(id, MessagingHostedNumberUpdateParams.none(), requestOptions)
 
     /** List all hosted numbers associated with the authenticated user. */
     fun list(): CompletableFuture<MessagingHostedNumberListPageAsync> =
@@ -218,18 +229,30 @@ interface MessagingHostedNumberServiceAsync {
          * the same as [MessagingHostedNumberServiceAsync.update].
          */
         fun update(
+            id: String
+        ): CompletableFuture<HttpResponseFor<MessagingHostedNumberUpdateResponse>> =
+            update(id, MessagingHostedNumberUpdateParams.none())
+
+        /** @see update */
+        fun update(
             id: String,
-            params: MessagingHostedNumberUpdateParams,
+            params: MessagingHostedNumberUpdateParams = MessagingHostedNumberUpdateParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<MessagingHostedNumberUpdateResponse>> =
+            update(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see update */
+        fun update(
+            id: String,
+            params: MessagingHostedNumberUpdateParams = MessagingHostedNumberUpdateParams.none(),
         ): CompletableFuture<HttpResponseFor<MessagingHostedNumberUpdateResponse>> =
             update(id, params, RequestOptions.none())
 
         /** @see update */
         fun update(
-            id: String,
             params: MessagingHostedNumberUpdateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<MessagingHostedNumberUpdateResponse>> =
-            update(params.toBuilder().id(id).build(), requestOptions)
+        ): CompletableFuture<HttpResponseFor<MessagingHostedNumberUpdateResponse>>
 
         /** @see update */
         fun update(
@@ -239,9 +262,10 @@ interface MessagingHostedNumberServiceAsync {
 
         /** @see update */
         fun update(
-            params: MessagingHostedNumberUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<MessagingHostedNumberUpdateResponse>>
+            id: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<MessagingHostedNumberUpdateResponse>> =
+            update(id, MessagingHostedNumberUpdateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /messaging_hosted_numbers`, but is otherwise the

@@ -3,11 +3,11 @@
 package com.telnyx.sdk.services.async.messagingtollfree.verification
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationEntityType
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationTfVerificationRequest
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestUpdateParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.TfPhoneNumber
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.TfVerificationRequest
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.TollFreeVerificationEntityType
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.Url
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.UseCaseCategories
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.Volume
@@ -22,9 +22,9 @@ internal class RequestServiceAsyncTest {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val requestServiceAsync = client.messagingTollfree().verification().requests()
 
-        val messagingTollFreeVerificationVerificationRequestEgressFuture =
+        val verificationRequestEgressFuture =
             requestServiceAsync.create(
-                MessagingTollFreeVerificationTfVerificationRequest.builder()
+                TfVerificationRequest.builder()
                     .additionalInformation("additionalInformation")
                     .businessAddr1("600 Congress Avenue")
                     .businessCity("Austin")
@@ -60,7 +60,7 @@ internal class RequestServiceAsyncTest {
                     .businessRegistrationType("EIN")
                     .campaignVerifyAuthorizationToken("cv_token_abc123xyz")
                     .doingBusinessAs("Acme Services")
-                    .entityType(MessagingTollFreeVerificationEntityType.SOLE_PROPRIETOR)
+                    .entityType(TollFreeVerificationEntityType.SOLE_PROPRIETOR)
                     .helpMessageResponse(
                         "Reply HELP for assistance or STOP to unsubscribe. Contact: support@example.com"
                     )
@@ -75,9 +75,8 @@ internal class RequestServiceAsyncTest {
                     .build()
             )
 
-        val messagingTollFreeVerificationVerificationRequestEgress =
-            messagingTollFreeVerificationVerificationRequestEgressFuture.get()
-        messagingTollFreeVerificationVerificationRequestEgress.validate()
+        val verificationRequestEgress = verificationRequestEgressFuture.get()
+        verificationRequestEgress.validate()
     }
 
     @Disabled("Mock server tests are disabled")
@@ -86,10 +85,11 @@ internal class RequestServiceAsyncTest {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val requestServiceAsync = client.messagingTollfree().verification().requests()
 
-        val requestFuture = requestServiceAsync.retrieve("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+        val verificationRequestStatusFuture =
+            requestServiceAsync.retrieve("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
 
-        val request = requestFuture.get()
-        request.validate()
+        val verificationRequestStatus = verificationRequestStatusFuture.get()
+        verificationRequestStatus.validate()
     }
 
     @Disabled("Mock server tests are disabled")
@@ -98,12 +98,12 @@ internal class RequestServiceAsyncTest {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val requestServiceAsync = client.messagingTollfree().verification().requests()
 
-        val messagingTollFreeVerificationVerificationRequestEgressFuture =
+        val verificationRequestEgressFuture =
             requestServiceAsync.update(
                 RequestUpdateParams.builder()
                     .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .messagingTollFreeVerificationTfVerificationRequest(
-                        MessagingTollFreeVerificationTfVerificationRequest.builder()
+                    .tfVerificationRequest(
+                        TfVerificationRequest.builder()
                             .additionalInformation("additionalInformation")
                             .businessAddr1("600 Congress Avenue")
                             .businessCity("Austin")
@@ -143,7 +143,7 @@ internal class RequestServiceAsyncTest {
                             .businessRegistrationType("EIN")
                             .campaignVerifyAuthorizationToken("cv_token_abc123xyz")
                             .doingBusinessAs("Acme Services")
-                            .entityType(MessagingTollFreeVerificationEntityType.SOLE_PROPRIETOR)
+                            .entityType(TollFreeVerificationEntityType.SOLE_PROPRIETOR)
                             .helpMessageResponse(
                                 "Reply HELP for assistance or STOP to unsubscribe. Contact: support@example.com"
                             )
@@ -160,9 +160,8 @@ internal class RequestServiceAsyncTest {
                     .build()
             )
 
-        val messagingTollFreeVerificationVerificationRequestEgress =
-            messagingTollFreeVerificationVerificationRequestEgressFuture.get()
-        messagingTollFreeVerificationVerificationRequestEgress.validate()
+        val verificationRequestEgress = verificationRequestEgressFuture.get()
+        verificationRequestEgress.validate()
     }
 
     @Disabled("Mock server tests are disabled")

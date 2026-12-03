@@ -595,7 +595,8 @@ private constructor(
             fun diskBytes(): Optional<Long> = diskBytes.getOptional("disk_bytes")
 
             /**
-             * Per-GPU usage. Not reported yet: always `null`.
+             * One entry per GPU, ordered by `index`; `null` when not reported for this period (for
+             * example, sandboxes started before GPU metrics, or images without glibc).
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -634,7 +635,9 @@ private constructor(
             fun netTxBytes(): Optional<Long> = netTxBytes.getOptional("net_tx_bytes")
 
             /**
-             * When the sample was taken.
+             * When the latest sample was taken. Each value in `latest` is from within a minute of
+             * it, except `disk_bytes`, which is refreshed every one to two minutes and shown for up
+             * to four, and `gpus`; both may be newer than `ts`.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
              *   unexpectedly missing or null (e.g. if the server responded with an unexpected
@@ -810,7 +813,10 @@ private constructor(
                  */
                 fun diskBytes(diskBytes: JsonField<Long>) = apply { this.diskBytes = diskBytes }
 
-                /** Per-GPU usage. Not reported yet: always `null`. */
+                /**
+                 * One entry per GPU, ordered by `index`; `null` when not reported for this period
+                 * (for example, sandboxes started before GPU metrics, or images without glibc).
+                 */
                 fun gpus(gpus: List<Gpu>?) = gpus(JsonField.ofNullable(gpus))
 
                 /** Alias for calling [Builder.gpus] with `gpus.orElse(null)`. */
@@ -918,7 +924,11 @@ private constructor(
                  */
                 fun netTxBytes(netTxBytes: JsonField<Long>) = apply { this.netTxBytes = netTxBytes }
 
-                /** When the sample was taken. */
+                /**
+                 * When the latest sample was taken. Each value in `latest` is from within a minute
+                 * of it, except `disk_bytes`, which is refreshed every one to two minutes and shown
+                 * for up to four, and `gpus`; both may be newer than `ts`.
+                 */
                 fun ts(ts: OffsetDateTime) = ts(JsonField.of(ts))
 
                 /**
@@ -1056,7 +1066,7 @@ private constructor(
                 ) : this(index, memBytes, util, mutableMapOf())
 
                 /**
-                 * GPU index inside the sandbox.
+                 * The GPU's number as `nvidia-smi` shows it inside the sandbox.
                  *
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
                  *   unexpectedly missing or null (e.g. if the server responded with an unexpected
@@ -1065,8 +1075,9 @@ private constructor(
                 fun index(): Long = index.getRequired("index")
 
                 /**
-                 * Guest-reported, display only. GPU memory used, bytes. `null` when not reported
-                 * for this period.
+                 * Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it (the
+                 * driver's own allocations included), bytes, measured in MiB. `null` when not
+                 * reported.
                  *
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
                  *   if the server responded with an unexpected value).
@@ -1074,8 +1085,9 @@ private constructor(
                 fun memBytes(): Optional<Long> = memBytes.getOptional("mem_bytes")
 
                 /**
-                 * Guest-reported, display only. Utilization, percent. `null` when not reported for
-                 * this period.
+                 * Guest-reported, display only. Share of time a kernel was running on the GPU,
+                 * percent, averaged over the GPU driver's recent samples before the reading; not
+                 * how many of the GPU's cores were busy. `null` when not reported.
                  *
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
                  *   if the server responded with an unexpected value).
@@ -1151,7 +1163,7 @@ private constructor(
                         additionalProperties = gpu.additionalProperties.toMutableMap()
                     }
 
-                    /** GPU index inside the sandbox. */
+                    /** The GPU's number as `nvidia-smi` shows it inside the sandbox. */
                     fun index(index: Long) = index(JsonField.of(index))
 
                     /**
@@ -1164,8 +1176,9 @@ private constructor(
                     fun index(index: JsonField<Long>) = apply { this.index = index }
 
                     /**
-                     * Guest-reported, display only. GPU memory used, bytes. `null` when not
-                     * reported for this period.
+                     * Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it
+                     * (the driver's own allocations included), bytes, measured in MiB. `null` when
+                     * not reported.
                      */
                     fun memBytes(memBytes: Long?) = memBytes(JsonField.ofNullable(memBytes))
 
@@ -1189,8 +1202,9 @@ private constructor(
                     fun memBytes(memBytes: JsonField<Long>) = apply { this.memBytes = memBytes }
 
                     /**
-                     * Guest-reported, display only. Utilization, percent. `null` when not reported
-                     * for this period.
+                     * Guest-reported, display only. Share of time a kernel was running on the GPU,
+                     * percent, averaged over the GPU driver's recent samples before the reading;
+                     * not how many of the GPU's cores were busy. `null` when not reported.
                      */
                     fun util(util: Double?) = util(JsonField.ofNullable(util))
 
@@ -1443,7 +1457,8 @@ private constructor(
             fun diskBytes(): Optional<Long> = diskBytes.getOptional("disk_bytes")
 
             /**
-             * Per-GPU usage. Not reported yet: always `null`.
+             * One entry per GPU, ordered by `index`; `null` when not reported for this period (for
+             * example, sandboxes started before GPU metrics, or images without glibc).
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -1732,7 +1747,10 @@ private constructor(
                  */
                 fun diskBytes(diskBytes: JsonField<Long>) = apply { this.diskBytes = diskBytes }
 
-                /** Per-GPU usage. Not reported yet: always `null`. */
+                /**
+                 * One entry per GPU, ordered by `index`; `null` when not reported for this period
+                 * (for example, sandboxes started before GPU metrics, or images without glibc).
+                 */
                 fun gpus(gpus: List<Gpu>?) = gpus(JsonField.ofNullable(gpus))
 
                 /** Alias for calling [Builder.gpus] with `gpus.orElse(null)`. */
@@ -2001,6 +2019,7 @@ private constructor(
             private constructor(
                 private val index: JsonField<Long>,
                 private val memBytes: JsonField<Long>,
+                private val memBytesMax: JsonField<Long>,
                 private val utilAvg: JsonField<Double>,
                 private val utilMax: JsonField<Double>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
@@ -2014,16 +2033,19 @@ private constructor(
                     @JsonProperty("mem_bytes")
                     @ExcludeMissing
                     memBytes: JsonField<Long> = JsonMissing.of(),
+                    @JsonProperty("mem_bytes_max")
+                    @ExcludeMissing
+                    memBytesMax: JsonField<Long> = JsonMissing.of(),
                     @JsonProperty("util_avg")
                     @ExcludeMissing
                     utilAvg: JsonField<Double> = JsonMissing.of(),
                     @JsonProperty("util_max")
                     @ExcludeMissing
                     utilMax: JsonField<Double> = JsonMissing.of(),
-                ) : this(index, memBytes, utilAvg, utilMax, mutableMapOf())
+                ) : this(index, memBytes, memBytesMax, utilAvg, utilMax, mutableMapOf())
 
                 /**
-                 * GPU index inside the sandbox.
+                 * The GPU's number as `nvidia-smi` shows it inside the sandbox.
                  *
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
                  *   unexpectedly missing or null (e.g. if the server responded with an unexpected
@@ -2032,8 +2054,9 @@ private constructor(
                 fun index(): Long = index.getRequired("index")
 
                 /**
-                 * Guest-reported, display only. GPU memory used, bytes. `null` when not reported
-                 * for this period.
+                 * Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it (the
+                 * driver's own allocations included), measured in MiB. Average of the minute's
+                 * readings, bytes. `null` when not reported for this period.
                  *
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
                  *   if the server responded with an unexpected value).
@@ -2041,8 +2064,20 @@ private constructor(
                 fun memBytes(): Optional<Long> = memBytes.getOptional("mem_bytes")
 
                 /**
-                 * Guest-reported, display only. Average utilization, percent. `null` when not
-                 * reported for this period.
+                 * Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it (the
+                 * driver's own allocations included), measured in MiB. Highest of the minute's
+                 * readings, bytes. `null` when not reported for this period.
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun memBytesMax(): Optional<Long> = memBytesMax.getOptional("mem_bytes_max")
+
+                /**
+                 * Guest-reported, display only. Share of time a kernel was running on the GPU,
+                 * percent, averaged over the GPU driver's recent samples before each reading; not
+                 * how many of the GPU's cores were busy. Average of the minute's readings (about
+                 * every 15 s), percent. `null` when not reported for this period.
                  *
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
                  *   if the server responded with an unexpected value).
@@ -2050,8 +2085,10 @@ private constructor(
                 fun utilAvg(): Optional<Double> = utilAvg.getOptional("util_avg")
 
                 /**
-                 * Guest-reported, display only. Peak utilization, percent. `null` when not reported
-                 * for this period.
+                 * Guest-reported, display only. Share of time a kernel was running on the GPU,
+                 * percent, averaged over the GPU driver's recent samples before each reading; not
+                 * how many of the GPU's cores were busy. The minute's busiest reading, percent.
+                 * `null` when not reported for this period.
                  *
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
                  *   if the server responded with an unexpected value).
@@ -2075,6 +2112,16 @@ private constructor(
                 @JsonProperty("mem_bytes")
                 @ExcludeMissing
                 fun _memBytes(): JsonField<Long> = memBytes
+
+                /**
+                 * Returns the raw JSON value of [memBytesMax].
+                 *
+                 * Unlike [memBytesMax], this method doesn't throw if the JSON field has an
+                 * unexpected type.
+                 */
+                @JsonProperty("mem_bytes_max")
+                @ExcludeMissing
+                fun _memBytesMax(): JsonField<Long> = memBytesMax
 
                 /**
                  * Returns the raw JSON value of [utilAvg].
@@ -2117,6 +2164,7 @@ private constructor(
                      * ```java
                      * .index()
                      * .memBytes()
+                     * .memBytesMax()
                      * .utilAvg()
                      * .utilMax()
                      * ```
@@ -2129,6 +2177,7 @@ private constructor(
 
                     private var index: JsonField<Long>? = null
                     private var memBytes: JsonField<Long>? = null
+                    private var memBytesMax: JsonField<Long>? = null
                     private var utilAvg: JsonField<Double>? = null
                     private var utilMax: JsonField<Double>? = null
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -2137,12 +2186,13 @@ private constructor(
                     internal fun from(gpu: Gpu) = apply {
                         index = gpu.index
                         memBytes = gpu.memBytes
+                        memBytesMax = gpu.memBytesMax
                         utilAvg = gpu.utilAvg
                         utilMax = gpu.utilMax
                         additionalProperties = gpu.additionalProperties.toMutableMap()
                     }
 
-                    /** GPU index inside the sandbox. */
+                    /** The GPU's number as `nvidia-smi` shows it inside the sandbox. */
                     fun index(index: Long) = index(JsonField.of(index))
 
                     /**
@@ -2155,8 +2205,9 @@ private constructor(
                     fun index(index: JsonField<Long>) = apply { this.index = index }
 
                     /**
-                     * Guest-reported, display only. GPU memory used, bytes. `null` when not
-                     * reported for this period.
+                     * Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it
+                     * (the driver's own allocations included), measured in MiB. Average of the
+                     * minute's readings, bytes. `null` when not reported for this period.
                      */
                     fun memBytes(memBytes: Long?) = memBytes(JsonField.ofNullable(memBytes))
 
@@ -2180,8 +2231,40 @@ private constructor(
                     fun memBytes(memBytes: JsonField<Long>) = apply { this.memBytes = memBytes }
 
                     /**
-                     * Guest-reported, display only. Average utilization, percent. `null` when not
-                     * reported for this period.
+                     * Guest-reported, display only. GPU memory in use, as `nvidia-smi` reports it
+                     * (the driver's own allocations included), measured in MiB. Highest of the
+                     * minute's readings, bytes. `null` when not reported for this period.
+                     */
+                    fun memBytesMax(memBytesMax: Long?) =
+                        memBytesMax(JsonField.ofNullable(memBytesMax))
+
+                    /**
+                     * Alias for [Builder.memBytesMax].
+                     *
+                     * This unboxed primitive overload exists for backwards compatibility.
+                     */
+                    fun memBytesMax(memBytesMax: Long) = memBytesMax(memBytesMax as Long?)
+
+                    /** Alias for calling [Builder.memBytesMax] with `memBytesMax.orElse(null)`. */
+                    fun memBytesMax(memBytesMax: Optional<Long>) =
+                        memBytesMax(memBytesMax.getOrNull())
+
+                    /**
+                     * Sets [Builder.memBytesMax] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.memBytesMax] with a well-typed [Long] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun memBytesMax(memBytesMax: JsonField<Long>) = apply {
+                        this.memBytesMax = memBytesMax
+                    }
+
+                    /**
+                     * Guest-reported, display only. Share of time a kernel was running on the GPU,
+                     * percent, averaged over the GPU driver's recent samples before each reading;
+                     * not how many of the GPU's cores were busy. Average of the minute's readings
+                     * (about every 15 s), percent. `null` when not reported for this period.
                      */
                     fun utilAvg(utilAvg: Double?) = utilAvg(JsonField.ofNullable(utilAvg))
 
@@ -2205,8 +2288,10 @@ private constructor(
                     fun utilAvg(utilAvg: JsonField<Double>) = apply { this.utilAvg = utilAvg }
 
                     /**
-                     * Guest-reported, display only. Peak utilization, percent. `null` when not
-                     * reported for this period.
+                     * Guest-reported, display only. Share of time a kernel was running on the GPU,
+                     * percent, averaged over the GPU driver's recent samples before each reading;
+                     * not how many of the GPU's cores were busy. The minute's busiest reading,
+                     * percent. `null` when not reported for this period.
                      */
                     fun utilMax(utilMax: Double?) = utilMax(JsonField.ofNullable(utilMax))
 
@@ -2260,6 +2345,7 @@ private constructor(
                      * ```java
                      * .index()
                      * .memBytes()
+                     * .memBytesMax()
                      * .utilAvg()
                      * .utilMax()
                      * ```
@@ -2270,6 +2356,7 @@ private constructor(
                         Gpu(
                             checkRequired("index", index),
                             checkRequired("memBytes", memBytes),
+                            checkRequired("memBytesMax", memBytesMax),
                             checkRequired("utilAvg", utilAvg),
                             checkRequired("utilMax", utilMax),
                             additionalProperties.toMutableMap(),
@@ -2295,6 +2382,7 @@ private constructor(
 
                     index()
                     memBytes()
+                    memBytesMax()
                     utilAvg()
                     utilMax()
                     validated = true
@@ -2318,6 +2406,7 @@ private constructor(
                 internal fun validity(): Int =
                     (if (index.asKnown().isPresent) 1 else 0) +
                         (if (memBytes.asKnown().isPresent) 1 else 0) +
+                        (if (memBytesMax.asKnown().isPresent) 1 else 0) +
                         (if (utilAvg.asKnown().isPresent) 1 else 0) +
                         (if (utilMax.asKnown().isPresent) 1 else 0)
 
@@ -2329,19 +2418,27 @@ private constructor(
                     return other is Gpu &&
                         index == other.index &&
                         memBytes == other.memBytes &&
+                        memBytesMax == other.memBytesMax &&
                         utilAvg == other.utilAvg &&
                         utilMax == other.utilMax &&
                         additionalProperties == other.additionalProperties
                 }
 
                 private val hashCode: Int by lazy {
-                    Objects.hash(index, memBytes, utilAvg, utilMax, additionalProperties)
+                    Objects.hash(
+                        index,
+                        memBytes,
+                        memBytesMax,
+                        utilAvg,
+                        utilMax,
+                        additionalProperties,
+                    )
                 }
 
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Gpu{index=$index, memBytes=$memBytes, utilAvg=$utilAvg, utilMax=$utilMax, additionalProperties=$additionalProperties}"
+                    "Gpu{index=$index, memBytes=$memBytes, memBytesMax=$memBytesMax, utilAvg=$utilAvg, utilMax=$utilMax, additionalProperties=$additionalProperties}"
             }
 
             override fun equals(other: Any?): Boolean {

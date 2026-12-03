@@ -17,6 +17,7 @@ internal class UpdatePhoneNumberMessagingSettingsRequestTest {
                 .messagingProduct("P2P")
                 .messagingProfileId("dd50eba1-a0c0-4563-9925-b25e842a7cb6")
                 .addTag("string")
+                .testMode(true)
                 .build()
 
         assertThat(updatePhoneNumberMessagingSettingsRequest.messagingProduct()).contains("P2P")
@@ -24,6 +25,7 @@ internal class UpdatePhoneNumberMessagingSettingsRequestTest {
             .contains("dd50eba1-a0c0-4563-9925-b25e842a7cb6")
         assertThat(updatePhoneNumberMessagingSettingsRequest.tags().getOrNull())
             .containsExactly("string")
+        assertThat(updatePhoneNumberMessagingSettingsRequest.testMode()).contains(true)
     }
 
     @Test
@@ -34,6 +36,7 @@ internal class UpdatePhoneNumberMessagingSettingsRequestTest {
                 .messagingProduct("P2P")
                 .messagingProfileId("dd50eba1-a0c0-4563-9925-b25e842a7cb6")
                 .addTag("string")
+                .testMode(true)
                 .build()
 
         val roundtrippedUpdatePhoneNumberMessagingSettingsRequest =

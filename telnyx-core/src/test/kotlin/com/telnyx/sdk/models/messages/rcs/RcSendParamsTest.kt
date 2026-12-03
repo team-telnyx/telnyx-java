@@ -409,6 +409,7 @@ internal class RcSendParamsTest {
                 RcSendParams.SmsFallback.builder().from("+13125551234").text("Hello world!").build()
             )
             .type(RcSendParams.Type.RCS)
+            .webhookFailoverUrl("webhook_failover_url")
             .webhookUrl("webhook_url")
             .build()
     }
@@ -844,6 +845,7 @@ internal class RcSendParamsTest {
                         .build()
                 )
                 .type(RcSendParams.Type.RCS)
+                .webhookFailoverUrl("webhook_failover_url")
                 .webhookUrl("webhook_url")
                 .build()
 
@@ -1303,6 +1305,7 @@ internal class RcSendParamsTest {
                         .build()
                 )
                 .type(RcSendParams.Type.RCS)
+                .webhookFailoverUrl("webhook_failover_url")
                 .webhookUrl("webhook_url")
                 .build()
 
@@ -1703,6 +1706,7 @@ internal class RcSendParamsTest {
                 RcSendParams.SmsFallback.builder().from("+13125551234").text("Hello world!").build()
             )
         assertThat(body.type()).contains(RcSendParams.Type.RCS)
+        assertThat(body.webhookFailoverUrl()).contains("webhook_failover_url")
         assertThat(body.webhookUrl()).contains("webhook_url")
     }
 

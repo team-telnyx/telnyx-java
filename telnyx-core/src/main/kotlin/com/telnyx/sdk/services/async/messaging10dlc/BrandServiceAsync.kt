@@ -99,26 +99,36 @@ interface BrandServiceAsync {
         retrieve(brandId, BrandRetrieveParams.none(), requestOptions)
 
     /** Update a brand's attributes by `brandId`. */
-    fun update(brandId: String, params: BrandUpdateParams): CompletableFuture<TelnyxBrand> =
-        update(brandId, params, RequestOptions.none())
+    fun update(brandId: String): CompletableFuture<TelnyxBrand> =
+        update(brandId, BrandUpdateParams.none())
 
     /** @see update */
     fun update(
         brandId: String,
-        params: BrandUpdateParams,
+        params: BrandUpdateParams = BrandUpdateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<TelnyxBrand> =
         update(params.toBuilder().brandId(brandId).build(), requestOptions)
 
     /** @see update */
-    fun update(params: BrandUpdateParams): CompletableFuture<TelnyxBrand> =
-        update(params, RequestOptions.none())
+    fun update(
+        brandId: String,
+        params: BrandUpdateParams = BrandUpdateParams.none(),
+    ): CompletableFuture<TelnyxBrand> = update(brandId, params, RequestOptions.none())
 
     /** @see update */
     fun update(
         params: BrandUpdateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<TelnyxBrand>
+
+    /** @see update */
+    fun update(params: BrandUpdateParams): CompletableFuture<TelnyxBrand> =
+        update(params, RequestOptions.none())
+
+    /** @see update */
+    fun update(brandId: String, requestOptions: RequestOptions): CompletableFuture<TelnyxBrand> =
+        update(brandId, BrandUpdateParams.none(), requestOptions)
 
     /** This endpoint is used to list all brands associated with your organization. */
     fun list(): CompletableFuture<BrandListPageAsync> = list(BrandListParams.none())
@@ -504,19 +514,29 @@ interface BrandServiceAsync {
          * Returns a raw HTTP response for `put /10dlc/brand/{brandId}`, but is otherwise the same
          * as [BrandServiceAsync.update].
          */
+        fun update(brandId: String): CompletableFuture<HttpResponseFor<TelnyxBrand>> =
+            update(brandId, BrandUpdateParams.none())
+
+        /** @see update */
         fun update(
             brandId: String,
-            params: BrandUpdateParams,
+            params: BrandUpdateParams = BrandUpdateParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<TelnyxBrand>> =
+            update(params.toBuilder().brandId(brandId).build(), requestOptions)
+
+        /** @see update */
+        fun update(
+            brandId: String,
+            params: BrandUpdateParams = BrandUpdateParams.none(),
         ): CompletableFuture<HttpResponseFor<TelnyxBrand>> =
             update(brandId, params, RequestOptions.none())
 
         /** @see update */
         fun update(
-            brandId: String,
             params: BrandUpdateParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<TelnyxBrand>> =
-            update(params.toBuilder().brandId(brandId).build(), requestOptions)
+        ): CompletableFuture<HttpResponseFor<TelnyxBrand>>
 
         /** @see update */
         fun update(params: BrandUpdateParams): CompletableFuture<HttpResponseFor<TelnyxBrand>> =
@@ -524,9 +544,10 @@ interface BrandServiceAsync {
 
         /** @see update */
         fun update(
-            params: BrandUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<TelnyxBrand>>
+            brandId: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<TelnyxBrand>> =
+            update(brandId, BrandUpdateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /10dlc/brand`, but is otherwise the same as

@@ -4,6 +4,7 @@ package com.telnyx.sdk.models.subnumberorders
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
+import com.telnyx.sdk.models.SubNumberOrderRegulatoryRequirementWithValue
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -24,7 +25,7 @@ internal class SubNumberOrderUpdateRequirementGroupResponseTest {
                         .orderRequestId("a11d58fe-88a4-494a-b752-8dea411993c6")
                         .phoneNumberType("toll_free")
                         .addPhoneNumber(
-                            SubNumberOrderUpdateRequirementGroupResponse.Data.PhoneNumber.builder()
+                            SubNumberOrderPhoneNumber.builder()
                                 .id("613d517a-0432-4bae-a785-c11033bd0985")
                                 .bundleId("a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d")
                                 .countryCode("AT")
@@ -32,13 +33,18 @@ internal class SubNumberOrderUpdateRequirementGroupResponseTest {
                                 .phoneNumberType("toll_free")
                                 .recordType("number_order_phone_number")
                                 .addRegulatoryRequirement(
-                                    SubNumberOrderUpdateRequirementGroupResponse.Data.PhoneNumber
-                                        .RegulatoryRequirement
-                                        .builder()
-                                        .fieldType("textual")
+                                    SubNumberOrderRegulatoryRequirementWithValue.builder()
+                                        .fieldType(
+                                            SubNumberOrderRegulatoryRequirementWithValue.FieldType
+                                                .TEXTUAL
+                                        )
                                         .fieldValue("4804570924")
+                                        .recordType("phone_number_regulatory_requirement")
                                         .requirementId("2708e569-696a-4fc7-9305-5fdb3eb9c7dd")
-                                        .status("pending-approval")
+                                        .status(
+                                            SubNumberOrderRegulatoryRequirementWithValue.Status
+                                                .PENDING_APPROVAL
+                                        )
                                         .build()
                                 )
                                 .requirementsMet(false)
@@ -74,7 +80,7 @@ internal class SubNumberOrderUpdateRequirementGroupResponseTest {
                     .orderRequestId("a11d58fe-88a4-494a-b752-8dea411993c6")
                     .phoneNumberType("toll_free")
                     .addPhoneNumber(
-                        SubNumberOrderUpdateRequirementGroupResponse.Data.PhoneNumber.builder()
+                        SubNumberOrderPhoneNumber.builder()
                             .id("613d517a-0432-4bae-a785-c11033bd0985")
                             .bundleId("a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d")
                             .countryCode("AT")
@@ -82,13 +88,18 @@ internal class SubNumberOrderUpdateRequirementGroupResponseTest {
                             .phoneNumberType("toll_free")
                             .recordType("number_order_phone_number")
                             .addRegulatoryRequirement(
-                                SubNumberOrderUpdateRequirementGroupResponse.Data.PhoneNumber
-                                    .RegulatoryRequirement
-                                    .builder()
-                                    .fieldType("textual")
+                                SubNumberOrderRegulatoryRequirementWithValue.builder()
+                                    .fieldType(
+                                        SubNumberOrderRegulatoryRequirementWithValue.FieldType
+                                            .TEXTUAL
+                                    )
                                     .fieldValue("4804570924")
+                                    .recordType("phone_number_regulatory_requirement")
                                     .requirementId("2708e569-696a-4fc7-9305-5fdb3eb9c7dd")
-                                    .status("pending-approval")
+                                    .status(
+                                        SubNumberOrderRegulatoryRequirementWithValue.Status
+                                            .PENDING_APPROVAL
+                                    )
                                     .build()
                             )
                             .requirementsMet(false)
@@ -128,7 +139,7 @@ internal class SubNumberOrderUpdateRequirementGroupResponseTest {
                         .orderRequestId("a11d58fe-88a4-494a-b752-8dea411993c6")
                         .phoneNumberType("toll_free")
                         .addPhoneNumber(
-                            SubNumberOrderUpdateRequirementGroupResponse.Data.PhoneNumber.builder()
+                            SubNumberOrderPhoneNumber.builder()
                                 .id("613d517a-0432-4bae-a785-c11033bd0985")
                                 .bundleId("a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d")
                                 .countryCode("AT")
@@ -136,13 +147,18 @@ internal class SubNumberOrderUpdateRequirementGroupResponseTest {
                                 .phoneNumberType("toll_free")
                                 .recordType("number_order_phone_number")
                                 .addRegulatoryRequirement(
-                                    SubNumberOrderUpdateRequirementGroupResponse.Data.PhoneNumber
-                                        .RegulatoryRequirement
-                                        .builder()
-                                        .fieldType("textual")
+                                    SubNumberOrderRegulatoryRequirementWithValue.builder()
+                                        .fieldType(
+                                            SubNumberOrderRegulatoryRequirementWithValue.FieldType
+                                                .TEXTUAL
+                                        )
                                         .fieldValue("4804570924")
+                                        .recordType("phone_number_regulatory_requirement")
                                         .requirementId("2708e569-696a-4fc7-9305-5fdb3eb9c7dd")
-                                        .status("pending-approval")
+                                        .status(
+                                            SubNumberOrderRegulatoryRequirementWithValue.Status
+                                                .PENDING_APPROVAL
+                                        )
                                         .build()
                                 )
                                 .requirementsMet(false)

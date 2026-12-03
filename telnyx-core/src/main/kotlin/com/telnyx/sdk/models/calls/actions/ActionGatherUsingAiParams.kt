@@ -140,6 +140,14 @@ private constructor(
     fun messageHistory(): Optional<List<MessageHistory>> = body.messageHistory()
 
     /**
+     * The ID of a pronunciation dictionary to use for this gather.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun pronunciationDictId(): Optional<String> = body.pronunciationDictId()
+
+    /**
      * Default is `false`. If set to `true`, the voice assistant will send updates to the message
      * history via the `call.ai_gather.message_history_updated` callback in real time as the message
      * history is updated.
@@ -159,6 +167,14 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun sendPartialResults(): Optional<Boolean> = body.sendPartialResults()
+
+    /**
+     * Override the time to wait for the user response (in milliseconds).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun timeoutMillis(): Optional<Long> = body.timeoutMillis()
 
     /**
      * The settings associated with speech to text for the voice assistant. This is only relevant if
@@ -201,8 +217,8 @@ private constructor(
      * - **Inworld:** Use `Inworld.<ModelId>.<VoiceId>` (e.g., `Inworld.Mini.Loretta`,
      *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`, `TTS2`.
      * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId` is
-     *   a Fish Voice-Library reference ID.
+     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
+     *   `VoiceId` is a Fish Voice-Library reference ID.
      * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
      *   model: `tts-rt-v2`. Browse the catalog via the
      *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -294,6 +310,14 @@ private constructor(
     fun _messageHistory(): JsonField<List<MessageHistory>> = body._messageHistory()
 
     /**
+     * Returns the raw JSON value of [pronunciationDictId].
+     *
+     * Unlike [pronunciationDictId], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _pronunciationDictId(): JsonField<String> = body._pronunciationDictId()
+
+    /**
      * Returns the raw JSON value of [sendMessageHistoryUpdates].
      *
      * Unlike [sendMessageHistoryUpdates], this method doesn't throw if the JSON field has an
@@ -308,6 +332,13 @@ private constructor(
      * type.
      */
     fun _sendPartialResults(): JsonField<Boolean> = body._sendPartialResults()
+
+    /**
+     * Returns the raw JSON value of [timeoutMillis].
+     *
+     * Unlike [timeoutMillis], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _timeoutMillis(): JsonField<Long> = body._timeoutMillis()
 
     /**
      * Returns the raw JSON value of [transcription].
@@ -550,6 +581,22 @@ private constructor(
             body.addMessageHistory(messageHistory)
         }
 
+        /** The ID of a pronunciation dictionary to use for this gather. */
+        fun pronunciationDictId(pronunciationDictId: String) = apply {
+            body.pronunciationDictId(pronunciationDictId)
+        }
+
+        /**
+         * Sets [Builder.pronunciationDictId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pronunciationDictId] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun pronunciationDictId(pronunciationDictId: JsonField<String>) = apply {
+            body.pronunciationDictId(pronunciationDictId)
+        }
+
         /**
          * Default is `false`. If set to `true`, the voice assistant will send updates to the
          * message history via the `call.ai_gather.message_history_updated` callback in real time as
@@ -589,6 +636,20 @@ private constructor(
          */
         fun sendPartialResults(sendPartialResults: JsonField<Boolean>) = apply {
             body.sendPartialResults(sendPartialResults)
+        }
+
+        /** Override the time to wait for the user response (in milliseconds). */
+        fun timeoutMillis(timeoutMillis: Long) = apply { body.timeoutMillis(timeoutMillis) }
+
+        /**
+         * Sets [Builder.timeoutMillis] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.timeoutMillis] with a well-typed [Long] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun timeoutMillis(timeoutMillis: JsonField<Long>) = apply {
+            body.timeoutMillis(timeoutMillis)
         }
 
         /**
@@ -652,8 +713,8 @@ private constructor(
          * - **Inworld:** Use `Inworld.<ModelId>.<VoiceId>` (e.g., `Inworld.Mini.Loretta`,
          *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`, `TTS2`.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId`
-         *   is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
+         *   `VoiceId` is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -878,8 +939,10 @@ private constructor(
         private val interruptionSettings: JsonField<InterruptionSettings>,
         private val language: JsonField<GoogleTranscriptionLanguage>,
         private val messageHistory: JsonField<List<MessageHistory>>,
+        private val pronunciationDictId: JsonField<String>,
         private val sendMessageHistoryUpdates: JsonField<Boolean>,
         private val sendPartialResults: JsonField<Boolean>,
+        private val timeoutMillis: JsonField<Long>,
         private val transcription: JsonField<TranscriptionConfig>,
         private val userResponseTimeoutMs: JsonField<Long>,
         private val voice: JsonField<String>,
@@ -916,12 +979,18 @@ private constructor(
             @JsonProperty("message_history")
             @ExcludeMissing
             messageHistory: JsonField<List<MessageHistory>> = JsonMissing.of(),
+            @JsonProperty("pronunciation_dict_id")
+            @ExcludeMissing
+            pronunciationDictId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("send_message_history_updates")
             @ExcludeMissing
             sendMessageHistoryUpdates: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("send_partial_results")
             @ExcludeMissing
             sendPartialResults: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("timeout_millis")
+            @ExcludeMissing
+            timeoutMillis: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("transcription")
             @ExcludeMissing
             transcription: JsonField<TranscriptionConfig> = JsonMissing.of(),
@@ -942,8 +1011,10 @@ private constructor(
             interruptionSettings,
             language,
             messageHistory,
+            pronunciationDictId,
             sendMessageHistoryUpdates,
             sendPartialResults,
+            timeoutMillis,
             transcription,
             userResponseTimeoutMs,
             voice,
@@ -1037,6 +1108,15 @@ private constructor(
             messageHistory.getOptional("message_history")
 
         /**
+         * The ID of a pronunciation dictionary to use for this gather.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun pronunciationDictId(): Optional<String> =
+            pronunciationDictId.getOptional("pronunciation_dict_id")
+
+        /**
          * Default is `false`. If set to `true`, the voice assistant will send updates to the
          * message history via the `call.ai_gather.message_history_updated` callback in real time as
          * the message history is updated.
@@ -1058,6 +1138,14 @@ private constructor(
          */
         fun sendPartialResults(): Optional<Boolean> =
             sendPartialResults.getOptional("send_partial_results")
+
+        /**
+         * Override the time to wait for the user response (in milliseconds).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun timeoutMillis(): Optional<Long> = timeoutMillis.getOptional("timeout_millis")
 
         /**
          * The settings associated with speech to text for the voice assistant. This is only
@@ -1104,8 +1192,8 @@ private constructor(
          * - **Inworld:** Use `Inworld.<ModelId>.<VoiceId>` (e.g., `Inworld.Mini.Loretta`,
          *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`, `TTS2`.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId`
-         *   is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
+         *   `VoiceId` is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -1212,6 +1300,16 @@ private constructor(
         fun _messageHistory(): JsonField<List<MessageHistory>> = messageHistory
 
         /**
+         * Returns the raw JSON value of [pronunciationDictId].
+         *
+         * Unlike [pronunciationDictId], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("pronunciation_dict_id")
+        @ExcludeMissing
+        fun _pronunciationDictId(): JsonField<String> = pronunciationDictId
+
+        /**
          * Returns the raw JSON value of [sendMessageHistoryUpdates].
          *
          * Unlike [sendMessageHistoryUpdates], this method doesn't throw if the JSON field has an
@@ -1230,6 +1328,16 @@ private constructor(
         @JsonProperty("send_partial_results")
         @ExcludeMissing
         fun _sendPartialResults(): JsonField<Boolean> = sendPartialResults
+
+        /**
+         * Returns the raw JSON value of [timeoutMillis].
+         *
+         * Unlike [timeoutMillis], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("timeout_millis")
+        @ExcludeMissing
+        fun _timeoutMillis(): JsonField<Long> = timeoutMillis
 
         /**
          * Returns the raw JSON value of [transcription].
@@ -1305,8 +1413,10 @@ private constructor(
             private var interruptionSettings: JsonField<InterruptionSettings> = JsonMissing.of()
             private var language: JsonField<GoogleTranscriptionLanguage> = JsonMissing.of()
             private var messageHistory: JsonField<MutableList<MessageHistory>>? = null
+            private var pronunciationDictId: JsonField<String> = JsonMissing.of()
             private var sendMessageHistoryUpdates: JsonField<Boolean> = JsonMissing.of()
             private var sendPartialResults: JsonField<Boolean> = JsonMissing.of()
+            private var timeoutMillis: JsonField<Long> = JsonMissing.of()
             private var transcription: JsonField<TranscriptionConfig> = JsonMissing.of()
             private var userResponseTimeoutMs: JsonField<Long> = JsonMissing.of()
             private var voice: JsonField<String> = JsonMissing.of()
@@ -1324,8 +1434,10 @@ private constructor(
                 interruptionSettings = body.interruptionSettings
                 language = body.language
                 messageHistory = body.messageHistory.map { it.toMutableList() }
+                pronunciationDictId = body.pronunciationDictId
                 sendMessageHistoryUpdates = body.sendMessageHistoryUpdates
                 sendPartialResults = body.sendPartialResults
+                timeoutMillis = body.timeoutMillis
                 transcription = body.transcription
                 userResponseTimeoutMs = body.userResponseTimeoutMs
                 voice = body.voice
@@ -1491,6 +1603,21 @@ private constructor(
                     }
             }
 
+            /** The ID of a pronunciation dictionary to use for this gather. */
+            fun pronunciationDictId(pronunciationDictId: String) =
+                pronunciationDictId(JsonField.of(pronunciationDictId))
+
+            /**
+             * Sets [Builder.pronunciationDictId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.pronunciationDictId] with a well-typed [String]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun pronunciationDictId(pronunciationDictId: JsonField<String>) = apply {
+                this.pronunciationDictId = pronunciationDictId
+            }
+
             /**
              * Default is `false`. If set to `true`, the voice assistant will send updates to the
              * message history via the `call.ai_gather.message_history_updated` callback in real
@@ -1528,6 +1655,20 @@ private constructor(
              */
             fun sendPartialResults(sendPartialResults: JsonField<Boolean>) = apply {
                 this.sendPartialResults = sendPartialResults
+            }
+
+            /** Override the time to wait for the user response (in milliseconds). */
+            fun timeoutMillis(timeoutMillis: Long) = timeoutMillis(JsonField.of(timeoutMillis))
+
+            /**
+             * Sets [Builder.timeoutMillis] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.timeoutMillis] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun timeoutMillis(timeoutMillis: JsonField<Long>) = apply {
+                this.timeoutMillis = timeoutMillis
             }
 
             /**
@@ -1591,8 +1732,8 @@ private constructor(
              *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`,
              *   `TTS2`.
              * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-             *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-             *   `VoiceId` is a Fish Voice-Library reference ID.
+             *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+             *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
              * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
              *   Supported model: `tts-rt-v2`. Browse the catalog via the
              *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -1699,8 +1840,10 @@ private constructor(
                     interruptionSettings,
                     language,
                     (messageHistory ?: JsonMissing.of()).map { it.toImmutable() },
+                    pronunciationDictId,
                     sendMessageHistoryUpdates,
                     sendPartialResults,
+                    timeoutMillis,
                     transcription,
                     userResponseTimeoutMs,
                     voice,
@@ -1734,8 +1877,10 @@ private constructor(
             interruptionSettings().ifPresent { it.validate() }
             language().ifPresent { it.validate() }
             messageHistory().ifPresent { it.forEach { it.validate() } }
+            pronunciationDictId()
             sendMessageHistoryUpdates()
             sendPartialResults()
+            timeoutMillis()
             transcription().ifPresent { it.validate() }
             userResponseTimeoutMs()
             voice()
@@ -1768,8 +1913,10 @@ private constructor(
                 (interruptionSettings.asKnown().getOrNull()?.validity() ?: 0) +
                 (language.asKnown().getOrNull()?.validity() ?: 0) +
                 (messageHistory.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+                (if (pronunciationDictId.asKnown().isPresent) 1 else 0) +
                 (if (sendMessageHistoryUpdates.asKnown().isPresent) 1 else 0) +
                 (if (sendPartialResults.asKnown().isPresent) 1 else 0) +
+                (if (timeoutMillis.asKnown().isPresent) 1 else 0) +
                 (transcription.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (userResponseTimeoutMs.asKnown().isPresent) 1 else 0) +
                 (if (voice.asKnown().isPresent) 1 else 0) +
@@ -1790,8 +1937,10 @@ private constructor(
                 interruptionSettings == other.interruptionSettings &&
                 language == other.language &&
                 messageHistory == other.messageHistory &&
+                pronunciationDictId == other.pronunciationDictId &&
                 sendMessageHistoryUpdates == other.sendMessageHistoryUpdates &&
                 sendPartialResults == other.sendPartialResults &&
+                timeoutMillis == other.timeoutMillis &&
                 transcription == other.transcription &&
                 userResponseTimeoutMs == other.userResponseTimeoutMs &&
                 voice == other.voice &&
@@ -1810,8 +1959,10 @@ private constructor(
                 interruptionSettings,
                 language,
                 messageHistory,
+                pronunciationDictId,
                 sendMessageHistoryUpdates,
                 sendPartialResults,
+                timeoutMillis,
                 transcription,
                 userResponseTimeoutMs,
                 voice,
@@ -1823,7 +1974,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{parameters=$parameters, assistant=$assistant, clientState=$clientState, commandId=$commandId, gatherEndedSpeech=$gatherEndedSpeech, greeting=$greeting, interruptionSettings=$interruptionSettings, language=$language, messageHistory=$messageHistory, sendMessageHistoryUpdates=$sendMessageHistoryUpdates, sendPartialResults=$sendPartialResults, transcription=$transcription, userResponseTimeoutMs=$userResponseTimeoutMs, voice=$voice, voiceSettings=$voiceSettings, additionalProperties=$additionalProperties}"
+            "Body{parameters=$parameters, assistant=$assistant, clientState=$clientState, commandId=$commandId, gatherEndedSpeech=$gatherEndedSpeech, greeting=$greeting, interruptionSettings=$interruptionSettings, language=$language, messageHistory=$messageHistory, pronunciationDictId=$pronunciationDictId, sendMessageHistoryUpdates=$sendMessageHistoryUpdates, sendPartialResults=$sendPartialResults, timeoutMillis=$timeoutMillis, transcription=$transcription, userResponseTimeoutMs=$userResponseTimeoutMs, voice=$voice, voiceSettings=$voiceSettings, additionalProperties=$additionalProperties}"
     }
 
     /**

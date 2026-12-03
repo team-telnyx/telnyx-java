@@ -48,8 +48,9 @@ internal class InferenceEmbeddingTest {
                 .avatarSettings(
                     TelnyxAvatarSettings.builder()
                         .avatarId("elena")
-                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                        .backgroundColor("#1F1F1F")
+                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .build()
                 )
                 .conversationFlow(
@@ -966,8 +967,9 @@ internal class InferenceEmbeddingTest {
             .contains(
                 TelnyxAvatarSettings.builder()
                     .avatarId("elena")
-                    .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                     .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                    .backgroundColor("#1F1F1F")
+                    .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                     .build()
             )
         assertThat(inferenceEmbedding.conversationFlow())
@@ -1889,8 +1891,9 @@ internal class InferenceEmbeddingTest {
                 .avatarSettings(
                     TelnyxAvatarSettings.builder()
                         .avatarId("elena")
-                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                        .backgroundColor("#1F1F1F")
+                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .build()
                 )
                 .conversationFlow(

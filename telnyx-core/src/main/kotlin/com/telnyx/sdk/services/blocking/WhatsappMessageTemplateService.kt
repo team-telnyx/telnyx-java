@@ -146,8 +146,8 @@ interface WhatsappMessageTemplateService {
         ): WhatsappMessageTemplateService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp_message_templates/{id}`, but is
-         * otherwise the same as [WhatsappMessageTemplateService.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/message_templates/{id}`, but is otherwise
+         * the same as [WhatsappMessageTemplateService.retrieve].
          */
         @MustBeClosed
         fun retrieve(id: String): HttpResponseFor<WhatsappMessageTemplateRetrieveResponse> =
@@ -195,7 +195,7 @@ interface WhatsappMessageTemplateService {
             retrieve(id, WhatsappMessageTemplateRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch /v2/whatsapp_message_templates/{id}`, but is
+         * Returns a raw HTTP response for `patch /whatsapp/message_templates/{id}`, but is
          * otherwise the same as [WhatsappMessageTemplateService.update].
          */
         @MustBeClosed
@@ -243,7 +243,7 @@ interface WhatsappMessageTemplateService {
             update(id, WhatsappMessageTemplateUpdateParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `delete /v2/whatsapp_message_templates/{id}`, but is
+         * Returns a raw HTTP response for `delete /whatsapp/message_templates/{id}`, but is
          * otherwise the same as [WhatsappMessageTemplateService.delete].
          */
         @MustBeClosed

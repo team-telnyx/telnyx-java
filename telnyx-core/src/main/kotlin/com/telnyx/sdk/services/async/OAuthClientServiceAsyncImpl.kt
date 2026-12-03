@@ -64,7 +64,7 @@ class OAuthClientServiceAsyncImpl internal constructor(private val clientOptions
         params: OAuthClientUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<OAuthClientUpdateResponse> =
-        // put /oauth_clients/{id}
+        // patch /oauth_clients/{id}
         withRawResponse().update(params, requestOptions).mapCancellable { it.parse() }
 
     override fun list(
@@ -174,7 +174,7 @@ class OAuthClientServiceAsyncImpl internal constructor(private val clientOptions
             checkRequired("id", params.id().getOrNull())
             val request =
                 HttpRequest.builder()
-                    .method(HttpMethod.PUT)
+                    .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("oauth_clients", params._pathParam(0))
                     .body(json(clientOptions.jsonMapper, params._body()))

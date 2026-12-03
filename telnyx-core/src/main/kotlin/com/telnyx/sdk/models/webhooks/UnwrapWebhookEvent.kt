@@ -109,7 +109,7 @@ private constructor(
     private val faxSendingStarted: FaxSendingStarted? = null,
     private val hostedNumberOrderEvent: HostedNumberOrderEventWebhookEvent? = null,
     private val inboundMessage: InboundMessageWebhookEvent? = null,
-    private val numberOrderStatusUpdate: NumberOrderStatusUpdateWebhookEvent? = null,
+    private val numberOrderStatusUpdate: NumberOrderStatusUpdate? = null,
     private val numberReputationExternalVerificationStatusChanged:
         NumberReputationExternalVerificationStatusChangedWebhookEvent? =
         null,
@@ -334,7 +334,7 @@ private constructor(
 
     fun inboundMessage(): Optional<InboundMessageWebhookEvent> = Optional.ofNullable(inboundMessage)
 
-    fun numberOrderStatusUpdate(): Optional<NumberOrderStatusUpdateWebhookEvent> =
+    fun numberOrderStatusUpdate(): Optional<NumberOrderStatusUpdate> =
         Optional.ofNullable(numberOrderStatusUpdate)
 
     fun numberReputationExternalVerificationStatusChanged():
@@ -761,7 +761,7 @@ private constructor(
 
     fun asInboundMessage(): InboundMessageWebhookEvent = inboundMessage.getOrThrow("inboundMessage")
 
-    fun asNumberOrderStatusUpdate(): NumberOrderStatusUpdateWebhookEvent =
+    fun asNumberOrderStatusUpdate(): NumberOrderStatusUpdate =
         numberOrderStatusUpdate.getOrThrow("numberOrderStatusUpdate")
 
     fun asNumberReputationExternalVerificationStatusChanged():
@@ -1371,7 +1371,7 @@ private constructor(
                 }
 
                 override fun visitNumberOrderStatusUpdate(
-                    numberOrderStatusUpdate: NumberOrderStatusUpdateWebhookEvent
+                    numberOrderStatusUpdate: NumberOrderStatusUpdate
                 ) {
                     numberOrderStatusUpdate.validate()
                 }
@@ -1741,7 +1741,7 @@ private constructor(
                     inboundMessage.validity()
 
                 override fun visitNumberOrderStatusUpdate(
-                    numberOrderStatusUpdate: NumberOrderStatusUpdateWebhookEvent
+                    numberOrderStatusUpdate: NumberOrderStatusUpdate
                 ) = numberOrderStatusUpdate.validity()
 
                 override fun visitNumberReputationExternalVerificationStatusChanged(
@@ -2468,9 +2468,8 @@ private constructor(
             UnwrapWebhookEvent(inboundMessage = inboundMessage)
 
         @JvmStatic
-        fun ofNumberOrderStatusUpdate(
-            numberOrderStatusUpdate: NumberOrderStatusUpdateWebhookEvent
-        ) = UnwrapWebhookEvent(numberOrderStatusUpdate = numberOrderStatusUpdate)
+        fun ofNumberOrderStatusUpdate(numberOrderStatusUpdate: NumberOrderStatusUpdate) =
+            UnwrapWebhookEvent(numberOrderStatusUpdate = numberOrderStatusUpdate)
 
         @JvmStatic
         fun ofNumberReputationExternalVerificationStatusChanged(
@@ -2743,9 +2742,7 @@ private constructor(
 
         fun visitInboundMessage(inboundMessage: InboundMessageWebhookEvent): T
 
-        fun visitNumberOrderStatusUpdate(
-            numberOrderStatusUpdate: NumberOrderStatusUpdateWebhookEvent
-        ): T
+        fun visitNumberOrderStatusUpdate(numberOrderStatusUpdate: NumberOrderStatusUpdate): T
 
         fun visitNumberReputationExternalVerificationStatusChanged(
             numberReputationExternalVerificationStatusChanged:
@@ -3126,10 +3123,9 @@ private constructor(
                         tryDeserialize(node, jacksonTypeRef<InboundMessageWebhookEvent>())?.let {
                             UnwrapWebhookEvent(inboundMessage = it, _json = json)
                         },
-                        tryDeserialize(node, jacksonTypeRef<NumberOrderStatusUpdateWebhookEvent>())
-                            ?.let {
-                                UnwrapWebhookEvent(numberOrderStatusUpdate = it, _json = json)
-                            },
+                        tryDeserialize(node, jacksonTypeRef<NumberOrderStatusUpdate>())?.let {
+                            UnwrapWebhookEvent(numberOrderStatusUpdate = it, _json = json)
+                        },
                         tryDeserialize(
                                 node,
                                 jacksonTypeRef<

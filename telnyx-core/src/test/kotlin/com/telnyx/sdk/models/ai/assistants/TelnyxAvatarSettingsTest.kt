@@ -14,14 +14,16 @@ internal class TelnyxAvatarSettingsTest {
         val telnyxAvatarSettings =
             TelnyxAvatarSettings.builder()
                 .avatarId("elena")
-                .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                 .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                .backgroundColor("#1F1F1F")
+                .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                 .build()
 
         assertThat(telnyxAvatarSettings.avatarId()).isEqualTo("elena")
-        assertThat(telnyxAvatarSettings.backgroundId())
-            .isEqualTo(TelnyxAvatarSettings.BackgroundId.OFFICE)
         assertThat(telnyxAvatarSettings.model()).isEqualTo(TelnyxAvatarSettings.Model.FOXTROT_1)
+        assertThat(telnyxAvatarSettings.backgroundColor()).contains("#1F1F1F")
+        assertThat(telnyxAvatarSettings.backgroundId())
+            .contains(TelnyxAvatarSettings.BackgroundId.OFFICE)
     }
 
     @Test
@@ -30,8 +32,9 @@ internal class TelnyxAvatarSettingsTest {
         val telnyxAvatarSettings =
             TelnyxAvatarSettings.builder()
                 .avatarId("elena")
-                .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                 .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                .backgroundColor("#1F1F1F")
+                .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                 .build()
 
         val roundtrippedTelnyxAvatarSettings =

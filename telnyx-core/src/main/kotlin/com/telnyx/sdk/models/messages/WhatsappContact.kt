@@ -11,6 +11,7 @@ import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.checkKnown
+import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
@@ -24,7 +25,7 @@ private constructor(
     private val addresses: JsonField<List<Address>>,
     private val birthday: JsonField<String>,
     private val emails: JsonField<List<Email>>,
-    private val name: JsonField<String>,
+    private val name: JsonField<Name>,
     private val org: JsonField<Org>,
     private val phones: JsonField<List<Phone>>,
     private val urls: JsonField<List<Url>>,
@@ -38,7 +39,7 @@ private constructor(
         addresses: JsonField<List<Address>> = JsonMissing.of(),
         @JsonProperty("birthday") @ExcludeMissing birthday: JsonField<String> = JsonMissing.of(),
         @JsonProperty("emails") @ExcludeMissing emails: JsonField<List<Email>> = JsonMissing.of(),
-        @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("name") @ExcludeMissing name: JsonField<Name> = JsonMissing.of(),
         @JsonProperty("org") @ExcludeMissing org: JsonField<Org> = JsonMissing.of(),
         @JsonProperty("phones") @ExcludeMissing phones: JsonField<List<Phone>> = JsonMissing.of(),
         @JsonProperty("urls") @ExcludeMissing urls: JsonField<List<Url>> = JsonMissing.of(),
@@ -66,7 +67,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun name(): Optional<String> = name.getOptional("name")
+    fun name(): Optional<Name> = name.getOptional("name")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -114,7 +115,7 @@ private constructor(
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+    @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<Name> = name
 
     /**
      * Returns the raw JSON value of [org].
@@ -161,7 +162,7 @@ private constructor(
         private var addresses: JsonField<MutableList<Address>>? = null
         private var birthday: JsonField<String> = JsonMissing.of()
         private var emails: JsonField<MutableList<Email>>? = null
-        private var name: JsonField<String> = JsonMissing.of()
+        private var name: JsonField<Name> = JsonMissing.of()
         private var org: JsonField<Org> = JsonMissing.of()
         private var phones: JsonField<MutableList<Phone>>? = null
         private var urls: JsonField<MutableList<Url>>? = null
@@ -239,15 +240,15 @@ private constructor(
                 }
         }
 
-        fun name(name: String) = name(JsonField.of(name))
+        fun name(name: Name) = name(JsonField.of(name))
 
         /**
          * Sets [Builder.name] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.name] with a well-typed [String] value instead. This
+         * You should usually call [Builder.name] with a well-typed [Name] value instead. This
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
-        fun name(name: JsonField<String>) = apply { this.name = name }
+        fun name(name: JsonField<Name>) = apply { this.name = name }
 
         fun org(org: Org) = org(JsonField.of(org))
 
@@ -358,7 +359,7 @@ private constructor(
         addresses().ifPresent { it.forEach { it.validate() } }
         birthday()
         emails().ifPresent { it.forEach { it.validate() } }
-        name()
+        name().ifPresent { it.validate() }
         org().ifPresent { it.validate() }
         phones().ifPresent { it.forEach { it.validate() } }
         urls().ifPresent { it.forEach { it.validate() } }
@@ -383,7 +384,7 @@ private constructor(
         (addresses.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (birthday.asKnown().isPresent) 1 else 0) +
             (emails.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-            (if (name.asKnown().isPresent) 1 else 0) +
+            (name.asKnown().getOrNull()?.validity() ?: 0) +
             (org.asKnown().getOrNull()?.validity() ?: 0) +
             (phones.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (urls.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
@@ -918,6 +919,361 @@ private constructor(
 
         override fun toString() =
             "Email{email=$email, type=$type, additionalProperties=$additionalProperties}"
+    }
+
+    class Name
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val formattedName: JsonField<String>,
+        private val firstName: JsonField<String>,
+        private val lastName: JsonField<String>,
+        private val middleName: JsonField<String>,
+        private val prefix: JsonField<String>,
+        private val suffix: JsonField<String>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("formatted_name")
+            @ExcludeMissing
+            formattedName: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("first_name")
+            @ExcludeMissing
+            firstName: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("last_name")
+            @ExcludeMissing
+            lastName: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("middle_name")
+            @ExcludeMissing
+            middleName: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("prefix") @ExcludeMissing prefix: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("suffix") @ExcludeMissing suffix: JsonField<String> = JsonMissing.of(),
+        ) : this(formattedName, firstName, lastName, middleName, prefix, suffix, mutableMapOf())
+
+        /**
+         * contact's full name as displayed in the message
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun formattedName(): String = formattedName.getRequired("formatted_name")
+
+        /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun firstName(): Optional<String> = firstName.getOptional("first_name")
+
+        /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun lastName(): Optional<String> = lastName.getOptional("last_name")
+
+        /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun middleName(): Optional<String> = middleName.getOptional("middle_name")
+
+        /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun prefix(): Optional<String> = prefix.getOptional("prefix")
+
+        /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun suffix(): Optional<String> = suffix.getOptional("suffix")
+
+        /**
+         * Returns the raw JSON value of [formattedName].
+         *
+         * Unlike [formattedName], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("formatted_name")
+        @ExcludeMissing
+        fun _formattedName(): JsonField<String> = formattedName
+
+        /**
+         * Returns the raw JSON value of [firstName].
+         *
+         * Unlike [firstName], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("first_name") @ExcludeMissing fun _firstName(): JsonField<String> = firstName
+
+        /**
+         * Returns the raw JSON value of [lastName].
+         *
+         * Unlike [lastName], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("last_name") @ExcludeMissing fun _lastName(): JsonField<String> = lastName
+
+        /**
+         * Returns the raw JSON value of [middleName].
+         *
+         * Unlike [middleName], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("middle_name")
+        @ExcludeMissing
+        fun _middleName(): JsonField<String> = middleName
+
+        /**
+         * Returns the raw JSON value of [prefix].
+         *
+         * Unlike [prefix], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("prefix") @ExcludeMissing fun _prefix(): JsonField<String> = prefix
+
+        /**
+         * Returns the raw JSON value of [suffix].
+         *
+         * Unlike [suffix], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("suffix") @ExcludeMissing fun _suffix(): JsonField<String> = suffix
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [Name].
+             *
+             * The following fields are required:
+             * ```java
+             * .formattedName()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [Name]. */
+        class Builder internal constructor() {
+
+            private var formattedName: JsonField<String>? = null
+            private var firstName: JsonField<String> = JsonMissing.of()
+            private var lastName: JsonField<String> = JsonMissing.of()
+            private var middleName: JsonField<String> = JsonMissing.of()
+            private var prefix: JsonField<String> = JsonMissing.of()
+            private var suffix: JsonField<String> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(name: Name) = apply {
+                formattedName = name.formattedName
+                firstName = name.firstName
+                lastName = name.lastName
+                middleName = name.middleName
+                prefix = name.prefix
+                suffix = name.suffix
+                additionalProperties = name.additionalProperties.toMutableMap()
+            }
+
+            /** contact's full name as displayed in the message */
+            fun formattedName(formattedName: String) = formattedName(JsonField.of(formattedName))
+
+            /**
+             * Sets [Builder.formattedName] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.formattedName] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun formattedName(formattedName: JsonField<String>) = apply {
+                this.formattedName = formattedName
+            }
+
+            fun firstName(firstName: String) = firstName(JsonField.of(firstName))
+
+            /**
+             * Sets [Builder.firstName] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.firstName] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun firstName(firstName: JsonField<String>) = apply { this.firstName = firstName }
+
+            fun lastName(lastName: String) = lastName(JsonField.of(lastName))
+
+            /**
+             * Sets [Builder.lastName] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.lastName] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun lastName(lastName: JsonField<String>) = apply { this.lastName = lastName }
+
+            fun middleName(middleName: String) = middleName(JsonField.of(middleName))
+
+            /**
+             * Sets [Builder.middleName] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.middleName] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun middleName(middleName: JsonField<String>) = apply { this.middleName = middleName }
+
+            fun prefix(prefix: String) = prefix(JsonField.of(prefix))
+
+            /**
+             * Sets [Builder.prefix] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.prefix] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun prefix(prefix: JsonField<String>) = apply { this.prefix = prefix }
+
+            fun suffix(suffix: String) = suffix(JsonField.of(suffix))
+
+            /**
+             * Sets [Builder.suffix] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.suffix] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun suffix(suffix: JsonField<String>) = apply { this.suffix = suffix }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [Name].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .formattedName()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): Name =
+                Name(
+                    checkRequired("formattedName", formattedName),
+                    firstName,
+                    lastName,
+                    middleName,
+                    prefix,
+                    suffix,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Name = apply {
+            if (validated) {
+                return@apply
+            }
+
+            formattedName()
+            firstName()
+            lastName()
+            middleName()
+            prefix()
+            suffix()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (formattedName.asKnown().isPresent) 1 else 0) +
+                (if (firstName.asKnown().isPresent) 1 else 0) +
+                (if (lastName.asKnown().isPresent) 1 else 0) +
+                (if (middleName.asKnown().isPresent) 1 else 0) +
+                (if (prefix.asKnown().isPresent) 1 else 0) +
+                (if (suffix.asKnown().isPresent) 1 else 0)
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Name &&
+                formattedName == other.formattedName &&
+                firstName == other.firstName &&
+                lastName == other.lastName &&
+                middleName == other.middleName &&
+                prefix == other.prefix &&
+                suffix == other.suffix &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy {
+            Objects.hash(
+                formattedName,
+                firstName,
+                lastName,
+                middleName,
+                prefix,
+                suffix,
+                additionalProperties,
+            )
+        }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "Name{formattedName=$formattedName, firstName=$firstName, lastName=$lastName, middleName=$middleName, prefix=$prefix, suffix=$suffix, additionalProperties=$additionalProperties}"
     }
 
     class Org
