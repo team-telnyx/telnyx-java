@@ -129,7 +129,7 @@ internal class MessageWhatsappParamsTest {
                                                 MessageWhatsappParams.WhatsappMessage.Interactive
                                                     .Action
                                                     .Card
-                                                    .InnerAction
+                                                    .CardAction
                                                     .builder()
                                                     .catalogId("catalog_id")
                                                     .productRetailerId("product_retailer_id")
@@ -550,7 +550,7 @@ internal class MessageWhatsappParamsTest {
                                                         .Interactive
                                                         .Action
                                                         .Card
-                                                        .InnerAction
+                                                        .CardAction
                                                         .builder()
                                                         .catalogId("catalog_id")
                                                         .productRetailerId("product_retailer_id")
@@ -1015,7 +1015,7 @@ internal class MessageWhatsappParamsTest {
                                                         .Interactive
                                                         .Action
                                                         .Card
-                                                        .InnerAction
+                                                        .CardAction
                                                         .builder()
                                                         .catalogId("catalog_id")
                                                         .productRetailerId("product_retailer_id")
@@ -1450,7 +1450,7 @@ internal class MessageWhatsappParamsTest {
                                                 MessageWhatsappParams.WhatsappMessage.Interactive
                                                     .Action
                                                     .Card
-                                                    .InnerAction
+                                                    .CardAction
                                                     .builder()
                                                     .catalogId("catalog_id")
                                                     .productRetailerId("product_retailer_id")

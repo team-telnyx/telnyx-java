@@ -54,28 +54,28 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
         params: CustomerServiceRecordCreateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CustomerServiceRecordCreateResponse> =
-        // post /customer_service_records
+        // post /porting/customer_service_records
         withRawResponse().create(params, requestOptions).mapCancellable { it.parse() }
 
     override fun retrieve(
         params: CustomerServiceRecordRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CustomerServiceRecordRetrieveResponse> =
-        // get /customer_service_records/{customer_service_record_id}
+        // get /porting/customer_service_records/{customer_service_record_id}
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
 
     override fun list(
         params: CustomerServiceRecordListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CustomerServiceRecordListPageAsync> =
-        // get /customer_service_records
+        // get /porting/customer_service_records
         withRawResponse().list(params, requestOptions).mapCancellable { it.parse() }
 
     override fun verifyPhoneNumberCoverage(
         params: CustomerServiceRecordVerifyPhoneNumberCoverageParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CustomerServiceRecordVerifyPhoneNumberCoverageResponse> =
-        // post /customer_service_records/phone_number_coverages
+        // post /porting/customer_service_records/phone_number_coverages
         withRawResponse().verifyPhoneNumberCoverage(params, requestOptions).mapCancellable {
             it.parse()
         }
@@ -104,7 +104,7 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records")
+                    .addPathSegments("porting", "customer_service_records")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -140,7 +140,7 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records", params._pathParam(0))
+                    .addPathSegments("porting", "customer_service_records", params._pathParam(0))
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -172,7 +172,7 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records")
+                    .addPathSegments("porting", "customer_service_records")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -217,7 +217,11 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records", "phone_number_coverages")
+                    .addPathSegments(
+                        "porting",
+                        "customer_service_records",
+                        "phone_number_coverages",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)

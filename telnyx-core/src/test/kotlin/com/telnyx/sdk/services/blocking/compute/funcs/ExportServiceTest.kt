@@ -21,7 +21,7 @@ internal class ExportServiceTest {
                 ExportCreateParams.builder()
                     .id("id")
                     .endpoint("https://api.honeycomb.io/v1/logs")
-                    .headers(
+                    .exportHeaders(
                         ExportCreateParams.Headers.builder()
                             .putAdditionalProperty("x-honeycomb-team", JsonValue.from("abc123"))
                             .build()

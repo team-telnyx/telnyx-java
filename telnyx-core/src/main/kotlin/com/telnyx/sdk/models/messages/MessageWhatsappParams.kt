@@ -4722,7 +4722,7 @@ private constructor(
                 class Card
                 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
                 private constructor(
-                    private val action: JsonField<InnerAction>,
+                    private val action: JsonField<CardAction>,
                     private val body: JsonField<Body>,
                     private val cardIndex: JsonField<Long>,
                     private val header: JsonField<Header>,
@@ -4734,7 +4734,7 @@ private constructor(
                     private constructor(
                         @JsonProperty("action")
                         @ExcludeMissing
-                        action: JsonField<InnerAction> = JsonMissing.of(),
+                        action: JsonField<CardAction> = JsonMissing.of(),
                         @JsonProperty("body")
                         @ExcludeMissing
                         body: JsonField<Body> = JsonMissing.of(),
@@ -4753,7 +4753,7 @@ private constructor(
                      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type
                      *   (e.g. if the server responded with an unexpected value).
                      */
-                    fun action(): Optional<InnerAction> = action.getOptional("action")
+                    fun action(): Optional<CardAction> = action.getOptional("action")
 
                     /**
                      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type
@@ -4789,7 +4789,7 @@ private constructor(
                      */
                     @JsonProperty("action")
                     @ExcludeMissing
-                    fun _action(): JsonField<InnerAction> = action
+                    fun _action(): JsonField<CardAction> = action
 
                     /**
                      * Returns the raw JSON value of [body].
@@ -4848,7 +4848,7 @@ private constructor(
                     /** A builder for [Card]. */
                     class Builder internal constructor() {
 
-                        private var action: JsonField<InnerAction> = JsonMissing.of()
+                        private var action: JsonField<CardAction> = JsonMissing.of()
                         private var body: JsonField<Body> = JsonMissing.of()
                         private var cardIndex: JsonField<Long> = JsonMissing.of()
                         private var header: JsonField<Header> = JsonMissing.of()
@@ -4866,16 +4866,16 @@ private constructor(
                             additionalProperties = card.additionalProperties.toMutableMap()
                         }
 
-                        fun action(action: InnerAction) = action(JsonField.of(action))
+                        fun action(action: CardAction) = action(JsonField.of(action))
 
                         /**
                          * Sets [Builder.action] to an arbitrary JSON value.
                          *
-                         * You should usually call [Builder.action] with a well-typed [InnerAction]
+                         * You should usually call [Builder.action] with a well-typed [CardAction]
                          * value instead. This method is primarily for setting the field to an
                          * undocumented or not yet supported value.
                          */
-                        fun action(action: JsonField<InnerAction>) = apply { this.action = action }
+                        fun action(action: JsonField<CardAction>) = apply { this.action = action }
 
                         fun body(body: Body) = body(JsonField.of(body))
 
@@ -5009,7 +5009,7 @@ private constructor(
                             (header.asKnown().getOrNull()?.validity() ?: 0) +
                             (type.asKnown().getOrNull()?.validity() ?: 0)
 
-                    class InnerAction
+                    class CardAction
                     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
                     private constructor(
                         private val catalogId: JsonField<String>,
@@ -5080,12 +5080,12 @@ private constructor(
 
                             /**
                              * Returns a mutable builder for constructing an instance of
-                             * [InnerAction].
+                             * [CardAction].
                              */
                             @JvmStatic fun builder() = Builder()
                         }
 
-                        /** A builder for [InnerAction]. */
+                        /** A builder for [CardAction]. */
                         class Builder internal constructor() {
 
                             private var catalogId: JsonField<String> = JsonMissing.of()
@@ -5094,11 +5094,11 @@ private constructor(
                                 mutableMapOf()
 
                             @JvmSynthetic
-                            internal fun from(innerAction: InnerAction) = apply {
-                                catalogId = innerAction.catalogId
-                                productRetailerId = innerAction.productRetailerId
+                            internal fun from(cardAction: CardAction) = apply {
+                                catalogId = cardAction.catalogId
+                                productRetailerId = cardAction.productRetailerId
                                 additionalProperties =
-                                    innerAction.additionalProperties.toMutableMap()
+                                    cardAction.additionalProperties.toMutableMap()
                             }
 
                             /** the unique ID of the catalog */
@@ -5153,13 +5153,13 @@ private constructor(
                             }
 
                             /**
-                             * Returns an immutable instance of [InnerAction].
+                             * Returns an immutable instance of [CardAction].
                              *
                              * Further updates to this [Builder] will not mutate the returned
                              * instance.
                              */
-                            fun build(): InnerAction =
-                                InnerAction(
+                            fun build(): CardAction =
+                                CardAction(
                                     catalogId,
                                     productRetailerId,
                                     additionalProperties.toMutableMap(),
@@ -5178,7 +5178,7 @@ private constructor(
                          * @throws TelnyxInvalidDataException if any value type in this object
                          *   doesn't match its expected type.
                          */
-                        fun validate(): InnerAction = apply {
+                        fun validate(): CardAction = apply {
                             if (validated) {
                                 return@apply
                             }
@@ -5212,7 +5212,7 @@ private constructor(
                                 return true
                             }
 
-                            return other is InnerAction &&
+                            return other is CardAction &&
                                 catalogId == other.catalogId &&
                                 productRetailerId == other.productRetailerId &&
                                 additionalProperties == other.additionalProperties
@@ -5225,7 +5225,7 @@ private constructor(
                         override fun hashCode(): Int = hashCode
 
                         override fun toString() =
-                            "InnerAction{catalogId=$catalogId, productRetailerId=$productRetailerId, additionalProperties=$additionalProperties}"
+                            "CardAction{catalogId=$catalogId, productRetailerId=$productRetailerId, additionalProperties=$additionalProperties}"
                     }
 
                     class Body

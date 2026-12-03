@@ -47,28 +47,28 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
         params: CustomerServiceRecordCreateParams,
         requestOptions: RequestOptions,
     ): CustomerServiceRecordCreateResponse =
-        // post /customer_service_records
+        // post /porting/customer_service_records
         withRawResponse().create(params, requestOptions).parse()
 
     override fun retrieve(
         params: CustomerServiceRecordRetrieveParams,
         requestOptions: RequestOptions,
     ): CustomerServiceRecordRetrieveResponse =
-        // get /customer_service_records/{customer_service_record_id}
+        // get /porting/customer_service_records/{customer_service_record_id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun list(
         params: CustomerServiceRecordListParams,
         requestOptions: RequestOptions,
     ): CustomerServiceRecordListPage =
-        // get /customer_service_records
+        // get /porting/customer_service_records
         withRawResponse().list(params, requestOptions).parse()
 
     override fun verifyPhoneNumberCoverage(
         params: CustomerServiceRecordVerifyPhoneNumberCoverageParams,
         requestOptions: RequestOptions,
     ): CustomerServiceRecordVerifyPhoneNumberCoverageResponse =
-        // post /customer_service_records/phone_number_coverages
+        // post /porting/customer_service_records/phone_number_coverages
         withRawResponse().verifyPhoneNumberCoverage(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -95,7 +95,7 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records")
+                    .addPathSegments("porting", "customer_service_records")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -126,7 +126,7 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records", params._pathParam(0))
+                    .addPathSegments("porting", "customer_service_records", params._pathParam(0))
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -153,7 +153,7 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records")
+                    .addPathSegments("porting", "customer_service_records")
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -190,7 +190,11 @@ internal constructor(private val clientOptions: ClientOptions) : CustomerService
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("customer_service_records", "phone_number_coverages")
+                    .addPathSegments(
+                        "porting",
+                        "customer_service_records",
+                        "phone_number_coverages",
+                    )
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)

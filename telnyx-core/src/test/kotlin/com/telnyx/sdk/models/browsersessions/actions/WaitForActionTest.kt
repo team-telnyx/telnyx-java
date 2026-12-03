@@ -13,7 +13,7 @@ internal class WaitForActionTest {
     fun create() {
         val waitForAction =
             WaitForAction.builder()
-                .condition(WaitForAction.Condition.UnionMember0.builder().pattern("x").build())
+                .condition(WaitForAction.Condition.UrlPattern.builder().pattern("x").build())
                 .idempotencyKey("x")
                 .includeObservation(true)
                 .timeoutMs(100L)
@@ -21,8 +21,8 @@ internal class WaitForActionTest {
 
         assertThat(waitForAction.condition())
             .isEqualTo(
-                WaitForAction.Condition.ofUnionMember0(
-                    WaitForAction.Condition.UnionMember0.builder().pattern("x").build()
+                WaitForAction.Condition.ofUrlPattern(
+                    WaitForAction.Condition.UrlPattern.builder().pattern("x").build()
                 )
             )
         assertThat(waitForAction.idempotencyKey()).contains("x")
@@ -35,7 +35,7 @@ internal class WaitForActionTest {
         val jsonMapper = jsonMapper()
         val waitForAction =
             WaitForAction.builder()
-                .condition(WaitForAction.Condition.UnionMember0.builder().pattern("x").build())
+                .condition(WaitForAction.Condition.UrlPattern.builder().pattern("x").build())
                 .idempotencyKey("x")
                 .includeObservation(true)
                 .timeoutMs(100L)

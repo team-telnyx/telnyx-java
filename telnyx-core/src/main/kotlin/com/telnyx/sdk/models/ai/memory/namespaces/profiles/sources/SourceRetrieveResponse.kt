@@ -386,9 +386,20 @@ private constructor(
             fun content(sourceContentObject: Content.SourceContentObject) =
                 content(Content.ofSourceContentObject(sourceContentObject))
 
-            /** Alias for calling [content] with `Content.ofUnionMember1(unionMember1)`. */
-            fun content(unionMember1: Content.UnionMember1) =
-                content(Content.ofUnionMember1(unionMember1))
+            /**
+             * Alias for calling [content] with `Content.ofSourceContentList(sourceContentList)`.
+             */
+            fun contentOfSourceContentList(sourceContentList: List<JsonValue>) =
+                content(Content.ofSourceContentList(sourceContentList))
+
+            /** Alias for calling [content] with `Content.ofString(string)`. */
+            fun content(string: String) = content(Content.ofString(string))
+
+            /** Alias for calling [content] with `Content.ofNumber(number)`. */
+            fun content(number: Double) = content(Content.ofNumber(number))
+
+            /** Alias for calling [content] with `Content.ofBool(bool)`. */
+            fun content(bool: Boolean) = content(Content.ofBool(bool))
 
             /**
              * Memories extracted from this source. A memory derived from several sources is not
@@ -554,23 +565,46 @@ private constructor(
         class Content
         private constructor(
             private val sourceContentObject: SourceContentObject? = null,
-            private val unionMember1: UnionMember1? = null,
+            private val sourceContentList: List<JsonValue>? = null,
+            private val string: String? = null,
+            private val number: Double? = null,
+            private val bool: Boolean? = null,
             private val _json: JsonValue? = null,
         ) {
 
             fun sourceContentObject(): Optional<SourceContentObject> =
                 Optional.ofNullable(sourceContentObject)
 
-            fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+            fun sourceContentList(): Optional<List<JsonValue>> =
+                Optional.ofNullable(sourceContentList)
+
+            fun string(): Optional<String> = Optional.ofNullable(string)
+
+            fun number(): Optional<Double> = Optional.ofNullable(number)
+
+            fun bool(): Optional<Boolean> = Optional.ofNullable(bool)
 
             fun isSourceContentObject(): Boolean = sourceContentObject != null
 
-            fun isUnionMember1(): Boolean = unionMember1 != null
+            fun isSourceContentList(): Boolean = sourceContentList != null
+
+            fun isString(): Boolean = string != null
+
+            fun isNumber(): Boolean = number != null
+
+            fun isBool(): Boolean = bool != null
 
             fun asSourceContentObject(): SourceContentObject =
                 sourceContentObject.getOrThrow("sourceContentObject")
 
-            fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+            fun asSourceContentList(): List<JsonValue> =
+                sourceContentList.getOrThrow("sourceContentList")
+
+            fun asString(): String = string.getOrThrow("string")
+
+            fun asNumber(): Double = number.getOrThrow("number")
+
+            fun asBool(): Boolean = bool.getOrThrow("bool")
 
             fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -608,7 +642,10 @@ private constructor(
                 when {
                     sourceContentObject != null ->
                         visitor.visitSourceContentObject(sourceContentObject)
-                    unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
+                    sourceContentList != null -> visitor.visitSourceContentList(sourceContentList)
+                    string != null -> visitor.visitString(string)
+                    number != null -> visitor.visitNumber(number)
+                    bool != null -> visitor.visitBool(bool)
                     else -> visitor.unknown(_json)
                 }
 
@@ -637,9 +674,13 @@ private constructor(
                             sourceContentObject.validate()
                         }
 
-                        override fun visitUnionMember1(unionMember1: UnionMember1) {
-                            unionMember1.validate()
-                        }
+                        override fun visitSourceContentList(sourceContentList: List<JsonValue>) {}
+
+                        override fun visitString(string: String) {}
+
+                        override fun visitNumber(number: Double) {}
+
+                        override fun visitBool(bool: Boolean) {}
                     }
                 )
                 validated = true
@@ -667,8 +708,14 @@ private constructor(
                             sourceContentObject: SourceContentObject
                         ) = sourceContentObject.validity()
 
-                        override fun visitUnionMember1(unionMember1: UnionMember1) =
-                            unionMember1.validity()
+                        override fun visitSourceContentList(sourceContentList: List<JsonValue>) =
+                            sourceContentList.size
+
+                        override fun visitString(string: String) = 1
+
+                        override fun visitNumber(number: Double) = 1
+
+                        override fun visitBool(bool: Boolean) = 1
 
                         override fun unknown(json: JsonValue?) = 0
                     }
@@ -681,16 +728,23 @@ private constructor(
 
                 return other is Content &&
                     sourceContentObject == other.sourceContentObject &&
-                    unionMember1 == other.unionMember1
+                    sourceContentList == other.sourceContentList &&
+                    string == other.string &&
+                    number == other.number &&
+                    bool == other.bool
             }
 
-            override fun hashCode(): Int = Objects.hash(sourceContentObject, unionMember1)
+            override fun hashCode(): Int =
+                Objects.hash(sourceContentObject, sourceContentList, string, number, bool)
 
             override fun toString(): String =
                 when {
                     sourceContentObject != null ->
                         "Content{sourceContentObject=$sourceContentObject}"
-                    unionMember1 != null -> "Content{unionMember1=$unionMember1}"
+                    sourceContentList != null -> "Content{sourceContentList=$sourceContentList}"
+                    string != null -> "Content{string=$string}"
+                    number != null -> "Content{number=$number}"
+                    bool != null -> "Content{bool=$bool}"
                     _json != null -> "Content{_unknown=$_json}"
                     else -> throw IllegalStateException("Invalid Content")
                 }
@@ -702,8 +756,14 @@ private constructor(
                     Content(sourceContentObject = sourceContentObject)
 
                 @JvmStatic
-                fun ofUnionMember1(unionMember1: UnionMember1) =
-                    Content(unionMember1 = unionMember1)
+                fun ofSourceContentList(sourceContentList: List<JsonValue>) =
+                    Content(sourceContentList = sourceContentList.toImmutable())
+
+                @JvmStatic fun ofString(string: String) = Content(string = string)
+
+                @JvmStatic fun ofNumber(number: Double) = Content(number = number)
+
+                @JvmStatic fun ofBool(bool: Boolean) = Content(bool = bool)
             }
 
             /**
@@ -714,7 +774,13 @@ private constructor(
 
                 fun visitSourceContentObject(sourceContentObject: SourceContentObject): T
 
-                fun visitUnionMember1(unionMember1: UnionMember1): T
+                fun visitSourceContentList(sourceContentList: List<JsonValue>): T
+
+                fun visitString(string: String): T
+
+                fun visitNumber(number: Double): T
+
+                fun visitBool(bool: Boolean): T
 
                 /**
                  * Maps an unknown variant of [Content] to a value of type [T].
@@ -741,8 +807,17 @@ private constructor(
                                 tryDeserialize(node, jacksonTypeRef<SourceContentObject>())?.let {
                                     Content(sourceContentObject = it, _json = json)
                                 },
-                                tryDeserialize(node, jacksonTypeRef<UnionMember1>())?.let {
-                                    Content(unionMember1 = it, _json = json)
+                                tryDeserialize(node, jacksonTypeRef<String>())?.let {
+                                    Content(string = it, _json = json)
+                                },
+                                tryDeserialize(node, jacksonTypeRef<List<JsonValue>>())?.let {
+                                    Content(sourceContentList = it, _json = json)
+                                },
+                                tryDeserialize(node, jacksonTypeRef<Double>())?.let {
+                                    Content(number = it, _json = json)
+                                },
+                                tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
+                                    Content(bool = it, _json = json)
                                 },
                             )
                             .filterNotNull()
@@ -771,7 +846,11 @@ private constructor(
                     when {
                         value.sourceContentObject != null ->
                             generator.writeObject(value.sourceContentObject)
-                        value.unionMember1 != null -> generator.writeObject(value.unionMember1)
+                        value.sourceContentList != null ->
+                            generator.writeObject(value.sourceContentList)
+                        value.string != null -> generator.writeObject(value.string)
+                        value.number != null -> generator.writeObject(value.number)
+                        value.bool != null -> generator.writeObject(value.bool)
                         value._json != null -> generator.writeObject(value._json)
                         else -> throw IllegalStateException("Invalid Content")
                     }
@@ -897,301 +976,6 @@ private constructor(
 
                 override fun toString() =
                     "SourceContentObject{additionalProperties=$additionalProperties}"
-            }
-
-            @JsonDeserialize(using = UnionMember1.Deserializer::class)
-            @JsonSerialize(using = UnionMember1.Serializer::class)
-            class UnionMember1
-            private constructor(
-                private val sourceContentValue: List<JsonValue>? = null,
-                private val sourceContentValue2: String? = null,
-                private val sourceContentValue3: Double? = null,
-                private val sourceContentValue4: Boolean? = null,
-                private val _json: JsonValue? = null,
-            ) {
-
-                fun sourceContentValue(): Optional<List<JsonValue>> =
-                    Optional.ofNullable(sourceContentValue)
-
-                fun sourceContentValue2(): Optional<String> =
-                    Optional.ofNullable(sourceContentValue2)
-
-                fun sourceContentValue3(): Optional<Double> =
-                    Optional.ofNullable(sourceContentValue3)
-
-                fun sourceContentValue4(): Optional<Boolean> =
-                    Optional.ofNullable(sourceContentValue4)
-
-                fun isSourceContentValue(): Boolean = sourceContentValue != null
-
-                fun isSourceContentValue2(): Boolean = sourceContentValue2 != null
-
-                fun isSourceContentValue3(): Boolean = sourceContentValue3 != null
-
-                fun isSourceContentValue4(): Boolean = sourceContentValue4 != null
-
-                fun asSourceContentValue(): List<JsonValue> =
-                    sourceContentValue.getOrThrow("sourceContentValue")
-
-                fun asSourceContentValue2(): String =
-                    sourceContentValue2.getOrThrow("sourceContentValue2")
-
-                fun asSourceContentValue3(): Double =
-                    sourceContentValue3.getOrThrow("sourceContentValue3")
-
-                fun asSourceContentValue4(): Boolean =
-                    sourceContentValue4.getOrThrow("sourceContentValue4")
-
-                fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
-
-                /**
-                 * Maps this instance's current variant to a value of type [T] using the given
-                 * [visitor].
-                 *
-                 * Note that this method is _not_ forwards compatible with new variants from the
-                 * API, unless [visitor] overrides [Visitor.unknown]. To handle variants not known
-                 * to this version of the SDK gracefully, consider overriding [Visitor.unknown]:
-                 * ```java
-                 * import com.telnyx.sdk.core.JsonValue;
-                 * import java.util.Optional;
-                 *
-                 * Optional<String> result = unionMember1.accept(new UnionMember1.Visitor<Optional<String>>() {
-                 *     @Override
-                 *     public Optional<String> visitSourceContentValue(List<JsonValue> sourceContentValue) {
-                 *         return Optional.of(sourceContentValue.toString());
-                 *     }
-                 *
-                 *     // ...
-                 *
-                 *     @Override
-                 *     public Optional<String> unknown(JsonValue json) {
-                 *         // Or inspect the `json`.
-                 *         return Optional.empty();
-                 *     }
-                 * });
-                 * ```
-                 *
-                 * @throws TelnyxInvalidDataException if [Visitor.unknown] is not overridden in
-                 *   [visitor] and the current variant is unknown.
-                 */
-                fun <T> accept(visitor: Visitor<T>): T =
-                    when {
-                        sourceContentValue != null ->
-                            visitor.visitSourceContentValue(sourceContentValue)
-                        sourceContentValue2 != null ->
-                            visitor.visitSourceContentValue2(sourceContentValue2)
-                        sourceContentValue3 != null ->
-                            visitor.visitSourceContentValue3(sourceContentValue3)
-                        sourceContentValue4 != null ->
-                            visitor.visitSourceContentValue4(sourceContentValue4)
-                        else -> visitor.unknown(_json)
-                    }
-
-                private var validated: Boolean = false
-
-                /**
-                 * Validates that the types of all values in this object match their expected types
-                 * recursively.
-                 *
-                 * This method is _not_ forwards compatible with new types from the API for existing
-                 * fields.
-                 *
-                 * @throws TelnyxInvalidDataException if any value type in this object doesn't match
-                 *   its expected type.
-                 */
-                fun validate(): UnionMember1 = apply {
-                    if (validated) {
-                        return@apply
-                    }
-
-                    accept(
-                        object : Visitor<Unit> {
-                            override fun visitSourceContentValue(
-                                sourceContentValue: List<JsonValue>
-                            ) {}
-
-                            override fun visitSourceContentValue2(sourceContentValue2: String) {}
-
-                            override fun visitSourceContentValue3(sourceContentValue3: Double) {}
-
-                            override fun visitSourceContentValue4(sourceContentValue4: Boolean) {}
-                        }
-                    )
-                    validated = true
-                }
-
-                fun isValid(): Boolean =
-                    try {
-                        validate()
-                        true
-                    } catch (e: TelnyxInvalidDataException) {
-                        false
-                    }
-
-                /**
-                 * Returns a score indicating how many valid values are contained in this object
-                 * recursively.
-                 *
-                 * Used for best match union deserialization.
-                 */
-                @JvmSynthetic
-                internal fun validity(): Int =
-                    accept(
-                        object : Visitor<Int> {
-                            override fun visitSourceContentValue(
-                                sourceContentValue: List<JsonValue>
-                            ) = sourceContentValue.size
-
-                            override fun visitSourceContentValue2(sourceContentValue2: String) = 1
-
-                            override fun visitSourceContentValue3(sourceContentValue3: Double) = 1
-
-                            override fun visitSourceContentValue4(sourceContentValue4: Boolean) = 1
-
-                            override fun unknown(json: JsonValue?) = 0
-                        }
-                    )
-
-                override fun equals(other: Any?): Boolean {
-                    if (this === other) {
-                        return true
-                    }
-
-                    return other is UnionMember1 &&
-                        sourceContentValue == other.sourceContentValue &&
-                        sourceContentValue2 == other.sourceContentValue2 &&
-                        sourceContentValue3 == other.sourceContentValue3 &&
-                        sourceContentValue4 == other.sourceContentValue4
-                }
-
-                override fun hashCode(): Int =
-                    Objects.hash(
-                        sourceContentValue,
-                        sourceContentValue2,
-                        sourceContentValue3,
-                        sourceContentValue4,
-                    )
-
-                override fun toString(): String =
-                    when {
-                        sourceContentValue != null ->
-                            "UnionMember1{sourceContentValue=$sourceContentValue}"
-                        sourceContentValue2 != null ->
-                            "UnionMember1{sourceContentValue2=$sourceContentValue2}"
-                        sourceContentValue3 != null ->
-                            "UnionMember1{sourceContentValue3=$sourceContentValue3}"
-                        sourceContentValue4 != null ->
-                            "UnionMember1{sourceContentValue4=$sourceContentValue4}"
-                        _json != null -> "UnionMember1{_unknown=$_json}"
-                        else -> throw IllegalStateException("Invalid UnionMember1")
-                    }
-
-                companion object {
-
-                    @JvmStatic
-                    fun ofSourceContentValue(sourceContentValue: List<JsonValue>) =
-                        UnionMember1(sourceContentValue = sourceContentValue.toImmutable())
-
-                    @JvmStatic
-                    fun ofSourceContentValue2(sourceContentValue2: String) =
-                        UnionMember1(sourceContentValue2 = sourceContentValue2)
-
-                    @JvmStatic
-                    fun ofSourceContentValue3(sourceContentValue3: Double) =
-                        UnionMember1(sourceContentValue3 = sourceContentValue3)
-
-                    @JvmStatic
-                    fun ofSourceContentValue4(sourceContentValue4: Boolean) =
-                        UnionMember1(sourceContentValue4 = sourceContentValue4)
-                }
-
-                /**
-                 * An interface that defines how to map each variant of [UnionMember1] to a value of
-                 * type [T].
-                 */
-                interface Visitor<out T> {
-
-                    fun visitSourceContentValue(sourceContentValue: List<JsonValue>): T
-
-                    fun visitSourceContentValue2(sourceContentValue2: String): T
-
-                    fun visitSourceContentValue3(sourceContentValue3: Double): T
-
-                    fun visitSourceContentValue4(sourceContentValue4: Boolean): T
-
-                    /**
-                     * Maps an unknown variant of [UnionMember1] to a value of type [T].
-                     *
-                     * An instance of [UnionMember1] can contain an unknown variant if it was
-                     * deserialized from data that doesn't match any known variant. For example, if
-                     * the SDK is on an older version than the API, then the API may respond with
-                     * new variants that the SDK is unaware of.
-                     *
-                     * @throws TelnyxInvalidDataException in the default implementation.
-                     */
-                    fun unknown(json: JsonValue?): T {
-                        throw TelnyxInvalidDataException("Unknown UnionMember1: $json")
-                    }
-                }
-
-                internal class Deserializer : BaseDeserializer<UnionMember1>(UnionMember1::class) {
-
-                    override fun ObjectCodec.deserialize(node: JsonNode): UnionMember1 {
-                        val json = JsonValue.fromJsonNode(node)
-
-                        val bestMatches =
-                            sequenceOf(
-                                    tryDeserialize(node, jacksonTypeRef<String>())?.let {
-                                        UnionMember1(sourceContentValue2 = it, _json = json)
-                                    },
-                                    tryDeserialize(node, jacksonTypeRef<List<JsonValue>>())?.let {
-                                        UnionMember1(sourceContentValue = it, _json = json)
-                                    },
-                                    tryDeserialize(node, jacksonTypeRef<Double>())?.let {
-                                        UnionMember1(sourceContentValue3 = it, _json = json)
-                                    },
-                                    tryDeserialize(node, jacksonTypeRef<Boolean>())?.let {
-                                        UnionMember1(sourceContentValue4 = it, _json = json)
-                                    },
-                                )
-                                .filterNotNull()
-                                .allMaxBy { it.validity() }
-                                .toList()
-                        return when (bestMatches.size) {
-                            // This can happen if what we're deserializing is completely
-                            // incompatible with all the possible variants (e.g. deserializing from
-                            // object).
-                            0 -> UnionMember1(_json = json)
-                            1 -> bestMatches.single()
-                            // If there's more than one match with the highest validity, then use
-                            // the first completely valid match, or simply the first match if none
-                            // are completely valid.
-                            else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
-                        }
-                    }
-                }
-
-                internal class Serializer : BaseSerializer<UnionMember1>(UnionMember1::class) {
-
-                    override fun serialize(
-                        value: UnionMember1,
-                        generator: JsonGenerator,
-                        provider: SerializerProvider,
-                    ) {
-                        when {
-                            value.sourceContentValue != null ->
-                                generator.writeObject(value.sourceContentValue)
-                            value.sourceContentValue2 != null ->
-                                generator.writeObject(value.sourceContentValue2)
-                            value.sourceContentValue3 != null ->
-                                generator.writeObject(value.sourceContentValue3)
-                            value.sourceContentValue4 != null ->
-                                generator.writeObject(value.sourceContentValue4)
-                            value._json != null -> generator.writeObject(value._json)
-                            else -> throw IllegalStateException("Invalid UnionMember1")
-                        }
-                    }
-                }
             }
         }
 

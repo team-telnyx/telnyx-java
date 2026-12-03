@@ -44,8 +44,8 @@ private constructor(
 
     /**
      * The identifier of the Mobile Voice Connection to associate with the SIM cards. The connection
-     * must be owned by the same user and of type <code>mobile_voice</code>. If omitted, voice is
-     * enabled without a connection association.
+     * must be owned by the same user and of type <code>mobile_voice</code>. If omitted, a default
+     * Mobile Voice Connection is created and assigned automatically.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -130,7 +130,7 @@ private constructor(
         /**
          * The identifier of the Mobile Voice Connection to associate with the SIM cards. The
          * connection must be owned by the same user and of type <code>mobile_voice</code>. If
-         * omitted, voice is enabled without a connection association.
+         * omitted, a default Mobile Voice Connection is created and assigned automatically.
          */
         fun connectionId(connectionId: String) = apply { body.connectionId(connectionId) }
 
@@ -316,7 +316,7 @@ private constructor(
         /**
          * The identifier of the Mobile Voice Connection to associate with the SIM cards. The
          * connection must be owned by the same user and of type <code>mobile_voice</code>. If
-         * omitted, voice is enabled without a connection association.
+         * omitted, a default Mobile Voice Connection is created and assigned automatically.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -399,7 +399,7 @@ private constructor(
             /**
              * The identifier of the Mobile Voice Connection to associate with the SIM cards. The
              * connection must be owned by the same user and of type <code>mobile_voice</code>. If
-             * omitted, voice is enabled without a connection association.
+             * omitted, a default Mobile Voice Connection is created and assigned automatically.
              */
             fun connectionId(connectionId: String) = connectionId(JsonField.of(connectionId))
 

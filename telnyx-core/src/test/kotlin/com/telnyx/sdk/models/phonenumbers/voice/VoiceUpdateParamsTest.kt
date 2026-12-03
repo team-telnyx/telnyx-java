@@ -36,7 +36,7 @@ internal class VoiceUpdateParamsTest {
                         NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
                     )
                     .cnamListing(
-                        CnamListing.builder()
+                        NumbersCnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()
@@ -108,7 +108,7 @@ internal class VoiceUpdateParamsTest {
                                 .ENHANCED
                         )
                         .cnamListing(
-                            CnamListing.builder()
+                            NumbersCnamListing.builder()
                                 .cnamListingDetails("example")
                                 .cnamListingEnabled(true)
                                 .build()
@@ -162,7 +162,7 @@ internal class VoiceUpdateParamsTest {
                         NumbersUpdatePhoneNumberVoiceSettingsRequest.CallerIdNameLookupTier.ENHANCED
                     )
                     .cnamListing(
-                        CnamListing.builder()
+                        NumbersCnamListing.builder()
                             .cnamListingDetails("example")
                             .cnamListingEnabled(true)
                             .build()

@@ -23,8 +23,8 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Replaces a statement's effect and actions. Both are required. A change applies to new requests
- * within five seconds.
+ * Replaces a statement's effect, actions, and conditions. `effect` and `actions` are required, and
+ * leaving out `conditions` clears them. A change applies to new requests within five seconds.
  *
  * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other users
  * and service account tokens get `403`.
@@ -61,6 +61,14 @@ private constructor(
     fun effect(): Effect = body.effect()
 
     /**
+     * Optional conditions. Leaving them out clears the statement's conditions.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun conditions(): Optional<IamRoleStatementConditions> = body.conditions()
+
+    /**
      * Returns the raw JSON value of [actions].
      *
      * Unlike [actions], this method doesn't throw if the JSON field has an unexpected type.
@@ -73,6 +81,13 @@ private constructor(
      * Unlike [effect], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _effect(): JsonField<Effect> = body._effect()
+
+    /**
+     * Returns the raw JSON value of [conditions].
+     *
+     * Unlike [conditions], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _conditions(): JsonField<IamRoleStatementConditions> = body._conditions()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -132,6 +147,7 @@ private constructor(
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [actions]
          * - [effect]
+         * - [conditions]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -168,6 +184,22 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun effect(effect: JsonField<Effect>) = apply { body.effect(effect) }
+
+        /** Optional conditions. Leaving them out clears the statement's conditions. */
+        fun conditions(conditions: IamRoleStatementConditions) = apply {
+            body.conditions(conditions)
+        }
+
+        /**
+         * Sets [Builder.conditions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.conditions] with a well-typed
+         * [IamRoleStatementConditions] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun conditions(conditions: JsonField<IamRoleStatementConditions>) = apply {
+            body.conditions(conditions)
+        }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -329,6 +361,7 @@ private constructor(
     private constructor(
         private val actions: JsonField<List<String>>,
         private val effect: JsonField<Effect>,
+        private val conditions: JsonField<IamRoleStatementConditions>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -338,7 +371,10 @@ private constructor(
             @ExcludeMissing
             actions: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("effect") @ExcludeMissing effect: JsonField<Effect> = JsonMissing.of(),
-        ) : this(actions, effect, mutableMapOf())
+            @JsonProperty("conditions")
+            @ExcludeMissing
+            conditions: JsonField<IamRoleStatementConditions> = JsonMissing.of(),
+        ) : this(actions, effect, conditions, mutableMapOf())
 
         /**
          * Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number_order.*`, which
@@ -359,6 +395,15 @@ private constructor(
         fun effect(): Effect = effect.getRequired("effect")
 
         /**
+         * Optional conditions. Leaving them out clears the statement's conditions.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun conditions(): Optional<IamRoleStatementConditions> =
+            conditions.getOptional("conditions")
+
+        /**
          * Returns the raw JSON value of [actions].
          *
          * Unlike [actions], this method doesn't throw if the JSON field has an unexpected type.
@@ -371,6 +416,15 @@ private constructor(
          * Unlike [effect], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("effect") @ExcludeMissing fun _effect(): JsonField<Effect> = effect
+
+        /**
+         * Returns the raw JSON value of [conditions].
+         *
+         * Unlike [conditions], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("conditions")
+        @ExcludeMissing
+        fun _conditions(): JsonField<IamRoleStatementConditions> = conditions
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -403,12 +457,14 @@ private constructor(
 
             private var actions: JsonField<MutableList<String>>? = null
             private var effect: JsonField<Effect>? = null
+            private var conditions: JsonField<IamRoleStatementConditions> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 actions = body.actions.map { it.toMutableList() }
                 effect = body.effect
+                conditions = body.conditions
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -454,6 +510,21 @@ private constructor(
              */
             fun effect(effect: JsonField<Effect>) = apply { this.effect = effect }
 
+            /** Optional conditions. Leaving them out clears the statement's conditions. */
+            fun conditions(conditions: IamRoleStatementConditions) =
+                conditions(JsonField.of(conditions))
+
+            /**
+             * Sets [Builder.conditions] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.conditions] with a well-typed
+             * [IamRoleStatementConditions] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun conditions(conditions: JsonField<IamRoleStatementConditions>) = apply {
+                this.conditions = conditions
+            }
+
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -490,6 +561,7 @@ private constructor(
                 Body(
                     checkRequired("actions", actions).map { it.toImmutable() },
                     checkRequired("effect", effect),
+                    conditions,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -512,6 +584,7 @@ private constructor(
 
             actions()
             effect().validate()
+            conditions().ifPresent { it.validate() }
             validated = true
         }
 
@@ -532,7 +605,8 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (actions.asKnown().getOrNull()?.size ?: 0) +
-                (effect.asKnown().getOrNull()?.validity() ?: 0)
+                (effect.asKnown().getOrNull()?.validity() ?: 0) +
+                (conditions.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -542,15 +616,18 @@ private constructor(
             return other is Body &&
                 actions == other.actions &&
                 effect == other.effect &&
+                conditions == other.conditions &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(actions, effect, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(actions, effect, conditions, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{actions=$actions, effect=$effect, additionalProperties=$additionalProperties}"
+            "Body{actions=$actions, effect=$effect, conditions=$conditions, additionalProperties=$additionalProperties}"
     }
 
     /** Whether the statement allows or denies its actions. */

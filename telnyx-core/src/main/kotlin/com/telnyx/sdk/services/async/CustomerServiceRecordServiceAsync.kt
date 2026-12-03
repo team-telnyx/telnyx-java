@@ -145,8 +145,8 @@ interface CustomerServiceRecordServiceAsync {
         ): CustomerServiceRecordServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `post /customer_service_records`, but is otherwise the
-         * same as [CustomerServiceRecordServiceAsync.create].
+         * Returns a raw HTTP response for `post /porting/customer_service_records`, but is
+         * otherwise the same as [CustomerServiceRecordServiceAsync.create].
          */
         fun create(
             params: CustomerServiceRecordCreateParams
@@ -161,8 +161,8 @@ interface CustomerServiceRecordServiceAsync {
 
         /**
          * Returns a raw HTTP response for `get
-         * /customer_service_records/{customer_service_record_id}`, but is otherwise the same as
-         * [CustomerServiceRecordServiceAsync.retrieve].
+         * /porting/customer_service_records/{customer_service_record_id}`, but is otherwise the
+         * same as [CustomerServiceRecordServiceAsync.retrieve].
          */
         fun retrieve(
             customerServiceRecordId: String
@@ -212,8 +212,8 @@ interface CustomerServiceRecordServiceAsync {
             )
 
         /**
-         * Returns a raw HTTP response for `get /customer_service_records`, but is otherwise the
-         * same as [CustomerServiceRecordServiceAsync.list].
+         * Returns a raw HTTP response for `get /porting/customer_service_records`, but is otherwise
+         * the same as [CustomerServiceRecordServiceAsync.list].
          */
         fun list(): CompletableFuture<HttpResponseFor<CustomerServiceRecordListPageAsync>> =
             list(CustomerServiceRecordListParams.none())
@@ -237,8 +237,8 @@ interface CustomerServiceRecordServiceAsync {
             list(CustomerServiceRecordListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `post /customer_service_records/phone_number_coverages`,
-         * but is otherwise the same as
+         * Returns a raw HTTP response for `post
+         * /porting/customer_service_records/phone_number_coverages`, but is otherwise the same as
          * [CustomerServiceRecordServiceAsync.verifyPhoneNumberCoverage].
          */
         fun verifyPhoneNumberCoverage(

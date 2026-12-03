@@ -30,6 +30,8 @@ import com.telnyx.sdk.services.async.iam.ApiKeyServiceAsync
 import com.telnyx.sdk.services.async.iam.ApiKeyServiceAsyncImpl
 import com.telnyx.sdk.services.async.iam.GrantServiceAsync
 import com.telnyx.sdk.services.async.iam.GrantServiceAsyncImpl
+import com.telnyx.sdk.services.async.iam.GuardrailServiceAsync
+import com.telnyx.sdk.services.async.iam.GuardrailServiceAsyncImpl
 import com.telnyx.sdk.services.async.iam.RoleServiceAsync
 import com.telnyx.sdk.services.async.iam.RoleServiceAsyncImpl
 import com.telnyx.sdk.services.async.iam.ServiceAccountServiceAsync
@@ -60,6 +62,10 @@ class IamServiceAsyncImpl internal constructor(private val clientOptions: Client
 
     private val settings: SettingServiceAsync by lazy { SettingServiceAsyncImpl(clientOptions) }
 
+    private val guardrail: GuardrailServiceAsync by lazy {
+        GuardrailServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): IamServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): IamServiceAsync =
@@ -85,6 +91,12 @@ class IamServiceAsyncImpl internal constructor(private val clientOptions: Client
 
     /** Whether the organization has enabled IAM. */
     override fun settings(): SettingServiceAsync = settings
+
+    /**
+     * Statements on the whole organization that every request must pass while IAM is enabled, the
+     * owner's included.
+     */
+    override fun guardrail(): GuardrailServiceAsync = guardrail
 
     override fun explain(
         params: IamExplainParams,
@@ -137,6 +149,10 @@ class IamServiceAsyncImpl internal constructor(private val clientOptions: Client
             SettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val guardrail: GuardrailServiceAsync.WithRawResponse by lazy {
+            GuardrailServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): IamServiceAsync.WithRawResponse =
@@ -164,6 +180,12 @@ class IamServiceAsyncImpl internal constructor(private val clientOptions: Client
 
         /** Whether the organization has enabled IAM. */
         override fun settings(): SettingServiceAsync.WithRawResponse = settings
+
+        /**
+         * Statements on the whole organization that every request must pass while IAM is enabled,
+         * the owner's included.
+         */
+        override fun guardrail(): GuardrailServiceAsync.WithRawResponse = guardrail
 
         private val explainHandler: Handler<IamExplainResponse> =
             jsonHandler<IamExplainResponse>(clientOptions.jsonMapper)

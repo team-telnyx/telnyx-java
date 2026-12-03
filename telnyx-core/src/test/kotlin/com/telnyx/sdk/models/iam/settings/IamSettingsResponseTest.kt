@@ -15,10 +15,10 @@ internal class IamSettingsResponseTest {
         val iamSettingsResponse =
             IamSettingsResponse.builder()
                 .data(
-                    IamSettingsResponse.Data.builder()
+                    IamSettings.builder()
                         .enabled(true)
                         .organizationId("organization_id")
-                        .recordType(IamSettingsResponse.Data.RecordType.IAM_SETTINGS)
+                        .recordType(IamSettings.RecordType.IAM_SETTINGS)
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )
@@ -26,10 +26,10 @@ internal class IamSettingsResponseTest {
 
         assertThat(iamSettingsResponse.data())
             .isEqualTo(
-                IamSettingsResponse.Data.builder()
+                IamSettings.builder()
                     .enabled(true)
                     .organizationId("organization_id")
-                    .recordType(IamSettingsResponse.Data.RecordType.IAM_SETTINGS)
+                    .recordType(IamSettings.RecordType.IAM_SETTINGS)
                     .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .build()
             )
@@ -41,10 +41,10 @@ internal class IamSettingsResponseTest {
         val iamSettingsResponse =
             IamSettingsResponse.builder()
                 .data(
-                    IamSettingsResponse.Data.builder()
+                    IamSettings.builder()
                         .enabled(true)
                         .organizationId("organization_id")
-                        .recordType(IamSettingsResponse.Data.RecordType.IAM_SETTINGS)
+                        .recordType(IamSettings.RecordType.IAM_SETTINGS)
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .build()
                 )

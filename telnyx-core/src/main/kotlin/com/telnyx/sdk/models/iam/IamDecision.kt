@@ -102,9 +102,11 @@ private constructor(
 
     /**
      * Why, as a code. `action_allowed` when the action is allowed, `action_denied` when a role
-     * denies it, and `action_not_granted` when no role allows it. `iam_disabled` when the
-     * organization has not enabled IAM, and `organization_owner` when the principal is the
-     * organization owner, who holds no roles.
+     * denies it, and `action_not_granted` when no role allows it. `guardrail_denied` when a
+     * statement of the organization's guardrail denies it, and `guardrail_not_allowed` when the
+     * guardrail has statements and none allows it. The guardrail applies to the organization owner
+     * too. `iam_disabled` when the organization has not enabled IAM, and `organization_owner` when
+     * the principal is the organization owner, who holds no roles.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -324,9 +326,11 @@ private constructor(
 
         /**
          * Why, as a code. `action_allowed` when the action is allowed, `action_denied` when a role
-         * denies it, and `action_not_granted` when no role allows it. `iam_disabled` when the
-         * organization has not enabled IAM, and `organization_owner` when the principal is the
-         * organization owner, who holds no roles.
+         * denies it, and `action_not_granted` when no role allows it. `guardrail_denied` when a
+         * statement of the organization's guardrail denies it, and `guardrail_not_allowed` when the
+         * guardrail has statements and none allows it. The guardrail applies to the organization
+         * owner too. `iam_disabled` when the organization has not enabled IAM, and
+         * `organization_owner` when the principal is the organization owner, who holds no roles.
          */
         fun reason(reason: String) = reason(JsonField.of(reason))
 

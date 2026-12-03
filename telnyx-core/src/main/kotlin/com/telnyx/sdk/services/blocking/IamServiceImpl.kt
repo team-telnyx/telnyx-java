@@ -27,6 +27,8 @@ import com.telnyx.sdk.services.blocking.iam.ApiKeyService
 import com.telnyx.sdk.services.blocking.iam.ApiKeyServiceImpl
 import com.telnyx.sdk.services.blocking.iam.GrantService
 import com.telnyx.sdk.services.blocking.iam.GrantServiceImpl
+import com.telnyx.sdk.services.blocking.iam.GuardrailService
+import com.telnyx.sdk.services.blocking.iam.GuardrailServiceImpl
 import com.telnyx.sdk.services.blocking.iam.RoleService
 import com.telnyx.sdk.services.blocking.iam.RoleServiceImpl
 import com.telnyx.sdk.services.blocking.iam.ServiceAccountService
@@ -55,6 +57,8 @@ class IamServiceImpl internal constructor(private val clientOptions: ClientOptio
 
     private val settings: SettingService by lazy { SettingServiceImpl(clientOptions) }
 
+    private val guardrail: GuardrailService by lazy { GuardrailServiceImpl(clientOptions) }
+
     override fun withRawResponse(): IamService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): IamService =
@@ -80,6 +84,12 @@ class IamServiceImpl internal constructor(private val clientOptions: ClientOptio
 
     /** Whether the organization has enabled IAM. */
     override fun settings(): SettingService = settings
+
+    /**
+     * Statements on the whole organization that every request must pass while IAM is enabled, the
+     * owner's included.
+     */
+    override fun guardrail(): GuardrailService = guardrail
 
     override fun explain(
         params: IamExplainParams,
@@ -132,6 +142,10 @@ class IamServiceImpl internal constructor(private val clientOptions: ClientOptio
             SettingServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val guardrail: GuardrailService.WithRawResponse by lazy {
+            GuardrailServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): IamService.WithRawResponse =
@@ -159,6 +173,12 @@ class IamServiceImpl internal constructor(private val clientOptions: ClientOptio
 
         /** Whether the organization has enabled IAM. */
         override fun settings(): SettingService.WithRawResponse = settings
+
+        /**
+         * Statements on the whole organization that every request must pass while IAM is enabled,
+         * the owner's included.
+         */
+        override fun guardrail(): GuardrailService.WithRawResponse = guardrail
 
         private val explainHandler: Handler<IamExplainResponse> =
             jsonHandler<IamExplainResponse>(clientOptions.jsonMapper)

@@ -260,17 +260,17 @@ private constructor(
                                     put("filter[friendly_name]", string)
                                 }
 
-                                override fun visitUnionMember1(
-                                    unionMember1: Filter.FriendlyName.UnionMember1
+                                override fun visitOperators(
+                                    operators: Filter.FriendlyName.Operators
                                 ) {
-                                    unionMember1.contains().ifPresent {
+                                    operators.contains().ifPresent {
                                         put("filter[friendly_name][contains]", it)
                                     }
-                                    unionMember1.eq().ifPresent {
+                                    operators.eq().ifPresent {
                                         put("filter[friendly_name][eq]", it)
                                     }
-                                    unionMember1._additionalProperties().keys().forEach { key ->
-                                        unionMember1._additionalProperties().values(key).forEach {
+                                    operators._additionalProperties().keys().forEach { key ->
+                                        operators._additionalProperties().values(key).forEach {
                                             value ->
                                             put("filter[friendly_name][$key]", value)
                                         }
@@ -376,11 +376,9 @@ private constructor(
             /** Alias for calling [friendlyName] with `FriendlyName.ofString(string)`. */
             fun friendlyName(string: String) = friendlyName(FriendlyName.ofString(string))
 
-            /**
-             * Alias for calling [friendlyName] with `FriendlyName.ofUnionMember1(unionMember1)`.
-             */
-            fun friendlyName(unionMember1: FriendlyName.UnionMember1) =
-                friendlyName(FriendlyName.ofUnionMember1(unionMember1))
+            /** Alias for calling [friendlyName] with `FriendlyName.ofOperators(operators)`. */
+            fun friendlyName(operators: FriendlyName.Operators) =
+                friendlyName(FriendlyName.ofOperators(operators))
 
             /**
              * If present, only applications associated with the given outbound voice profile will
@@ -475,7 +473,7 @@ private constructor(
         class FriendlyName
         private constructor(
             private val string: String? = null,
-            private val unionMember1: UnionMember1? = null,
+            private val operators: Operators? = null,
         ) {
 
             /**
@@ -484,11 +482,11 @@ private constructor(
              */
             fun string(): Optional<String> = Optional.ofNullable(string)
 
-            fun unionMember1(): Optional<UnionMember1> = Optional.ofNullable(unionMember1)
+            fun operators(): Optional<Operators> = Optional.ofNullable(operators)
 
             fun isString(): Boolean = string != null
 
-            fun isUnionMember1(): Boolean = unionMember1 != null
+            fun isOperators(): Boolean = operators != null
 
             /**
              * If present, applications with <code>friendly_name</code> exactly matching the given
@@ -496,7 +494,7 @@ private constructor(
              */
             fun asString(): String = string.getOrThrow("string")
 
-            fun asUnionMember1(): UnionMember1 = unionMember1.getOrThrow("unionMember1")
+            fun asOperators(): Operators = operators.getOrThrow("operators")
 
             /**
              * Maps this instance's current variant to a value of type [T] using the given
@@ -505,7 +503,7 @@ private constructor(
             fun <T> accept(visitor: Visitor<T>): T =
                 when {
                     string != null -> visitor.visitString(string)
-                    unionMember1 != null -> visitor.visitUnionMember1(unionMember1)
+                    operators != null -> visitor.visitOperators(operators)
                     else -> throw IllegalStateException("Invalid FriendlyName")
                 }
 
@@ -516,15 +514,15 @@ private constructor(
 
                 return other is FriendlyName &&
                     string == other.string &&
-                    unionMember1 == other.unionMember1
+                    operators == other.operators
             }
 
-            override fun hashCode(): Int = Objects.hash(string, unionMember1)
+            override fun hashCode(): Int = Objects.hash(string, operators)
 
             override fun toString(): String =
                 when {
                     string != null -> "FriendlyName{string=$string}"
-                    unionMember1 != null -> "FriendlyName{unionMember1=$unionMember1}"
+                    operators != null -> "FriendlyName{operators=$operators}"
                     else -> throw IllegalStateException("Invalid FriendlyName")
                 }
 
@@ -537,8 +535,7 @@ private constructor(
                 @JvmStatic fun ofString(string: String) = FriendlyName(string = string)
 
                 @JvmStatic
-                fun ofUnionMember1(unionMember1: UnionMember1) =
-                    FriendlyName(unionMember1 = unionMember1)
+                fun ofOperators(operators: Operators) = FriendlyName(operators = operators)
             }
 
             /**
@@ -553,10 +550,10 @@ private constructor(
                  */
                 fun visitString(string: String): T
 
-                fun visitUnionMember1(unionMember1: UnionMember1): T
+                fun visitOperators(operators: Operators): T
             }
 
-            class UnionMember1
+            class Operators
             private constructor(
                 private val contains: String?,
                 private val eq: String?,
@@ -579,11 +576,11 @@ private constructor(
 
                 companion object {
 
-                    /** Returns a mutable builder for constructing an instance of [UnionMember1]. */
+                    /** Returns a mutable builder for constructing an instance of [Operators]. */
                     @JvmStatic fun builder() = Builder()
                 }
 
-                /** A builder for [UnionMember1]. */
+                /** A builder for [Operators]. */
                 class Builder internal constructor() {
 
                     private var contains: String? = null
@@ -591,10 +588,10 @@ private constructor(
                     private var additionalProperties: QueryParams.Builder = QueryParams.builder()
 
                     @JvmSynthetic
-                    internal fun from(unionMember1: UnionMember1) = apply {
-                        contains = unionMember1.contains
-                        eq = unionMember1.eq
-                        additionalProperties = unionMember1.additionalProperties.toBuilder()
+                    internal fun from(operators: Operators) = apply {
+                        contains = operators.contains
+                        eq = operators.eq
+                        additionalProperties = operators.additionalProperties.toBuilder()
                     }
 
                     /**
@@ -664,12 +661,11 @@ private constructor(
                     }
 
                     /**
-                     * Returns an immutable instance of [UnionMember1].
+                     * Returns an immutable instance of [Operators].
                      *
                      * Further updates to this [Builder] will not mutate the returned instance.
                      */
-                    fun build(): UnionMember1 =
-                        UnionMember1(contains, eq, additionalProperties.build())
+                    fun build(): Operators = Operators(contains, eq, additionalProperties.build())
                 }
 
                 override fun equals(other: Any?): Boolean {
@@ -677,7 +673,7 @@ private constructor(
                         return true
                     }
 
-                    return other is UnionMember1 &&
+                    return other is Operators &&
                         contains == other.contains &&
                         eq == other.eq &&
                         additionalProperties == other.additionalProperties
@@ -690,7 +686,7 @@ private constructor(
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "UnionMember1{contains=$contains, eq=$eq, additionalProperties=$additionalProperties}"
+                    "Operators{contains=$contains, eq=$eq, additionalProperties=$additionalProperties}"
             }
         }
 

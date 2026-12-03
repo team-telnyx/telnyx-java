@@ -14,6 +14,7 @@ internal class StatementUpdateParamsTest {
             .statementId("f319340f-b0f0-4c3e-a0e5-d5f65bc1bc4a")
             .actions(listOf("number.*", "number_order.*", "phone_numbers.list"))
             .effect(StatementUpdateParams.Effect.ALLOW)
+            .conditions(IamRoleStatementConditions.builder().addIp("string").build())
             .build()
     }
 
@@ -35,6 +36,26 @@ internal class StatementUpdateParamsTest {
 
     @Test
     fun body() {
+        val params =
+            StatementUpdateParams.builder()
+                .roleId("8c4a9715-0246-4c6f-9eca-390e13bd8af0")
+                .statementId("f319340f-b0f0-4c3e-a0e5-d5f65bc1bc4a")
+                .actions(listOf("number.*", "number_order.*", "phone_numbers.list"))
+                .effect(StatementUpdateParams.Effect.ALLOW)
+                .conditions(IamRoleStatementConditions.builder().addIp("string").build())
+                .build()
+
+        val body = params._body()
+
+        assertThat(body.actions())
+            .containsExactly("number.*", "number_order.*", "phone_numbers.list")
+        assertThat(body.effect()).isEqualTo(StatementUpdateParams.Effect.ALLOW)
+        assertThat(body.conditions())
+            .contains(IamRoleStatementConditions.builder().addIp("string").build())
+    }
+
+    @Test
+    fun bodyWithoutOptionalFields() {
         val params =
             StatementUpdateParams.builder()
                 .roleId("8c4a9715-0246-4c6f-9eca-390e13bd8af0")

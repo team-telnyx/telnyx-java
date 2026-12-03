@@ -43,12 +43,10 @@ internal class PhoneNumberWithVoiceSettingsTest {
                 .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                 .customerReference("customer-reference")
                 .emergency(
-                    PhoneNumberWithVoiceSettings.Emergency.builder()
+                    EmergencySettings.builder()
                         .emergencyAddressId("1315261609962112019")
                         .emergencyEnabled(true)
-                        .emergencyStatus(
-                            PhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
-                        )
+                        .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
                         .build()
                 )
                 .inboundCallScreening(PhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED)
@@ -92,10 +90,10 @@ internal class PhoneNumberWithVoiceSettingsTest {
         assertThat(phoneNumberWithVoiceSettings.customerReference()).contains("customer-reference")
         assertThat(phoneNumberWithVoiceSettings.emergency())
             .contains(
-                PhoneNumberWithVoiceSettings.Emergency.builder()
+                EmergencySettings.builder()
                     .emergencyAddressId("1315261609962112019")
                     .emergencyEnabled(true)
-                    .emergencyStatus(PhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE)
+                    .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
                     .build()
             )
         assertThat(phoneNumberWithVoiceSettings.inboundCallScreening())
@@ -147,12 +145,10 @@ internal class PhoneNumberWithVoiceSettingsTest {
                 .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                 .customerReference("customer-reference")
                 .emergency(
-                    PhoneNumberWithVoiceSettings.Emergency.builder()
+                    EmergencySettings.builder()
                         .emergencyAddressId("1315261609962112019")
                         .emergencyEnabled(true)
-                        .emergencyStatus(
-                            PhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
-                        )
+                        .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
                         .build()
                 )
                 .inboundCallScreening(PhoneNumberWithVoiceSettings.InboundCallScreening.DISABLED)
