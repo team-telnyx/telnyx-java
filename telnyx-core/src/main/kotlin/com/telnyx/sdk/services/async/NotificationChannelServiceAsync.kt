@@ -14,8 +14,6 @@ import com.telnyx.sdk.models.notificationchannels.NotificationChannelListPageAsy
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelListParams
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelRetrieveParams
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelRetrieveResponse
-import com.telnyx.sdk.models.notificationchannels.NotificationChannelUpdateParams
-import com.telnyx.sdk.models.notificationchannels.NotificationChannelUpdateResponse
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -113,35 +111,6 @@ interface NotificationChannelServiceAsync {
         requestOptions: RequestOptions,
     ): CompletableFuture<NotificationChannelRetrieveResponse> =
         retrieve(id, NotificationChannelRetrieveParams.none(), requestOptions)
-
-    /** Updates the specified notification channel and returns the updated channel. */
-    fun update(
-        notificationChannelId: String,
-        params: NotificationChannelUpdateParams,
-    ): CompletableFuture<NotificationChannelUpdateResponse> =
-        update(notificationChannelId, params, RequestOptions.none())
-
-    /** @see update */
-    fun update(
-        notificationChannelId: String,
-        params: NotificationChannelUpdateParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<NotificationChannelUpdateResponse> =
-        update(
-            params.toBuilder().notificationChannelId(notificationChannelId).build(),
-            requestOptions,
-        )
-
-    /** @see update */
-    fun update(
-        params: NotificationChannelUpdateParams
-    ): CompletableFuture<NotificationChannelUpdateResponse> = update(params, RequestOptions.none())
-
-    /** @see update */
-    fun update(
-        params: NotificationChannelUpdateParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<NotificationChannelUpdateResponse>
 
     /**
      * Returns a paginated list of your notification channels, the destinations that receive
@@ -304,39 +273,6 @@ interface NotificationChannelServiceAsync {
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<NotificationChannelRetrieveResponse>> =
             retrieve(id, NotificationChannelRetrieveParams.none(), requestOptions)
-
-        /**
-         * Returns a raw HTTP response for `patch /notification_channels/{id}`, but is otherwise the
-         * same as [NotificationChannelServiceAsync.update].
-         */
-        fun update(
-            notificationChannelId: String,
-            params: NotificationChannelUpdateParams,
-        ): CompletableFuture<HttpResponseFor<NotificationChannelUpdateResponse>> =
-            update(notificationChannelId, params, RequestOptions.none())
-
-        /** @see update */
-        fun update(
-            notificationChannelId: String,
-            params: NotificationChannelUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<NotificationChannelUpdateResponse>> =
-            update(
-                params.toBuilder().notificationChannelId(notificationChannelId).build(),
-                requestOptions,
-            )
-
-        /** @see update */
-        fun update(
-            params: NotificationChannelUpdateParams
-        ): CompletableFuture<HttpResponseFor<NotificationChannelUpdateResponse>> =
-            update(params, RequestOptions.none())
-
-        /** @see update */
-        fun update(
-            params: NotificationChannelUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<NotificationChannelUpdateResponse>>
 
         /**
          * Returns a raw HTTP response for `get /notification_channels`, but is otherwise the same

@@ -13,7 +13,6 @@ import com.telnyx.sdk.models.messaging10dlc.brand.BrandGetFeedbackResponse
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandGetSmsOtpByReferenceParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandListPageAsync
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandListParams
-import com.telnyx.sdk.models.messaging10dlc.brand.BrandResend2faEmailParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveResponse
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveSmsOtpStatusParams
@@ -268,41 +267,6 @@ interface BrandServiceAsync {
         requestOptions: RequestOptions,
     ): CompletableFuture<BrandSmsOtpStatus> =
         getSmsOtpByReference(referenceId, BrandGetSmsOtpByReferenceParams.none(), requestOptions)
-
-    /**
-     * Requests a new two-factor authentication email for the specified 10DLC brand. Complete
-     * verification through the link delivered to the brand contact before continuing registration.
-     */
-    fun resend2faEmail(brandId: String): CompletableFuture<Void?> =
-        resend2faEmail(brandId, BrandResend2faEmailParams.none())
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(
-        brandId: String,
-        params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?> =
-        resend2faEmail(params.toBuilder().brandId(brandId).build(), requestOptions)
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(
-        brandId: String,
-        params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-    ): CompletableFuture<Void?> = resend2faEmail(brandId, params, RequestOptions.none())
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(
-        params: BrandResend2faEmailParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<Void?>
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(params: BrandResend2faEmailParams): CompletableFuture<Void?> =
-        resend2faEmail(params, RequestOptions.none())
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(brandId: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
-        resend2faEmail(brandId, BrandResend2faEmailParams.none(), requestOptions)
 
     /**
      * Query the status of an SMS OTP (One-Time Password) for Sole Proprietor brand verification
@@ -719,44 +683,6 @@ interface BrandServiceAsync {
                 BrandGetSmsOtpByReferenceParams.none(),
                 requestOptions,
             )
-
-        /**
-         * Returns a raw HTTP response for `post /10dlc/brand/{brandId}/2faEmail`, but is otherwise
-         * the same as [BrandServiceAsync.resend2faEmail].
-         */
-        fun resend2faEmail(brandId: String): CompletableFuture<HttpResponse> =
-            resend2faEmail(brandId, BrandResend2faEmailParams.none())
-
-        /** @see resend2faEmail */
-        fun resend2faEmail(
-            brandId: String,
-            params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse> =
-            resend2faEmail(params.toBuilder().brandId(brandId).build(), requestOptions)
-
-        /** @see resend2faEmail */
-        fun resend2faEmail(
-            brandId: String,
-            params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-        ): CompletableFuture<HttpResponse> = resend2faEmail(brandId, params, RequestOptions.none())
-
-        /** @see resend2faEmail */
-        fun resend2faEmail(
-            params: BrandResend2faEmailParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponse>
-
-        /** @see resend2faEmail */
-        fun resend2faEmail(params: BrandResend2faEmailParams): CompletableFuture<HttpResponse> =
-            resend2faEmail(params, RequestOptions.none())
-
-        /** @see resend2faEmail */
-        fun resend2faEmail(
-            brandId: String,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponse> =
-            resend2faEmail(brandId, BrandResend2faEmailParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /10dlc/brand/{brandId}/smsOtp`, but is otherwise the

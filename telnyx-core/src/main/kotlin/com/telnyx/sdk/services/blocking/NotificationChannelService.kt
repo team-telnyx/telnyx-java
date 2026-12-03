@@ -15,8 +15,6 @@ import com.telnyx.sdk.models.notificationchannels.NotificationChannelListPage
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelListParams
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelRetrieveParams
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelRetrieveResponse
-import com.telnyx.sdk.models.notificationchannels.NotificationChannelUpdateParams
-import com.telnyx.sdk.models.notificationchannels.NotificationChannelUpdateResponse
 import java.util.function.Consumer
 
 /** Notification settings operations */
@@ -102,34 +100,6 @@ interface NotificationChannelService {
     /** @see retrieve */
     fun retrieve(id: String, requestOptions: RequestOptions): NotificationChannelRetrieveResponse =
         retrieve(id, NotificationChannelRetrieveParams.none(), requestOptions)
-
-    /** Updates the specified notification channel and returns the updated channel. */
-    fun update(
-        notificationChannelId: String,
-        params: NotificationChannelUpdateParams,
-    ): NotificationChannelUpdateResponse =
-        update(notificationChannelId, params, RequestOptions.none())
-
-    /** @see update */
-    fun update(
-        notificationChannelId: String,
-        params: NotificationChannelUpdateParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): NotificationChannelUpdateResponse =
-        update(
-            params.toBuilder().notificationChannelId(notificationChannelId).build(),
-            requestOptions,
-        )
-
-    /** @see update */
-    fun update(params: NotificationChannelUpdateParams): NotificationChannelUpdateResponse =
-        update(params, RequestOptions.none())
-
-    /** @see update */
-    fun update(
-        params: NotificationChannelUpdateParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): NotificationChannelUpdateResponse
 
     /**
      * Returns a paginated list of your notification channels, the destinations that receive
@@ -295,43 +265,6 @@ interface NotificationChannelService {
             requestOptions: RequestOptions,
         ): HttpResponseFor<NotificationChannelRetrieveResponse> =
             retrieve(id, NotificationChannelRetrieveParams.none(), requestOptions)
-
-        /**
-         * Returns a raw HTTP response for `patch /notification_channels/{id}`, but is otherwise the
-         * same as [NotificationChannelService.update].
-         */
-        @MustBeClosed
-        fun update(
-            notificationChannelId: String,
-            params: NotificationChannelUpdateParams,
-        ): HttpResponseFor<NotificationChannelUpdateResponse> =
-            update(notificationChannelId, params, RequestOptions.none())
-
-        /** @see update */
-        @MustBeClosed
-        fun update(
-            notificationChannelId: String,
-            params: NotificationChannelUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<NotificationChannelUpdateResponse> =
-            update(
-                params.toBuilder().notificationChannelId(notificationChannelId).build(),
-                requestOptions,
-            )
-
-        /** @see update */
-        @MustBeClosed
-        fun update(
-            params: NotificationChannelUpdateParams
-        ): HttpResponseFor<NotificationChannelUpdateResponse> =
-            update(params, RequestOptions.none())
-
-        /** @see update */
-        @MustBeClosed
-        fun update(
-            params: NotificationChannelUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<NotificationChannelUpdateResponse>
 
         /**
          * Returns a raw HTTP response for `get /notification_channels`, but is otherwise the same

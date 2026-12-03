@@ -4,7 +4,6 @@ package com.telnyx.sdk.services.async
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.core.JsonValue
-import com.telnyx.sdk.models.messages.MessageScheduleParams
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsParams
 import com.telnyx.sdk.models.messages.MessageSendLongCodeParams
 import com.telnyx.sdk.models.messages.MessageSendNumberPoolParams
@@ -54,34 +53,6 @@ internal class MessageServiceAsyncTest {
 
         val responseFuture =
             messageServiceAsync.retrieveGroupMessages("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-
-        val response = responseFuture.get()
-        response.validate()
-    }
-
-    @Disabled("Mock server tests are disabled")
-    @Test
-    fun schedule() {
-        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
-        val messageServiceAsync = client.messages()
-
-        val responseFuture =
-            messageServiceAsync.schedule(
-                MessageScheduleParams.builder()
-                    .to("+18445550001")
-                    .autoDetect(true)
-                    .from("+18445550001")
-                    .addMediaUrl("string")
-                    .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600000000")
-                    .sendAt(OffsetDateTime.parse("2019-01-23T18:30:00Z"))
-                    .subject("From Telnyx!")
-                    .text("Hello, World!")
-                    .type(MessageScheduleParams.Type.SMS)
-                    .useProfileWebhooks(true)
-                    .webhookFailoverUrl("https://backup.example.com/hooks")
-                    .webhookUrl("http://example.com/webhooks")
-                    .build()
-            )
 
         val response = responseFuture.get()
         response.validate()

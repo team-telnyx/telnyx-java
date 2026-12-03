@@ -6,7 +6,6 @@ import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationEntityType
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationTfVerificationRequest
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListParams
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveStatusHistoryParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestUpdateParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.TfPhoneNumber
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.Url
@@ -188,24 +187,5 @@ internal class RequestServiceAsyncTest {
         val future = requestServiceAsync.delete("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
 
         val response = future.get()
-    }
-
-    @Disabled("Mock server tests are disabled")
-    @Test
-    fun retrieveStatusHistory() {
-        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
-        val requestServiceAsync = client.messagingTollfree().verification().requests()
-
-        val responseFuture =
-            requestServiceAsync.retrieveStatusHistory(
-                RequestRetrieveStatusHistoryParams.builder()
-                    .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
-                    .pageNumber(1L)
-                    .pageSize(1L)
-                    .build()
-            )
-
-        val response = responseFuture.get()
-        response.validate()
     }
 }

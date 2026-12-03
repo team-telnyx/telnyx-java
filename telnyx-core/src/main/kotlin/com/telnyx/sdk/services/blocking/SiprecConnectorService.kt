@@ -11,7 +11,6 @@ import com.telnyx.sdk.models.siprecconnectors.SiprecConnectorCreateParams
 import com.telnyx.sdk.models.siprecconnectors.SiprecConnectorDeleteParams
 import com.telnyx.sdk.models.siprecconnectors.SiprecConnectorResponse
 import com.telnyx.sdk.models.siprecconnectors.SiprecConnectorRetrieveParams
-import com.telnyx.sdk.models.siprecconnectors.SiprecConnectorUpdateParams
 import java.util.function.Consumer
 
 /** SIPREC connectors configuration. */
@@ -70,30 +69,6 @@ interface SiprecConnectorService {
     /** @see retrieve */
     fun retrieve(connectorName: String, requestOptions: RequestOptions): SiprecConnectorResponse =
         retrieve(connectorName, SiprecConnectorRetrieveParams.none(), requestOptions)
-
-    /** Updates a stored SIPREC connector configuration. */
-    fun update(
-        connectorName: String,
-        params: SiprecConnectorUpdateParams,
-    ): SiprecConnectorResponse = update(connectorName, params, RequestOptions.none())
-
-    /** @see update */
-    fun update(
-        connectorName: String,
-        params: SiprecConnectorUpdateParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): SiprecConnectorResponse =
-        update(params.toBuilder().connectorName(connectorName).build(), requestOptions)
-
-    /** @see update */
-    fun update(params: SiprecConnectorUpdateParams): SiprecConnectorResponse =
-        update(params, RequestOptions.none())
-
-    /** @see update */
-    fun update(
-        params: SiprecConnectorUpdateParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): SiprecConnectorResponse
 
     /** Deletes the stored SIPREC connector with the specified connector name. */
     fun delete(connectorName: String) = delete(connectorName, SiprecConnectorDeleteParams.none())
@@ -199,38 +174,6 @@ interface SiprecConnectorService {
             requestOptions: RequestOptions,
         ): HttpResponseFor<SiprecConnectorResponse> =
             retrieve(connectorName, SiprecConnectorRetrieveParams.none(), requestOptions)
-
-        /**
-         * Returns a raw HTTP response for `put /siprec_connectors/{connector_name}`, but is
-         * otherwise the same as [SiprecConnectorService.update].
-         */
-        @MustBeClosed
-        fun update(
-            connectorName: String,
-            params: SiprecConnectorUpdateParams,
-        ): HttpResponseFor<SiprecConnectorResponse> =
-            update(connectorName, params, RequestOptions.none())
-
-        /** @see update */
-        @MustBeClosed
-        fun update(
-            connectorName: String,
-            params: SiprecConnectorUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<SiprecConnectorResponse> =
-            update(params.toBuilder().connectorName(connectorName).build(), requestOptions)
-
-        /** @see update */
-        @MustBeClosed
-        fun update(params: SiprecConnectorUpdateParams): HttpResponseFor<SiprecConnectorResponse> =
-            update(params, RequestOptions.none())
-
-        /** @see update */
-        @MustBeClosed
-        fun update(
-            params: SiprecConnectorUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<SiprecConnectorResponse>
 
         /**
          * Returns a raw HTTP response for `delete /siprec_connectors/{connector_name}`, but is

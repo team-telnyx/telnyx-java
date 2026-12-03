@@ -159,15 +159,6 @@ internal class BrandServiceTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
-    fun resend2faEmail() {
-        val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
-        val brandService = client.messaging10dlc().brand()
-
-        brandService.resend2faEmail("brandId")
-    }
-
-    @Disabled("Mock server tests are disabled")
-    @Test
     fun retrieveSmsOtpStatus() {
         val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
         val brandService = client.messaging10dlc().brand()

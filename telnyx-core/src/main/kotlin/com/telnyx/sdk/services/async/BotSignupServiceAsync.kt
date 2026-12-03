@@ -6,7 +6,6 @@ import com.telnyx.sdk.core.ClientOptions
 import com.telnyx.sdk.core.RequestOptions
 import com.telnyx.sdk.core.http.HttpResponseFor
 import com.telnyx.sdk.models.botsignup.BotSignupCreateParams
-import com.telnyx.sdk.models.botsignup.BotSignupResendMagicLinkParams
 import com.telnyx.sdk.models.botsignup.SuccessResponse
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -53,24 +52,6 @@ interface BotSignupServiceAsync {
     ): CompletableFuture<SuccessResponse>
 
     /**
-     * Resends the one-time sign-in (magic) link for an eligible bot signup account. Eligibility
-     * (account exists, was registered through bot signup, is active, and has not exceeded the
-     * resend limit or rate window) is evaluated server-side; the response is intentionally uniform
-     * and does not reveal whether the account exists or whether a link was actually sent. This
-     * endpoint is public and unauthenticated, gated by the freemium feature flags and per-country
-     * availability.
-     */
-    fun resendMagicLink(
-        params: BotSignupResendMagicLinkParams
-    ): CompletableFuture<SuccessResponse> = resendMagicLink(params, RequestOptions.none())
-
-    /** @see resendMagicLink */
-    fun resendMagicLink(
-        params: BotSignupResendMagicLinkParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<SuccessResponse>
-
-    /**
      * A view of [BotSignupServiceAsync] that provides access to raw HTTP responses for each method.
      */
     interface WithRawResponse {
@@ -96,21 +77,6 @@ interface BotSignupServiceAsync {
         /** @see create */
         fun create(
             params: BotSignupCreateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<SuccessResponse>>
-
-        /**
-         * Returns a raw HTTP response for `post /bot_signup/resend_magic_link`, but is otherwise
-         * the same as [BotSignupServiceAsync.resendMagicLink].
-         */
-        fun resendMagicLink(
-            params: BotSignupResendMagicLinkParams
-        ): CompletableFuture<HttpResponseFor<SuccessResponse>> =
-            resendMagicLink(params, RequestOptions.none())
-
-        /** @see resendMagicLink */
-        fun resendMagicLink(
-            params: BotSignupResendMagicLinkParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<SuccessResponse>>
     }

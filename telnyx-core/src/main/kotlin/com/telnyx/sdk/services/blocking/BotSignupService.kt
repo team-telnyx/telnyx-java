@@ -7,7 +7,6 @@ import com.telnyx.sdk.core.ClientOptions
 import com.telnyx.sdk.core.RequestOptions
 import com.telnyx.sdk.core.http.HttpResponseFor
 import com.telnyx.sdk.models.botsignup.BotSignupCreateParams
-import com.telnyx.sdk.models.botsignup.BotSignupResendMagicLinkParams
 import com.telnyx.sdk.models.botsignup.SuccessResponse
 import java.util.function.Consumer
 
@@ -52,23 +51,6 @@ interface BotSignupService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): SuccessResponse
 
-    /**
-     * Resends the one-time sign-in (magic) link for an eligible bot signup account. Eligibility
-     * (account exists, was registered through bot signup, is active, and has not exceeded the
-     * resend limit or rate window) is evaluated server-side; the response is intentionally uniform
-     * and does not reveal whether the account exists or whether a link was actually sent. This
-     * endpoint is public and unauthenticated, gated by the freemium feature flags and per-country
-     * availability.
-     */
-    fun resendMagicLink(params: BotSignupResendMagicLinkParams): SuccessResponse =
-        resendMagicLink(params, RequestOptions.none())
-
-    /** @see resendMagicLink */
-    fun resendMagicLink(
-        params: BotSignupResendMagicLinkParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): SuccessResponse
-
     /** A view of [BotSignupService] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
 
@@ -91,22 +73,6 @@ interface BotSignupService {
         @MustBeClosed
         fun create(
             params: BotSignupCreateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<SuccessResponse>
-
-        /**
-         * Returns a raw HTTP response for `post /bot_signup/resend_magic_link`, but is otherwise
-         * the same as [BotSignupService.resendMagicLink].
-         */
-        @MustBeClosed
-        fun resendMagicLink(
-            params: BotSignupResendMagicLinkParams
-        ): HttpResponseFor<SuccessResponse> = resendMagicLink(params, RequestOptions.none())
-
-        /** @see resendMagicLink */
-        @MustBeClosed
-        fun resendMagicLink(
-            params: BotSignupResendMagicLinkParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<SuccessResponse>
     }

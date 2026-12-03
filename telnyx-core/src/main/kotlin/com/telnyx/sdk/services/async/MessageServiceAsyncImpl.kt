@@ -25,8 +25,6 @@ import com.telnyx.sdk.models.messages.MessageRetrieveGroupMessagesParams
 import com.telnyx.sdk.models.messages.MessageRetrieveGroupMessagesResponse
 import com.telnyx.sdk.models.messages.MessageRetrieveParams
 import com.telnyx.sdk.models.messages.MessageRetrieveResponse
-import com.telnyx.sdk.models.messages.MessageScheduleParams
-import com.telnyx.sdk.models.messages.MessageScheduleResponse
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsParams
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsResponse
 import com.telnyx.sdk.models.messages.MessageSendLongCodeParams
@@ -86,13 +84,6 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
         withRawResponse().retrieveGroupMessages(params, requestOptions).mapCancellable {
             it.parse()
         }
-
-    override fun schedule(
-        params: MessageScheduleParams,
-        requestOptions: RequestOptions,
-    ): CompletableFuture<MessageScheduleResponse> =
-        // post /messages/schedule
-        withRawResponse().schedule(params, requestOptions).mapCancellable { it.parse() }
 
     override fun send(
         params: MessageSendParams,
@@ -262,39 +253,6 @@ class MessageServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     errorHandler.handle(response).parseable {
                         response
                             .use { retrieveGroupMessagesHandler.handle(it) }
-                            .also {
-                                if (requestOptions.responseValidation!!) {
-                                    it.validate()
-                                }
-                            }
-                    }
-                }
-        }
-
-        private val scheduleHandler: Handler<MessageScheduleResponse> =
-            jsonHandler<MessageScheduleResponse>(clientOptions.jsonMapper)
-
-        override fun schedule(
-            params: MessageScheduleParams,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<MessageScheduleResponse>> {
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.POST)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("messages", "schedule")
-                    .body(json(clientOptions.jsonMapper, params._body()))
-                    .build()
-                    .prepareAsync(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return request
-                .composeCancellableAsync {
-                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
-                }
-                .mapCancellable { response ->
-                    errorHandler.handle(response).parseable {
-                        response
-                            .use { scheduleHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()

@@ -67,7 +67,6 @@ import com.telnyx.sdk.services.blocking.FaxService
 import com.telnyx.sdk.services.blocking.FqdnConnectionService
 import com.telnyx.sdk.services.blocking.FqdnService
 import com.telnyx.sdk.services.blocking.GlobalIpAllowedPortService
-import com.telnyx.sdk.services.blocking.GlobalIpAssignmentHealthService
 import com.telnyx.sdk.services.blocking.GlobalIpAssignmentService
 import com.telnyx.sdk.services.blocking.GlobalIpAssignmentsUsageService
 import com.telnyx.sdk.services.blocking.GlobalIpHealthCheckService
@@ -75,7 +74,6 @@ import com.telnyx.sdk.services.blocking.GlobalIpHealthCheckTypeService
 import com.telnyx.sdk.services.blocking.GlobalIpLatencyService
 import com.telnyx.sdk.services.blocking.GlobalIpProtocolService
 import com.telnyx.sdk.services.blocking.GlobalIpService
-import com.telnyx.sdk.services.blocking.GlobalIpUsageService
 import com.telnyx.sdk.services.blocking.IamService
 import com.telnyx.sdk.services.blocking.InboundChannelService
 import com.telnyx.sdk.services.blocking.InexplicitNumberOrderService
@@ -379,9 +377,6 @@ interface TelnyxClient {
     fun globalIpAllowedPorts(): GlobalIpAllowedPortService
 
     /** Global IPs */
-    fun globalIpAssignmentHealth(): GlobalIpAssignmentHealthService
-
-    /** Global IPs */
     fun globalIpAssignments(): GlobalIpAssignmentService
 
     /** Global IPs */
@@ -398,9 +393,6 @@ interface TelnyxClient {
 
     /** Global IPs */
     fun globalIpProtocols(): GlobalIpProtocolService
-
-    /** Global IPs */
-    fun globalIpUsage(): GlobalIpUsageService
 
     /** Global IPs */
     fun globalIps(): GlobalIpService
@@ -1056,9 +1048,6 @@ interface TelnyxClient {
         fun globalIpAllowedPorts(): GlobalIpAllowedPortService.WithRawResponse
 
         /** Global IPs */
-        fun globalIpAssignmentHealth(): GlobalIpAssignmentHealthService.WithRawResponse
-
-        /** Global IPs */
         fun globalIpAssignments(): GlobalIpAssignmentService.WithRawResponse
 
         /** Global IPs */
@@ -1075,9 +1064,6 @@ interface TelnyxClient {
 
         /** Global IPs */
         fun globalIpProtocols(): GlobalIpProtocolService.WithRawResponse
-
-        /** Global IPs */
-        fun globalIpUsage(): GlobalIpUsageService.WithRawResponse
 
         /** Global IPs */
         fun globalIps(): GlobalIpService.WithRawResponse
