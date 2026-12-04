@@ -12,6 +12,7 @@ import com.telnyx.sdk.services.blocking.AgentGatewayService
 import com.telnyx.sdk.services.blocking.AiService
 import com.telnyx.sdk.services.blocking.AlphanumericSenderIdService
 import com.telnyx.sdk.services.blocking.ArtifactDownloadService
+import com.telnyx.sdk.services.blocking.AudioWatermarkDetectionService
 import com.telnyx.sdk.services.blocking.AuditEventService
 import com.telnyx.sdk.services.blocking.AuthenticationProviderService
 import com.telnyx.sdk.services.blocking.AvailablePhoneNumberBlockService
@@ -67,7 +68,6 @@ import com.telnyx.sdk.services.blocking.FaxService
 import com.telnyx.sdk.services.blocking.FqdnConnectionService
 import com.telnyx.sdk.services.blocking.FqdnService
 import com.telnyx.sdk.services.blocking.GlobalIpAllowedPortService
-import com.telnyx.sdk.services.blocking.GlobalIpAssignmentHealthService
 import com.telnyx.sdk.services.blocking.GlobalIpAssignmentService
 import com.telnyx.sdk.services.blocking.GlobalIpAssignmentsUsageService
 import com.telnyx.sdk.services.blocking.GlobalIpHealthCheckService
@@ -75,7 +75,6 @@ import com.telnyx.sdk.services.blocking.GlobalIpHealthCheckTypeService
 import com.telnyx.sdk.services.blocking.GlobalIpLatencyService
 import com.telnyx.sdk.services.blocking.GlobalIpProtocolService
 import com.telnyx.sdk.services.blocking.GlobalIpService
-import com.telnyx.sdk.services.blocking.GlobalIpUsageService
 import com.telnyx.sdk.services.blocking.IamService
 import com.telnyx.sdk.services.blocking.InboundChannelService
 import com.telnyx.sdk.services.blocking.InexplicitNumberOrderService
@@ -379,9 +378,6 @@ interface TelnyxClient {
     fun globalIpAllowedPorts(): GlobalIpAllowedPortService
 
     /** Global IPs */
-    fun globalIpAssignmentHealth(): GlobalIpAssignmentHealthService
-
-    /** Global IPs */
     fun globalIpAssignments(): GlobalIpAssignmentService
 
     /** Global IPs */
@@ -398,9 +394,6 @@ interface TelnyxClient {
 
     /** Global IPs */
     fun globalIpProtocols(): GlobalIpProtocolService
-
-    /** Global IPs */
-    fun globalIpUsage(): GlobalIpUsageService
 
     /** Global IPs */
     fun globalIps(): GlobalIpService
@@ -901,6 +894,9 @@ interface TelnyxClient {
      */
     fun sttIntegrations(): SttIntegrationService
 
+    /** Detect the Telnyx text-to-speech watermark in audio. */
+    fun audioWatermarkDetections(): AudioWatermarkDetectionService
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -1056,9 +1052,6 @@ interface TelnyxClient {
         fun globalIpAllowedPorts(): GlobalIpAllowedPortService.WithRawResponse
 
         /** Global IPs */
-        fun globalIpAssignmentHealth(): GlobalIpAssignmentHealthService.WithRawResponse
-
-        /** Global IPs */
         fun globalIpAssignments(): GlobalIpAssignmentService.WithRawResponse
 
         /** Global IPs */
@@ -1075,9 +1068,6 @@ interface TelnyxClient {
 
         /** Global IPs */
         fun globalIpProtocols(): GlobalIpProtocolService.WithRawResponse
-
-        /** Global IPs */
-        fun globalIpUsage(): GlobalIpUsageService.WithRawResponse
 
         /** Global IPs */
         fun globalIps(): GlobalIpService.WithRawResponse
@@ -1583,5 +1573,8 @@ interface TelnyxClient {
          * Telnyx-integrated vendor.
          */
         fun sttIntegrations(): SttIntegrationService.WithRawResponse
+
+        /** Detect the Telnyx text-to-speech watermark in audio. */
+        fun audioWatermarkDetections(): AudioWatermarkDetectionService.WithRawResponse
     }
 }

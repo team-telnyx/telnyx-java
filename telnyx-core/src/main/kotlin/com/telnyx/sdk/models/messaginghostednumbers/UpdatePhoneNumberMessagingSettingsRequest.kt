@@ -24,6 +24,7 @@ private constructor(
     private val messagingProduct: JsonField<String>,
     private val messagingProfileId: JsonField<String>,
     private val tags: JsonField<List<String>>,
+    private val testMode: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -36,7 +37,8 @@ private constructor(
         @ExcludeMissing
         messagingProfileId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("tags") @ExcludeMissing tags: JsonField<List<String>> = JsonMissing.of(),
-    ) : this(messagingProduct, messagingProfileId, tags, mutableMapOf())
+        @JsonProperty("test_mode") @ExcludeMissing testMode: JsonField<Boolean> = JsonMissing.of(),
+    ) : this(messagingProduct, messagingProfileId, tags, testMode, mutableMapOf())
 
     /**
      * Configure the messaging product for this number:
@@ -70,6 +72,14 @@ private constructor(
     fun tags(): Optional<List<String>> = tags.getOptional("tags")
 
     /**
+     * If true, one can send test messages from this number to the verified phone number.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun testMode(): Optional<Boolean> = testMode.getOptional("test_mode")
+
+    /**
      * Returns the raw JSON value of [messagingProduct].
      *
      * Unlike [messagingProduct], this method doesn't throw if the JSON field has an unexpected
@@ -95,6 +105,13 @@ private constructor(
      * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<List<String>> = tags
+
+    /**
+     * Returns the raw JSON value of [testMode].
+     *
+     * Unlike [testMode], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("test_mode") @ExcludeMissing fun _testMode(): JsonField<Boolean> = testMode
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -123,6 +140,7 @@ private constructor(
         private var messagingProduct: JsonField<String> = JsonMissing.of()
         private var messagingProfileId: JsonField<String> = JsonMissing.of()
         private var tags: JsonField<MutableList<String>>? = null
+        private var testMode: JsonField<Boolean> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -132,6 +150,7 @@ private constructor(
             messagingProduct = updatePhoneNumberMessagingSettingsRequest.messagingProduct
             messagingProfileId = updatePhoneNumberMessagingSettingsRequest.messagingProfileId
             tags = updatePhoneNumberMessagingSettingsRequest.tags.map { it.toMutableList() }
+            testMode = updatePhoneNumberMessagingSettingsRequest.testMode
             additionalProperties =
                 updatePhoneNumberMessagingSettingsRequest.additionalProperties.toMutableMap()
         }
@@ -199,6 +218,18 @@ private constructor(
             tags = (tags ?: JsonField.of(mutableListOf())).also { checkKnown("tags", it).add(tag) }
         }
 
+        /** If true, one can send test messages from this number to the verified phone number. */
+        fun testMode(testMode: Boolean) = testMode(JsonField.of(testMode))
+
+        /**
+         * Sets [Builder.testMode] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.testMode] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun testMode(testMode: JsonField<Boolean>) = apply { this.testMode = testMode }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -228,6 +259,7 @@ private constructor(
                 messagingProduct,
                 messagingProfileId,
                 (tags ?: JsonMissing.of()).map { it.toImmutable() },
+                testMode,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -250,6 +282,7 @@ private constructor(
         messagingProduct()
         messagingProfileId()
         tags()
+        testMode()
         validated = true
     }
 
@@ -270,7 +303,8 @@ private constructor(
     internal fun validity(): Int =
         (if (messagingProduct.asKnown().isPresent) 1 else 0) +
             (if (messagingProfileId.asKnown().isPresent) 1 else 0) +
-            (tags.asKnown().getOrNull()?.size ?: 0)
+            (tags.asKnown().getOrNull()?.size ?: 0) +
+            (if (testMode.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -281,15 +315,16 @@ private constructor(
             messagingProduct == other.messagingProduct &&
             messagingProfileId == other.messagingProfileId &&
             tags == other.tags &&
+            testMode == other.testMode &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(messagingProduct, messagingProfileId, tags, additionalProperties)
+        Objects.hash(messagingProduct, messagingProfileId, tags, testMode, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "UpdatePhoneNumberMessagingSettingsRequest{messagingProduct=$messagingProduct, messagingProfileId=$messagingProfileId, tags=$tags, additionalProperties=$additionalProperties}"
+        "UpdatePhoneNumberMessagingSettingsRequest{messagingProduct=$messagingProduct, messagingProfileId=$messagingProfileId, tags=$tags, testMode=$testMode, additionalProperties=$additionalProperties}"
 }

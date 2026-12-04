@@ -57,10 +57,10 @@ private constructor(
         transcriptionEngine.getOptional("transcription_engine")
 
     /**
-     * The model to use for transcription. `assemblyai/universal-3-6-pro` is the AssemblyAI
-     * Universal-3.6 Pro model. `assemblyai/universal-3-5-pro` (the default) and
-     * `assemblyai/universal-streaming` are legacy aliases that run the same Universal-3.6 Pro
-     * model.
+     * The model to use for transcription. `assemblyai/stt-3-7-realtime-agent` is the AssemblyAI
+     * STT-3.7 Realtime Agent model. `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`
+     * (the default), and `assemblyai/universal-streaming` are legacy aliases that run the same
+     * STT-3.7 Realtime Agent model.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -169,10 +169,10 @@ private constructor(
         }
 
         /**
-         * The model to use for transcription. `assemblyai/universal-3-6-pro` is the AssemblyAI
-         * Universal-3.6 Pro model. `assemblyai/universal-3-5-pro` (the default) and
-         * `assemblyai/universal-streaming` are legacy aliases that run the same Universal-3.6 Pro
-         * model.
+         * The model to use for transcription. `assemblyai/stt-3-7-realtime-agent` is the AssemblyAI
+         * STT-3.7 Realtime Agent model. `assemblyai/universal-3-6-pro`,
+         * `assemblyai/universal-3-5-pro` (the default), and `assemblyai/universal-streaming` are
+         * legacy aliases that run the same STT-3.7 Realtime Agent model.
          */
         fun transcriptionModel(transcriptionModel: TranscriptionModel) =
             transcriptionModel(JsonField.of(transcriptionModel))
@@ -396,10 +396,10 @@ private constructor(
     }
 
     /**
-     * The model to use for transcription. `assemblyai/universal-3-6-pro` is the AssemblyAI
-     * Universal-3.6 Pro model. `assemblyai/universal-3-5-pro` (the default) and
-     * `assemblyai/universal-streaming` are legacy aliases that run the same Universal-3.6 Pro
-     * model.
+     * The model to use for transcription. `assemblyai/stt-3-7-realtime-agent` is the AssemblyAI
+     * STT-3.7 Realtime Agent model. `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`
+     * (the default), and `assemblyai/universal-streaming` are legacy aliases that run the same
+     * STT-3.7 Realtime Agent model.
      */
     class TranscriptionModel
     @JsonCreator
@@ -417,6 +417,9 @@ private constructor(
 
         companion object {
 
+            @JvmField
+            val ASSEMBLYAI_STT_3_7_REALTIME_AGENT = of("assemblyai/stt-3-7-realtime-agent")
+
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_6_PRO = of("assemblyai/universal-3-6-pro")
 
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_5_PRO = of("assemblyai/universal-3-5-pro")
@@ -428,6 +431,7 @@ private constructor(
 
         /** An enum containing [TranscriptionModel]'s known values. */
         enum class Known {
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -443,6 +447,7 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -462,6 +467,7 @@ private constructor(
          */
         fun value(): Value =
             when (this) {
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Value.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Value.ASSEMBLYAI_UNIVERSAL_STREAMING
@@ -479,6 +485,7 @@ private constructor(
          */
         fun known(): Known =
             when (this) {
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Known.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Known.ASSEMBLYAI_UNIVERSAL_STREAMING

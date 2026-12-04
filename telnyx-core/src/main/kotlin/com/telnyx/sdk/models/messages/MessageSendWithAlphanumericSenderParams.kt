@@ -11,8 +11,10 @@ import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.Params
+import com.telnyx.sdk.core.checkKnown
 import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.core.http.QueryParams
+import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -63,12 +65,29 @@ private constructor(
     fun to(): String = body.to()
 
     /**
+     * A list of user-defined tags to help organize and report on messages.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun tags(): Optional<List<String>> = body.tags()
+
+    /**
      * If true, use the messaging profile's webhook settings.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun useProfileWebhooks(): Optional<Boolean> = body.useProfileWebhooks()
+
+    /**
+     * The number of milliseconds for which the message is valid for delivery. Note: despite the
+     * field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun validityPeriodSecs(): Optional<Double> = body.validityPeriodSecs()
 
     /**
      * Failover callback URL for delivery status updates.
@@ -116,12 +135,27 @@ private constructor(
     fun _to(): JsonField<String> = body._to()
 
     /**
+     * Returns the raw JSON value of [tags].
+     *
+     * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _tags(): JsonField<List<String>> = body._tags()
+
+    /**
      * Returns the raw JSON value of [useProfileWebhooks].
      *
      * Unlike [useProfileWebhooks], this method doesn't throw if the JSON field has an unexpected
      * type.
      */
     fun _useProfileWebhooks(): JsonField<Boolean> = body._useProfileWebhooks()
+
+    /**
+     * Returns the raw JSON value of [validityPeriodSecs].
+     *
+     * Unlike [validityPeriodSecs], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _validityPeriodSecs(): JsonField<Double> = body._validityPeriodSecs()
 
     /**
      * Returns the raw JSON value of [webhookFailoverUrl].
@@ -201,7 +235,7 @@ private constructor(
          * - [messagingProfileId]
          * - [text]
          * - [to]
-         * - [useProfileWebhooks]
+         * - [tags]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -255,6 +289,25 @@ private constructor(
          */
         fun to(to: JsonField<String>) = apply { body.to(to) }
 
+        /** A list of user-defined tags to help organize and report on messages. */
+        fun tags(tags: List<String>) = apply { body.tags(tags) }
+
+        /**
+         * Sets [Builder.tags] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.tags] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun tags(tags: JsonField<List<String>>) = apply { body.tags(tags) }
+
+        /**
+         * Adds a single [String] to [tags].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addTag(tag: String) = apply { body.addTag(tag) }
+
         /** If true, use the messaging profile's webhook settings. */
         fun useProfileWebhooks(useProfileWebhooks: Boolean) = apply {
             body.useProfileWebhooks(useProfileWebhooks)
@@ -269,6 +322,25 @@ private constructor(
          */
         fun useProfileWebhooks(useProfileWebhooks: JsonField<Boolean>) = apply {
             body.useProfileWebhooks(useProfileWebhooks)
+        }
+
+        /**
+         * The number of milliseconds for which the message is valid for delivery. Note: despite the
+         * field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+         */
+        fun validityPeriodSecs(validityPeriodSecs: Double) = apply {
+            body.validityPeriodSecs(validityPeriodSecs)
+        }
+
+        /**
+         * Sets [Builder.validityPeriodSecs] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.validityPeriodSecs] with a well-typed [Double] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun validityPeriodSecs(validityPeriodSecs: JsonField<Double>) = apply {
+            body.validityPeriodSecs(validityPeriodSecs)
         }
 
         /** Failover callback URL for delivery status updates. */
@@ -469,7 +541,9 @@ private constructor(
         private val messagingProfileId: JsonField<String>,
         private val text: JsonField<String>,
         private val to: JsonField<String>,
+        private val tags: JsonField<List<String>>,
         private val useProfileWebhooks: JsonField<Boolean>,
+        private val validityPeriodSecs: JsonField<Double>,
         private val webhookFailoverUrl: JsonField<String>,
         private val webhookUrl: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
@@ -483,9 +557,13 @@ private constructor(
             messagingProfileId: JsonField<String> = JsonMissing.of(),
             @JsonProperty("text") @ExcludeMissing text: JsonField<String> = JsonMissing.of(),
             @JsonProperty("to") @ExcludeMissing to: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("tags") @ExcludeMissing tags: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("use_profile_webhooks")
             @ExcludeMissing
             useProfileWebhooks: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("validity_period_secs")
+            @ExcludeMissing
+            validityPeriodSecs: JsonField<Double> = JsonMissing.of(),
             @JsonProperty("webhook_failover_url")
             @ExcludeMissing
             webhookFailoverUrl: JsonField<String> = JsonMissing.of(),
@@ -497,7 +575,9 @@ private constructor(
             messagingProfileId,
             text,
             to,
+            tags,
             useProfileWebhooks,
+            validityPeriodSecs,
             webhookFailoverUrl,
             webhookUrl,
             mutableMapOf(),
@@ -536,6 +616,14 @@ private constructor(
         fun to(): String = to.getRequired("to")
 
         /**
+         * A list of user-defined tags to help organize and report on messages.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun tags(): Optional<List<String>> = tags.getOptional("tags")
+
+        /**
          * If true, use the messaging profile's webhook settings.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -543,6 +631,16 @@ private constructor(
          */
         fun useProfileWebhooks(): Optional<Boolean> =
             useProfileWebhooks.getOptional("use_profile_webhooks")
+
+        /**
+         * The number of milliseconds for which the message is valid for delivery. Note: despite the
+         * field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun validityPeriodSecs(): Optional<Double> =
+            validityPeriodSecs.getOptional("validity_period_secs")
 
         /**
          * Failover callback URL for delivery status updates.
@@ -593,6 +691,13 @@ private constructor(
         @JsonProperty("to") @ExcludeMissing fun _to(): JsonField<String> = to
 
         /**
+         * Returns the raw JSON value of [tags].
+         *
+         * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<List<String>> = tags
+
+        /**
          * Returns the raw JSON value of [useProfileWebhooks].
          *
          * Unlike [useProfileWebhooks], this method doesn't throw if the JSON field has an
@@ -601,6 +706,16 @@ private constructor(
         @JsonProperty("use_profile_webhooks")
         @ExcludeMissing
         fun _useProfileWebhooks(): JsonField<Boolean> = useProfileWebhooks
+
+        /**
+         * Returns the raw JSON value of [validityPeriodSecs].
+         *
+         * Unlike [validityPeriodSecs], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("validity_period_secs")
+        @ExcludeMissing
+        fun _validityPeriodSecs(): JsonField<Double> = validityPeriodSecs
 
         /**
          * Returns the raw JSON value of [webhookFailoverUrl].
@@ -656,7 +771,9 @@ private constructor(
             private var messagingProfileId: JsonField<String>? = null
             private var text: JsonField<String>? = null
             private var to: JsonField<String>? = null
+            private var tags: JsonField<MutableList<String>>? = null
             private var useProfileWebhooks: JsonField<Boolean> = JsonMissing.of()
+            private var validityPeriodSecs: JsonField<Double> = JsonMissing.of()
             private var webhookFailoverUrl: JsonField<String> = JsonMissing.of()
             private var webhookUrl: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -667,7 +784,9 @@ private constructor(
                 messagingProfileId = body.messagingProfileId
                 text = body.text
                 to = body.to
+                tags = body.tags.map { it.toMutableList() }
                 useProfileWebhooks = body.useProfileWebhooks
+                validityPeriodSecs = body.validityPeriodSecs
                 webhookFailoverUrl = body.webhookFailoverUrl
                 webhookUrl = body.webhookUrl
                 additionalProperties = body.additionalProperties.toMutableMap()
@@ -724,6 +843,30 @@ private constructor(
              */
             fun to(to: JsonField<String>) = apply { this.to = to }
 
+            /** A list of user-defined tags to help organize and report on messages. */
+            fun tags(tags: List<String>) = tags(JsonField.of(tags))
+
+            /**
+             * Sets [Builder.tags] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.tags] with a well-typed `List<String>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun tags(tags: JsonField<List<String>>) = apply {
+                this.tags = tags.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [tags].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addTag(tag: String) = apply {
+                tags =
+                    (tags ?: JsonField.of(mutableListOf())).also { checkKnown("tags", it).add(tag) }
+            }
+
             /** If true, use the messaging profile's webhook settings. */
             fun useProfileWebhooks(useProfileWebhooks: Boolean) =
                 useProfileWebhooks(JsonField.of(useProfileWebhooks))
@@ -737,6 +880,24 @@ private constructor(
              */
             fun useProfileWebhooks(useProfileWebhooks: JsonField<Boolean>) = apply {
                 this.useProfileWebhooks = useProfileWebhooks
+            }
+
+            /**
+             * The number of milliseconds for which the message is valid for delivery. Note: despite
+             * the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).
+             */
+            fun validityPeriodSecs(validityPeriodSecs: Double) =
+                validityPeriodSecs(JsonField.of(validityPeriodSecs))
+
+            /**
+             * Sets [Builder.validityPeriodSecs] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.validityPeriodSecs] with a well-typed [Double] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun validityPeriodSecs(validityPeriodSecs: JsonField<Double>) = apply {
+                this.validityPeriodSecs = validityPeriodSecs
             }
 
             /** Failover callback URL for delivery status updates. */
@@ -816,7 +977,9 @@ private constructor(
                     checkRequired("messagingProfileId", messagingProfileId),
                     checkRequired("text", text),
                     checkRequired("to", to),
+                    (tags ?: JsonMissing.of()).map { it.toImmutable() },
                     useProfileWebhooks,
+                    validityPeriodSecs,
                     webhookFailoverUrl,
                     webhookUrl,
                     additionalProperties.toMutableMap(),
@@ -843,7 +1006,9 @@ private constructor(
             messagingProfileId()
             text()
             to()
+            tags()
             useProfileWebhooks()
+            validityPeriodSecs()
             webhookFailoverUrl()
             webhookUrl()
             validated = true
@@ -869,7 +1034,9 @@ private constructor(
                 (if (messagingProfileId.asKnown().isPresent) 1 else 0) +
                 (if (text.asKnown().isPresent) 1 else 0) +
                 (if (to.asKnown().isPresent) 1 else 0) +
+                (tags.asKnown().getOrNull()?.size ?: 0) +
                 (if (useProfileWebhooks.asKnown().isPresent) 1 else 0) +
+                (if (validityPeriodSecs.asKnown().isPresent) 1 else 0) +
                 (if (webhookFailoverUrl.asKnown().isPresent) 1 else 0) +
                 (if (webhookUrl.asKnown().isPresent) 1 else 0)
 
@@ -883,7 +1050,9 @@ private constructor(
                 messagingProfileId == other.messagingProfileId &&
                 text == other.text &&
                 to == other.to &&
+                tags == other.tags &&
                 useProfileWebhooks == other.useProfileWebhooks &&
+                validityPeriodSecs == other.validityPeriodSecs &&
                 webhookFailoverUrl == other.webhookFailoverUrl &&
                 webhookUrl == other.webhookUrl &&
                 additionalProperties == other.additionalProperties
@@ -895,7 +1064,9 @@ private constructor(
                 messagingProfileId,
                 text,
                 to,
+                tags,
                 useProfileWebhooks,
+                validityPeriodSecs,
                 webhookFailoverUrl,
                 webhookUrl,
                 additionalProperties,
@@ -905,7 +1076,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{from=$from, messagingProfileId=$messagingProfileId, text=$text, to=$to, useProfileWebhooks=$useProfileWebhooks, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
+            "Body{from=$from, messagingProfileId=$messagingProfileId, text=$text, to=$to, tags=$tags, useProfileWebhooks=$useProfileWebhooks, validityPeriodSecs=$validityPeriodSecs, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

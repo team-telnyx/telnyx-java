@@ -403,6 +403,13 @@ private constructor(
 
         /**
          * Alias for calling [transcriptionEngineConfig] with
+         * `TranscriptionEngineConfig.ofFishAudio(fishAudio)`.
+         */
+        fun transcriptionEngineConfig(fishAudio: TranscriptionEngineFishAudioConfig) =
+            transcriptionEngineConfig(TranscriptionEngineConfig.ofFishAudio(fishAudio))
+
+        /**
+         * Alias for calling [transcriptionEngineConfig] with
          * `TranscriptionEngineConfig.ofCohere(cohere)`.
          */
         fun transcriptionEngineConfig(cohere: TranscriptionEngineCohereConfig) =
@@ -572,6 +579,8 @@ private constructor(
 
             @JvmField val COHERE = of("Cohere")
 
+            @JvmField val FISH_AUDIO = of("FishAudio")
+
             @JvmField val A = of("A")
 
             @JvmField val B = of("B")
@@ -593,6 +602,7 @@ private constructor(
             HUMAIN,
             RESON8,
             COHERE,
+            FISH_AUDIO,
             A,
             B,
         }
@@ -619,6 +629,7 @@ private constructor(
             HUMAIN,
             RESON8,
             COHERE,
+            FISH_AUDIO,
             A,
             B,
             /**
@@ -649,6 +660,7 @@ private constructor(
                 HUMAIN -> Value.HUMAIN
                 RESON8 -> Value.RESON8
                 COHERE -> Value.COHERE
+                FISH_AUDIO -> Value.FISH_AUDIO
                 A -> Value.A
                 B -> Value.B
                 else -> Value._UNKNOWN
@@ -677,6 +689,7 @@ private constructor(
                 HUMAIN -> Known.HUMAIN
                 RESON8 -> Known.RESON8
                 COHERE -> Known.COHERE
+                FISH_AUDIO -> Known.FISH_AUDIO
                 A -> Known.A
                 B -> Known.B
                 else -> throw TelnyxInvalidDataException("Unknown TranscriptionEngine: $value")
@@ -768,6 +781,7 @@ private constructor(
         private val parakeet: TranscriptionEngineParakeetConfig? = null,
         private val humain: TranscriptionEngineHumainConfig? = null,
         private val reson8: TranscriptionEngineReson8Config? = null,
+        private val fishAudio: TranscriptionEngineFishAudioConfig? = null,
         private val cohere: TranscriptionEngineCohereConfig? = null,
         private val a: TranscriptionEngineAConfig? = null,
         private val b: TranscriptionEngineBConfig? = null,
@@ -827,6 +841,9 @@ private constructor(
 
         fun reson8(): Optional<TranscriptionEngineReson8Config> = Optional.ofNullable(reson8)
 
+        fun fishAudio(): Optional<TranscriptionEngineFishAudioConfig> =
+            Optional.ofNullable(fishAudio)
+
         fun cohere(): Optional<TranscriptionEngineCohereConfig> = Optional.ofNullable(cohere)
 
         fun a(): Optional<TranscriptionEngineAConfig> = Optional.ofNullable(a)
@@ -872,6 +889,8 @@ private constructor(
         fun isHumain(): Boolean = humain != null
 
         fun isReson8(): Boolean = reson8 != null
+
+        fun isFishAudio(): Boolean = fishAudio != null
 
         fun isCohere(): Boolean = cohere != null
 
@@ -932,6 +951,8 @@ private constructor(
         fun asHumain(): TranscriptionEngineHumainConfig = humain.getOrThrow("humain")
 
         fun asReson8(): TranscriptionEngineReson8Config = reson8.getOrThrow("reson8")
+
+        fun asFishAudio(): TranscriptionEngineFishAudioConfig = fishAudio.getOrThrow("fishAudio")
 
         fun asCohere(): TranscriptionEngineCohereConfig = cohere.getOrThrow("cohere")
 
@@ -997,6 +1018,7 @@ private constructor(
                 parakeet != null -> visitor.visitParakeet(parakeet)
                 humain != null -> visitor.visitHumain(humain)
                 reson8 != null -> visitor.visitReson8(reson8)
+                fishAudio != null -> visitor.visitFishAudio(fishAudio)
                 cohere != null -> visitor.visitCohere(cohere)
                 a != null -> visitor.visitA(a)
                 b != null -> visitor.visitB(b)
@@ -1094,6 +1116,10 @@ private constructor(
                         reson8.validate()
                     }
 
+                    override fun visitFishAudio(fishAudio: TranscriptionEngineFishAudioConfig) {
+                        fishAudio.validate()
+                    }
+
                     override fun visitCohere(cohere: TranscriptionEngineCohereConfig) {
                         cohere.validate()
                     }
@@ -1183,6 +1209,9 @@ private constructor(
                     override fun visitReson8(reson8: TranscriptionEngineReson8Config) =
                         reson8.validity()
 
+                    override fun visitFishAudio(fishAudio: TranscriptionEngineFishAudioConfig) =
+                        fishAudio.validity()
+
                     override fun visitCohere(cohere: TranscriptionEngineCohereConfig) =
                         cohere.validity()
 
@@ -1219,6 +1248,7 @@ private constructor(
                 parakeet == other.parakeet &&
                 humain == other.humain &&
                 reson8 == other.reson8 &&
+                fishAudio == other.fishAudio &&
                 cohere == other.cohere &&
                 a == other.a &&
                 b == other.b &&
@@ -1243,6 +1273,7 @@ private constructor(
                 parakeet,
                 humain,
                 reson8,
+                fishAudio,
                 cohere,
                 a,
                 b,
@@ -1270,6 +1301,7 @@ private constructor(
                 parakeet != null -> "TranscriptionEngineConfig{parakeet=$parakeet}"
                 humain != null -> "TranscriptionEngineConfig{humain=$humain}"
                 reson8 != null -> "TranscriptionEngineConfig{reson8=$reson8}"
+                fishAudio != null -> "TranscriptionEngineConfig{fishAudio=$fishAudio}"
                 cohere != null -> "TranscriptionEngineConfig{cohere=$cohere}"
                 a != null -> "TranscriptionEngineConfig{a=$a}"
                 b != null -> "TranscriptionEngineConfig{b=$b}"
@@ -1359,6 +1391,10 @@ private constructor(
                 TranscriptionEngineConfig(reson8 = reson8)
 
             @JvmStatic
+            fun ofFishAudio(fishAudio: TranscriptionEngineFishAudioConfig) =
+                TranscriptionEngineConfig(fishAudio = fishAudio)
+
+            @JvmStatic
             fun ofCohere(cohere: TranscriptionEngineCohereConfig) =
                 TranscriptionEngineConfig(cohere = cohere)
 
@@ -1428,6 +1464,8 @@ private constructor(
             fun visitHumain(humain: TranscriptionEngineHumainConfig): T
 
             fun visitReson8(reson8: TranscriptionEngineReson8Config): T
+
+            fun visitFishAudio(fishAudio: TranscriptionEngineFishAudioConfig): T
 
             fun visitCohere(cohere: TranscriptionEngineCohereConfig): T
 
@@ -1522,6 +1560,11 @@ private constructor(
                                 ?.let { TranscriptionEngineConfig(humain = it, _json = json) },
                             tryDeserialize(node, jacksonTypeRef<TranscriptionEngineReson8Config>())
                                 ?.let { TranscriptionEngineConfig(reson8 = it, _json = json) },
+                            tryDeserialize(
+                                    node,
+                                    jacksonTypeRef<TranscriptionEngineFishAudioConfig>(),
+                                )
+                                ?.let { TranscriptionEngineConfig(fishAudio = it, _json = json) },
                             tryDeserialize(node, jacksonTypeRef<TranscriptionEngineCohereConfig>())
                                 ?.let { TranscriptionEngineConfig(cohere = it, _json = json) },
                             tryDeserialize(node, jacksonTypeRef<TranscriptionEngineAConfig>())
@@ -1578,6 +1621,7 @@ private constructor(
                     value.parakeet != null -> generator.writeObject(value.parakeet)
                     value.humain != null -> generator.writeObject(value.humain)
                     value.reson8 != null -> generator.writeObject(value.reson8)
+                    value.fishAudio != null -> generator.writeObject(value.fishAudio)
                     value.cohere != null -> generator.writeObject(value.cohere)
                     value.a != null -> generator.writeObject(value.a)
                     value.b != null -> generator.writeObject(value.b)

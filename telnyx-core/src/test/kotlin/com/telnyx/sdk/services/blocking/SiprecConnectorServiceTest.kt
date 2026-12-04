@@ -4,7 +4,6 @@ package com.telnyx.sdk.services.blocking
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClient
 import com.telnyx.sdk.models.siprecconnectors.SiprecConnectorCreateParams
-import com.telnyx.sdk.models.siprecconnectors.SiprecConnectorUpdateParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -36,26 +35,6 @@ internal class SiprecConnectorServiceTest {
         val siprecConnectorService = client.siprecConnectors()
 
         val siprecConnectorResponse = siprecConnectorService.retrieve("connector_name")
-
-        siprecConnectorResponse.validate()
-    }
-
-    @Disabled("Mock server tests are disabled")
-    @Test
-    fun update() {
-        val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
-        val siprecConnectorService = client.siprecConnectors()
-
-        val siprecConnectorResponse =
-            siprecConnectorService.update(
-                SiprecConnectorUpdateParams.builder()
-                    .connectorName("connector_name")
-                    .host("siprec.telnyx.com")
-                    .name("my-siprec-connector")
-                    .port(5060L)
-                    .appSubdomain("my-app")
-                    .build()
-            )
 
         siprecConnectorResponse.validate()
     }

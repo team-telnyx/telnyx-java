@@ -7,7 +7,6 @@ import com.telnyx.sdk.core.ClientOptions
 import com.telnyx.sdk.core.RequestOptions
 import com.telnyx.sdk.core.http.HttpResponseFor
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting
-import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVetting10dlc
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingImportsParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingListParams
 import com.telnyx.sdk.models.messaging10dlc.brand.externalvetting.ExternalVettingOrderParams
@@ -67,7 +66,7 @@ interface ExternalVettingService {
      * provider. If the vetting provider confirms validity of the record, it will be saved with the
      * brand and will be considered for future campaign qualification.
      */
-    fun imports(brandId: String, params: ExternalVettingImportsParams): ExternalVetting10dlc =
+    fun imports(brandId: String, params: ExternalVettingImportsParams): ExternalVetting =
         imports(brandId, params, RequestOptions.none())
 
     /** @see imports */
@@ -75,17 +74,17 @@ interface ExternalVettingService {
         brandId: String,
         params: ExternalVettingImportsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): ExternalVetting10dlc = imports(params.toBuilder().brandId(brandId).build(), requestOptions)
+    ): ExternalVetting = imports(params.toBuilder().brandId(brandId).build(), requestOptions)
 
     /** @see imports */
-    fun imports(params: ExternalVettingImportsParams): ExternalVetting10dlc =
+    fun imports(params: ExternalVettingImportsParams): ExternalVetting =
         imports(params, RequestOptions.none())
 
     /** @see imports */
     fun imports(
         params: ExternalVettingImportsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): ExternalVetting10dlc
+    ): ExternalVetting
 
     /**
      * Order new external vetting for a brand.
@@ -94,7 +93,7 @@ interface ExternalVettingService {
      * successful vetting exists within the last 180 days, or one is currently being processed.
      * Failed vettings can be retried immediately.
      */
-    fun order(brandId: String, params: ExternalVettingOrderParams): ExternalVetting10dlc =
+    fun order(brandId: String, params: ExternalVettingOrderParams): ExternalVetting =
         order(brandId, params, RequestOptions.none())
 
     /** @see order */
@@ -102,17 +101,17 @@ interface ExternalVettingService {
         brandId: String,
         params: ExternalVettingOrderParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): ExternalVetting10dlc = order(params.toBuilder().brandId(brandId).build(), requestOptions)
+    ): ExternalVetting = order(params.toBuilder().brandId(brandId).build(), requestOptions)
 
     /** @see order */
-    fun order(params: ExternalVettingOrderParams): ExternalVetting10dlc =
+    fun order(params: ExternalVettingOrderParams): ExternalVetting =
         order(params, RequestOptions.none())
 
     /** @see order */
     fun order(
         params: ExternalVettingOrderParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): ExternalVetting10dlc
+    ): ExternalVetting
 
     /**
      * A view of [ExternalVettingService] that provides access to raw HTTP responses for each
@@ -181,7 +180,7 @@ interface ExternalVettingService {
         fun imports(
             brandId: String,
             params: ExternalVettingImportsParams,
-        ): HttpResponseFor<ExternalVetting10dlc> = imports(brandId, params, RequestOptions.none())
+        ): HttpResponseFor<ExternalVetting> = imports(brandId, params, RequestOptions.none())
 
         /** @see imports */
         @MustBeClosed
@@ -189,12 +188,12 @@ interface ExternalVettingService {
             brandId: String,
             params: ExternalVettingImportsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<ExternalVetting10dlc> =
+        ): HttpResponseFor<ExternalVetting> =
             imports(params.toBuilder().brandId(brandId).build(), requestOptions)
 
         /** @see imports */
         @MustBeClosed
-        fun imports(params: ExternalVettingImportsParams): HttpResponseFor<ExternalVetting10dlc> =
+        fun imports(params: ExternalVettingImportsParams): HttpResponseFor<ExternalVetting> =
             imports(params, RequestOptions.none())
 
         /** @see imports */
@@ -202,7 +201,7 @@ interface ExternalVettingService {
         fun imports(
             params: ExternalVettingImportsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<ExternalVetting10dlc>
+        ): HttpResponseFor<ExternalVetting>
 
         /**
          * Returns a raw HTTP response for `post /10dlc/brand/{brandId}/externalVetting`, but is
@@ -212,7 +211,7 @@ interface ExternalVettingService {
         fun order(
             brandId: String,
             params: ExternalVettingOrderParams,
-        ): HttpResponseFor<ExternalVetting10dlc> = order(brandId, params, RequestOptions.none())
+        ): HttpResponseFor<ExternalVetting> = order(brandId, params, RequestOptions.none())
 
         /** @see order */
         @MustBeClosed
@@ -220,12 +219,12 @@ interface ExternalVettingService {
             brandId: String,
             params: ExternalVettingOrderParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<ExternalVetting10dlc> =
+        ): HttpResponseFor<ExternalVetting> =
             order(params.toBuilder().brandId(brandId).build(), requestOptions)
 
         /** @see order */
         @MustBeClosed
-        fun order(params: ExternalVettingOrderParams): HttpResponseFor<ExternalVetting10dlc> =
+        fun order(params: ExternalVettingOrderParams): HttpResponseFor<ExternalVetting> =
             order(params, RequestOptions.none())
 
         /** @see order */
@@ -233,6 +232,6 @@ interface ExternalVettingService {
         fun order(
             params: ExternalVettingOrderParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<ExternalVetting10dlc>
+        ): HttpResponseFor<ExternalVetting>
     }
 }

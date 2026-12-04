@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.101.0](https://github.com/team-telnyx/telnyx-java/compare/v6.100.0...v6.101.0) (2026-12-04)
+
+
+### Features
+
+* promote from staging 404c21f ([cca20af](https://github.com/team-telnyx/telnyx-java/commit/cca20af9e9c8f438993ab12fc571cdb63f4e0d58))
+
 ## [6.100.0](https://github.com/team-telnyx/telnyx-java/compare/v6.99.0...v6.100.0) (2026-12-02)
 
 

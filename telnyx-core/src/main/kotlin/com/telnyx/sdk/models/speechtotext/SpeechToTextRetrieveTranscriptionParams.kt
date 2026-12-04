@@ -18,11 +18,12 @@ import kotlin.jvm.optionals.getOrNull
  * Authentication is provided via the standard `Authorization: Bearer <API_KEY>` header.
  *
  * Supported engines: `Azure`, `Deepgram`, `Google`, `Telnyx`, `xAI`, `Speechmatics`, `Soniox`,
- * `Parakeet`, `Humain`, `Reson8`, `Cohere`.
+ * `Parakeet`, `Humain`, `Reson8`, `Cohere`, `FishAudio`.
  *
  * **Connection flow:**
  * 1. Open WebSocket with query parameters specifying engine, input format, and language.
- * 2. Send binary audio frames (mp3, wav, linear16, or linear32 format, per `input_format`).
+ * 2. Send binary audio frames (mp3, wav, linear16, linear32, mulaw, or alaw format, per
+ *    `input_format`).
  * 3. Receive JSON transcript frames with `transcript`, `is_final`, and `confidence` fields.
  * 4. Close connection when done.
  */
@@ -42,7 +43,11 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
-    /** The format of input audio stream. */
+    /**
+     * The format of input audio stream. Supported formats vary by engine and model; `mulaw` and
+     * `alaw` are raw telephony encodings and need `sample_rate`. See
+     * [Audio formats](https://developers.telnyx.com/docs/voice/stt/websocket-streaming/parameters/audio-formats).
+     */
     fun inputFormat(): InputFormat = inputFormat
 
     /** The transcription engine to use for processing the audio stream. */
@@ -159,7 +164,11 @@ private constructor(
                 speechToTextRetrieveTranscriptionParams.additionalQueryParams.toBuilder()
         }
 
-        /** The format of input audio stream. */
+        /**
+         * The format of input audio stream. Supported formats vary by engine and model; `mulaw` and
+         * `alaw` are raw telephony encodings and need `sample_rate`. See
+         * [Audio formats](https://developers.telnyx.com/docs/voice/stt/websocket-streaming/parameters/audio-formats).
+         */
         fun inputFormat(inputFormat: InputFormat) = apply { this.inputFormat = inputFormat }
 
         /** The transcription engine to use for processing the audio stream. */
@@ -416,7 +425,11 @@ private constructor(
             }
             .build()
 
-    /** The format of input audio stream. */
+    /**
+     * The format of input audio stream. Supported formats vary by engine and model; `mulaw` and
+     * `alaw` are raw telephony encodings and need `sample_rate`. See
+     * [Audio formats](https://developers.telnyx.com/docs/voice/stt/websocket-streaming/parameters/audio-formats).
+     */
     class InputFormat @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
 
@@ -440,6 +453,10 @@ private constructor(
 
             @JvmField val LINEAR32 = of("linear32")
 
+            @JvmField val MULAW = of("mulaw")
+
+            @JvmField val ALAW = of("alaw")
+
             @JvmStatic fun of(value: String) = InputFormat(JsonField.of(value))
         }
 
@@ -449,6 +466,8 @@ private constructor(
             WAV,
             LINEAR16,
             LINEAR32,
+            MULAW,
+            ALAW,
         }
 
         /**
@@ -465,6 +484,8 @@ private constructor(
             WAV,
             LINEAR16,
             LINEAR32,
+            MULAW,
+            ALAW,
             /**
              * An enum member indicating that [InputFormat] was instantiated with an unknown value.
              */
@@ -484,6 +505,8 @@ private constructor(
                 WAV -> Value.WAV
                 LINEAR16 -> Value.LINEAR16
                 LINEAR32 -> Value.LINEAR32
+                MULAW -> Value.MULAW
+                ALAW -> Value.ALAW
                 else -> Value._UNKNOWN
             }
 
@@ -502,6 +525,8 @@ private constructor(
                 WAV -> Known.WAV
                 LINEAR16 -> Known.LINEAR16
                 LINEAR32 -> Known.LINEAR32
+                MULAW -> Known.MULAW
+                ALAW -> Known.ALAW
                 else -> throw TelnyxInvalidDataException("Unknown InputFormat: $value")
             }
 
@@ -605,6 +630,8 @@ private constructor(
 
             @JvmField val COHERE = of("Cohere")
 
+            @JvmField val FISH_AUDIO = of("FishAudio")
+
             @JvmStatic fun of(value: String) = TranscriptionEngine(JsonField.of(value))
         }
 
@@ -621,6 +648,7 @@ private constructor(
             HUMAIN,
             RESON8,
             COHERE,
+            FISH_AUDIO,
         }
 
         /**
@@ -644,6 +672,7 @@ private constructor(
             HUMAIN,
             RESON8,
             COHERE,
+            FISH_AUDIO,
             /**
              * An enum member indicating that [TranscriptionEngine] was instantiated with an unknown
              * value.
@@ -671,6 +700,7 @@ private constructor(
                 HUMAIN -> Value.HUMAIN
                 RESON8 -> Value.RESON8
                 COHERE -> Value.COHERE
+                FISH_AUDIO -> Value.FISH_AUDIO
                 else -> Value._UNKNOWN
             }
 
@@ -696,6 +726,7 @@ private constructor(
                 HUMAIN -> Known.HUMAIN
                 RESON8 -> Known.RESON8
                 COHERE -> Known.COHERE
+                FISH_AUDIO -> Known.FISH_AUDIO
                 else -> throw TelnyxInvalidDataException("Unknown TranscriptionEngine: $value")
             }
 
@@ -819,6 +850,8 @@ private constructor(
 
             @JvmField val RESON8_TURNS = of("reson8/turns")
 
+            @JvmField val FISH_TRANSCRIBE_STREAM_2 = of("fish/transcribe-stream-2")
+
             @JvmField val COHERE_AR_STT = of("cohere/ar-stt")
 
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
@@ -848,6 +881,7 @@ private constructor(
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
         }
 
@@ -883,6 +917,7 @@ private constructor(
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,
@@ -919,6 +954,7 @@ private constructor(
                 OMI_HEALTH_OMI_MED_STT_V1 -> Value.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
                 RESON8_TURNS -> Value.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Value.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Value.COHERE_AR_STT
                 else -> Value._UNKNOWN
             }
@@ -956,6 +992,7 @@ private constructor(
                 OMI_HEALTH_OMI_MED_STT_V1 -> Known.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Known.HUMAIN_REALTIME
                 RESON8_TURNS -> Known.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Known.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Known.COHERE_AR_STT
                 else -> throw TelnyxInvalidDataException("Unknown Model: $value")
             }

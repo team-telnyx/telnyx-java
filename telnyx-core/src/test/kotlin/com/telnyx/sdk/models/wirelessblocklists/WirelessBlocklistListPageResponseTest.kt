@@ -16,11 +16,11 @@ internal class WirelessBlocklistListPageResponseTest {
         val wirelessBlocklistListPageResponse =
             WirelessBlocklistListPageResponse.builder()
                 .addData(
-                    WirelessWirelessBlocklist.builder()
+                    WirelessBlocklist.builder()
                         .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                         .createdAt("2018-02-02T22:25:27.521Z")
                         .name("My wireless blocklist.")
-                        .type(WirelessWirelessBlocklist.Type.COUNTRY)
+                        .type(WirelessBlocklist.Type.COUNTRY)
                         .updatedAt("2018-02-02T22:25:27.521Z")
                         .values(listOf("CA", "MX", "US"))
                         .build()
@@ -37,11 +37,11 @@ internal class WirelessBlocklistListPageResponseTest {
 
         assertThat(wirelessBlocklistListPageResponse.data().getOrNull())
             .containsExactly(
-                WirelessWirelessBlocklist.builder()
+                WirelessBlocklist.builder()
                     .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                     .createdAt("2018-02-02T22:25:27.521Z")
                     .name("My wireless blocklist.")
-                    .type(WirelessWirelessBlocklist.Type.COUNTRY)
+                    .type(WirelessBlocklist.Type.COUNTRY)
                     .updatedAt("2018-02-02T22:25:27.521Z")
                     .values(listOf("CA", "MX", "US"))
                     .build()
@@ -63,11 +63,11 @@ internal class WirelessBlocklistListPageResponseTest {
         val wirelessBlocklistListPageResponse =
             WirelessBlocklistListPageResponse.builder()
                 .addData(
-                    WirelessWirelessBlocklist.builder()
+                    WirelessBlocklist.builder()
                         .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                         .createdAt("2018-02-02T22:25:27.521Z")
                         .name("My wireless blocklist.")
-                        .type(WirelessWirelessBlocklist.Type.COUNTRY)
+                        .type(WirelessBlocklist.Type.COUNTRY)
                         .updatedAt("2018-02-02T22:25:27.521Z")
                         .values(listOf("CA", "MX", "US"))
                         .build()

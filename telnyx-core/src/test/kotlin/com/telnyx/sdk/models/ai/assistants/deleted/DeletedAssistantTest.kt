@@ -83,8 +83,9 @@ internal class DeletedAssistantTest {
                 .avatarSettings(
                     TelnyxAvatarSettings.builder()
                         .avatarId("elena")
-                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                        .backgroundColor("#1F1F1F")
+                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .build()
                 )
                 .conversationFlow(
@@ -1003,8 +1004,9 @@ internal class DeletedAssistantTest {
             .contains(
                 TelnyxAvatarSettings.builder()
                     .avatarId("elena")
-                    .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                     .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                    .backgroundColor("#1F1F1F")
+                    .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                     .build()
             )
         assertThat(deletedAssistant.conversationFlow())
@@ -1930,8 +1932,9 @@ internal class DeletedAssistantTest {
                 .avatarSettings(
                     TelnyxAvatarSettings.builder()
                         .avatarId("elena")
-                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .model(TelnyxAvatarSettings.Model.FOXTROT_1)
+                        .backgroundColor("#1F1F1F")
+                        .backgroundId(TelnyxAvatarSettings.BackgroundId.OFFICE)
                         .build()
                 )
                 .conversationFlow(

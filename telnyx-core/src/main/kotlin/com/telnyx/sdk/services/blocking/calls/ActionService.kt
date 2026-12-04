@@ -222,13 +222,13 @@ interface ActionService {
      * - `call.bridged` for Leg A
      * - `call.bridged` for Leg B
      */
-    fun bridge(callControlIdToBridge: String, params: ActionBridgeParams): ActionBridgeResponse =
-        bridge(callControlIdToBridge, params, RequestOptions.none())
+    fun bridge(callControlIdToBridge: String): ActionBridgeResponse =
+        bridge(callControlIdToBridge, ActionBridgeParams.none())
 
     /** @see bridge */
     fun bridge(
         callControlIdToBridge: String,
-        params: ActionBridgeParams,
+        params: ActionBridgeParams = ActionBridgeParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): ActionBridgeResponse =
         bridge(
@@ -237,14 +237,27 @@ interface ActionService {
         )
 
     /** @see bridge */
-    fun bridge(params: ActionBridgeParams): ActionBridgeResponse =
-        bridge(params, RequestOptions.none())
+    fun bridge(
+        callControlIdToBridge: String,
+        params: ActionBridgeParams = ActionBridgeParams.none(),
+    ): ActionBridgeResponse = bridge(callControlIdToBridge, params, RequestOptions.none())
 
     /** @see bridge */
     fun bridge(
         params: ActionBridgeParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): ActionBridgeResponse
+
+    /** @see bridge */
+    fun bridge(params: ActionBridgeParams): ActionBridgeResponse =
+        bridge(params, RequestOptions.none())
+
+    /** @see bridge */
+    fun bridge(
+        callControlIdToBridge: String,
+        requestOptions: RequestOptions,
+    ): ActionBridgeResponse =
+        bridge(callControlIdToBridge, ActionBridgeParams.none(), requestOptions)
 
     /**
      * Places the call into a queue, where it waits until it is removed or bridged to another leg.
@@ -1805,17 +1818,14 @@ interface ActionService {
          * otherwise the same as [ActionService.bridge].
          */
         @MustBeClosed
-        fun bridge(
-            callControlIdToBridge: String,
-            params: ActionBridgeParams,
-        ): HttpResponseFor<ActionBridgeResponse> =
-            bridge(callControlIdToBridge, params, RequestOptions.none())
+        fun bridge(callControlIdToBridge: String): HttpResponseFor<ActionBridgeResponse> =
+            bridge(callControlIdToBridge, ActionBridgeParams.none())
 
         /** @see bridge */
         @MustBeClosed
         fun bridge(
             callControlIdToBridge: String,
-            params: ActionBridgeParams,
+            params: ActionBridgeParams = ActionBridgeParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<ActionBridgeResponse> =
             bridge(
@@ -1825,8 +1835,11 @@ interface ActionService {
 
         /** @see bridge */
         @MustBeClosed
-        fun bridge(params: ActionBridgeParams): HttpResponseFor<ActionBridgeResponse> =
-            bridge(params, RequestOptions.none())
+        fun bridge(
+            callControlIdToBridge: String,
+            params: ActionBridgeParams = ActionBridgeParams.none(),
+        ): HttpResponseFor<ActionBridgeResponse> =
+            bridge(callControlIdToBridge, params, RequestOptions.none())
 
         /** @see bridge */
         @MustBeClosed
@@ -1834,6 +1847,19 @@ interface ActionService {
             params: ActionBridgeParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<ActionBridgeResponse>
+
+        /** @see bridge */
+        @MustBeClosed
+        fun bridge(params: ActionBridgeParams): HttpResponseFor<ActionBridgeResponse> =
+            bridge(params, RequestOptions.none())
+
+        /** @see bridge */
+        @MustBeClosed
+        fun bridge(
+            callControlIdToBridge: String,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<ActionBridgeResponse> =
+            bridge(callControlIdToBridge, ActionBridgeParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /calls/{call_control_id}/actions/enqueue`, but is

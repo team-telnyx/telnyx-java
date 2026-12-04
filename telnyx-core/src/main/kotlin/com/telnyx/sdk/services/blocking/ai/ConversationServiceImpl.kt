@@ -38,6 +38,8 @@ import com.telnyx.sdk.services.blocking.ai.conversations.InsightService
 import com.telnyx.sdk.services.blocking.ai.conversations.InsightServiceImpl
 import com.telnyx.sdk.services.blocking.ai.conversations.MessageService
 import com.telnyx.sdk.services.blocking.ai.conversations.MessageServiceImpl
+import com.telnyx.sdk.services.blocking.ai.conversations.QualityService
+import com.telnyx.sdk.services.blocking.ai.conversations.QualityServiceImpl
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
@@ -61,6 +63,8 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         ConversationInsightServiceImpl(clientOptions)
     }
 
+    private val quality: QualityService by lazy { QualityServiceImpl(clientOptions) }
+
     override fun withRawResponse(): ConversationService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationService =
@@ -77,6 +81,9 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
 
     /** Manage historical AI assistant conversations */
     override fun conversationInsights(): ConversationInsightService = conversationInsights
+
+    /** Manage historical AI assistant conversations */
+    override fun quality(): QualityService = quality
 
     override fun create(
         params: ConversationCreateParams,
@@ -153,6 +160,10 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
             ConversationInsightServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val quality: QualityService.WithRawResponse by lazy {
+            QualityServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ConversationService.WithRawResponse =
@@ -172,6 +183,9 @@ class ConversationServiceImpl internal constructor(private val clientOptions: Cl
         /** Manage historical AI assistant conversations */
         override fun conversationInsights(): ConversationInsightService.WithRawResponse =
             conversationInsights
+
+        /** Manage historical AI assistant conversations */
+        override fun quality(): QualityService.WithRawResponse = quality
 
         private val createHandler: Handler<Conversation> =
             jsonHandler<Conversation>(clientOptions.jsonMapper)

@@ -17,6 +17,7 @@ internal class SubNumberOrderRegulatoryRequirementWithValueTest {
                 .fieldValue("45f45a04-b4be-4592-95b1-9306b9db2b21")
                 .recordType("phone_number_regulatory_requirement")
                 .requirementId("8ffb3622-7c6b-4ccc-b65f-7a3dc0099576")
+                .status(SubNumberOrderRegulatoryRequirementWithValue.Status.APPROVED)
                 .build()
 
         assertThat(subNumberOrderRegulatoryRequirementWithValue.fieldType())
@@ -27,6 +28,8 @@ internal class SubNumberOrderRegulatoryRequirementWithValueTest {
             .contains("phone_number_regulatory_requirement")
         assertThat(subNumberOrderRegulatoryRequirementWithValue.requirementId())
             .contains("8ffb3622-7c6b-4ccc-b65f-7a3dc0099576")
+        assertThat(subNumberOrderRegulatoryRequirementWithValue.status())
+            .contains(SubNumberOrderRegulatoryRequirementWithValue.Status.APPROVED)
     }
 
     @Test
@@ -38,6 +41,7 @@ internal class SubNumberOrderRegulatoryRequirementWithValueTest {
                 .fieldValue("45f45a04-b4be-4592-95b1-9306b9db2b21")
                 .recordType("phone_number_regulatory_requirement")
                 .requirementId("8ffb3622-7c6b-4ccc-b65f-7a3dc0099576")
+                .status(SubNumberOrderRegulatoryRequirementWithValue.Status.APPROVED)
                 .build()
 
         val roundtrippedSubNumberOrderRegulatoryRequirementWithValue =

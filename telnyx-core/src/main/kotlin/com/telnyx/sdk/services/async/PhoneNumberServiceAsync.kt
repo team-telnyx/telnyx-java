@@ -58,6 +58,14 @@ interface PhoneNumberServiceAsync {
 
     /**
      * Returns the detailed configuration and current state of the phone number identified by `id`.
+     *
+     * ### Get this number's emergency address
+     *
+     * If `emergency_address_id` is set, use it with `GET /v2/addresses/{emergency_address_id}` to
+     * retrieve the address. The response also includes `emergency_enabled` and `emergency_status`.
+     *
+     * See
+     * [Retrieve an address](https://developers.telnyx.com/api-reference/addresses/retrieve-an-address).
      */
     fun retrieve(id: String): CompletableFuture<PhoneNumberRetrieveResponse> =
         retrieve(id, PhoneNumberRetrieveParams.none())

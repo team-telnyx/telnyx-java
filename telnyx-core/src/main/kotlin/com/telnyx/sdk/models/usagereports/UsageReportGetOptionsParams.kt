@@ -21,8 +21,9 @@ private constructor(
 ) : Params {
 
     /**
-     * Options (dimensions and metrics) for a given product. If none specified, all products will be
-     * returned.
+     * Product to return options (dimensions and metrics) for, for example `sip-trunking` or
+     * `messaging`. Omit it to return every product, which is the full list of valid `product`
+     * values.
      */
     fun product(): Optional<String> = Optional.ofNullable(product)
 
@@ -65,8 +66,9 @@ private constructor(
         }
 
         /**
-         * Options (dimensions and metrics) for a given product. If none specified, all products
-         * will be returned.
+         * Product to return options (dimensions and metrics) for, for example `sip-trunking` or
+         * `messaging`. Omit it to return every product, which is the full list of valid `product`
+         * values.
          */
         fun product(product: String?) = apply { this.product = product }
 

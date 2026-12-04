@@ -45,9 +45,10 @@ private constructor(
     /**
      * The language booster's model. It must be the same kind of model as `transcription.model`:
      * both streaming (`deepgram/flux`, `deepgram/nova-3`, `deepgram/nova-2`,
-     * `assemblyai/universal-3-6-pro` or its legacy aliases `assemblyai/universal-3-5-pro` and
-     * `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`,
-     * `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
+     * `assemblyai/stt-3-7-realtime-agent` or its legacy aliases `assemblyai/universal-3-6-pro`,
+     * `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`, `xai/grok-stt`,
+     * `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`,
+     * `reson8/turns`, `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
      * `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
      * `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can
      * be the same model as `transcription.model` on a different `language`.
@@ -177,10 +178,11 @@ private constructor(
         /**
          * The language booster's model. It must be the same kind of model as `transcription.model`:
          * both streaming (`deepgram/flux`, `deepgram/nova-3`, `deepgram/nova-2`,
-         * `assemblyai/universal-3-6-pro` or its legacy aliases `assemblyai/universal-3-5-pro` and
-         * `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`,
-         * `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`) or both non-streaming
-         * (`azure/fast`, `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
+         * `assemblyai/stt-3-7-realtime-agent` or its legacy aliases `assemblyai/universal-3-6-pro`,
+         * `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`, `xai/grok-stt`,
+         * `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`,
+         * `reson8/turns`, `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
+         * `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
          * `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`, `telnyx/basira`). It
          * can be the same model as `transcription.model` on a different `language`.
          */
@@ -351,9 +353,10 @@ private constructor(
     /**
      * The language booster's model. It must be the same kind of model as `transcription.model`:
      * both streaming (`deepgram/flux`, `deepgram/nova-3`, `deepgram/nova-2`,
-     * `assemblyai/universal-3-6-pro` or its legacy aliases `assemblyai/universal-3-5-pro` and
-     * `assemblyai/universal-streaming`, `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`,
-     * `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`) or both non-streaming (`azure/fast`,
+     * `assemblyai/stt-3-7-realtime-agent` or its legacy aliases `assemblyai/universal-3-6-pro`,
+     * `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`, `xai/grok-stt`,
+     * `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`,
+     * `reson8/turns`, `fish/transcribe-stream-2`) or both non-streaming (`azure/fast`,
      * `nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`, `cohere/ar-stt`,
      * `distil-whisper/distil-large-v2`, `openai/whisper-large-v3-turbo`, `telnyx/basira`). It can
      * be the same model as `transcription.model` on a different `language`.
@@ -380,6 +383,9 @@ private constructor(
 
             @JvmField val AZURE_FAST = of("azure/fast")
 
+            @JvmField
+            val ASSEMBLYAI_STT_3_7_REALTIME_AGENT = of("assemblyai/stt-3-7-realtime-agent")
+
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_6_PRO = of("assemblyai/universal-3-6-pro")
 
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_5_PRO = of("assemblyai/universal-3-5-pro")
@@ -402,6 +408,8 @@ private constructor(
 
             @JvmField val RESON8_TURNS = of("reson8/turns")
 
+            @JvmField val FISH_TRANSCRIBE_STREAM_2 = of("fish/transcribe-stream-2")
+
             @JvmField val COHERE_AR_STT = of("cohere/ar-stt")
 
             @JvmField val TELNYX_BASIRA = of("telnyx/basira")
@@ -419,6 +427,7 @@ private constructor(
             DEEPGRAM_NOVA_3,
             DEEPGRAM_NOVA_2,
             AZURE_FAST,
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -430,6 +439,7 @@ private constructor(
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
             TELNYX_BASIRA,
             DISTIL_WHISPER_DISTIL_LARGE_V2,
@@ -450,6 +460,7 @@ private constructor(
             DEEPGRAM_NOVA_3,
             DEEPGRAM_NOVA_2,
             AZURE_FAST,
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -461,6 +472,7 @@ private constructor(
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
             TELNYX_BASIRA,
             DISTIL_WHISPER_DISTIL_LARGE_V2,
@@ -482,6 +494,7 @@ private constructor(
                 DEEPGRAM_NOVA_3 -> Value.DEEPGRAM_NOVA_3
                 DEEPGRAM_NOVA_2 -> Value.DEEPGRAM_NOVA_2
                 AZURE_FAST -> Value.AZURE_FAST
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Value.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Value.ASSEMBLYAI_UNIVERSAL_STREAMING
@@ -493,6 +506,7 @@ private constructor(
                 OMI_HEALTH_OMI_MED_STT_V1 -> Value.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
                 RESON8_TURNS -> Value.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Value.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Value.COHERE_AR_STT
                 TELNYX_BASIRA -> Value.TELNYX_BASIRA
                 DISTIL_WHISPER_DISTIL_LARGE_V2 -> Value.DISTIL_WHISPER_DISTIL_LARGE_V2
@@ -515,6 +529,7 @@ private constructor(
                 DEEPGRAM_NOVA_3 -> Known.DEEPGRAM_NOVA_3
                 DEEPGRAM_NOVA_2 -> Known.DEEPGRAM_NOVA_2
                 AZURE_FAST -> Known.AZURE_FAST
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Known.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Known.ASSEMBLYAI_UNIVERSAL_STREAMING
@@ -526,6 +541,7 @@ private constructor(
                 OMI_HEALTH_OMI_MED_STT_V1 -> Known.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Known.HUMAIN_REALTIME
                 RESON8_TURNS -> Known.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Known.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Known.COHERE_AR_STT
                 TELNYX_BASIRA -> Known.TELNYX_BASIRA
                 DISTIL_WHISPER_DISTIL_LARGE_V2 -> Known.DISTIL_WHISPER_DISTIL_LARGE_V2

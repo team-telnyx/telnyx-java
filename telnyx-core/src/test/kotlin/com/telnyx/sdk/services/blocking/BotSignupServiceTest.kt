@@ -4,7 +4,6 @@ package com.telnyx.sdk.services.blocking
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClient
 import com.telnyx.sdk.models.botsignup.BotSignupCreateParams
-import com.telnyx.sdk.models.botsignup.BotSignupResendMagicLinkParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -30,20 +29,6 @@ internal class BotSignupServiceTest {
                     )
                     .termsOfServiceEu(BotSignupCreateParams.TermsOfServiceEu.TRUE)
                     .build()
-            )
-
-        successResponse.validate()
-    }
-
-    @Disabled("Mock server tests are disabled")
-    @Test
-    fun resendMagicLink() {
-        val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
-        val botSignupService = client.botSignup()
-
-        val successResponse =
-            botSignupService.resendMagicLink(
-                BotSignupResendMagicLinkParams.builder().email("agent-owner@example.com").build()
             )
 
         successResponse.validate()

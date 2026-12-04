@@ -60,7 +60,7 @@ class OAuthClientServiceImpl internal constructor(private val clientOptions: Cli
         params: OAuthClientUpdateParams,
         requestOptions: RequestOptions,
     ): OAuthClientUpdateResponse =
-        // put /oauth_clients/{id}
+        // patch /oauth_clients/{id}
         withRawResponse().update(params, requestOptions).parse()
 
     override fun list(
@@ -158,7 +158,7 @@ class OAuthClientServiceImpl internal constructor(private val clientOptions: Cli
             checkRequired("id", params.id().getOrNull())
             val request =
                 HttpRequest.builder()
-                    .method(HttpMethod.PUT)
+                    .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments("oauth_clients", params._pathParam(0))
                     .body(json(clientOptions.jsonMapper, params._body()))

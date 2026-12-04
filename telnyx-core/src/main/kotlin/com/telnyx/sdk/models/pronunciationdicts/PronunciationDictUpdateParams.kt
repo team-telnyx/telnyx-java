@@ -21,8 +21,9 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Update the name and/or items of an existing pronunciation dictionary. Uses optimistic locking —
- * if the dictionary was modified concurrently, the request returns 409 Conflict.
+ * Update the name and/or items of an existing pronunciation dictionary. The item limits are the
+ * same as for create (maximum 2,000 items). Uses optimistic locking — if the dictionary was
+ * modified concurrently, the request returns 409 Conflict.
  */
 class PronunciationDictUpdateParams
 private constructor(
@@ -35,7 +36,8 @@ private constructor(
     fun id(): Optional<String> = Optional.ofNullable(id)
 
     /**
-     * Updated list of pronunciation items (alias or phoneme type).
+     * Updated list of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text` must
+     * be unique, ignoring case.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -117,7 +119,10 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** Updated list of pronunciation items (alias or phoneme type). */
+        /**
+         * Updated list of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text`
+         * must be unique, ignoring case.
+         */
         fun items(items: List<PronunciationDictItem>) = apply { body.items(items) }
 
         /**
@@ -317,7 +322,8 @@ private constructor(
         ) : this(items, name, mutableMapOf())
 
         /**
-         * Updated list of pronunciation items (alias or phoneme type).
+         * Updated list of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text`
+         * must be unique, ignoring case.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -380,7 +386,10 @@ private constructor(
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
-            /** Updated list of pronunciation items (alias or phoneme type). */
+            /**
+             * Updated list of pronunciation items (alias or phoneme type). 1-2,000 items. Each
+             * `text` must be unique, ignoring case.
+             */
             fun items(items: List<PronunciationDictItem>) = items(JsonField.of(items))
 
             /**

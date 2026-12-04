@@ -14,7 +14,6 @@ import com.telnyx.sdk.models.messaging10dlc.brand.BrandGetFeedbackResponse
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandGetSmsOtpByReferenceParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandListPage
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandListParams
-import com.telnyx.sdk.models.messaging10dlc.brand.BrandResend2faEmailParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveResponse
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveSmsOtpStatusParams
@@ -95,24 +94,31 @@ interface BrandService {
         retrieve(brandId, BrandRetrieveParams.none(), requestOptions)
 
     /** Update a brand's attributes by `brandId`. */
-    fun update(brandId: String, params: BrandUpdateParams): TelnyxBrand =
-        update(brandId, params, RequestOptions.none())
+    fun update(brandId: String): TelnyxBrand = update(brandId, BrandUpdateParams.none())
 
     /** @see update */
     fun update(
         brandId: String,
-        params: BrandUpdateParams,
+        params: BrandUpdateParams = BrandUpdateParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
     ): TelnyxBrand = update(params.toBuilder().brandId(brandId).build(), requestOptions)
 
     /** @see update */
-    fun update(params: BrandUpdateParams): TelnyxBrand = update(params, RequestOptions.none())
+    fun update(brandId: String, params: BrandUpdateParams = BrandUpdateParams.none()): TelnyxBrand =
+        update(brandId, params, RequestOptions.none())
 
     /** @see update */
     fun update(
         params: BrandUpdateParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): TelnyxBrand
+
+    /** @see update */
+    fun update(params: BrandUpdateParams): TelnyxBrand = update(params, RequestOptions.none())
+
+    /** @see update */
+    fun update(brandId: String, requestOptions: RequestOptions): TelnyxBrand =
+        update(brandId, BrandUpdateParams.none(), requestOptions)
 
     /** This endpoint is used to list all brands associated with your organization. */
     fun list(): BrandListPage = list(BrandListParams.none())
@@ -246,39 +252,6 @@ interface BrandService {
         requestOptions: RequestOptions,
     ): BrandSmsOtpStatus =
         getSmsOtpByReference(referenceId, BrandGetSmsOtpByReferenceParams.none(), requestOptions)
-
-    /**
-     * Requests a new two-factor authentication email for the specified 10DLC brand. Complete
-     * verification through the link delivered to the brand contact before continuing registration.
-     */
-    fun resend2faEmail(brandId: String) = resend2faEmail(brandId, BrandResend2faEmailParams.none())
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(
-        brandId: String,
-        params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ) = resend2faEmail(params.toBuilder().brandId(brandId).build(), requestOptions)
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(
-        brandId: String,
-        params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-    ) = resend2faEmail(brandId, params, RequestOptions.none())
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(
-        params: BrandResend2faEmailParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    )
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(params: BrandResend2faEmailParams) =
-        resend2faEmail(params, RequestOptions.none())
-
-    /** @see resend2faEmail */
-    fun resend2faEmail(brandId: String, requestOptions: RequestOptions) =
-        resend2faEmail(brandId, BrandResend2faEmailParams.none(), requestOptions)
 
     /**
      * Query the status of an SMS OTP (One-Time Password) for Sole Proprietor brand verification
@@ -506,17 +479,31 @@ interface BrandService {
          * as [BrandService.update].
          */
         @MustBeClosed
-        fun update(brandId: String, params: BrandUpdateParams): HttpResponseFor<TelnyxBrand> =
-            update(brandId, params, RequestOptions.none())
+        fun update(brandId: String): HttpResponseFor<TelnyxBrand> =
+            update(brandId, BrandUpdateParams.none())
 
         /** @see update */
         @MustBeClosed
         fun update(
             brandId: String,
-            params: BrandUpdateParams,
+            params: BrandUpdateParams = BrandUpdateParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
         ): HttpResponseFor<TelnyxBrand> =
             update(params.toBuilder().brandId(brandId).build(), requestOptions)
+
+        /** @see update */
+        @MustBeClosed
+        fun update(
+            brandId: String,
+            params: BrandUpdateParams = BrandUpdateParams.none(),
+        ): HttpResponseFor<TelnyxBrand> = update(brandId, params, RequestOptions.none())
+
+        /** @see update */
+        @MustBeClosed
+        fun update(
+            params: BrandUpdateParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<TelnyxBrand>
 
         /** @see update */
         @MustBeClosed
@@ -525,10 +512,8 @@ interface BrandService {
 
         /** @see update */
         @MustBeClosed
-        fun update(
-            params: BrandUpdateParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<TelnyxBrand>
+        fun update(brandId: String, requestOptions: RequestOptions): HttpResponseFor<TelnyxBrand> =
+            update(brandId, BrandUpdateParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /10dlc/brand`, but is otherwise the same as
@@ -688,47 +673,6 @@ interface BrandService {
                 BrandGetSmsOtpByReferenceParams.none(),
                 requestOptions,
             )
-
-        /**
-         * Returns a raw HTTP response for `post /10dlc/brand/{brandId}/2faEmail`, but is otherwise
-         * the same as [BrandService.resend2faEmail].
-         */
-        @MustBeClosed
-        fun resend2faEmail(brandId: String): HttpResponse =
-            resend2faEmail(brandId, BrandResend2faEmailParams.none())
-
-        /** @see resend2faEmail */
-        @MustBeClosed
-        fun resend2faEmail(
-            brandId: String,
-            params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse =
-            resend2faEmail(params.toBuilder().brandId(brandId).build(), requestOptions)
-
-        /** @see resend2faEmail */
-        @MustBeClosed
-        fun resend2faEmail(
-            brandId: String,
-            params: BrandResend2faEmailParams = BrandResend2faEmailParams.none(),
-        ): HttpResponse = resend2faEmail(brandId, params, RequestOptions.none())
-
-        /** @see resend2faEmail */
-        @MustBeClosed
-        fun resend2faEmail(
-            params: BrandResend2faEmailParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponse
-
-        /** @see resend2faEmail */
-        @MustBeClosed
-        fun resend2faEmail(params: BrandResend2faEmailParams): HttpResponse =
-            resend2faEmail(params, RequestOptions.none())
-
-        /** @see resend2faEmail */
-        @MustBeClosed
-        fun resend2faEmail(brandId: String, requestOptions: RequestOptions): HttpResponse =
-            resend2faEmail(brandId, BrandResend2faEmailParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `get /10dlc/brand/{brandId}/smsOtp`, but is otherwise the

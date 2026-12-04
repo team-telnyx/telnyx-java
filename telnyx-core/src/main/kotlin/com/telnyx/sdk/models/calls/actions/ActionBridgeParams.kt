@@ -13,7 +13,6 @@ import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.Params
 import com.telnyx.sdk.core.checkKnown
-import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.core.http.QueryParams
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
@@ -43,10 +42,10 @@ private constructor(
      * The Call Control ID of the call you want to bridge with, can't be used together with queue
      * parameter or video_room_id parameter.
      *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
      */
-    fun callControlId(): String = body.callControlId()
+    fun callControlId(): Optional<String> = body.callControlId()
 
     /**
      * Use this field to add state to every subsequent webhook. It must be a valid Base-64 encoded
@@ -92,7 +91,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun parkAfterUnbridge(): Optional<String> = body.parkAfterUnbridge()
+    fun parkAfterUnbridge(): Optional<ParkAfterUnbridge> = body.parkAfterUnbridge()
 
     /**
      * Specifies whether to play a ringtone if the call you want to bridge with has not yet been
@@ -277,7 +276,7 @@ private constructor(
      * Unlike [parkAfterUnbridge], this method doesn't throw if the JSON field has an unexpected
      * type.
      */
-    fun _parkAfterUnbridge(): JsonField<String> = body._parkAfterUnbridge()
+    fun _parkAfterUnbridge(): JsonField<ParkAfterUnbridge> = body._parkAfterUnbridge()
 
     /**
      * Returns the raw JSON value of [playRingtone].
@@ -400,14 +399,9 @@ private constructor(
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [ActionBridgeParams].
-         *
-         * The following fields are required:
-         * ```java
-         * .callControlId()
-         * ```
-         */
+        @JvmStatic fun none(): ActionBridgeParams = builder().build()
+
+        /** Returns a mutable builder for constructing an instance of [ActionBridgeParams]. */
         @JvmStatic fun builder() = Builder()
     }
 
@@ -539,18 +533,18 @@ private constructor(
          * transferred). If supplied with the value `self`, the current leg will be parked after
          * unbridge. If not set, the default behavior is to hang up the leg.
          */
-        fun parkAfterUnbridge(parkAfterUnbridge: String) = apply {
+        fun parkAfterUnbridge(parkAfterUnbridge: ParkAfterUnbridge) = apply {
             body.parkAfterUnbridge(parkAfterUnbridge)
         }
 
         /**
          * Sets [Builder.parkAfterUnbridge] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.parkAfterUnbridge] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.parkAfterUnbridge] with a well-typed [ParkAfterUnbridge]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun parkAfterUnbridge(parkAfterUnbridge: JsonField<String>) = apply {
+        fun parkAfterUnbridge(parkAfterUnbridge: JsonField<ParkAfterUnbridge>) = apply {
             body.parkAfterUnbridge(parkAfterUnbridge)
         }
 
@@ -942,13 +936,6 @@ private constructor(
          * Returns an immutable instance of [ActionBridgeParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         * ```java
-         * .callControlId()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): ActionBridgeParams =
             ActionBridgeParams(
@@ -979,7 +966,7 @@ private constructor(
         private val commandId: JsonField<String>,
         private val holdAfterUnbridge: JsonField<Boolean>,
         private val muteDtmf: JsonField<MuteDtmf>,
-        private val parkAfterUnbridge: JsonField<String>,
+        private val parkAfterUnbridge: JsonField<ParkAfterUnbridge>,
         private val playRingtone: JsonField<Boolean>,
         private val preventDoubleBridge: JsonField<Boolean>,
         private val queue: JsonField<String>,
@@ -1017,7 +1004,7 @@ private constructor(
             muteDtmf: JsonField<MuteDtmf> = JsonMissing.of(),
             @JsonProperty("park_after_unbridge")
             @ExcludeMissing
-            parkAfterUnbridge: JsonField<String> = JsonMissing.of(),
+            parkAfterUnbridge: JsonField<ParkAfterUnbridge> = JsonMissing.of(),
             @JsonProperty("play_ringtone")
             @ExcludeMissing
             playRingtone: JsonField<Boolean> = JsonMissing.of(),
@@ -1088,10 +1075,10 @@ private constructor(
          * The Call Control ID of the call you want to bridge with, can't be used together with
          * queue parameter or video_room_id parameter.
          *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
          */
-        fun callControlId(): String = callControlId.getRequired("call_control_id")
+        fun callControlId(): Optional<String> = callControlId.getOptional("call_control_id")
 
         /**
          * Use this field to add state to every subsequent webhook. It must be a valid Base-64
@@ -1138,7 +1125,7 @@ private constructor(
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
-        fun parkAfterUnbridge(): Optional<String> =
+        fun parkAfterUnbridge(): Optional<ParkAfterUnbridge> =
             parkAfterUnbridge.getOptional("park_after_unbridge")
 
         /**
@@ -1339,7 +1326,7 @@ private constructor(
          */
         @JsonProperty("park_after_unbridge")
         @ExcludeMissing
-        fun _parkAfterUnbridge(): JsonField<String> = parkAfterUnbridge
+        fun _parkAfterUnbridge(): JsonField<ParkAfterUnbridge> = parkAfterUnbridge
 
         /**
          * Returns the raw JSON value of [playRingtone].
@@ -1493,26 +1480,19 @@ private constructor(
 
         companion object {
 
-            /**
-             * Returns a mutable builder for constructing an instance of [Body].
-             *
-             * The following fields are required:
-             * ```java
-             * .callControlId()
-             * ```
-             */
+            /** Returns a mutable builder for constructing an instance of [Body]. */
             @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
-            private var callControlId: JsonField<String>? = null
+            private var callControlId: JsonField<String> = JsonMissing.of()
             private var clientState: JsonField<String> = JsonMissing.of()
             private var commandId: JsonField<String> = JsonMissing.of()
             private var holdAfterUnbridge: JsonField<Boolean> = JsonMissing.of()
             private var muteDtmf: JsonField<MuteDtmf> = JsonMissing.of()
-            private var parkAfterUnbridge: JsonField<String> = JsonMissing.of()
+            private var parkAfterUnbridge: JsonField<ParkAfterUnbridge> = JsonMissing.of()
             private var playRingtone: JsonField<Boolean> = JsonMissing.of()
             private var preventDoubleBridge: JsonField<Boolean> = JsonMissing.of()
             private var queue: JsonField<String> = JsonMissing.of()
@@ -1643,17 +1623,17 @@ private constructor(
              * transferred). If supplied with the value `self`, the current leg will be parked after
              * unbridge. If not set, the default behavior is to hang up the leg.
              */
-            fun parkAfterUnbridge(parkAfterUnbridge: String) =
+            fun parkAfterUnbridge(parkAfterUnbridge: ParkAfterUnbridge) =
                 parkAfterUnbridge(JsonField.of(parkAfterUnbridge))
 
             /**
              * Sets [Builder.parkAfterUnbridge] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.parkAfterUnbridge] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.parkAfterUnbridge] with a well-typed
+             * [ParkAfterUnbridge] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
              */
-            fun parkAfterUnbridge(parkAfterUnbridge: JsonField<String>) = apply {
+            fun parkAfterUnbridge(parkAfterUnbridge: JsonField<ParkAfterUnbridge>) = apply {
                 this.parkAfterUnbridge = parkAfterUnbridge
             }
 
@@ -1955,17 +1935,10 @@ private constructor(
              * Returns an immutable instance of [Body].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
-             *
-             * The following fields are required:
-             * ```java
-             * .callControlId()
-             * ```
-             *
-             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Body =
                 Body(
-                    checkRequired("callControlId", callControlId),
+                    callControlId,
                     clientState,
                     commandId,
                     holdAfterUnbridge,
@@ -2011,7 +1984,7 @@ private constructor(
             commandId()
             holdAfterUnbridge()
             muteDtmf().ifPresent { it.validate() }
-            parkAfterUnbridge()
+            parkAfterUnbridge().ifPresent { it.validate() }
             playRingtone()
             preventDoubleBridge()
             queue()
@@ -2051,7 +2024,7 @@ private constructor(
                 (if (commandId.asKnown().isPresent) 1 else 0) +
                 (if (holdAfterUnbridge.asKnown().isPresent) 1 else 0) +
                 (muteDtmf.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (parkAfterUnbridge.asKnown().isPresent) 1 else 0) +
+                (parkAfterUnbridge.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (playRingtone.asKnown().isPresent) 1 else 0) +
                 (if (preventDoubleBridge.asKnown().isPresent) 1 else 0) +
                 (if (queue.asKnown().isPresent) 1 else 0) +
@@ -2274,6 +2247,149 @@ private constructor(
             }
 
             return other is MuteDtmf && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up or is
+     * transferred). If supplied with the value `self`, the current leg will be parked after
+     * unbridge. If not set, the default behavior is to hang up the leg.
+     */
+    class ParkAfterUnbridge @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val SELF = of("self")
+
+            @JvmField val BOTH = of("both")
+
+            @JvmStatic fun of(value: String) = ParkAfterUnbridge(JsonField.of(value))
+        }
+
+        /** An enum containing [ParkAfterUnbridge]'s known values. */
+        enum class Known {
+            SELF,
+            BOTH,
+        }
+
+        /**
+         * An enum containing [ParkAfterUnbridge]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [ParkAfterUnbridge] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            SELF,
+            BOTH,
+            /**
+             * An enum member indicating that [ParkAfterUnbridge] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                SELF -> Value.SELF
+                BOTH -> Value.BOTH
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                SELF -> Known.SELF
+                BOTH -> Known.BOTH
+                else -> throw TelnyxInvalidDataException("Unknown ParkAfterUnbridge: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ParkAfterUnbridge = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ParkAfterUnbridge && value == other.value
         }
 
         override fun hashCode() = value.hashCode()
