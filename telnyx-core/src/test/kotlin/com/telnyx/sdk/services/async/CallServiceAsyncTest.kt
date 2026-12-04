@@ -307,7 +307,7 @@ internal class CallServiceAsyncTest {
                     .linkTo("ilditnZK_eVysupV21KzmzN_sM29ygfauQojpm4BgFtfX5hXAcjotg==")
                     .mediaEncryption(CallDialParams.MediaEncryption.SRTP)
                     .mediaName("my_media_uploaded_to_media_storage_api")
-                    .parkAfterUnbridge("self")
+                    .parkAfterUnbridge(CallDialParams.ParkAfterUnbridge.SELF)
                     .preferredCodecs("G722,PCMU,PCMA,G729,OPUS,VP8,H264")
                     .preventDoubleBridge(true)
                     .privacy(CallDialParams.Privacy.ID)

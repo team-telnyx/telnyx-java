@@ -15,7 +15,7 @@ internal class WirelessBlocklistValueListResponseTest {
             WirelessBlocklistValueListResponse.builder()
                 .dataOfCountry(
                     listOf(
-                        WirelessBlocklistValueListResponse.Data.WirelessCountry.builder()
+                        WirelessBlocklistValueListResponse.Data.Country.builder()
                             .countryCode("US")
                             .build()
                     )
@@ -26,7 +26,7 @@ internal class WirelessBlocklistValueListResponseTest {
             .isEqualTo(
                 WirelessBlocklistValueListResponse.Data.ofCountry(
                     listOf(
-                        WirelessBlocklistValueListResponse.Data.WirelessCountry.builder()
+                        WirelessBlocklistValueListResponse.Data.Country.builder()
                             .countryCode("US")
                             .build()
                     )
@@ -41,7 +41,7 @@ internal class WirelessBlocklistValueListResponseTest {
             WirelessBlocklistValueListResponse.builder()
                 .dataOfCountry(
                     listOf(
-                        WirelessBlocklistValueListResponse.Data.WirelessCountry.builder()
+                        WirelessBlocklistValueListResponse.Data.Country.builder()
                             .countryCode("US")
                             .build()
                     )

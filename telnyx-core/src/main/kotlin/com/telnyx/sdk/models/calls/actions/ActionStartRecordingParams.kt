@@ -87,7 +87,7 @@ private constructor(
 
     /**
      * Defines the maximum length for the recording in seconds. The minimum value is 0. The maximum
-     * value is 14400. The default value is 0 (infinite)
+     * value is 43,200. The default value is 0 (infinite)
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -118,6 +118,9 @@ private constructor(
      * identifying numbers) and `phi` (health details such as medications, doses and conditions).
      * Redaction works on English speech only. Redacted recordings are charged at the Deepgram
      * speech-to-text rate.
+     *
+     * Note: when redaction is enabled, transcription is forced on and requires a Deepgram
+     * transcription engine with an English transcription language.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -475,7 +478,7 @@ private constructor(
 
         /**
          * Defines the maximum length for the recording in seconds. The minimum value is 0. The
-         * maximum value is 14400. The default value is 0 (infinite)
+         * maximum value is 43,200. The default value is 0 (infinite)
          */
         fun maxLength(maxLength: Int) = apply { body.maxLength(maxLength) }
 
@@ -525,6 +528,9 @@ private constructor(
          * other identifying numbers) and `phi` (health details such as medications, doses and
          * conditions). Redaction works on English speech only. Redacted recordings are charged at
          * the Deepgram speech-to-text rate.
+         *
+         * Note: when redaction is enabled, transcription is forced on and requires a Deepgram
+         * transcription engine with an English transcription language.
          */
         fun redaction(redaction: List<Redaction>) = apply { body.redaction(redaction) }
 
@@ -993,7 +999,7 @@ private constructor(
 
         /**
          * Defines the maximum length for the recording in seconds. The minimum value is 0. The
-         * maximum value is 14400. The default value is 0 (infinite)
+         * maximum value is 43,200. The default value is 0 (infinite)
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1025,6 +1031,9 @@ private constructor(
          * other identifying numbers) and `phi` (health details such as medications, doses and
          * conditions). Redaction works on English speech only. Redacted recordings are charged at
          * the Deepgram speech-to-text rate.
+         *
+         * Note: when redaction is enabled, transcription is forced on and requires a Deepgram
+         * transcription engine with an English transcription language.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1430,7 +1439,7 @@ private constructor(
 
             /**
              * Defines the maximum length for the recording in seconds. The minimum value is 0. The
-             * maximum value is 14400. The default value is 0 (infinite)
+             * maximum value is 43,200. The default value is 0 (infinite)
              */
             fun maxLength(maxLength: Int) = maxLength(JsonField.of(maxLength))
 
@@ -1480,6 +1489,9 @@ private constructor(
              * addresses and other identifying numbers) and `phi` (health details such as
              * medications, doses and conditions). Redaction works on English speech only. Redacted
              * recordings are charged at the Deepgram speech-to-text rate.
+             *
+             * Note: when redaction is enabled, transcription is forced on and requires a Deepgram
+             * transcription engine with an English transcription language.
              */
             fun redaction(redaction: List<Redaction>) = redaction(JsonField.of(redaction))
 
@@ -2433,7 +2445,15 @@ private constructor(
 
             @JvmField val B = of("B")
 
+            @JvmField val DEEPGRAM_LOWERCASE = of("deepgram")
+
+            @JvmField val DEEPGRAM_CAPITALIZED = of("Deepgram")
+
+            @JvmField val DEEPGRAM_NOVA_2 = of("deepgram/nova-2")
+
             @JvmField val DEEPGRAM_NOVA_3 = of("deepgram/nova-3")
+
+            @JvmField val SPEECHMATICS_STANDARD = of("speechmatics/standard")
 
             @JvmStatic fun of(value: String) = TranscriptionEngine(JsonField.of(value))
         }
@@ -2442,7 +2462,11 @@ private constructor(
         enum class Known {
             A,
             B,
+            DEEPGRAM_LOWERCASE,
+            DEEPGRAM_CAPITALIZED,
+            DEEPGRAM_NOVA_2,
             DEEPGRAM_NOVA_3,
+            SPEECHMATICS_STANDARD,
         }
 
         /**
@@ -2457,7 +2481,11 @@ private constructor(
         enum class Value {
             A,
             B,
+            DEEPGRAM_LOWERCASE,
+            DEEPGRAM_CAPITALIZED,
+            DEEPGRAM_NOVA_2,
             DEEPGRAM_NOVA_3,
+            SPEECHMATICS_STANDARD,
             /**
              * An enum member indicating that [TranscriptionEngine] was instantiated with an unknown
              * value.
@@ -2476,7 +2504,11 @@ private constructor(
             when (this) {
                 A -> Value.A
                 B -> Value.B
+                DEEPGRAM_LOWERCASE -> Value.DEEPGRAM_LOWERCASE
+                DEEPGRAM_CAPITALIZED -> Value.DEEPGRAM_CAPITALIZED
+                DEEPGRAM_NOVA_2 -> Value.DEEPGRAM_NOVA_2
                 DEEPGRAM_NOVA_3 -> Value.DEEPGRAM_NOVA_3
+                SPEECHMATICS_STANDARD -> Value.SPEECHMATICS_STANDARD
                 else -> Value._UNKNOWN
             }
 
@@ -2493,7 +2525,11 @@ private constructor(
             when (this) {
                 A -> Known.A
                 B -> Known.B
+                DEEPGRAM_LOWERCASE -> Known.DEEPGRAM_LOWERCASE
+                DEEPGRAM_CAPITALIZED -> Known.DEEPGRAM_CAPITALIZED
+                DEEPGRAM_NOVA_2 -> Known.DEEPGRAM_NOVA_2
                 DEEPGRAM_NOVA_3 -> Known.DEEPGRAM_NOVA_3
+                SPEECHMATICS_STANDARD -> Known.SPEECHMATICS_STANDARD
                 else -> throw TelnyxInvalidDataException("Unknown TranscriptionEngine: $value")
             }
 
@@ -3068,6 +3104,8 @@ private constructor(
 
             @JvmField val ZU_ZA = of("zu-ZA")
 
+            @JvmField val MULTI = of("multi")
+
             @JvmStatic fun of(value: String) = TranscriptionLanguage(JsonField.of(value))
         }
 
@@ -3318,6 +3356,7 @@ private constructor(
             ZH,
             ZH_TW,
             ZU_ZA,
+            MULTI,
         }
 
         /**
@@ -3576,6 +3615,7 @@ private constructor(
             ZH,
             ZH_TW,
             ZU_ZA,
+            MULTI,
             /**
              * An enum member indicating that [TranscriptionLanguage] was instantiated with an
              * unknown value.
@@ -3837,6 +3877,7 @@ private constructor(
                 ZH -> Value.ZH
                 ZH_TW -> Value.ZH_TW
                 ZU_ZA -> Value.ZU_ZA
+                MULTI -> Value.MULTI
                 else -> Value._UNKNOWN
             }
 
@@ -4096,6 +4137,7 @@ private constructor(
                 ZH -> Known.ZH
                 ZH_TW -> Known.ZH_TW
                 ZU_ZA -> Known.ZU_ZA
+                MULTI -> Known.MULTI
                 else -> throw TelnyxInvalidDataException("Unknown TranscriptionLanguage: $value")
             }
 

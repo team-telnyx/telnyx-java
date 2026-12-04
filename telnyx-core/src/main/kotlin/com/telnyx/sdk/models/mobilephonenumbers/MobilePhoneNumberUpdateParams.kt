@@ -72,6 +72,14 @@ private constructor(
     fun customerReference(): Optional<String> = body.customerReference()
 
     /**
+     * Enable or disable HD voice for the phone number.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun hdVoiceEnabled(): Optional<Boolean> = body.hdVoiceEnabled()
+
+    /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -144,6 +152,13 @@ private constructor(
      * type.
      */
     fun _customerReference(): JsonField<String> = body._customerReference()
+
+    /**
+     * Returns the raw JSON value of [hdVoiceEnabled].
+     *
+     * Unlike [hdVoiceEnabled], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _hdVoiceEnabled(): JsonField<Boolean> = body._hdVoiceEnabled()
 
     /**
      * Returns the raw JSON value of [inbound].
@@ -334,6 +349,20 @@ private constructor(
          */
         fun customerReference(customerReference: JsonField<String>) = apply {
             body.customerReference(customerReference)
+        }
+
+        /** Enable or disable HD voice for the phone number. */
+        fun hdVoiceEnabled(hdVoiceEnabled: Boolean) = apply { body.hdVoiceEnabled(hdVoiceEnabled) }
+
+        /**
+         * Sets [Builder.hdVoiceEnabled] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.hdVoiceEnabled] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun hdVoiceEnabled(hdVoiceEnabled: JsonField<Boolean>) = apply {
+            body.hdVoiceEnabled(hdVoiceEnabled)
         }
 
         fun inbound(inbound: Inbound) = apply { body.inbound(inbound) }
@@ -558,6 +587,7 @@ private constructor(
         private val cnamListing: JsonField<CnamListing>,
         private val connectionId: JsonField<String>,
         private val customerReference: JsonField<String>,
+        private val hdVoiceEnabled: JsonField<Boolean>,
         private val inbound: JsonField<Inbound>,
         private val inboundCallScreening: JsonField<InboundCallScreening>,
         private val noiseSuppression: JsonField<Boolean>,
@@ -586,6 +616,9 @@ private constructor(
             @JsonProperty("customer_reference")
             @ExcludeMissing
             customerReference: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("hd_voice_enabled")
+            @ExcludeMissing
+            hdVoiceEnabled: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("inbound") @ExcludeMissing inbound: JsonField<Inbound> = JsonMissing.of(),
             @JsonProperty("inbound_call_screening")
             @ExcludeMissing
@@ -604,6 +637,7 @@ private constructor(
             cnamListing,
             connectionId,
             customerReference,
+            hdVoiceEnabled,
             inbound,
             inboundCallScreening,
             noiseSuppression,
@@ -653,6 +687,14 @@ private constructor(
          */
         fun customerReference(): Optional<String> =
             customerReference.getOptional("customer_reference")
+
+        /**
+         * Enable or disable HD voice for the phone number.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun hdVoiceEnabled(): Optional<Boolean> = hdVoiceEnabled.getOptional("hd_voice_enabled")
 
         /**
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -746,6 +788,16 @@ private constructor(
         fun _customerReference(): JsonField<String> = customerReference
 
         /**
+         * Returns the raw JSON value of [hdVoiceEnabled].
+         *
+         * Unlike [hdVoiceEnabled], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("hd_voice_enabled")
+        @ExcludeMissing
+        fun _hdVoiceEnabled(): JsonField<Boolean> = hdVoiceEnabled
+
+        /**
          * Returns the raw JSON value of [inbound].
          *
          * Unlike [inbound], this method doesn't throw if the JSON field has an unexpected type.
@@ -813,6 +865,7 @@ private constructor(
             private var cnamListing: JsonField<CnamListing> = JsonMissing.of()
             private var connectionId: JsonField<String> = JsonMissing.of()
             private var customerReference: JsonField<String> = JsonMissing.of()
+            private var hdVoiceEnabled: JsonField<Boolean> = JsonMissing.of()
             private var inbound: JsonField<Inbound> = JsonMissing.of()
             private var inboundCallScreening: JsonField<InboundCallScreening> = JsonMissing.of()
             private var noiseSuppression: JsonField<Boolean> = JsonMissing.of()
@@ -828,6 +881,7 @@ private constructor(
                 cnamListing = body.cnamListing
                 connectionId = body.connectionId
                 customerReference = body.customerReference
+                hdVoiceEnabled = body.hdVoiceEnabled
                 inbound = body.inbound
                 inboundCallScreening = body.inboundCallScreening
                 noiseSuppression = body.noiseSuppression
@@ -931,6 +985,21 @@ private constructor(
              */
             fun customerReference(customerReference: JsonField<String>) = apply {
                 this.customerReference = customerReference
+            }
+
+            /** Enable or disable HD voice for the phone number. */
+            fun hdVoiceEnabled(hdVoiceEnabled: Boolean) =
+                hdVoiceEnabled(JsonField.of(hdVoiceEnabled))
+
+            /**
+             * Sets [Builder.hdVoiceEnabled] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.hdVoiceEnabled] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun hdVoiceEnabled(hdVoiceEnabled: JsonField<Boolean>) = apply {
+                this.hdVoiceEnabled = hdVoiceEnabled
             }
 
             fun inbound(inbound: Inbound) = inbound(JsonField.of(inbound))
@@ -1039,6 +1108,7 @@ private constructor(
                     cnamListing,
                     connectionId,
                     customerReference,
+                    hdVoiceEnabled,
                     inbound,
                     inboundCallScreening,
                     noiseSuppression,
@@ -1070,6 +1140,7 @@ private constructor(
             cnamListing().ifPresent { it.validate() }
             connectionId()
             customerReference()
+            hdVoiceEnabled()
             inbound().ifPresent { it.validate() }
             inboundCallScreening().ifPresent { it.validate() }
             noiseSuppression()
@@ -1100,6 +1171,7 @@ private constructor(
                 (cnamListing.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (connectionId.asKnown().isPresent) 1 else 0) +
                 (if (customerReference.asKnown().isPresent) 1 else 0) +
+                (if (hdVoiceEnabled.asKnown().isPresent) 1 else 0) +
                 (inbound.asKnown().getOrNull()?.validity() ?: 0) +
                 (inboundCallScreening.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (noiseSuppression.asKnown().isPresent) 1 else 0) +
@@ -1118,6 +1190,7 @@ private constructor(
                 cnamListing == other.cnamListing &&
                 connectionId == other.connectionId &&
                 customerReference == other.customerReference &&
+                hdVoiceEnabled == other.hdVoiceEnabled &&
                 inbound == other.inbound &&
                 inboundCallScreening == other.inboundCallScreening &&
                 noiseSuppression == other.noiseSuppression &&
@@ -1134,6 +1207,7 @@ private constructor(
                 cnamListing,
                 connectionId,
                 customerReference,
+                hdVoiceEnabled,
                 inbound,
                 inboundCallScreening,
                 noiseSuppression,
@@ -1146,7 +1220,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{callForwarding=$callForwarding, callRecording=$callRecording, callerIdNameEnabled=$callerIdNameEnabled, cnamListing=$cnamListing, connectionId=$connectionId, customerReference=$customerReference, inbound=$inbound, inboundCallScreening=$inboundCallScreening, noiseSuppression=$noiseSuppression, outbound=$outbound, tags=$tags, additionalProperties=$additionalProperties}"
+            "Body{callForwarding=$callForwarding, callRecording=$callRecording, callerIdNameEnabled=$callerIdNameEnabled, cnamListing=$cnamListing, connectionId=$connectionId, customerReference=$customerReference, hdVoiceEnabled=$hdVoiceEnabled, inbound=$inbound, inboundCallScreening=$inboundCallScreening, noiseSuppression=$noiseSuppression, outbound=$outbound, tags=$tags, additionalProperties=$additionalProperties}"
     }
 
     /**

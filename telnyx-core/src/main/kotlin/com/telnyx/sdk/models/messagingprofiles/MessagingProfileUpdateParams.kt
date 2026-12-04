@@ -164,9 +164,8 @@ private constructor(
     fun recordType(): Optional<RecordType> = body.recordType()
 
     /**
-     * Set to true to enable message content redaction on this profile, or false to disable it.
-     * Ignored if the organization is not on the redaction allowlist. See the
-     * [Message Redaction guide](/docs/messaging/messages/message-redaction) for what is redacted.
+     * Enables message content redaction for allowlisted organizations. Contact support to enable
+     * access. Updates to these fields are ignored for organizations not on the allowlist.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -174,9 +173,10 @@ private constructor(
     fun redactionEnabled(): Optional<Boolean> = body.redactionEnabled()
 
     /**
-     * The redaction level to apply when redaction is enabled. 1: redact message records and
-     * reporting only. 2 (default): also redact inbound webhook payloads. See the
-     * [Message Redaction guide](/docs/messaging/messages/message-redaction).
+     * Applies when redaction_enabled is true. Level 1 redacts message records and reporting, but
+     * not inbound webhook payloads. Level 2 (default) also redacts message body, media, and source
+     * phone number in inbound webhook payloads. Available only to allowlisted organizations.
+     * Updates to these fields are ignored for organizations not on the allowlist.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -741,10 +741,9 @@ private constructor(
         fun recordType(recordType: JsonField<RecordType>) = apply { body.recordType(recordType) }
 
         /**
-         * Set to true to enable message content redaction on this profile, or false to disable it.
-         * Ignored if the organization is not on the redaction allowlist. See the
-         * [Message Redaction guide](/docs/messaging/messages/message-redaction) for what is
-         * redacted.
+         * Enables message content redaction for allowlisted organizations. Contact support to
+         * enable access. Updates to these fields are ignored for organizations not on the
+         * allowlist.
          */
         fun redactionEnabled(redactionEnabled: Boolean) = apply {
             body.redactionEnabled(redactionEnabled)
@@ -762,9 +761,11 @@ private constructor(
         }
 
         /**
-         * The redaction level to apply when redaction is enabled. 1: redact message records and
-         * reporting only. 2 (default): also redact inbound webhook payloads. See the
-         * [Message Redaction guide](/docs/messaging/messages/message-redaction).
+         * Applies when redaction_enabled is true. Level 1 redacts message records and reporting,
+         * but not inbound webhook payloads. Level 2 (default) also redacts message body, media, and
+         * source phone number in inbound webhook payloads. Available only to allowlisted
+         * organizations. Updates to these fields are ignored for organizations not on the
+         * allowlist.
          */
         fun redactionLevel(redactionLevel: Long) = apply { body.redactionLevel(redactionLevel) }
 
@@ -1348,10 +1349,9 @@ private constructor(
         fun recordType(): Optional<RecordType> = recordType.getOptional("record_type")
 
         /**
-         * Set to true to enable message content redaction on this profile, or false to disable it.
-         * Ignored if the organization is not on the redaction allowlist. See the
-         * [Message Redaction guide](/docs/messaging/messages/message-redaction) for what is
-         * redacted.
+         * Enables message content redaction for allowlisted organizations. Contact support to
+         * enable access. Updates to these fields are ignored for organizations not on the
+         * allowlist.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1360,9 +1360,11 @@ private constructor(
             redactionEnabled.getOptional("redaction_enabled")
 
         /**
-         * The redaction level to apply when redaction is enabled. 1: redact message records and
-         * reporting only. 2 (default): also redact inbound webhook payloads. See the
-         * [Message Redaction guide](/docs/messaging/messages/message-redaction).
+         * Applies when redaction_enabled is true. Level 1 redacts message records and reporting,
+         * but not inbound webhook payloads. Level 2 (default) also redacts message body, media, and
+         * source phone number in inbound webhook payloads. Available only to allowlisted
+         * organizations. Updates to these fields are ignored for organizations not on the
+         * allowlist.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -2008,10 +2010,9 @@ private constructor(
             }
 
             /**
-             * Set to true to enable message content redaction on this profile, or false to disable
-             * it. Ignored if the organization is not on the redaction allowlist. See the
-             * [Message Redaction guide](/docs/messaging/messages/message-redaction) for what is
-             * redacted.
+             * Enables message content redaction for allowlisted organizations. Contact support to
+             * enable access. Updates to these fields are ignored for organizations not on the
+             * allowlist.
              */
             fun redactionEnabled(redactionEnabled: Boolean) =
                 redactionEnabled(JsonField.of(redactionEnabled))
@@ -2028,9 +2029,11 @@ private constructor(
             }
 
             /**
-             * The redaction level to apply when redaction is enabled. 1: redact message records and
-             * reporting only. 2 (default): also redact inbound webhook payloads. See the
-             * [Message Redaction guide](/docs/messaging/messages/message-redaction).
+             * Applies when redaction_enabled is true. Level 1 redacts message records and
+             * reporting, but not inbound webhook payloads. Level 2 (default) also redacts message
+             * body, media, and source phone number in inbound webhook payloads. Available only to
+             * allowlisted organizations. Updates to these fields are ignored for organizations not
+             * on the allowlist.
              */
             fun redactionLevel(redactionLevel: Long) = redactionLevel(JsonField.of(redactionLevel))
 

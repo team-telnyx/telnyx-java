@@ -3,6 +3,7 @@
 package com.telnyx.sdk.models.messages
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -48,7 +49,16 @@ internal class MessageWhatsappResponseTest {
                                                 .type("type")
                                                 .build()
                                         )
-                                        .name("name")
+                                        .name(
+                                            WhatsappContact.Name.builder()
+                                                .formattedName("formatted_name")
+                                                .firstName("first_name")
+                                                .lastName("last_name")
+                                                .middleName("middle_name")
+                                                .prefix("prefix")
+                                                .suffix("suffix")
+                                                .build()
+                                        )
                                         .org(
                                             WhatsappContact.Org.builder()
                                                 .company("company")
@@ -169,6 +179,40 @@ internal class MessageWhatsappResponseTest {
                                                 .parameters(
                                                     WhatsappInteractive.Action.Parameters.builder()
                                                         .displayText("display_text")
+                                                        .flowAction(
+                                                            WhatsappInteractive.Action.Parameters
+                                                                .FlowAction
+                                                                .NAVIGATE
+                                                        )
+                                                        .flowActionPayload(
+                                                            WhatsappInteractive.Action.Parameters
+                                                                .FlowActionPayload
+                                                                .builder()
+                                                                .data(
+                                                                    WhatsappInteractive.Action
+                                                                        .Parameters
+                                                                        .FlowActionPayload
+                                                                        .Data
+                                                                        .builder()
+                                                                        .putAdditionalProperty(
+                                                                            "foo",
+                                                                            JsonValue.from("bar"),
+                                                                        )
+                                                                        .build()
+                                                                )
+                                                                .screen("screen")
+                                                                .build()
+                                                        )
+                                                        .flowCta("flow_cta")
+                                                        .flowId("flow_id")
+                                                        .flowMessageVersion("flow_message_version")
+                                                        .flowName("flow_name")
+                                                        .flowToken("flow_token")
+                                                        .mode(
+                                                            WhatsappInteractive.Action.Parameters
+                                                                .Mode
+                                                                .DRAFT
+                                                        )
                                                         .url("url")
                                                         .build()
                                                 )
@@ -209,6 +253,7 @@ internal class MessageWhatsappResponseTest {
                                         )
                                         .header(
                                             WhatsappInteractive.Header.builder()
+                                                .type(WhatsappInteractive.Header.Type.DOCUMENT)
                                                 .document(
                                                     WhatsappMedia.builder()
                                                         .caption("caption")
@@ -271,6 +316,28 @@ internal class MessageWhatsappResponseTest {
                                                     WhatsappMessageContent.Template.Component
                                                         .Parameter
                                                         .builder()
+                                                        .action(
+                                                            WhatsappMessageContent.Template
+                                                                .Component
+                                                                .Parameter
+                                                                .Action
+                                                                .builder()
+                                                                .flowActionData(
+                                                                    WhatsappMessageContent.Template
+                                                                        .Component
+                                                                        .Parameter
+                                                                        .Action
+                                                                        .FlowActionData
+                                                                        .builder()
+                                                                        .putAdditionalProperty(
+                                                                            "foo",
+                                                                            JsonValue.from("bar"),
+                                                                        )
+                                                                        .build()
+                                                                )
+                                                                .flowToken("flow_token")
+                                                                .build()
+                                                        )
                                                         .text("text")
                                                         .type(
                                                             WhatsappMessageContent.Template
@@ -382,7 +449,16 @@ internal class MessageWhatsappResponseTest {
                                             .type("type")
                                             .build()
                                     )
-                                    .name("name")
+                                    .name(
+                                        WhatsappContact.Name.builder()
+                                            .formattedName("formatted_name")
+                                            .firstName("first_name")
+                                            .lastName("last_name")
+                                            .middleName("middle_name")
+                                            .prefix("prefix")
+                                            .suffix("suffix")
+                                            .build()
+                                    )
                                     .org(
                                         WhatsappContact.Org.builder()
                                             .company("company")
@@ -500,6 +576,39 @@ internal class MessageWhatsappResponseTest {
                                             .parameters(
                                                 WhatsappInteractive.Action.Parameters.builder()
                                                     .displayText("display_text")
+                                                    .flowAction(
+                                                        WhatsappInteractive.Action.Parameters
+                                                            .FlowAction
+                                                            .NAVIGATE
+                                                    )
+                                                    .flowActionPayload(
+                                                        WhatsappInteractive.Action.Parameters
+                                                            .FlowActionPayload
+                                                            .builder()
+                                                            .data(
+                                                                WhatsappInteractive.Action
+                                                                    .Parameters
+                                                                    .FlowActionPayload
+                                                                    .Data
+                                                                    .builder()
+                                                                    .putAdditionalProperty(
+                                                                        "foo",
+                                                                        JsonValue.from("bar"),
+                                                                    )
+                                                                    .build()
+                                                            )
+                                                            .screen("screen")
+                                                            .build()
+                                                    )
+                                                    .flowCta("flow_cta")
+                                                    .flowId("flow_id")
+                                                    .flowMessageVersion("flow_message_version")
+                                                    .flowName("flow_name")
+                                                    .flowToken("flow_token")
+                                                    .mode(
+                                                        WhatsappInteractive.Action.Parameters.Mode
+                                                            .DRAFT
+                                                    )
                                                     .url("url")
                                                     .build()
                                             )
@@ -538,6 +647,7 @@ internal class MessageWhatsappResponseTest {
                                     )
                                     .header(
                                         WhatsappInteractive.Header.builder()
+                                            .type(WhatsappInteractive.Header.Type.DOCUMENT)
                                             .document(
                                                 WhatsappMedia.builder()
                                                     .caption("caption")
@@ -599,6 +709,27 @@ internal class MessageWhatsappResponseTest {
                                             .addParameter(
                                                 WhatsappMessageContent.Template.Component.Parameter
                                                     .builder()
+                                                    .action(
+                                                        WhatsappMessageContent.Template.Component
+                                                            .Parameter
+                                                            .Action
+                                                            .builder()
+                                                            .flowActionData(
+                                                                WhatsappMessageContent.Template
+                                                                    .Component
+                                                                    .Parameter
+                                                                    .Action
+                                                                    .FlowActionData
+                                                                    .builder()
+                                                                    .putAdditionalProperty(
+                                                                        "foo",
+                                                                        JsonValue.from("bar"),
+                                                                    )
+                                                                    .build()
+                                                            )
+                                                            .flowToken("flow_token")
+                                                            .build()
+                                                    )
                                                     .text("text")
                                                     .type(
                                                         WhatsappMessageContent.Template.Component
@@ -712,7 +843,16 @@ internal class MessageWhatsappResponseTest {
                                                 .type("type")
                                                 .build()
                                         )
-                                        .name("name")
+                                        .name(
+                                            WhatsappContact.Name.builder()
+                                                .formattedName("formatted_name")
+                                                .firstName("first_name")
+                                                .lastName("last_name")
+                                                .middleName("middle_name")
+                                                .prefix("prefix")
+                                                .suffix("suffix")
+                                                .build()
+                                        )
                                         .org(
                                             WhatsappContact.Org.builder()
                                                 .company("company")
@@ -833,6 +973,40 @@ internal class MessageWhatsappResponseTest {
                                                 .parameters(
                                                     WhatsappInteractive.Action.Parameters.builder()
                                                         .displayText("display_text")
+                                                        .flowAction(
+                                                            WhatsappInteractive.Action.Parameters
+                                                                .FlowAction
+                                                                .NAVIGATE
+                                                        )
+                                                        .flowActionPayload(
+                                                            WhatsappInteractive.Action.Parameters
+                                                                .FlowActionPayload
+                                                                .builder()
+                                                                .data(
+                                                                    WhatsappInteractive.Action
+                                                                        .Parameters
+                                                                        .FlowActionPayload
+                                                                        .Data
+                                                                        .builder()
+                                                                        .putAdditionalProperty(
+                                                                            "foo",
+                                                                            JsonValue.from("bar"),
+                                                                        )
+                                                                        .build()
+                                                                )
+                                                                .screen("screen")
+                                                                .build()
+                                                        )
+                                                        .flowCta("flow_cta")
+                                                        .flowId("flow_id")
+                                                        .flowMessageVersion("flow_message_version")
+                                                        .flowName("flow_name")
+                                                        .flowToken("flow_token")
+                                                        .mode(
+                                                            WhatsappInteractive.Action.Parameters
+                                                                .Mode
+                                                                .DRAFT
+                                                        )
                                                         .url("url")
                                                         .build()
                                                 )
@@ -873,6 +1047,7 @@ internal class MessageWhatsappResponseTest {
                                         )
                                         .header(
                                             WhatsappInteractive.Header.builder()
+                                                .type(WhatsappInteractive.Header.Type.DOCUMENT)
                                                 .document(
                                                     WhatsappMedia.builder()
                                                         .caption("caption")
@@ -935,6 +1110,28 @@ internal class MessageWhatsappResponseTest {
                                                     WhatsappMessageContent.Template.Component
                                                         .Parameter
                                                         .builder()
+                                                        .action(
+                                                            WhatsappMessageContent.Template
+                                                                .Component
+                                                                .Parameter
+                                                                .Action
+                                                                .builder()
+                                                                .flowActionData(
+                                                                    WhatsappMessageContent.Template
+                                                                        .Component
+                                                                        .Parameter
+                                                                        .Action
+                                                                        .FlowActionData
+                                                                        .builder()
+                                                                        .putAdditionalProperty(
+                                                                            "foo",
+                                                                            JsonValue.from("bar"),
+                                                                        )
+                                                                        .build()
+                                                                )
+                                                                .flowToken("flow_token")
+                                                                .build()
+                                                        )
                                                         .text("text")
                                                         .type(
                                                             WhatsappMessageContent.Template

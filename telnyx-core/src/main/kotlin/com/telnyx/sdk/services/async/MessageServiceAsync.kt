@@ -11,8 +11,6 @@ import com.telnyx.sdk.models.messages.MessageRetrieveGroupMessagesParams
 import com.telnyx.sdk.models.messages.MessageRetrieveGroupMessagesResponse
 import com.telnyx.sdk.models.messages.MessageRetrieveParams
 import com.telnyx.sdk.models.messages.MessageRetrieveResponse
-import com.telnyx.sdk.models.messages.MessageScheduleParams
-import com.telnyx.sdk.models.messages.MessageScheduleResponse
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsParams
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsResponse
 import com.telnyx.sdk.models.messages.MessageSendLongCodeParams
@@ -167,21 +165,6 @@ interface MessageServiceAsync {
         requestOptions: RequestOptions,
     ): CompletableFuture<MessageRetrieveGroupMessagesResponse> =
         retrieveGroupMessages(messageId, MessageRetrieveGroupMessagesParams.none(), requestOptions)
-
-    /**
-     * Schedule a message with a Phone Number, Alphanumeric Sender ID, Short Code or Number Pool.
-     *
-     * This endpoint allows you to schedule a message with any messaging resource. Current messaging
-     * resources include: long-code, short-code, number-pool, and alphanumeric-sender-id.
-     */
-    fun schedule(params: MessageScheduleParams): CompletableFuture<MessageScheduleResponse> =
-        schedule(params, RequestOptions.none())
-
-    /** @see schedule */
-    fun schedule(
-        params: MessageScheduleParams,
-        requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<MessageScheduleResponse>
 
     /**
      * Send a message with a Phone Number, Alphanumeric Sender ID, Short Code or Number Pool.
@@ -430,21 +413,6 @@ interface MessageServiceAsync {
                 MessageRetrieveGroupMessagesParams.none(),
                 requestOptions,
             )
-
-        /**
-         * Returns a raw HTTP response for `post /messages/schedule`, but is otherwise the same as
-         * [MessageServiceAsync.schedule].
-         */
-        fun schedule(
-            params: MessageScheduleParams
-        ): CompletableFuture<HttpResponseFor<MessageScheduleResponse>> =
-            schedule(params, RequestOptions.none())
-
-        /** @see schedule */
-        fun schedule(
-            params: MessageScheduleParams,
-            requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<MessageScheduleResponse>>
 
         /**
          * Returns a raw HTTP response for `post /messages`, but is otherwise the same as

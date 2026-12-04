@@ -22,6 +22,8 @@ import com.telnyx.sdk.services.blocking.AlphanumericSenderIdService
 import com.telnyx.sdk.services.blocking.AlphanumericSenderIdServiceImpl
 import com.telnyx.sdk.services.blocking.ArtifactDownloadService
 import com.telnyx.sdk.services.blocking.ArtifactDownloadServiceImpl
+import com.telnyx.sdk.services.blocking.AudioWatermarkDetectionService
+import com.telnyx.sdk.services.blocking.AudioWatermarkDetectionServiceImpl
 import com.telnyx.sdk.services.blocking.AuditEventService
 import com.telnyx.sdk.services.blocking.AuditEventServiceImpl
 import com.telnyx.sdk.services.blocking.AuthenticationProviderService
@@ -132,8 +134,6 @@ import com.telnyx.sdk.services.blocking.FqdnService
 import com.telnyx.sdk.services.blocking.FqdnServiceImpl
 import com.telnyx.sdk.services.blocking.GlobalIpAllowedPortService
 import com.telnyx.sdk.services.blocking.GlobalIpAllowedPortServiceImpl
-import com.telnyx.sdk.services.blocking.GlobalIpAssignmentHealthService
-import com.telnyx.sdk.services.blocking.GlobalIpAssignmentHealthServiceImpl
 import com.telnyx.sdk.services.blocking.GlobalIpAssignmentService
 import com.telnyx.sdk.services.blocking.GlobalIpAssignmentServiceImpl
 import com.telnyx.sdk.services.blocking.GlobalIpAssignmentsUsageService
@@ -148,8 +148,6 @@ import com.telnyx.sdk.services.blocking.GlobalIpProtocolService
 import com.telnyx.sdk.services.blocking.GlobalIpProtocolServiceImpl
 import com.telnyx.sdk.services.blocking.GlobalIpService
 import com.telnyx.sdk.services.blocking.GlobalIpServiceImpl
-import com.telnyx.sdk.services.blocking.GlobalIpUsageService
-import com.telnyx.sdk.services.blocking.GlobalIpUsageServiceImpl
 import com.telnyx.sdk.services.blocking.IamService
 import com.telnyx.sdk.services.blocking.IamServiceImpl
 import com.telnyx.sdk.services.blocking.InboundChannelService
@@ -593,10 +591,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
         GlobalIpAllowedPortServiceImpl(clientOptionsWithUserAgent)
     }
 
-    private val globalIpAssignmentHealth: GlobalIpAssignmentHealthService by lazy {
-        GlobalIpAssignmentHealthServiceImpl(clientOptionsWithUserAgent)
-    }
-
     private val globalIpAssignments: GlobalIpAssignmentService by lazy {
         GlobalIpAssignmentServiceImpl(clientOptionsWithUserAgent)
     }
@@ -619,10 +613,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
 
     private val globalIpProtocols: GlobalIpProtocolService by lazy {
         GlobalIpProtocolServiceImpl(clientOptionsWithUserAgent)
-    }
-
-    private val globalIpUsage: GlobalIpUsageService by lazy {
-        GlobalIpUsageServiceImpl(clientOptionsWithUserAgent)
     }
 
     private val globalIps: GlobalIpService by lazy {
@@ -1186,6 +1176,10 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
         SttIntegrationServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val audioWatermarkDetections: AudioWatermarkDetectionService by lazy {
+        AudioWatermarkDetectionServiceImpl(clientOptionsWithUserAgent)
+    }
+
     override fun async(): TelnyxClientAsync = async
 
     override fun withRawResponse(): TelnyxClient.WithRawResponse = withRawResponse
@@ -1329,10 +1323,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
     override fun globalIpAllowedPorts(): GlobalIpAllowedPortService = globalIpAllowedPorts
 
     /** Global IPs */
-    override fun globalIpAssignmentHealth(): GlobalIpAssignmentHealthService =
-        globalIpAssignmentHealth
-
-    /** Global IPs */
     override fun globalIpAssignments(): GlobalIpAssignmentService = globalIpAssignments
 
     /** Global IPs */
@@ -1351,9 +1341,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
 
     /** Global IPs */
     override fun globalIpProtocols(): GlobalIpProtocolService = globalIpProtocols
-
-    /** Global IPs */
-    override fun globalIpUsage(): GlobalIpUsageService = globalIpUsage
 
     /** Global IPs */
     override fun globalIps(): GlobalIpService = globalIps
@@ -1862,6 +1849,10 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
      */
     override fun sttIntegrations(): SttIntegrationService = sttIntegrations
 
+    /** Detect the Telnyx text-to-speech watermark in audio. */
+    override fun audioWatermarkDetections(): AudioWatermarkDetectionService =
+        audioWatermarkDetections
+
     override fun close() = clientOptions.close()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -2051,11 +2042,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
             GlobalIpAllowedPortServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
-        private val globalIpAssignmentHealth:
-            GlobalIpAssignmentHealthService.WithRawResponse by lazy {
-            GlobalIpAssignmentHealthServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
         private val globalIpAssignments: GlobalIpAssignmentService.WithRawResponse by lazy {
             GlobalIpAssignmentServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -2080,10 +2066,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
 
         private val globalIpProtocols: GlobalIpProtocolService.WithRawResponse by lazy {
             GlobalIpProtocolServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val globalIpUsage: GlobalIpUsageService.WithRawResponse by lazy {
-            GlobalIpUsageServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
         private val globalIps: GlobalIpService.WithRawResponse by lazy {
@@ -2706,6 +2688,11 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
             SttIntegrationServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val audioWatermarkDetections:
+            AudioWatermarkDetectionService.WithRawResponse by lazy {
+            AudioWatermarkDetectionServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): TelnyxClient.WithRawResponse =
@@ -2858,10 +2845,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
             globalIpAllowedPorts
 
         /** Global IPs */
-        override fun globalIpAssignmentHealth(): GlobalIpAssignmentHealthService.WithRawResponse =
-            globalIpAssignmentHealth
-
-        /** Global IPs */
         override fun globalIpAssignments(): GlobalIpAssignmentService.WithRawResponse =
             globalIpAssignments
 
@@ -2883,9 +2866,6 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
         /** Global IPs */
         override fun globalIpProtocols(): GlobalIpProtocolService.WithRawResponse =
             globalIpProtocols
-
-        /** Global IPs */
-        override fun globalIpUsage(): GlobalIpUsageService.WithRawResponse = globalIpUsage
 
         /** Global IPs */
         override fun globalIps(): GlobalIpService.WithRawResponse = globalIps
@@ -3447,5 +3427,9 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
          * Telnyx-integrated vendor.
          */
         override fun sttIntegrations(): SttIntegrationService.WithRawResponse = sttIntegrations
+
+        /** Detect the Telnyx text-to-speech watermark in audio. */
+        override fun audioWatermarkDetections(): AudioWatermarkDetectionService.WithRawResponse =
+            audioWatermarkDetections
     }
 }

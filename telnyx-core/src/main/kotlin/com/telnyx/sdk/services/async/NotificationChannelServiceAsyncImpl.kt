@@ -28,8 +28,6 @@ import com.telnyx.sdk.models.notificationchannels.NotificationChannelListPageRes
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelListParams
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelRetrieveParams
 import com.telnyx.sdk.models.notificationchannels.NotificationChannelRetrieveResponse
-import com.telnyx.sdk.models.notificationchannels.NotificationChannelUpdateParams
-import com.telnyx.sdk.models.notificationchannels.NotificationChannelUpdateResponse
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -65,13 +63,6 @@ internal constructor(private val clientOptions: ClientOptions) : NotificationCha
     ): CompletableFuture<NotificationChannelRetrieveResponse> =
         // get /notification_channels/{id}
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
-
-    override fun update(
-        params: NotificationChannelUpdateParams,
-        requestOptions: RequestOptions,
-    ): CompletableFuture<NotificationChannelUpdateResponse> =
-        // patch /notification_channels/{id}
-        withRawResponse().update(params, requestOptions).mapCancellable { it.parse() }
 
     override fun list(
         params: NotificationChannelListParams,
@@ -159,42 +150,6 @@ internal constructor(private val clientOptions: ClientOptions) : NotificationCha
                     errorHandler.handle(response).parseable {
                         response
                             .use { retrieveHandler.handle(it) }
-                            .also {
-                                if (requestOptions.responseValidation!!) {
-                                    it.validate()
-                                }
-                            }
-                    }
-                }
-        }
-
-        private val updateHandler: Handler<NotificationChannelUpdateResponse> =
-            jsonHandler<NotificationChannelUpdateResponse>(clientOptions.jsonMapper)
-
-        override fun update(
-            params: NotificationChannelUpdateParams,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<NotificationChannelUpdateResponse>> {
-            // We check here instead of in the params builder because this can be specified
-            // positionally or in the params class.
-            checkRequired("notificationChannelId", params.notificationChannelId().getOrNull())
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.PATCH)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("notification_channels", params._pathParam(0))
-                    .body(json(clientOptions.jsonMapper, params._body()))
-                    .build()
-                    .prepareAsync(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return request
-                .composeCancellableAsync {
-                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
-                }
-                .mapCancellable { response ->
-                    errorHandler.handle(response).parseable {
-                        response
-                            .use { updateHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()

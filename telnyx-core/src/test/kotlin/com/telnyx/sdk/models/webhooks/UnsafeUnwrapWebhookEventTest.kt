@@ -13406,16 +13406,14 @@ internal class UnsafeUnwrapWebhookEventTest {
     @Test
     fun ofNumberOrderStatusUpdate() {
         val numberOrderStatusUpdate =
-            NumberOrderStatusUpdateWebhookEvent.builder()
+            NumberOrderStatusUpdate.builder()
                 .data(
-                    NumberOrderStatusUpdateWebhookEvent.Data.builder()
+                    NumberOrderStatusUpdate.Data.builder()
                         .id("d578b093-a0e7-4b64-b0d3-6b689a6ff170")
-                        .eventType(
-                            NumberOrderStatusUpdateWebhookEvent.Data.EventType.NUMBER_ORDER_COMPLETE
-                        )
+                        .eventType(NumberOrderStatusUpdate.Data.EventType.NUMBER_ORDER_COMPLETE)
                         .occurredAt(OffsetDateTime.parse("2025-08-22T16:23:54.496464Z"))
                         .payload(
-                            NumberOrderStatusUpdateWebhookEvent.Data.Payload.builder()
+                            NumberOrderStatusUpdate.Data.Payload.builder()
                                 .id("12ade33a-21c0-473b-b055-b3c836e1c292")
                                 .billingGroupId("abc85f64-5717-4562-b3fc-2c9600")
                                 .connectionId("346789098765567")
@@ -13423,28 +13421,24 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .customerReference("MY REF 001")
                                 .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600")
                                 .addPhoneNumber(
-                                    NumberOrderStatusUpdateWebhookEvent.Data.Payload.PhoneNumber
-                                        .builder()
+                                    NumberOrderStatusUpdate.Data.Payload.PhoneNumber.builder()
                                         .id("dc8e4d67-33a0-4cbb-af74-7b58f05bd494")
                                         .bundleId("bc8e4d67-33a0-4cbb-af74-7b58f05bd474")
                                         .countryCode("US")
                                         .countryIsoAlpha2("US")
                                         .phoneNumber("+19705555098")
                                         .phoneNumberType(
-                                            NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                .PhoneNumber
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                 .PhoneNumberType
                                                 .LOCAL
                                         )
                                         .recordType("number_order_phone_number")
                                         .addRegulatoryRequirement(
-                                            NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                .PhoneNumber
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                 .RegulatoryRequirement
                                                 .builder()
                                                 .fieldType(
-                                                    NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                        .PhoneNumber
+                                                    NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                         .RegulatoryRequirement
                                                         .FieldType
                                                         .ADDRESS
@@ -13458,15 +13452,12 @@ internal class UnsafeUnwrapWebhookEventTest {
                                         )
                                         .requirementsMet(true)
                                         .requirementsStatus(
-                                            NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                .PhoneNumber
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                 .RequirementsStatus
                                                 .PENDING
                                         )
                                         .status(
-                                            NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                .PhoneNumber
-                                                .Status
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber.Status
                                                 .SUCCESS
                                         )
                                         .build()
@@ -13474,9 +13465,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                 .phoneNumbersCount(1L)
                                 .recordType("number_order")
                                 .requirementsMet(true)
-                                .status(
-                                    NumberOrderStatusUpdateWebhookEvent.Data.Payload.Status.PENDING
-                                )
+                                .status(NumberOrderStatusUpdate.Data.Payload.Status.PENDING)
                                 .addSubNumberOrdersId("string")
                                 .updatedAt(OffsetDateTime.parse("2018-01-01T00:00:00.000000Z"))
                                 .build()
@@ -13485,7 +13474,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                         .build()
                 )
                 .meta(
-                    NumberOrderStatusUpdateWebhookEvent.Meta.builder()
+                    NumberOrderStatusUpdate.Meta.builder()
                         .attempt(1L)
                         .deliveredTo("https://sample-api.com/webhook")
                         .build()
@@ -13592,17 +13581,14 @@ internal class UnsafeUnwrapWebhookEventTest {
         val jsonMapper = jsonMapper()
         val unsafeUnwrapWebhookEvent =
             UnsafeUnwrapWebhookEvent.ofNumberOrderStatusUpdate(
-                NumberOrderStatusUpdateWebhookEvent.builder()
+                NumberOrderStatusUpdate.builder()
                     .data(
-                        NumberOrderStatusUpdateWebhookEvent.Data.builder()
+                        NumberOrderStatusUpdate.Data.builder()
                             .id("d578b093-a0e7-4b64-b0d3-6b689a6ff170")
-                            .eventType(
-                                NumberOrderStatusUpdateWebhookEvent.Data.EventType
-                                    .NUMBER_ORDER_COMPLETE
-                            )
+                            .eventType(NumberOrderStatusUpdate.Data.EventType.NUMBER_ORDER_COMPLETE)
                             .occurredAt(OffsetDateTime.parse("2025-08-22T16:23:54.496464Z"))
                             .payload(
-                                NumberOrderStatusUpdateWebhookEvent.Data.Payload.builder()
+                                NumberOrderStatusUpdate.Data.Payload.builder()
                                     .id("12ade33a-21c0-473b-b055-b3c836e1c292")
                                     .billingGroupId("abc85f64-5717-4562-b3fc-2c9600")
                                     .connectionId("346789098765567")
@@ -13610,28 +13596,24 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .customerReference("MY REF 001")
                                     .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600")
                                     .addPhoneNumber(
-                                        NumberOrderStatusUpdateWebhookEvent.Data.Payload.PhoneNumber
-                                            .builder()
+                                        NumberOrderStatusUpdate.Data.Payload.PhoneNumber.builder()
                                             .id("dc8e4d67-33a0-4cbb-af74-7b58f05bd494")
                                             .bundleId("bc8e4d67-33a0-4cbb-af74-7b58f05bd474")
                                             .countryCode("US")
                                             .countryIsoAlpha2("US")
                                             .phoneNumber("+19705555098")
                                             .phoneNumberType(
-                                                NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                    .PhoneNumber
+                                                NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                     .PhoneNumberType
                                                     .LOCAL
                                             )
                                             .recordType("number_order_phone_number")
                                             .addRegulatoryRequirement(
-                                                NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                    .PhoneNumber
+                                                NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                     .RegulatoryRequirement
                                                     .builder()
                                                     .fieldType(
-                                                        NumberOrderStatusUpdateWebhookEvent.Data
-                                                            .Payload
+                                                        NumberOrderStatusUpdate.Data.Payload
                                                             .PhoneNumber
                                                             .RegulatoryRequirement
                                                             .FieldType
@@ -13650,14 +13632,12 @@ internal class UnsafeUnwrapWebhookEventTest {
                                             )
                                             .requirementsMet(true)
                                             .requirementsStatus(
-                                                NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                    .PhoneNumber
+                                                NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                     .RequirementsStatus
                                                     .PENDING
                                             )
                                             .status(
-                                                NumberOrderStatusUpdateWebhookEvent.Data.Payload
-                                                    .PhoneNumber
+                                                NumberOrderStatusUpdate.Data.Payload.PhoneNumber
                                                     .Status
                                                     .SUCCESS
                                             )
@@ -13666,10 +13646,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     .phoneNumbersCount(1L)
                                     .recordType("number_order")
                                     .requirementsMet(true)
-                                    .status(
-                                        NumberOrderStatusUpdateWebhookEvent.Data.Payload.Status
-                                            .PENDING
-                                    )
+                                    .status(NumberOrderStatusUpdate.Data.Payload.Status.PENDING)
                                     .addSubNumberOrdersId("string")
                                     .updatedAt(OffsetDateTime.parse("2018-01-01T00:00:00.000000Z"))
                                     .build()
@@ -13678,7 +13655,7 @@ internal class UnsafeUnwrapWebhookEventTest {
                             .build()
                     )
                     .meta(
-                        NumberOrderStatusUpdateWebhookEvent.Meta.builder()
+                        NumberOrderStatusUpdate.Meta.builder()
                             .attempt(1L)
                             .deliveredTo("https://sample-api.com/webhook")
                             .build()

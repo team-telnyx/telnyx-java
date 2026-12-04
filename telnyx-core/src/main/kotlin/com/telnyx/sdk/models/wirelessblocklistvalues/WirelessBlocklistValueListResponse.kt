@@ -105,13 +105,13 @@ private constructor(
         fun data(data: JsonField<Data>) = apply { this.data = data }
 
         /** Alias for calling [data] with `Data.ofCountry(country)`. */
-        fun dataOfCountry(country: List<Data.WirelessCountry>) = data(Data.ofCountry(country))
+        fun dataOfCountry(country: List<Data.Country>) = data(Data.ofCountry(country))
 
         /** Alias for calling [data] with `Data.ofMcc(mcc)`. */
-        fun dataOfMcc(mcc: List<Data.WirelessMcc>) = data(Data.ofMcc(mcc))
+        fun dataOfMcc(mcc: List<Data.Mcc>) = data(Data.ofMcc(mcc))
 
         /** Alias for calling [data] with `Data.ofPlmn(plmn)`. */
-        fun dataOfPlmn(plmn: List<Data.WirelessPlmn>) = data(Data.ofPlmn(plmn))
+        fun dataOfPlmn(plmn: List<Data.Plmn>) = data(Data.ofPlmn(plmn))
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -189,17 +189,17 @@ private constructor(
     @JsonSerialize(using = Data.Serializer::class)
     class Data
     private constructor(
-        private val country: List<WirelessCountry>? = null,
-        private val mcc: List<WirelessMcc>? = null,
-        private val plmn: List<WirelessPlmn>? = null,
+        private val country: List<Country>? = null,
+        private val mcc: List<Mcc>? = null,
+        private val plmn: List<Plmn>? = null,
         private val _json: JsonValue? = null,
     ) {
 
-        fun country(): Optional<List<WirelessCountry>> = Optional.ofNullable(country)
+        fun country(): Optional<List<Country>> = Optional.ofNullable(country)
 
-        fun mcc(): Optional<List<WirelessMcc>> = Optional.ofNullable(mcc)
+        fun mcc(): Optional<List<Mcc>> = Optional.ofNullable(mcc)
 
-        fun plmn(): Optional<List<WirelessPlmn>> = Optional.ofNullable(plmn)
+        fun plmn(): Optional<List<Plmn>> = Optional.ofNullable(plmn)
 
         fun isCountry(): Boolean = country != null
 
@@ -207,11 +207,11 @@ private constructor(
 
         fun isPlmn(): Boolean = plmn != null
 
-        fun asCountry(): List<WirelessCountry> = country.getOrThrow("country")
+        fun asCountry(): List<Country> = country.getOrThrow("country")
 
-        fun asMcc(): List<WirelessMcc> = mcc.getOrThrow("mcc")
+        fun asMcc(): List<Mcc> = mcc.getOrThrow("mcc")
 
-        fun asPlmn(): List<WirelessPlmn> = plmn.getOrThrow("plmn")
+        fun asPlmn(): List<Plmn> = plmn.getOrThrow("plmn")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -227,7 +227,7 @@ private constructor(
          *
          * Optional<String> result = data.accept(new Data.Visitor<Optional<String>>() {
          *     @Override
-         *     public Optional<String> visitCountry(List<WirelessCountry> country) {
+         *     public Optional<String> visitCountry(List<Country> country) {
          *         return Optional.of(country.toString());
          *     }
          *
@@ -270,15 +270,15 @@ private constructor(
 
             accept(
                 object : Visitor<Unit> {
-                    override fun visitCountry(country: List<WirelessCountry>) {
+                    override fun visitCountry(country: List<Country>) {
                         country.forEach { it.validate() }
                     }
 
-                    override fun visitMcc(mcc: List<WirelessMcc>) {
+                    override fun visitMcc(mcc: List<Mcc>) {
                         mcc.forEach { it.validate() }
                     }
 
-                    override fun visitPlmn(plmn: List<WirelessPlmn>) {
+                    override fun visitPlmn(plmn: List<Plmn>) {
                         plmn.forEach { it.validate() }
                     }
                 }
@@ -304,14 +304,12 @@ private constructor(
         internal fun validity(): Int =
             accept(
                 object : Visitor<Int> {
-                    override fun visitCountry(country: List<WirelessCountry>) =
+                    override fun visitCountry(country: List<Country>) =
                         country.sumOf { it.validity().toInt() }
 
-                    override fun visitMcc(mcc: List<WirelessMcc>) =
-                        mcc.sumOf { it.validity().toInt() }
+                    override fun visitMcc(mcc: List<Mcc>) = mcc.sumOf { it.validity().toInt() }
 
-                    override fun visitPlmn(plmn: List<WirelessPlmn>) =
-                        plmn.sumOf { it.validity().toInt() }
+                    override fun visitPlmn(plmn: List<Plmn>) = plmn.sumOf { it.validity().toInt() }
 
                     override fun unknown(json: JsonValue?) = 0
                 }
@@ -341,22 +339,21 @@ private constructor(
 
         companion object {
 
-            @JvmStatic
-            fun ofCountry(country: List<WirelessCountry>) = Data(country = country.toImmutable())
+            @JvmStatic fun ofCountry(country: List<Country>) = Data(country = country.toImmutable())
 
-            @JvmStatic fun ofMcc(mcc: List<WirelessMcc>) = Data(mcc = mcc.toImmutable())
+            @JvmStatic fun ofMcc(mcc: List<Mcc>) = Data(mcc = mcc.toImmutable())
 
-            @JvmStatic fun ofPlmn(plmn: List<WirelessPlmn>) = Data(plmn = plmn.toImmutable())
+            @JvmStatic fun ofPlmn(plmn: List<Plmn>) = Data(plmn = plmn.toImmutable())
         }
 
         /** An interface that defines how to map each variant of [Data] to a value of type [T]. */
         interface Visitor<out T> {
 
-            fun visitCountry(country: List<WirelessCountry>): T
+            fun visitCountry(country: List<Country>): T
 
-            fun visitMcc(mcc: List<WirelessMcc>): T
+            fun visitMcc(mcc: List<Mcc>): T
 
-            fun visitPlmn(plmn: List<WirelessPlmn>): T
+            fun visitPlmn(plmn: List<Plmn>): T
 
             /**
              * Maps an unknown variant of [Data] to a value of type [T].
@@ -379,13 +376,13 @@ private constructor(
 
                 val bestMatches =
                     sequenceOf(
-                            tryDeserialize(node, jacksonTypeRef<List<WirelessCountry>>())?.let {
+                            tryDeserialize(node, jacksonTypeRef<List<Country>>())?.let {
                                 Data(country = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<List<WirelessMcc>>())?.let {
+                            tryDeserialize(node, jacksonTypeRef<List<Mcc>>())?.let {
                                 Data(mcc = it, _json = json)
                             },
-                            tryDeserialize(node, jacksonTypeRef<List<WirelessPlmn>>())?.let {
+                            tryDeserialize(node, jacksonTypeRef<List<Plmn>>())?.let {
                                 Data(plmn = it, _json = json)
                             },
                         )
@@ -422,7 +419,7 @@ private constructor(
             }
         }
 
-        class WirelessCountry
+        class Country
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val countryCode: JsonField<String>,
@@ -470,7 +467,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [WirelessCountry].
+                 * Returns a mutable builder for constructing an instance of [Country].
                  *
                  * The following fields are required:
                  * ```java
@@ -480,16 +477,16 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [WirelessCountry]. */
+            /** A builder for [Country]. */
             class Builder internal constructor() {
 
                 private var countryCode: JsonField<String>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(wirelessCountry: WirelessCountry) = apply {
-                    countryCode = wirelessCountry.countryCode
-                    additionalProperties = wirelessCountry.additionalProperties.toMutableMap()
+                internal fun from(country: Country) = apply {
+                    countryCode = country.countryCode
+                    additionalProperties = country.additionalProperties.toMutableMap()
                 }
 
                 /** ISO 3166-1 Alpha-2 Country Code. */
@@ -529,7 +526,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [WirelessCountry].
+                 * Returns an immutable instance of [Country].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -540,8 +537,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): WirelessCountry =
-                    WirelessCountry(
+                fun build(): Country =
+                    Country(
                         checkRequired("countryCode", countryCode),
                         additionalProperties.toMutableMap(),
                     )
@@ -559,7 +556,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): WirelessCountry = apply {
+            fun validate(): Country = apply {
                 if (validated) {
                     return@apply
                 }
@@ -590,7 +587,7 @@ private constructor(
                     return true
                 }
 
-                return other is WirelessCountry &&
+                return other is Country &&
                     countryCode == other.countryCode &&
                     additionalProperties == other.additionalProperties
             }
@@ -600,10 +597,10 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "WirelessCountry{countryCode=$countryCode, additionalProperties=$additionalProperties}"
+                "Country{countryCode=$countryCode, additionalProperties=$additionalProperties}"
         }
 
-        class WirelessMcc
+        class Mcc
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val mcc: JsonField<String>,
@@ -646,7 +643,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [WirelessMcc].
+                 * Returns a mutable builder for constructing an instance of [Mcc].
                  *
                  * The following fields are required:
                  * ```java
@@ -656,16 +653,16 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [WirelessMcc]. */
+            /** A builder for [Mcc]. */
             class Builder internal constructor() {
 
                 private var mcc: JsonField<String>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(wirelessMcc: WirelessMcc) = apply {
-                    mcc = wirelessMcc.mcc
-                    additionalProperties = wirelessMcc.additionalProperties.toMutableMap()
+                internal fun from(mcc: Mcc) = apply {
+                    this.mcc = mcc.mcc
+                    additionalProperties = mcc.additionalProperties.toMutableMap()
                 }
 
                 /** Mobile Country Code. */
@@ -703,7 +700,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [WirelessMcc].
+                 * Returns an immutable instance of [Mcc].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -714,8 +711,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): WirelessMcc =
-                    WirelessMcc(checkRequired("mcc", mcc), additionalProperties.toMutableMap())
+                fun build(): Mcc =
+                    Mcc(checkRequired("mcc", mcc), additionalProperties.toMutableMap())
             }
 
             private var validated: Boolean = false
@@ -730,7 +727,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): WirelessMcc = apply {
+            fun validate(): Mcc = apply {
                 if (validated) {
                     return@apply
                 }
@@ -760,7 +757,7 @@ private constructor(
                     return true
                 }
 
-                return other is WirelessMcc &&
+                return other is Mcc &&
                     mcc == other.mcc &&
                     additionalProperties == other.additionalProperties
             }
@@ -769,11 +766,10 @@ private constructor(
 
             override fun hashCode(): Int = hashCode
 
-            override fun toString() =
-                "WirelessMcc{mcc=$mcc, additionalProperties=$additionalProperties}"
+            override fun toString() = "Mcc{mcc=$mcc, additionalProperties=$additionalProperties}"
         }
 
-        class WirelessPlmn
+        class Plmn
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
             private val plmn: JsonField<String>,
@@ -816,7 +812,7 @@ private constructor(
             companion object {
 
                 /**
-                 * Returns a mutable builder for constructing an instance of [WirelessPlmn].
+                 * Returns a mutable builder for constructing an instance of [Plmn].
                  *
                  * The following fields are required:
                  * ```java
@@ -826,16 +822,16 @@ private constructor(
                 @JvmStatic fun builder() = Builder()
             }
 
-            /** A builder for [WirelessPlmn]. */
+            /** A builder for [Plmn]. */
             class Builder internal constructor() {
 
                 private var plmn: JsonField<String>? = null
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
-                internal fun from(wirelessPlmn: WirelessPlmn) = apply {
-                    plmn = wirelessPlmn.plmn
-                    additionalProperties = wirelessPlmn.additionalProperties.toMutableMap()
+                internal fun from(plmn: Plmn) = apply {
+                    this.plmn = plmn.plmn
+                    additionalProperties = plmn.additionalProperties.toMutableMap()
                 }
 
                 /** Public land mobile network code (MCC + MNC). */
@@ -873,7 +869,7 @@ private constructor(
                 }
 
                 /**
-                 * Returns an immutable instance of [WirelessPlmn].
+                 * Returns an immutable instance of [Plmn].
                  *
                  * Further updates to this [Builder] will not mutate the returned instance.
                  *
@@ -884,8 +880,8 @@ private constructor(
                  *
                  * @throws IllegalStateException if any required field is unset.
                  */
-                fun build(): WirelessPlmn =
-                    WirelessPlmn(checkRequired("plmn", plmn), additionalProperties.toMutableMap())
+                fun build(): Plmn =
+                    Plmn(checkRequired("plmn", plmn), additionalProperties.toMutableMap())
             }
 
             private var validated: Boolean = false
@@ -900,7 +896,7 @@ private constructor(
              * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
              *   expected type.
              */
-            fun validate(): WirelessPlmn = apply {
+            fun validate(): Plmn = apply {
                 if (validated) {
                     return@apply
                 }
@@ -930,7 +926,7 @@ private constructor(
                     return true
                 }
 
-                return other is WirelessPlmn &&
+                return other is Plmn &&
                     plmn == other.plmn &&
                     additionalProperties == other.additionalProperties
             }
@@ -939,8 +935,7 @@ private constructor(
 
             override fun hashCode(): Int = hashCode
 
-            override fun toString() =
-                "WirelessPlmn{plmn=$plmn, additionalProperties=$additionalProperties}"
+            override fun toString() = "Plmn{plmn=$plmn, additionalProperties=$additionalProperties}"
         }
     }
 

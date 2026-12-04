@@ -17,17 +17,15 @@ import com.telnyx.sdk.core.http.HttpResponseFor
 import com.telnyx.sdk.core.http.json
 import com.telnyx.sdk.core.http.parseable
 import com.telnyx.sdk.core.prepare
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.MessagingTollFreeVerificationVerificationRequestEgress
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestCreateParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestDeleteParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListPage
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListPageResponse
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestListParams
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveParams
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveResponse
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveStatusHistoryParams
-import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestRetrieveStatusHistoryResponse
 import com.telnyx.sdk.models.messagingtollfree.verification.requests.RequestUpdateParams
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.VerificationRequestEgress
+import com.telnyx.sdk.models.messagingtollfree.verification.requests.VerificationRequestStatus
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
 
@@ -47,21 +45,21 @@ class RequestServiceImpl internal constructor(private val clientOptions: ClientO
     override fun create(
         params: RequestCreateParams,
         requestOptions: RequestOptions,
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
+    ): VerificationRequestEgress =
         // post /messaging_tollfree/verification/requests
         withRawResponse().create(params, requestOptions).parse()
 
     override fun retrieve(
         params: RequestRetrieveParams,
         requestOptions: RequestOptions,
-    ): RequestRetrieveResponse =
+    ): VerificationRequestStatus =
         // get /messaging_tollfree/verification/requests/{id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun update(
         params: RequestUpdateParams,
         requestOptions: RequestOptions,
-    ): MessagingTollFreeVerificationVerificationRequestEgress =
+    ): VerificationRequestEgress =
         // patch /messaging_tollfree/verification/requests/{id}
         withRawResponse().update(params, requestOptions).parse()
 
@@ -73,13 +71,6 @@ class RequestServiceImpl internal constructor(private val clientOptions: ClientO
         // delete /messaging_tollfree/verification/requests/{id}
         withRawResponse().delete(params, requestOptions)
     }
-
-    override fun retrieveStatusHistory(
-        params: RequestRetrieveStatusHistoryParams,
-        requestOptions: RequestOptions,
-    ): RequestRetrieveStatusHistoryResponse =
-        // get /messaging_tollfree/verification/requests/{id}/status_history
-        withRawResponse().retrieveStatusHistory(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         RequestService.WithRawResponse {
@@ -94,15 +85,13 @@ class RequestServiceImpl internal constructor(private val clientOptions: ClientO
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
 
-        private val createHandler: Handler<MessagingTollFreeVerificationVerificationRequestEgress> =
-            jsonHandler<MessagingTollFreeVerificationVerificationRequestEgress>(
-                clientOptions.jsonMapper
-            )
+        private val createHandler: Handler<VerificationRequestEgress> =
+            jsonHandler<VerificationRequestEgress>(clientOptions.jsonMapper)
 
         override fun create(
             params: RequestCreateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> {
+        ): HttpResponseFor<VerificationRequestEgress> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
@@ -124,13 +113,13 @@ class RequestServiceImpl internal constructor(private val clientOptions: ClientO
             }
         }
 
-        private val retrieveHandler: Handler<RequestRetrieveResponse> =
-            jsonHandler<RequestRetrieveResponse>(clientOptions.jsonMapper)
+        private val retrieveHandler: Handler<VerificationRequestStatus> =
+            jsonHandler<VerificationRequestStatus>(clientOptions.jsonMapper)
 
         override fun retrieve(
             params: RequestRetrieveParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<RequestRetrieveResponse> {
+        ): HttpResponseFor<VerificationRequestStatus> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -159,15 +148,13 @@ class RequestServiceImpl internal constructor(private val clientOptions: ClientO
             }
         }
 
-        private val updateHandler: Handler<MessagingTollFreeVerificationVerificationRequestEgress> =
-            jsonHandler<MessagingTollFreeVerificationVerificationRequestEgress>(
-                clientOptions.jsonMapper
-            )
+        private val updateHandler: Handler<VerificationRequestEgress> =
+            jsonHandler<VerificationRequestEgress>(clientOptions.jsonMapper)
 
         override fun update(
             params: RequestUpdateParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MessagingTollFreeVerificationVerificationRequestEgress> {
+        ): HttpResponseFor<VerificationRequestEgress> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -257,42 +244,6 @@ class RequestServiceImpl internal constructor(private val clientOptions: ClientO
             val response = clientOptions.httpClient.execute(request, requestOptions)
             return errorHandler.handle(response).parseable {
                 response.use { deleteHandler.handle(it) }
-            }
-        }
-
-        private val retrieveStatusHistoryHandler: Handler<RequestRetrieveStatusHistoryResponse> =
-            jsonHandler<RequestRetrieveStatusHistoryResponse>(clientOptions.jsonMapper)
-
-        override fun retrieveStatusHistory(
-            params: RequestRetrieveStatusHistoryParams,
-            requestOptions: RequestOptions,
-        ): HttpResponseFor<RequestRetrieveStatusHistoryResponse> {
-            // We check here instead of in the params builder because this can be specified
-            // positionally or in the params class.
-            checkRequired("id", params.id().getOrNull())
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.GET)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments(
-                        "messaging_tollfree",
-                        "verification",
-                        "requests",
-                        params._pathParam(0),
-                        "status_history",
-                    )
-                    .build()
-                    .prepare(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            val response = clientOptions.httpClient.execute(request, requestOptions)
-            return errorHandler.handle(response).parseable {
-                response
-                    .use { retrieveStatusHistoryHandler.handle(it) }
-                    .also {
-                        if (requestOptions.responseValidation!!) {
-                            it.validate()
-                        }
-                    }
             }
         }
     }

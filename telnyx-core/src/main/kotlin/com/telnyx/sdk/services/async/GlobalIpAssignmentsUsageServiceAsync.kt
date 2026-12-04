@@ -65,7 +65,7 @@ interface GlobalIpAssignmentsUsageServiceAsync {
         ): GlobalIpAssignmentsUsageServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /global_ip_assignments_usage`, but is otherwise the
+         * Returns a raw HTTP response for `get /global_ip_assignments/usage`, but is otherwise the
          * same as [GlobalIpAssignmentsUsageServiceAsync.retrieve].
          */
         fun retrieve():

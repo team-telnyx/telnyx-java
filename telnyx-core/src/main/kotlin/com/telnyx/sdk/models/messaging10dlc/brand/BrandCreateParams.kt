@@ -33,6 +33,14 @@ private constructor(
 ) : Params {
 
     /**
+     * City name
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun city(): String = body.city()
+
+    /**
      * ISO2 2 characters country code. Example: US - United States
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
@@ -65,6 +73,38 @@ private constructor(
     fun entityType(): EntityType = body.entityType()
 
     /**
+     * Valid phone number in e.164 international format.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun phone(): String = body.phone()
+
+    /**
+     * Postal codes. Use 5 digit zipcode for United States
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun postalCode(): String = body.postalCode()
+
+    /**
+     * State. Must be 2 letters code for United States.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun state(): String = body.state()
+
+    /**
+     * Street number and name.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun street(): String = body.street()
+
+    /**
      * Vertical or industry segment of the brand or campaign.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
@@ -82,14 +122,6 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun businessContactEmail(): Optional<String> = body.businessContactEmail()
-
-    /**
-     * City name
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun city(): Optional<String> = body.city()
 
     /**
      * (Required for Non-profit/private/public) Legal company name.
@@ -154,30 +186,6 @@ private constructor(
     fun mock(): Optional<Boolean> = body.mock()
 
     /**
-     * Valid phone number in e.164 international format.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun phone(): Optional<String> = body.phone()
-
-    /**
-     * Postal codes. Use 5 digit zipcode for United States
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun postalCode(): Optional<String> = body.postalCode()
-
-    /**
-     * State. Must be 2 letters code for United States.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun state(): Optional<String> = body.state()
-
-    /**
      * (Required for public company) stock exchange.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -192,14 +200,6 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun stockSymbol(): Optional<String> = body.stockSymbol()
-
-    /**
-     * Street number and name.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun street(): Optional<String> = body.street()
 
     /**
      * Webhook failover URL for brand status updates.
@@ -218,12 +218,19 @@ private constructor(
     fun webhookUrl(): Optional<String> = body.webhookUrl()
 
     /**
-     * Brand website URL.
+     * Brand website HTTP(S) URL.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun website(): Optional<String> = body.website()
+
+    /**
+     * Returns the raw JSON value of [city].
+     *
+     * Unlike [city], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _city(): JsonField<String> = body._city()
 
     /**
      * Returns the raw JSON value of [country].
@@ -254,6 +261,34 @@ private constructor(
     fun _entityType(): JsonField<EntityType> = body._entityType()
 
     /**
+     * Returns the raw JSON value of [phone].
+     *
+     * Unlike [phone], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _phone(): JsonField<String> = body._phone()
+
+    /**
+     * Returns the raw JSON value of [postalCode].
+     *
+     * Unlike [postalCode], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _postalCode(): JsonField<String> = body._postalCode()
+
+    /**
+     * Returns the raw JSON value of [state].
+     *
+     * Unlike [state], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _state(): JsonField<String> = body._state()
+
+    /**
+     * Returns the raw JSON value of [street].
+     *
+     * Unlike [street], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _street(): JsonField<String> = body._street()
+
+    /**
      * Returns the raw JSON value of [vertical].
      *
      * Unlike [vertical], this method doesn't throw if the JSON field has an unexpected type.
@@ -267,13 +302,6 @@ private constructor(
      * type.
      */
     fun _businessContactEmail(): JsonField<String> = body._businessContactEmail()
-
-    /**
-     * Returns the raw JSON value of [city].
-     *
-     * Unlike [city], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _city(): JsonField<String> = body._city()
 
     /**
      * Returns the raw JSON value of [companyName].
@@ -332,27 +360,6 @@ private constructor(
     fun _mock(): JsonField<Boolean> = body._mock()
 
     /**
-     * Returns the raw JSON value of [phone].
-     *
-     * Unlike [phone], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _phone(): JsonField<String> = body._phone()
-
-    /**
-     * Returns the raw JSON value of [postalCode].
-     *
-     * Unlike [postalCode], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _postalCode(): JsonField<String> = body._postalCode()
-
-    /**
-     * Returns the raw JSON value of [state].
-     *
-     * Unlike [state], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _state(): JsonField<String> = body._state()
-
-    /**
      * Returns the raw JSON value of [stockExchange].
      *
      * Unlike [stockExchange], this method doesn't throw if the JSON field has an unexpected type.
@@ -365,13 +372,6 @@ private constructor(
      * Unlike [stockSymbol], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _stockSymbol(): JsonField<String> = body._stockSymbol()
-
-    /**
-     * Returns the raw JSON value of [street].
-     *
-     * Unlike [street], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _street(): JsonField<String> = body._street()
 
     /**
      * Returns the raw JSON value of [webhookFailoverUrl].
@@ -412,10 +412,15 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .city()
          * .country()
          * .displayName()
          * .email()
          * .entityType()
+         * .phone()
+         * .postalCode()
+         * .state()
+         * .street()
          * .vertical()
          * ```
          */
@@ -442,14 +447,25 @@ private constructor(
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
+         * - [city]
          * - [country]
          * - [displayName]
          * - [email]
          * - [entityType]
-         * - [vertical]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
+
+        /** City name */
+        fun city(city: String) = apply { body.city(city) }
+
+        /**
+         * Sets [Builder.city] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.city] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun city(city: JsonField<String>) = apply { body.city(city) }
 
         /** ISO2 2 characters country code. Example: US - United States */
         fun country(country: String) = apply { body.country(country) }
@@ -497,6 +513,51 @@ private constructor(
          */
         fun entityType(entityType: JsonField<EntityType>) = apply { body.entityType(entityType) }
 
+        /** Valid phone number in e.164 international format. */
+        fun phone(phone: String) = apply { body.phone(phone) }
+
+        /**
+         * Sets [Builder.phone] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.phone] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun phone(phone: JsonField<String>) = apply { body.phone(phone) }
+
+        /** Postal codes. Use 5 digit zipcode for United States */
+        fun postalCode(postalCode: String) = apply { body.postalCode(postalCode) }
+
+        /**
+         * Sets [Builder.postalCode] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.postalCode] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun postalCode(postalCode: JsonField<String>) = apply { body.postalCode(postalCode) }
+
+        /** State. Must be 2 letters code for United States. */
+        fun state(state: String) = apply { body.state(state) }
+
+        /**
+         * Sets [Builder.state] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.state] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun state(state: JsonField<String>) = apply { body.state(state) }
+
+        /** Street number and name. */
+        fun street(street: String) = apply { body.street(street) }
+
+        /**
+         * Sets [Builder.street] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.street] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun street(street: JsonField<String>) = apply { body.street(street) }
+
         /** Vertical or industry segment of the brand or campaign. */
         fun vertical(vertical: Vertical) = apply { body.vertical(vertical) }
 
@@ -529,17 +590,6 @@ private constructor(
         fun businessContactEmail(businessContactEmail: JsonField<String>) = apply {
             body.businessContactEmail(businessContactEmail)
         }
-
-        /** City name */
-        fun city(city: String) = apply { body.city(city) }
-
-        /**
-         * Sets [Builder.city] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.city] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun city(city: JsonField<String>) = apply { body.city(city) }
 
         /** (Required for Non-profit/private/public) Legal company name. */
         fun companyName(companyName: String) = apply { body.companyName(companyName) }
@@ -635,40 +685,6 @@ private constructor(
          */
         fun mock(mock: JsonField<Boolean>) = apply { body.mock(mock) }
 
-        /** Valid phone number in e.164 international format. */
-        fun phone(phone: String) = apply { body.phone(phone) }
-
-        /**
-         * Sets [Builder.phone] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.phone] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun phone(phone: JsonField<String>) = apply { body.phone(phone) }
-
-        /** Postal codes. Use 5 digit zipcode for United States */
-        fun postalCode(postalCode: String) = apply { body.postalCode(postalCode) }
-
-        /**
-         * Sets [Builder.postalCode] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.postalCode] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun postalCode(postalCode: JsonField<String>) = apply { body.postalCode(postalCode) }
-
-        /** State. Must be 2 letters code for United States. */
-        fun state(state: String) = apply { body.state(state) }
-
-        /**
-         * Sets [Builder.state] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.state] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun state(state: JsonField<String>) = apply { body.state(state) }
-
         /** (Required for public company) stock exchange. */
         fun stockExchange(stockExchange: StockExchange) = apply {
             body.stockExchange(stockExchange)
@@ -696,17 +712,6 @@ private constructor(
          * value.
          */
         fun stockSymbol(stockSymbol: JsonField<String>) = apply { body.stockSymbol(stockSymbol) }
-
-        /** Street number and name. */
-        fun street(street: String) = apply { body.street(street) }
-
-        /**
-         * Sets [Builder.street] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.street] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun street(street: JsonField<String>) = apply { body.street(street) }
 
         /** Webhook failover URL for brand status updates. */
         fun webhookFailoverUrl(webhookFailoverUrl: String) = apply {
@@ -736,7 +741,7 @@ private constructor(
          */
         fun webhookUrl(webhookUrl: JsonField<String>) = apply { body.webhookUrl(webhookUrl) }
 
-        /** Brand website URL. */
+        /** Brand website HTTP(S) URL. */
         fun website(website: String) = apply { body.website(website) }
 
         /**
@@ -872,10 +877,15 @@ private constructor(
          *
          * The following fields are required:
          * ```java
+         * .city()
          * .country()
          * .displayName()
          * .email()
          * .entityType()
+         * .phone()
+         * .postalCode()
+         * .state()
+         * .street()
          * .vertical()
          * ```
          *
@@ -898,13 +908,17 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val city: JsonField<String>,
         private val country: JsonField<String>,
         private val displayName: JsonField<String>,
         private val email: JsonField<String>,
         private val entityType: JsonField<EntityType>,
+        private val phone: JsonField<String>,
+        private val postalCode: JsonField<String>,
+        private val state: JsonField<String>,
+        private val street: JsonField<String>,
         private val vertical: JsonField<Vertical>,
         private val businessContactEmail: JsonField<String>,
-        private val city: JsonField<String>,
         private val companyName: JsonField<String>,
         private val ein: JsonField<String>,
         private val firstName: JsonField<String>,
@@ -913,12 +927,8 @@ private constructor(
         private val lastName: JsonField<String>,
         private val mobilePhone: JsonField<String>,
         private val mock: JsonField<Boolean>,
-        private val phone: JsonField<String>,
-        private val postalCode: JsonField<String>,
-        private val state: JsonField<String>,
         private val stockExchange: JsonField<StockExchange>,
         private val stockSymbol: JsonField<String>,
-        private val street: JsonField<String>,
         private val webhookFailoverUrl: JsonField<String>,
         private val webhookUrl: JsonField<String>,
         private val website: JsonField<String>,
@@ -927,6 +937,7 @@ private constructor(
 
         @JsonCreator
         private constructor(
+            @JsonProperty("city") @ExcludeMissing city: JsonField<String> = JsonMissing.of(),
             @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
             @JsonProperty("displayName")
             @ExcludeMissing
@@ -935,13 +946,18 @@ private constructor(
             @JsonProperty("entityType")
             @ExcludeMissing
             entityType: JsonField<EntityType> = JsonMissing.of(),
+            @JsonProperty("phone") @ExcludeMissing phone: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("postalCode")
+            @ExcludeMissing
+            postalCode: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("state") @ExcludeMissing state: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("street") @ExcludeMissing street: JsonField<String> = JsonMissing.of(),
             @JsonProperty("vertical")
             @ExcludeMissing
             vertical: JsonField<Vertical> = JsonMissing.of(),
             @JsonProperty("businessContactEmail")
             @ExcludeMissing
             businessContactEmail: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("city") @ExcludeMissing city: JsonField<String> = JsonMissing.of(),
             @JsonProperty("companyName")
             @ExcludeMissing
             companyName: JsonField<String> = JsonMissing.of(),
@@ -962,18 +978,12 @@ private constructor(
             @ExcludeMissing
             mobilePhone: JsonField<String> = JsonMissing.of(),
             @JsonProperty("mock") @ExcludeMissing mock: JsonField<Boolean> = JsonMissing.of(),
-            @JsonProperty("phone") @ExcludeMissing phone: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("postalCode")
-            @ExcludeMissing
-            postalCode: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("state") @ExcludeMissing state: JsonField<String> = JsonMissing.of(),
             @JsonProperty("stockExchange")
             @ExcludeMissing
             stockExchange: JsonField<StockExchange> = JsonMissing.of(),
             @JsonProperty("stockSymbol")
             @ExcludeMissing
             stockSymbol: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("street") @ExcludeMissing street: JsonField<String> = JsonMissing.of(),
             @JsonProperty("webhookFailoverURL")
             @ExcludeMissing
             webhookFailoverUrl: JsonField<String> = JsonMissing.of(),
@@ -982,13 +992,17 @@ private constructor(
             webhookUrl: JsonField<String> = JsonMissing.of(),
             @JsonProperty("website") @ExcludeMissing website: JsonField<String> = JsonMissing.of(),
         ) : this(
+            city,
             country,
             displayName,
             email,
             entityType,
+            phone,
+            postalCode,
+            state,
+            street,
             vertical,
             businessContactEmail,
-            city,
             companyName,
             ein,
             firstName,
@@ -997,17 +1011,21 @@ private constructor(
             lastName,
             mobilePhone,
             mock,
-            phone,
-            postalCode,
-            state,
             stockExchange,
             stockSymbol,
-            street,
             webhookFailoverUrl,
             webhookUrl,
             website,
             mutableMapOf(),
         )
+
+        /**
+         * City name
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun city(): String = city.getRequired("city")
 
         /**
          * ISO2 2 characters country code. Example: US - United States
@@ -1042,6 +1060,38 @@ private constructor(
         fun entityType(): EntityType = entityType.getRequired("entityType")
 
         /**
+         * Valid phone number in e.164 international format.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun phone(): String = phone.getRequired("phone")
+
+        /**
+         * Postal codes. Use 5 digit zipcode for United States
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun postalCode(): String = postalCode.getRequired("postalCode")
+
+        /**
+         * State. Must be 2 letters code for United States.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun state(): String = state.getRequired("state")
+
+        /**
+         * Street number and name.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun street(): String = street.getRequired("street")
+
+        /**
          * Vertical or industry segment of the brand or campaign.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
@@ -1060,14 +1110,6 @@ private constructor(
          */
         fun businessContactEmail(): Optional<String> =
             businessContactEmail.getOptional("businessContactEmail")
-
-        /**
-         * City name
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun city(): Optional<String> = city.getOptional("city")
 
         /**
          * (Required for Non-profit/private/public) Legal company name.
@@ -1132,30 +1174,6 @@ private constructor(
         fun mock(): Optional<Boolean> = mock.getOptional("mock")
 
         /**
-         * Valid phone number in e.164 international format.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun phone(): Optional<String> = phone.getOptional("phone")
-
-        /**
-         * Postal codes. Use 5 digit zipcode for United States
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun postalCode(): Optional<String> = postalCode.getOptional("postalCode")
-
-        /**
-         * State. Must be 2 letters code for United States.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun state(): Optional<String> = state.getOptional("state")
-
-        /**
          * (Required for public company) stock exchange.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -1170,14 +1188,6 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun stockSymbol(): Optional<String> = stockSymbol.getOptional("stockSymbol")
-
-        /**
-         * Street number and name.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun street(): Optional<String> = street.getOptional("street")
 
         /**
          * Webhook failover URL for brand status updates.
@@ -1197,12 +1207,19 @@ private constructor(
         fun webhookUrl(): Optional<String> = webhookUrl.getOptional("webhookURL")
 
         /**
-         * Brand website URL.
+         * Brand website HTTP(S) URL.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun website(): Optional<String> = website.getOptional("website")
+
+        /**
+         * Returns the raw JSON value of [city].
+         *
+         * Unlike [city], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("city") @ExcludeMissing fun _city(): JsonField<String> = city
 
         /**
          * Returns the raw JSON value of [country].
@@ -1237,6 +1254,36 @@ private constructor(
         fun _entityType(): JsonField<EntityType> = entityType
 
         /**
+         * Returns the raw JSON value of [phone].
+         *
+         * Unlike [phone], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("phone") @ExcludeMissing fun _phone(): JsonField<String> = phone
+
+        /**
+         * Returns the raw JSON value of [postalCode].
+         *
+         * Unlike [postalCode], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("postalCode")
+        @ExcludeMissing
+        fun _postalCode(): JsonField<String> = postalCode
+
+        /**
+         * Returns the raw JSON value of [state].
+         *
+         * Unlike [state], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("state") @ExcludeMissing fun _state(): JsonField<String> = state
+
+        /**
+         * Returns the raw JSON value of [street].
+         *
+         * Unlike [street], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("street") @ExcludeMissing fun _street(): JsonField<String> = street
+
+        /**
          * Returns the raw JSON value of [vertical].
          *
          * Unlike [vertical], this method doesn't throw if the JSON field has an unexpected type.
@@ -1252,13 +1299,6 @@ private constructor(
         @JsonProperty("businessContactEmail")
         @ExcludeMissing
         fun _businessContactEmail(): JsonField<String> = businessContactEmail
-
-        /**
-         * Returns the raw JSON value of [city].
-         *
-         * Unlike [city], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("city") @ExcludeMissing fun _city(): JsonField<String> = city
 
         /**
          * Returns the raw JSON value of [companyName].
@@ -1323,29 +1363,6 @@ private constructor(
         @JsonProperty("mock") @ExcludeMissing fun _mock(): JsonField<Boolean> = mock
 
         /**
-         * Returns the raw JSON value of [phone].
-         *
-         * Unlike [phone], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("phone") @ExcludeMissing fun _phone(): JsonField<String> = phone
-
-        /**
-         * Returns the raw JSON value of [postalCode].
-         *
-         * Unlike [postalCode], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("postalCode")
-        @ExcludeMissing
-        fun _postalCode(): JsonField<String> = postalCode
-
-        /**
-         * Returns the raw JSON value of [state].
-         *
-         * Unlike [state], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("state") @ExcludeMissing fun _state(): JsonField<String> = state
-
-        /**
          * Returns the raw JSON value of [stockExchange].
          *
          * Unlike [stockExchange], this method doesn't throw if the JSON field has an unexpected
@@ -1363,13 +1380,6 @@ private constructor(
         @JsonProperty("stockSymbol")
         @ExcludeMissing
         fun _stockSymbol(): JsonField<String> = stockSymbol
-
-        /**
-         * Returns the raw JSON value of [street].
-         *
-         * Unlike [street], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("street") @ExcludeMissing fun _street(): JsonField<String> = street
 
         /**
          * Returns the raw JSON value of [webhookFailoverUrl].
@@ -1416,10 +1426,15 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .city()
              * .country()
              * .displayName()
              * .email()
              * .entityType()
+             * .phone()
+             * .postalCode()
+             * .state()
+             * .street()
              * .vertical()
              * ```
              */
@@ -1429,13 +1444,17 @@ private constructor(
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
+            private var city: JsonField<String>? = null
             private var country: JsonField<String>? = null
             private var displayName: JsonField<String>? = null
             private var email: JsonField<String>? = null
             private var entityType: JsonField<EntityType>? = null
+            private var phone: JsonField<String>? = null
+            private var postalCode: JsonField<String>? = null
+            private var state: JsonField<String>? = null
+            private var street: JsonField<String>? = null
             private var vertical: JsonField<Vertical>? = null
             private var businessContactEmail: JsonField<String> = JsonMissing.of()
-            private var city: JsonField<String> = JsonMissing.of()
             private var companyName: JsonField<String> = JsonMissing.of()
             private var ein: JsonField<String> = JsonMissing.of()
             private var firstName: JsonField<String> = JsonMissing.of()
@@ -1444,12 +1463,8 @@ private constructor(
             private var lastName: JsonField<String> = JsonMissing.of()
             private var mobilePhone: JsonField<String> = JsonMissing.of()
             private var mock: JsonField<Boolean> = JsonMissing.of()
-            private var phone: JsonField<String> = JsonMissing.of()
-            private var postalCode: JsonField<String> = JsonMissing.of()
-            private var state: JsonField<String> = JsonMissing.of()
             private var stockExchange: JsonField<StockExchange> = JsonMissing.of()
             private var stockSymbol: JsonField<String> = JsonMissing.of()
-            private var street: JsonField<String> = JsonMissing.of()
             private var webhookFailoverUrl: JsonField<String> = JsonMissing.of()
             private var webhookUrl: JsonField<String> = JsonMissing.of()
             private var website: JsonField<String> = JsonMissing.of()
@@ -1457,13 +1472,17 @@ private constructor(
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
+                city = body.city
                 country = body.country
                 displayName = body.displayName
                 email = body.email
                 entityType = body.entityType
+                phone = body.phone
+                postalCode = body.postalCode
+                state = body.state
+                street = body.street
                 vertical = body.vertical
                 businessContactEmail = body.businessContactEmail
-                city = body.city
                 companyName = body.companyName
                 ein = body.ein
                 firstName = body.firstName
@@ -1472,17 +1491,25 @@ private constructor(
                 lastName = body.lastName
                 mobilePhone = body.mobilePhone
                 mock = body.mock
-                phone = body.phone
-                postalCode = body.postalCode
-                state = body.state
                 stockExchange = body.stockExchange
                 stockSymbol = body.stockSymbol
-                street = body.street
                 webhookFailoverUrl = body.webhookFailoverUrl
                 webhookUrl = body.webhookUrl
                 website = body.website
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
+
+            /** City name */
+            fun city(city: String) = city(JsonField.of(city))
+
+            /**
+             * Sets [Builder.city] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.city] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun city(city: JsonField<String>) = apply { this.city = city }
 
             /** ISO2 2 characters country code. Example: US - United States */
             fun country(country: String) = country(JsonField.of(country))
@@ -1536,6 +1563,54 @@ private constructor(
                 this.entityType = entityType
             }
 
+            /** Valid phone number in e.164 international format. */
+            fun phone(phone: String) = phone(JsonField.of(phone))
+
+            /**
+             * Sets [Builder.phone] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.phone] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun phone(phone: JsonField<String>) = apply { this.phone = phone }
+
+            /** Postal codes. Use 5 digit zipcode for United States */
+            fun postalCode(postalCode: String) = postalCode(JsonField.of(postalCode))
+
+            /**
+             * Sets [Builder.postalCode] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.postalCode] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun postalCode(postalCode: JsonField<String>) = apply { this.postalCode = postalCode }
+
+            /** State. Must be 2 letters code for United States. */
+            fun state(state: String) = state(JsonField.of(state))
+
+            /**
+             * Sets [Builder.state] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.state] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun state(state: JsonField<String>) = apply { this.state = state }
+
+            /** Street number and name. */
+            fun street(street: String) = street(JsonField.of(street))
+
+            /**
+             * Sets [Builder.street] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.street] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun street(street: JsonField<String>) = apply { this.street = street }
+
             /** Vertical or industry segment of the brand or campaign. */
             fun vertical(vertical: Vertical) = vertical(JsonField.of(vertical))
 
@@ -1567,18 +1642,6 @@ private constructor(
             fun businessContactEmail(businessContactEmail: JsonField<String>) = apply {
                 this.businessContactEmail = businessContactEmail
             }
-
-            /** City name */
-            fun city(city: String) = city(JsonField.of(city))
-
-            /**
-             * Sets [Builder.city] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.city] with a well-typed [String] value instead. This
-             * method is primarily for setting the field to an undocumented or not yet supported
-             * value.
-             */
-            fun city(city: JsonField<String>) = apply { this.city = city }
 
             /** (Required for Non-profit/private/public) Legal company name. */
             fun companyName(companyName: String) = companyName(JsonField.of(companyName))
@@ -1682,42 +1745,6 @@ private constructor(
              */
             fun mock(mock: JsonField<Boolean>) = apply { this.mock = mock }
 
-            /** Valid phone number in e.164 international format. */
-            fun phone(phone: String) = phone(JsonField.of(phone))
-
-            /**
-             * Sets [Builder.phone] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.phone] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun phone(phone: JsonField<String>) = apply { this.phone = phone }
-
-            /** Postal codes. Use 5 digit zipcode for United States */
-            fun postalCode(postalCode: String) = postalCode(JsonField.of(postalCode))
-
-            /**
-             * Sets [Builder.postalCode] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.postalCode] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun postalCode(postalCode: JsonField<String>) = apply { this.postalCode = postalCode }
-
-            /** State. Must be 2 letters code for United States. */
-            fun state(state: String) = state(JsonField.of(state))
-
-            /**
-             * Sets [Builder.state] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.state] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun state(state: JsonField<String>) = apply { this.state = state }
-
             /** (Required for public company) stock exchange. */
             fun stockExchange(stockExchange: StockExchange) =
                 stockExchange(JsonField.of(stockExchange))
@@ -1747,18 +1774,6 @@ private constructor(
                 this.stockSymbol = stockSymbol
             }
 
-            /** Street number and name. */
-            fun street(street: String) = street(JsonField.of(street))
-
-            /**
-             * Sets [Builder.street] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.street] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun street(street: JsonField<String>) = apply { this.street = street }
-
             /** Webhook failover URL for brand status updates. */
             fun webhookFailoverUrl(webhookFailoverUrl: String) =
                 webhookFailoverUrl(JsonField.of(webhookFailoverUrl))
@@ -1786,7 +1801,7 @@ private constructor(
              */
             fun webhookUrl(webhookUrl: JsonField<String>) = apply { this.webhookUrl = webhookUrl }
 
-            /** Brand website URL. */
+            /** Brand website HTTP(S) URL. */
             fun website(website: String) = website(JsonField.of(website))
 
             /**
@@ -1824,10 +1839,15 @@ private constructor(
              *
              * The following fields are required:
              * ```java
+             * .city()
              * .country()
              * .displayName()
              * .email()
              * .entityType()
+             * .phone()
+             * .postalCode()
+             * .state()
+             * .street()
              * .vertical()
              * ```
              *
@@ -1835,13 +1855,17 @@ private constructor(
              */
             fun build(): Body =
                 Body(
+                    checkRequired("city", city),
                     checkRequired("country", country),
                     checkRequired("displayName", displayName),
                     checkRequired("email", email),
                     checkRequired("entityType", entityType),
+                    checkRequired("phone", phone),
+                    checkRequired("postalCode", postalCode),
+                    checkRequired("state", state),
+                    checkRequired("street", street),
                     checkRequired("vertical", vertical),
                     businessContactEmail,
-                    city,
                     companyName,
                     ein,
                     firstName,
@@ -1850,12 +1874,8 @@ private constructor(
                     lastName,
                     mobilePhone,
                     mock,
-                    phone,
-                    postalCode,
-                    state,
                     stockExchange,
                     stockSymbol,
-                    street,
                     webhookFailoverUrl,
                     webhookUrl,
                     website,
@@ -1879,13 +1899,17 @@ private constructor(
                 return@apply
             }
 
+            city()
             country()
             displayName()
             email()
             entityType().validate()
+            phone()
+            postalCode()
+            state()
+            street()
             vertical().validate()
             businessContactEmail()
-            city()
             companyName()
             ein()
             firstName()
@@ -1894,12 +1918,8 @@ private constructor(
             lastName()
             mobilePhone()
             mock()
-            phone()
-            postalCode()
-            state()
             stockExchange().ifPresent { it.validate() }
             stockSymbol()
-            street()
             webhookFailoverUrl()
             webhookUrl()
             website()
@@ -1922,13 +1942,17 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (country.asKnown().isPresent) 1 else 0) +
+            (if (city.asKnown().isPresent) 1 else 0) +
+                (if (country.asKnown().isPresent) 1 else 0) +
                 (if (displayName.asKnown().isPresent) 1 else 0) +
                 (if (email.asKnown().isPresent) 1 else 0) +
                 (entityType.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (phone.asKnown().isPresent) 1 else 0) +
+                (if (postalCode.asKnown().isPresent) 1 else 0) +
+                (if (state.asKnown().isPresent) 1 else 0) +
+                (if (street.asKnown().isPresent) 1 else 0) +
                 (vertical.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (businessContactEmail.asKnown().isPresent) 1 else 0) +
-                (if (city.asKnown().isPresent) 1 else 0) +
                 (if (companyName.asKnown().isPresent) 1 else 0) +
                 (if (ein.asKnown().isPresent) 1 else 0) +
                 (if (firstName.asKnown().isPresent) 1 else 0) +
@@ -1937,12 +1961,8 @@ private constructor(
                 (if (lastName.asKnown().isPresent) 1 else 0) +
                 (if (mobilePhone.asKnown().isPresent) 1 else 0) +
                 (if (mock.asKnown().isPresent) 1 else 0) +
-                (if (phone.asKnown().isPresent) 1 else 0) +
-                (if (postalCode.asKnown().isPresent) 1 else 0) +
-                (if (state.asKnown().isPresent) 1 else 0) +
                 (stockExchange.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (stockSymbol.asKnown().isPresent) 1 else 0) +
-                (if (street.asKnown().isPresent) 1 else 0) +
                 (if (webhookFailoverUrl.asKnown().isPresent) 1 else 0) +
                 (if (webhookUrl.asKnown().isPresent) 1 else 0) +
                 (if (website.asKnown().isPresent) 1 else 0)
@@ -1953,13 +1973,17 @@ private constructor(
             }
 
             return other is Body &&
+                city == other.city &&
                 country == other.country &&
                 displayName == other.displayName &&
                 email == other.email &&
                 entityType == other.entityType &&
+                phone == other.phone &&
+                postalCode == other.postalCode &&
+                state == other.state &&
+                street == other.street &&
                 vertical == other.vertical &&
                 businessContactEmail == other.businessContactEmail &&
-                city == other.city &&
                 companyName == other.companyName &&
                 ein == other.ein &&
                 firstName == other.firstName &&
@@ -1968,12 +1992,8 @@ private constructor(
                 lastName == other.lastName &&
                 mobilePhone == other.mobilePhone &&
                 mock == other.mock &&
-                phone == other.phone &&
-                postalCode == other.postalCode &&
-                state == other.state &&
                 stockExchange == other.stockExchange &&
                 stockSymbol == other.stockSymbol &&
-                street == other.street &&
                 webhookFailoverUrl == other.webhookFailoverUrl &&
                 webhookUrl == other.webhookUrl &&
                 website == other.website &&
@@ -1982,13 +2002,17 @@ private constructor(
 
         private val hashCode: Int by lazy {
             Objects.hash(
+                city,
                 country,
                 displayName,
                 email,
                 entityType,
+                phone,
+                postalCode,
+                state,
+                street,
                 vertical,
                 businessContactEmail,
-                city,
                 companyName,
                 ein,
                 firstName,
@@ -1997,12 +2021,8 @@ private constructor(
                 lastName,
                 mobilePhone,
                 mock,
-                phone,
-                postalCode,
-                state,
                 stockExchange,
                 stockSymbol,
-                street,
                 webhookFailoverUrl,
                 webhookUrl,
                 website,
@@ -2013,7 +2033,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{country=$country, displayName=$displayName, email=$email, entityType=$entityType, vertical=$vertical, businessContactEmail=$businessContactEmail, city=$city, companyName=$companyName, ein=$ein, firstName=$firstName, ipAddress=$ipAddress, isReseller=$isReseller, lastName=$lastName, mobilePhone=$mobilePhone, mock=$mock, phone=$phone, postalCode=$postalCode, state=$state, stockExchange=$stockExchange, stockSymbol=$stockSymbol, street=$street, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, website=$website, additionalProperties=$additionalProperties}"
+            "Body{city=$city, country=$country, displayName=$displayName, email=$email, entityType=$entityType, phone=$phone, postalCode=$postalCode, state=$state, street=$street, vertical=$vertical, businessContactEmail=$businessContactEmail, companyName=$companyName, ein=$ein, firstName=$firstName, ipAddress=$ipAddress, isReseller=$isReseller, lastName=$lastName, mobilePhone=$mobilePhone, mock=$mock, stockExchange=$stockExchange, stockSymbol=$stockSymbol, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, website=$website, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

@@ -108,6 +108,10 @@ class UseCaseCategories @JsonCreator private constructor(private val value: Json
 
         @JvmField val WORKSHOP_ALERTS = of("Workshop Alerts")
 
+        @JvmField val EMPLOYEE_ALERTS = of("Employee Alerts")
+
+        @JvmField val NOTIFICATIONS = of("Notifications")
+
         @JvmStatic fun of(value: String) = UseCaseCategories(JsonField.of(value))
     }
 
@@ -156,6 +160,8 @@ class UseCaseCategories @JsonCreator private constructor(private val value: Json
         WAITLIST_ALERTS,
         WEBINAR_REMINDERS,
         WORKSHOP_ALERTS,
+        EMPLOYEE_ALERTS,
+        NOTIFICATIONS,
     }
 
     /**
@@ -211,6 +217,8 @@ class UseCaseCategories @JsonCreator private constructor(private val value: Json
         WAITLIST_ALERTS,
         WEBINAR_REMINDERS,
         WORKSHOP_ALERTS,
+        EMPLOYEE_ALERTS,
+        NOTIFICATIONS,
         /**
          * An enum member indicating that [UseCaseCategories] was instantiated with an unknown
          * value.
@@ -270,6 +278,8 @@ class UseCaseCategories @JsonCreator private constructor(private val value: Json
             WAITLIST_ALERTS -> Value.WAITLIST_ALERTS
             WEBINAR_REMINDERS -> Value.WEBINAR_REMINDERS
             WORKSHOP_ALERTS -> Value.WORKSHOP_ALERTS
+            EMPLOYEE_ALERTS -> Value.EMPLOYEE_ALERTS
+            NOTIFICATIONS -> Value.NOTIFICATIONS
             else -> Value._UNKNOWN
         }
 
@@ -326,6 +336,8 @@ class UseCaseCategories @JsonCreator private constructor(private val value: Json
             WAITLIST_ALERTS -> Known.WAITLIST_ALERTS
             WEBINAR_REMINDERS -> Known.WEBINAR_REMINDERS
             WORKSHOP_ALERTS -> Known.WORKSHOP_ALERTS
+            EMPLOYEE_ALERTS -> Known.EMPLOYEE_ALERTS
+            NOTIFICATIONS -> Known.NOTIFICATIONS
             else -> throw TelnyxInvalidDataException("Unknown UseCaseCategories: $value")
         }
 

@@ -64,6 +64,7 @@ internal class MobilePhoneNumberServiceAsyncTest {
                     )
                     .connectionId("connection_id")
                     .customerReference("customer_reference")
+                    .hdVoiceEnabled(true)
                     .inbound(
                         MobilePhoneNumberUpdateParams.Inbound.builder()
                             .interceptionAppId("interception_app_id")

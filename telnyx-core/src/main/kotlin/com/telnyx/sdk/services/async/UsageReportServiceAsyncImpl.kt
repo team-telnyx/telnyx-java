@@ -22,6 +22,8 @@ import com.telnyx.sdk.models.usagereports.UsageReportGetOptionsResponse
 import com.telnyx.sdk.models.usagereports.UsageReportListPageAsync
 import com.telnyx.sdk.models.usagereports.UsageReportListPageResponse
 import com.telnyx.sdk.models.usagereports.UsageReportListParams
+import com.telnyx.sdk.models.usagereports.UsageReportRetrieveSummaryParams
+import com.telnyx.sdk.models.usagereports.UsageReportRetrieveSummaryResponse
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -51,6 +53,13 @@ class UsageReportServiceAsyncImpl internal constructor(private val clientOptions
     ): CompletableFuture<UsageReportGetOptionsResponse> =
         // get /usage_reports/options
         withRawResponse().getOptions(params, requestOptions).mapCancellable { it.parse() }
+
+    override fun retrieveSummary(
+        params: UsageReportRetrieveSummaryParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<UsageReportRetrieveSummaryResponse> =
+        // get /usage_reports/summary
+        withRawResponse().retrieveSummary(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UsageReportServiceAsync.WithRawResponse {
@@ -128,6 +137,38 @@ class UsageReportServiceAsyncImpl internal constructor(private val clientOptions
                     errorHandler.handle(response).parseable {
                         response
                             .use { getOptionsHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val retrieveSummaryHandler: Handler<UsageReportRetrieveSummaryResponse> =
+            jsonHandler<UsageReportRetrieveSummaryResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveSummary(
+            params: UsageReportRetrieveSummaryParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<UsageReportRetrieveSummaryResponse>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("usage_reports", "summary")
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { retrieveSummaryHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
