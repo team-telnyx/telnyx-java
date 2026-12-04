@@ -3815,3 +3815,9 @@ Methods:
 - <code title="post /stt_integrations/{id}/enable">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">enable</a>(params)</code>
 - <code title="put /stt_integrations/{id}">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">replace</a>(params)</code>
 - <code title="get /stt_integrations/discoverable">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">retrieveDiscoverable</a>(params)</code>
+
+# AudioWatermarkDetections
+
+Methods:
+
+- <code title="post /audio_watermark_detections">client.audioWatermarkDetections().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AudioWatermarkDetectionService.kt">create</a>(params)</code>

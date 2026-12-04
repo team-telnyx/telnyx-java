@@ -22,6 +22,8 @@ import com.telnyx.sdk.services.blocking.AlphanumericSenderIdService
 import com.telnyx.sdk.services.blocking.AlphanumericSenderIdServiceImpl
 import com.telnyx.sdk.services.blocking.ArtifactDownloadService
 import com.telnyx.sdk.services.blocking.ArtifactDownloadServiceImpl
+import com.telnyx.sdk.services.blocking.AudioWatermarkDetectionService
+import com.telnyx.sdk.services.blocking.AudioWatermarkDetectionServiceImpl
 import com.telnyx.sdk.services.blocking.AuditEventService
 import com.telnyx.sdk.services.blocking.AuditEventServiceImpl
 import com.telnyx.sdk.services.blocking.AuthenticationProviderService
@@ -1174,6 +1176,10 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
         SttIntegrationServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val audioWatermarkDetections: AudioWatermarkDetectionService by lazy {
+        AudioWatermarkDetectionServiceImpl(clientOptionsWithUserAgent)
+    }
+
     override fun async(): TelnyxClientAsync = async
 
     override fun withRawResponse(): TelnyxClient.WithRawResponse = withRawResponse
@@ -1842,6 +1848,10 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
      * can transcribe with one, using your own key for it, instead of a Telnyx-integrated vendor.
      */
     override fun sttIntegrations(): SttIntegrationService = sttIntegrations
+
+    /** Detect the Telnyx text-to-speech watermark in audio. */
+    override fun audioWatermarkDetections(): AudioWatermarkDetectionService =
+        audioWatermarkDetections
 
     override fun close() = clientOptions.close()
 
@@ -2678,6 +2688,11 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
             SttIntegrationServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val audioWatermarkDetections:
+            AudioWatermarkDetectionService.WithRawResponse by lazy {
+            AudioWatermarkDetectionServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): TelnyxClient.WithRawResponse =
@@ -3412,5 +3427,9 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
          * Telnyx-integrated vendor.
          */
         override fun sttIntegrations(): SttIntegrationService.WithRawResponse = sttIntegrations
+
+        /** Detect the Telnyx text-to-speech watermark in audio. */
+        override fun audioWatermarkDetections(): AudioWatermarkDetectionService.WithRawResponse =
+            audioWatermarkDetections
     }
 }

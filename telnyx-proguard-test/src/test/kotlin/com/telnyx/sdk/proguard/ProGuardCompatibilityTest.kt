@@ -259,6 +259,7 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.dnsServers()).isNotNull()
         assertThat(client.iam()).isNotNull()
         assertThat(client.sttIntegrations()).isNotNull()
+        assertThat(client.audioWatermarkDetections()).isNotNull()
     }
 
     @Test

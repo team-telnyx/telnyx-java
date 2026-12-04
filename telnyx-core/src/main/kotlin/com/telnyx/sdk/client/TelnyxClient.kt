@@ -12,6 +12,7 @@ import com.telnyx.sdk.services.blocking.AgentGatewayService
 import com.telnyx.sdk.services.blocking.AiService
 import com.telnyx.sdk.services.blocking.AlphanumericSenderIdService
 import com.telnyx.sdk.services.blocking.ArtifactDownloadService
+import com.telnyx.sdk.services.blocking.AudioWatermarkDetectionService
 import com.telnyx.sdk.services.blocking.AuditEventService
 import com.telnyx.sdk.services.blocking.AuthenticationProviderService
 import com.telnyx.sdk.services.blocking.AvailablePhoneNumberBlockService
@@ -893,6 +894,9 @@ interface TelnyxClient {
      */
     fun sttIntegrations(): SttIntegrationService
 
+    /** Detect the Telnyx text-to-speech watermark in audio. */
+    fun audioWatermarkDetections(): AudioWatermarkDetectionService
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -1569,5 +1573,8 @@ interface TelnyxClient {
          * Telnyx-integrated vendor.
          */
         fun sttIntegrations(): SttIntegrationService.WithRawResponse
+
+        /** Detect the Telnyx text-to-speech watermark in audio. */
+        fun audioWatermarkDetections(): AudioWatermarkDetectionService.WithRawResponse
     }
 }
