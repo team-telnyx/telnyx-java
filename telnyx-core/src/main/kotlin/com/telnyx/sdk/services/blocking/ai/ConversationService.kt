@@ -24,6 +24,7 @@ import com.telnyx.sdk.services.blocking.ai.conversations.ConversationInsightServ
 import com.telnyx.sdk.services.blocking.ai.conversations.InsightGroupService
 import com.telnyx.sdk.services.blocking.ai.conversations.InsightService
 import com.telnyx.sdk.services.blocking.ai.conversations.MessageService
+import com.telnyx.sdk.services.blocking.ai.conversations.QualityService
 import java.util.function.Consumer
 
 /** Manage historical AI assistant conversations */
@@ -52,6 +53,9 @@ interface ConversationService {
 
     /** Manage historical AI assistant conversations */
     fun conversationInsights(): ConversationInsightService
+
+    /** Manage historical AI assistant conversations */
+    fun quality(): QualityService
 
     /**
      * Creates a new AI conversation, the container for messages exchanged with an assistant, and
@@ -325,6 +329,9 @@ interface ConversationService {
 
         /** Manage historical AI assistant conversations */
         fun conversationInsights(): ConversationInsightService.WithRawResponse
+
+        /** Manage historical AI assistant conversations */
+        fun quality(): QualityService.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /ai/conversations`, but is otherwise the same as

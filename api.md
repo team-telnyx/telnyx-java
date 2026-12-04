@@ -378,6 +378,13 @@ Methods:
 
 - <code title="get /ai/conversations/conversation-insights/aggregates">client.ai().conversations().conversationInsights().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/conversations/ConversationInsightService.kt">retrieveAggregates</a>(params)</code>
 
+### Quality
+
+Methods:
+
+- <code title="get /ai/conversations/quality">client.ai().conversations().quality().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/conversations/QualityService.kt">list</a>(params)</code>
+- <code title="get /ai/conversations/{conversation_id}/quality">client.ai().conversations().quality().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/conversations/QualityService.kt">get</a>(params)</code>
+
 ## Embeddings
 
 Methods:
