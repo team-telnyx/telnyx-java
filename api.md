@@ -2410,6 +2410,7 @@ Methods:
 
 - <code title="get /usage_reports">client.usageReports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/UsageReportService.kt">list</a>(params)</code>
 - <code title="get /usage_reports/options">client.usageReports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/UsageReportService.kt">getOptions</a>(params)</code>
+- <code title="get /usage_reports/summary">client.usageReports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/UsageReportService.kt">retrieveSummary</a>(params)</code>
 
 # UserAddresses
 

@@ -40,7 +40,11 @@ private constructor(
     /** Specified product usage values */
     fun metrics(): List<String> = metrics
 
-    /** Telnyx product */
+    /**
+     * Product to report on, for example `sip-trunking` or `messaging`. The valid values are the
+     * `product` values returned by `GET /usage_reports/options`; `GET /usage_reports/summary`
+     * returns the products with usage in a time range.
+     */
     fun product(): String = product
 
     /**
@@ -171,7 +175,11 @@ private constructor(
             metrics = (metrics ?: mutableListOf()).apply { add(metric) }
         }
 
-        /** Telnyx product */
+        /**
+         * Product to report on, for example `sip-trunking` or `messaging`. The valid values are the
+         * `product` values returned by `GET /usage_reports/options`; `GET /usage_reports/summary`
+         * returns the products with usage in a time range.
+         */
         fun product(product: String) = apply { this.product = product }
 
         /**

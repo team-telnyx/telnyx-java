@@ -19,6 +19,8 @@ import com.telnyx.sdk.models.usagereports.UsageReportGetOptionsResponse
 import com.telnyx.sdk.models.usagereports.UsageReportListPage
 import com.telnyx.sdk.models.usagereports.UsageReportListPageResponse
 import com.telnyx.sdk.models.usagereports.UsageReportListParams
+import com.telnyx.sdk.models.usagereports.UsageReportRetrieveSummaryParams
+import com.telnyx.sdk.models.usagereports.UsageReportRetrieveSummaryResponse
 import java.util.function.Consumer
 
 /** Usage data reporting across Telnyx products */
@@ -47,6 +49,13 @@ class UsageReportServiceImpl internal constructor(private val clientOptions: Cli
     ): UsageReportGetOptionsResponse =
         // get /usage_reports/options
         withRawResponse().getOptions(params, requestOptions).parse()
+
+    override fun retrieveSummary(
+        params: UsageReportRetrieveSummaryParams,
+        requestOptions: RequestOptions,
+    ): UsageReportRetrieveSummaryResponse =
+        // get /usage_reports/summary
+        withRawResponse().retrieveSummary(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         UsageReportService.WithRawResponse {
@@ -114,6 +123,33 @@ class UsageReportServiceImpl internal constructor(private val clientOptions: Cli
             return errorHandler.handle(response).parseable {
                 response
                     .use { getOptionsHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val retrieveSummaryHandler: Handler<UsageReportRetrieveSummaryResponse> =
+            jsonHandler<UsageReportRetrieveSummaryResponse>(clientOptions.jsonMapper)
+
+        override fun retrieveSummary(
+            params: UsageReportRetrieveSummaryParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<UsageReportRetrieveSummaryResponse> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("usage_reports", "summary")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { retrieveSummaryHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()

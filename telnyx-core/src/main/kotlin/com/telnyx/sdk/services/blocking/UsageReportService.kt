@@ -10,6 +10,8 @@ import com.telnyx.sdk.models.usagereports.UsageReportGetOptionsParams
 import com.telnyx.sdk.models.usagereports.UsageReportGetOptionsResponse
 import com.telnyx.sdk.models.usagereports.UsageReportListPage
 import com.telnyx.sdk.models.usagereports.UsageReportListParams
+import com.telnyx.sdk.models.usagereports.UsageReportRetrieveSummaryParams
+import com.telnyx.sdk.models.usagereports.UsageReportRetrieveSummaryResponse
 import java.util.function.Consumer
 
 /** Usage data reporting across Telnyx products */
@@ -57,6 +59,33 @@ interface UsageReportService {
     /** @see getOptions */
     fun getOptions(requestOptions: RequestOptions): UsageReportGetOptionsResponse =
         getOptions(UsageReportGetOptionsParams.none(), requestOptions)
+
+    /**
+     * List the products the account has usage on in the time range, with the record count and the
+     * total cost in each currency. Products with no usage are omitted. Use it to find which
+     * products to request from the usage reports endpoint.
+     *
+     * Provide either `date_range` or both `start_date` and `end_date`. The time range can span at
+     * most 31 days. Usage is counted by the hour, so the range is widened to whole UTC hours, and
+     * `meta` returns the range that was counted.
+     */
+    fun retrieveSummary(): UsageReportRetrieveSummaryResponse =
+        retrieveSummary(UsageReportRetrieveSummaryParams.none())
+
+    /** @see retrieveSummary */
+    fun retrieveSummary(
+        params: UsageReportRetrieveSummaryParams = UsageReportRetrieveSummaryParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): UsageReportRetrieveSummaryResponse
+
+    /** @see retrieveSummary */
+    fun retrieveSummary(
+        params: UsageReportRetrieveSummaryParams = UsageReportRetrieveSummaryParams.none()
+    ): UsageReportRetrieveSummaryResponse = retrieveSummary(params, RequestOptions.none())
+
+    /** @see retrieveSummary */
+    fun retrieveSummary(requestOptions: RequestOptions): UsageReportRetrieveSummaryResponse =
+        retrieveSummary(UsageReportRetrieveSummaryParams.none(), requestOptions)
 
     /**
      * A view of [UsageReportService] that provides access to raw HTTP responses for each method.
@@ -115,5 +144,34 @@ interface UsageReportService {
             requestOptions: RequestOptions
         ): HttpResponseFor<UsageReportGetOptionsResponse> =
             getOptions(UsageReportGetOptionsParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `get /usage_reports/summary`, but is otherwise the same
+         * as [UsageReportService.retrieveSummary].
+         */
+        @MustBeClosed
+        fun retrieveSummary(): HttpResponseFor<UsageReportRetrieveSummaryResponse> =
+            retrieveSummary(UsageReportRetrieveSummaryParams.none())
+
+        /** @see retrieveSummary */
+        @MustBeClosed
+        fun retrieveSummary(
+            params: UsageReportRetrieveSummaryParams = UsageReportRetrieveSummaryParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<UsageReportRetrieveSummaryResponse>
+
+        /** @see retrieveSummary */
+        @MustBeClosed
+        fun retrieveSummary(
+            params: UsageReportRetrieveSummaryParams = UsageReportRetrieveSummaryParams.none()
+        ): HttpResponseFor<UsageReportRetrieveSummaryResponse> =
+            retrieveSummary(params, RequestOptions.none())
+
+        /** @see retrieveSummary */
+        @MustBeClosed
+        fun retrieveSummary(
+            requestOptions: RequestOptions
+        ): HttpResponseFor<UsageReportRetrieveSummaryResponse> =
+            retrieveSummary(UsageReportRetrieveSummaryParams.none(), requestOptions)
     }
 }
