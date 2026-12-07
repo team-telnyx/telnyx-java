@@ -10,12 +10,12 @@ import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-internal class MessagingListResponseTest {
+internal class MessagingListPageResponseTest {
 
     @Test
     fun create() {
-        val messagingListResponse =
-            MessagingListResponse.builder()
+        val messagingListPageResponse =
+            MessagingListPageResponse.builder()
                 .addData(
                     MdrDetailReportResponse.builder()
                         .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -55,7 +55,7 @@ internal class MessagingListResponseTest {
                 )
                 .build()
 
-        assertThat(messagingListResponse.data().getOrNull())
+        assertThat(messagingListPageResponse.data().getOrNull())
             .containsExactly(
                 MdrDetailReportResponse.builder()
                     .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -85,7 +85,7 @@ internal class MessagingListResponseTest {
                     .updatedAt(OffsetDateTime.parse("2020-07-01T00:00:00-06:00"))
                     .build()
             )
-        assertThat(messagingListResponse.meta())
+        assertThat(messagingListPageResponse.meta())
             .contains(
                 BatchCsvPaginationMeta705dfa7312.builder()
                     .pageNumber(2)
@@ -99,8 +99,8 @@ internal class MessagingListResponseTest {
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val messagingListResponse =
-            MessagingListResponse.builder()
+        val messagingListPageResponse =
+            MessagingListPageResponse.builder()
                 .addData(
                     MdrDetailReportResponse.builder()
                         .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -140,12 +140,12 @@ internal class MessagingListResponseTest {
                 )
                 .build()
 
-        val roundtrippedMessagingListResponse =
+        val roundtrippedMessagingListPageResponse =
             jsonMapper.readValue(
-                jsonMapper.writeValueAsString(messagingListResponse),
-                jacksonTypeRef<MessagingListResponse>(),
+                jsonMapper.writeValueAsString(messagingListPageResponse),
+                jacksonTypeRef<MessagingListPageResponse>(),
             )
 
-        assertThat(roundtrippedMessagingListResponse).isEqualTo(messagingListResponse)
+        assertThat(roundtrippedMessagingListPageResponse).isEqualTo(messagingListPageResponse)
     }
 }

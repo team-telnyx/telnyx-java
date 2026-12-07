@@ -10,12 +10,12 @@ import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
-internal class VoiceListResponseTest {
+internal class VoiceListPageResponseTest {
 
     @Test
     fun create() {
-        val voiceListResponse =
-            VoiceListResponse.builder()
+        val voiceListPageResponse =
+            VoiceListPageResponse.builder()
                 .addData(
                     CdrDetailedReqResponse.builder()
                         .id("123e4567-e89b-12d3-a456-426614174000")
@@ -60,7 +60,7 @@ internal class VoiceListResponseTest {
                 )
                 .build()
 
-        assertThat(voiceListResponse.data().getOrNull())
+        assertThat(voiceListPageResponse.data().getOrNull())
             .containsExactly(
                 CdrDetailedReqResponse.builder()
                     .id("123e4567-e89b-12d3-a456-426614174000")
@@ -95,7 +95,7 @@ internal class VoiceListResponseTest {
                     .updatedAt("2024-02-12T14:05:00Z")
                     .build()
             )
-        assertThat(voiceListResponse.meta())
+        assertThat(voiceListPageResponse.meta())
             .contains(
                 BatchCsvPaginationMeta705dfa7312.builder()
                     .pageNumber(2)
@@ -109,8 +109,8 @@ internal class VoiceListResponseTest {
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val voiceListResponse =
-            VoiceListResponse.builder()
+        val voiceListPageResponse =
+            VoiceListPageResponse.builder()
                 .addData(
                     CdrDetailedReqResponse.builder()
                         .id("123e4567-e89b-12d3-a456-426614174000")
@@ -155,12 +155,12 @@ internal class VoiceListResponseTest {
                 )
                 .build()
 
-        val roundtrippedVoiceListResponse =
+        val roundtrippedVoiceListPageResponse =
             jsonMapper.readValue(
-                jsonMapper.writeValueAsString(voiceListResponse),
-                jacksonTypeRef<VoiceListResponse>(),
+                jsonMapper.writeValueAsString(voiceListPageResponse),
+                jacksonTypeRef<VoiceListPageResponse>(),
             )
 
-        assertThat(roundtrippedVoiceListResponse).isEqualTo(voiceListResponse)
+        assertThat(roundtrippedVoiceListPageResponse).isEqualTo(voiceListPageResponse)
     }
 }

@@ -1,6 +1,6 @@
 // File generated from our OpenAPI spec by Stainless.
 
-package com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging
+package com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter
 import com.fasterxml.jackson.annotation.JsonAnySetter
@@ -13,15 +13,16 @@ import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.checkKnown
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.BatchCsvPaginationMeta705dfa7312
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-class MessagingListResponse
+class VoiceListPageResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val data: JsonField<List<MdrDetailReportResponse>>,
+    private val data: JsonField<List<CdrDetailedReqResponse>>,
     private val meta: JsonField<BatchCsvPaginationMeta705dfa7312>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -30,7 +31,7 @@ private constructor(
     private constructor(
         @JsonProperty("data")
         @ExcludeMissing
-        data: JsonField<List<MdrDetailReportResponse>> = JsonMissing.of(),
+        data: JsonField<List<CdrDetailedReqResponse>> = JsonMissing.of(),
         @JsonProperty("meta")
         @ExcludeMissing
         meta: JsonField<BatchCsvPaginationMeta705dfa7312> = JsonMissing.of(),
@@ -40,7 +41,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun data(): Optional<List<MdrDetailReportResponse>> = data.getOptional("data")
+    fun data(): Optional<List<CdrDetailedReqResponse>> = data.getOptional("data")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -55,7 +56,7 @@ private constructor(
      */
     @JsonProperty("data")
     @ExcludeMissing
-    fun _data(): JsonField<List<MdrDetailReportResponse>> = data
+    fun _data(): JsonField<List<CdrDetailedReqResponse>> = data
 
     /**
      * Returns the raw JSON value of [meta].
@@ -80,43 +81,43 @@ private constructor(
 
     companion object {
 
-        /** Returns a mutable builder for constructing an instance of [MessagingListResponse]. */
+        /** Returns a mutable builder for constructing an instance of [VoiceListPageResponse]. */
         @JvmStatic fun builder() = Builder()
     }
 
-    /** A builder for [MessagingListResponse]. */
+    /** A builder for [VoiceListPageResponse]. */
     class Builder internal constructor() {
 
-        private var data: JsonField<MutableList<MdrDetailReportResponse>>? = null
+        private var data: JsonField<MutableList<CdrDetailedReqResponse>>? = null
         private var meta: JsonField<BatchCsvPaginationMeta705dfa7312> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
-        internal fun from(messagingListResponse: MessagingListResponse) = apply {
-            data = messagingListResponse.data.map { it.toMutableList() }
-            meta = messagingListResponse.meta
-            additionalProperties = messagingListResponse.additionalProperties.toMutableMap()
+        internal fun from(voiceListPageResponse: VoiceListPageResponse) = apply {
+            data = voiceListPageResponse.data.map { it.toMutableList() }
+            meta = voiceListPageResponse.meta
+            additionalProperties = voiceListPageResponse.additionalProperties.toMutableMap()
         }
 
-        fun data(data: List<MdrDetailReportResponse>) = data(JsonField.of(data))
+        fun data(data: List<CdrDetailedReqResponse>) = data(JsonField.of(data))
 
         /**
          * Sets [Builder.data] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.data] with a well-typed `List<MdrDetailReportResponse>`
+         * You should usually call [Builder.data] with a well-typed `List<CdrDetailedReqResponse>`
          * value instead. This method is primarily for setting the field to an undocumented or not
          * yet supported value.
          */
-        fun data(data: JsonField<List<MdrDetailReportResponse>>) = apply {
+        fun data(data: JsonField<List<CdrDetailedReqResponse>>) = apply {
             this.data = data.map { it.toMutableList() }
         }
 
         /**
-         * Adds a single [MdrDetailReportResponse] to [Builder.data].
+         * Adds a single [CdrDetailedReqResponse] to [Builder.data].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addData(data: MdrDetailReportResponse) = apply {
+        fun addData(data: CdrDetailedReqResponse) = apply {
             this.data =
                 (this.data ?: JsonField.of(mutableListOf())).also {
                     checkKnown("data", it).add(data)
@@ -154,12 +155,12 @@ private constructor(
         }
 
         /**
-         * Returns an immutable instance of [MessagingListResponse].
+         * Returns an immutable instance of [VoiceListPageResponse].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
          */
-        fun build(): MessagingListResponse =
-            MessagingListResponse(
+        fun build(): VoiceListPageResponse =
+            VoiceListPageResponse(
                 (data ?: JsonMissing.of()).map { it.toImmutable() },
                 meta,
                 additionalProperties.toMutableMap(),
@@ -176,7 +177,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
      *   expected type.
      */
-    fun validate(): MessagingListResponse = apply {
+    fun validate(): VoiceListPageResponse = apply {
         if (validated) {
             return@apply
         }
@@ -209,7 +210,7 @@ private constructor(
             return true
         }
 
-        return other is MessagingListResponse &&
+        return other is VoiceListPageResponse &&
             data == other.data &&
             meta == other.meta &&
             additionalProperties == other.additionalProperties
@@ -220,5 +221,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "MessagingListResponse{data=$data, meta=$meta, additionalProperties=$additionalProperties}"
+        "VoiceListPageResponse{data=$data, meta=$meta, additionalProperties=$additionalProperties}"
 }

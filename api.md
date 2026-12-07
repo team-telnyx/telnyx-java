@@ -27,7 +27,7 @@ Methods:
 
 - <code title="post /legacy/reporting/batch_detail_records/messaging">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">create</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/messaging/{id}">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">retrieve</a>(params)</code>
-- <code title="get /legacy/reporting/batch_detail_records/messaging">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">list</a>()</code>
+- <code title="get /legacy/reporting/batch_detail_records/messaging">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">list</a>(params)</code>
 - <code title="delete /legacy/reporting/batch_detail_records/messaging/{id}">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">delete</a>(params)</code>
 
 #### SpeechToText
@@ -36,7 +36,7 @@ Methods:
 
 - <code title="post /legacy/reporting/batch_detail_records/speech_to_text">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">create</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/speech_to_text/{id}">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">retrieve</a>(params)</code>
-- <code title="get /legacy/reporting/batch_detail_records/speech_to_text">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">list</a>()</code>
+- <code title="get /legacy/reporting/batch_detail_records/speech_to_text">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">list</a>(params)</code>
 - <code title="delete /legacy/reporting/batch_detail_records/speech_to_text/{id}">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">delete</a>(params)</code>
 
 #### Voice
@@ -45,7 +45,7 @@ Methods:
 
 - <code title="post /legacy/reporting/batch_detail_records/voice">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">create</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/voice/{id}">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">retrieve</a>(params)</code>
-- <code title="get /legacy/reporting/batch_detail_records/voice">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">list</a>()</code>
+- <code title="get /legacy/reporting/batch_detail_records/voice">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">list</a>(params)</code>
 - <code title="delete /legacy/reporting/batch_detail_records/voice/{id}">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">delete</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/voice/fields">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">retrieveFields</a>()</code>
 
