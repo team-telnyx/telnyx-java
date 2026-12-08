@@ -41,6 +41,8 @@ import com.telnyx.sdk.services.async.ai.conversations.InsightServiceAsync
 import com.telnyx.sdk.services.async.ai.conversations.InsightServiceAsyncImpl
 import com.telnyx.sdk.services.async.ai.conversations.MessageServiceAsync
 import com.telnyx.sdk.services.async.ai.conversations.MessageServiceAsyncImpl
+import com.telnyx.sdk.services.async.ai.conversations.QualityServiceAsync
+import com.telnyx.sdk.services.async.ai.conversations.QualityServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 import kotlin.jvm.optionals.getOrNull
@@ -65,6 +67,8 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
         ConversationInsightServiceAsyncImpl(clientOptions)
     }
 
+    private val quality: QualityServiceAsync by lazy { QualityServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): ConversationServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationServiceAsync =
@@ -81,6 +85,9 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
 
     /** Manage historical AI assistant conversations */
     override fun conversationInsights(): ConversationInsightServiceAsync = conversationInsights
+
+    /** Manage historical AI assistant conversations */
+    override fun quality(): QualityServiceAsync = quality
 
     override fun create(
         params: ConversationCreateParams,
@@ -162,6 +169,10 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
             ConversationInsightServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val quality: QualityServiceAsync.WithRawResponse by lazy {
+            QualityServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ConversationServiceAsync.WithRawResponse =
@@ -181,6 +192,9 @@ class ConversationServiceAsyncImpl internal constructor(private val clientOption
         /** Manage historical AI assistant conversations */
         override fun conversationInsights(): ConversationInsightServiceAsync.WithRawResponse =
             conversationInsights
+
+        /** Manage historical AI assistant conversations */
+        override fun quality(): QualityServiceAsync.WithRawResponse = quality
 
         private val createHandler: Handler<Conversation> =
             jsonHandler<Conversation>(clientOptions.jsonMapper)

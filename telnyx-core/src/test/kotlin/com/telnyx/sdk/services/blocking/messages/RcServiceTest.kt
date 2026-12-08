@@ -483,6 +483,7 @@ internal class RcServiceTest {
                             .build()
                     )
                     .type(RcSendParams.Type.RCS)
+                    .webhookFailoverUrl("webhook_failover_url")
                     .webhookUrl("webhook_url")
                     .build()
             )

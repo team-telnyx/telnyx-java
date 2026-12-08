@@ -17,7 +17,7 @@ internal class ActionBridgeParamsTest {
             .commandId("891510ac-f3e4-11e8-af5b-de00688a4901")
             .holdAfterUnbridge(true)
             .muteDtmf(ActionBridgeParams.MuteDtmf.OPPOSITE)
-            .parkAfterUnbridge("self")
+            .parkAfterUnbridge(ActionBridgeParams.ParkAfterUnbridge.SELF)
             .playRingtone(true)
             .preventDoubleBridge(true)
             .queue("support")
@@ -39,11 +39,7 @@ internal class ActionBridgeParamsTest {
 
     @Test
     fun pathParams() {
-        val params =
-            ActionBridgeParams.builder()
-                .callControlIdToBridge("call_control_id")
-                .callControlId("v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg")
-                .build()
+        val params = ActionBridgeParams.builder().callControlIdToBridge("call_control_id").build()
 
         assertThat(params._pathParam(0)).isEqualTo("call_control_id")
         // out-of-bound path param
@@ -60,7 +56,7 @@ internal class ActionBridgeParamsTest {
                 .commandId("891510ac-f3e4-11e8-af5b-de00688a4901")
                 .holdAfterUnbridge(true)
                 .muteDtmf(ActionBridgeParams.MuteDtmf.OPPOSITE)
-                .parkAfterUnbridge("self")
+                .parkAfterUnbridge(ActionBridgeParams.ParkAfterUnbridge.SELF)
                 .playRingtone(true)
                 .preventDoubleBridge(true)
                 .queue("support")
@@ -82,12 +78,12 @@ internal class ActionBridgeParamsTest {
         val body = params._body()
 
         assertThat(body.callControlId())
-            .isEqualTo("v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg")
+            .contains("v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg")
         assertThat(body.clientState()).contains("aGF2ZSBhIG5pY2UgZGF5ID1d")
         assertThat(body.commandId()).contains("891510ac-f3e4-11e8-af5b-de00688a4901")
         assertThat(body.holdAfterUnbridge()).contains(true)
         assertThat(body.muteDtmf()).contains(ActionBridgeParams.MuteDtmf.OPPOSITE)
-        assertThat(body.parkAfterUnbridge()).contains("self")
+        assertThat(body.parkAfterUnbridge()).contains(ActionBridgeParams.ParkAfterUnbridge.SELF)
         assertThat(body.playRingtone()).contains(true)
         assertThat(body.preventDoubleBridge()).contains(true)
         assertThat(body.queue()).contains("support")
@@ -111,15 +107,8 @@ internal class ActionBridgeParamsTest {
 
     @Test
     fun bodyWithoutOptionalFields() {
-        val params =
-            ActionBridgeParams.builder()
-                .callControlIdToBridge("call_control_id")
-                .callControlId("v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg")
-                .build()
+        val params = ActionBridgeParams.builder().callControlIdToBridge("call_control_id").build()
 
         val body = params._body()
-
-        assertThat(body.callControlId())
-            .isEqualTo("v3:MdI91X4lWFEs7IgbBEOT9M4AigoY08M0WWZFISt1Yw2axZ_IiE4pqg")
     }
 }

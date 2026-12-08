@@ -82,7 +82,8 @@ private constructor(
     fun dailySpendLimit(): Optional<String> = body.dailySpendLimit()
 
     /**
-     * Specifies whether to enforce the daily_spend_limit on this outbound voice profile.
+     * Specifies whether to enforce the daily_spend_limit on this outbound voice profile. Supported
+     * emergency calls can still be placed after the daily spend limit has been reached.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -100,6 +101,7 @@ private constructor(
 
     /**
      * Maximum rate (price per minute) for a Destination to be allowed when making outbound calls.
+     * Supported emergency calls are exempt from this restriction.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -138,7 +140,7 @@ private constructor(
 
     /**
      * The list of destinations you want to be able to call using this outbound voice profile
-     * formatted in alpha2.
+     * formatted in alpha2. Supported emergency calls are exempt from this restriction.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -418,7 +420,11 @@ private constructor(
             body.dailySpendLimit(dailySpendLimit)
         }
 
-        /** Specifies whether to enforce the daily_spend_limit on this outbound voice profile. */
+        /**
+         * Specifies whether to enforce the daily_spend_limit on this outbound voice profile.
+         * Supported emergency calls can still be placed after the daily spend limit has been
+         * reached.
+         */
         fun dailySpendLimitEnabled(dailySpendLimitEnabled: Boolean) = apply {
             body.dailySpendLimitEnabled(dailySpendLimitEnabled)
         }
@@ -450,7 +456,7 @@ private constructor(
 
         /**
          * Maximum rate (price per minute) for a Destination to be allowed when making outbound
-         * calls.
+         * calls. Supported emergency calls are exempt from this restriction.
          */
         fun maxDestinationRate(maxDestinationRate: Double) = apply {
             body.maxDestinationRate(maxDestinationRate)
@@ -531,7 +537,7 @@ private constructor(
 
         /**
          * The list of destinations you want to be able to call using this outbound voice profile
-         * formatted in alpha2.
+         * formatted in alpha2. Supported emergency calls are exempt from this restriction.
          */
         fun whitelistedDestinations(whitelistedDestinations: List<String>) = apply {
             body.whitelistedDestinations(whitelistedDestinations)
@@ -830,6 +836,8 @@ private constructor(
 
         /**
          * Specifies whether to enforce the daily_spend_limit on this outbound voice profile.
+         * Supported emergency calls can still be placed after the daily spend limit has been
+         * reached.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -848,7 +856,7 @@ private constructor(
 
         /**
          * Maximum rate (price per minute) for a Destination to be allowed when making outbound
-         * calls.
+         * calls. Supported emergency calls are exempt from this restriction.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -889,7 +897,7 @@ private constructor(
 
         /**
          * The list of destinations you want to be able to call using this outbound voice profile
-         * formatted in alpha2.
+         * formatted in alpha2. Supported emergency calls are exempt from this restriction.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1205,6 +1213,8 @@ private constructor(
 
             /**
              * Specifies whether to enforce the daily_spend_limit on this outbound voice profile.
+             * Supported emergency calls can still be placed after the daily spend limit has been
+             * reached.
              */
             fun dailySpendLimitEnabled(dailySpendLimitEnabled: Boolean) =
                 dailySpendLimitEnabled(JsonField.of(dailySpendLimitEnabled))
@@ -1237,7 +1247,7 @@ private constructor(
 
             /**
              * Maximum rate (price per minute) for a Destination to be allowed when making outbound
-             * calls.
+             * calls. Supported emergency calls are exempt from this restriction.
              */
             fun maxDestinationRate(maxDestinationRate: Double) =
                 maxDestinationRate(JsonField.of(maxDestinationRate))
@@ -1321,7 +1331,8 @@ private constructor(
 
             /**
              * The list of destinations you want to be able to call using this outbound voice
-             * profile formatted in alpha2.
+             * profile formatted in alpha2. Supported emergency calls are exempt from this
+             * restriction.
              */
             fun whitelistedDestinations(whitelistedDestinations: List<String>) =
                 whitelistedDestinations(JsonField.of(whitelistedDestinations))

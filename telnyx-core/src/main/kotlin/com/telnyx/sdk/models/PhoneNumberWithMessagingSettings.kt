@@ -35,6 +35,7 @@ private constructor(
     private val phoneNumber: JsonField<String>,
     private val recordType: JsonField<RecordType>,
     private val tags: JsonField<List<String>>,
+    private val testMode: JsonField<Boolean>,
     private val trafficType: JsonField<String>,
     private val type: JsonField<Type>,
     private val updatedAt: JsonField<OffsetDateTime>,
@@ -73,6 +74,7 @@ private constructor(
         @ExcludeMissing
         recordType: JsonField<RecordType> = JsonMissing.of(),
         @JsonProperty("tags") @ExcludeMissing tags: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("test_mode") @ExcludeMissing testMode: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("traffic_type")
         @ExcludeMissing
         trafficType: JsonField<String> = JsonMissing.of(),
@@ -93,6 +95,7 @@ private constructor(
         phoneNumber,
         recordType,
         tags,
+        testMode,
         trafficType,
         type,
         updatedAt,
@@ -194,6 +197,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun tags(): Optional<List<String>> = tags.getOptional("tags")
+
+    /**
+     * If true, one can send test messages from this number to the verified phone number without
+     * campaign registration
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun testMode(): Optional<Boolean> = testMode.getOptional("test_mode")
 
     /**
      * The messaging traffic or use case for which the number is currently configured.
@@ -323,6 +335,13 @@ private constructor(
     @JsonProperty("tags") @ExcludeMissing fun _tags(): JsonField<List<String>> = tags
 
     /**
+     * Returns the raw JSON value of [testMode].
+     *
+     * Unlike [testMode], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("test_mode") @ExcludeMissing fun _testMode(): JsonField<Boolean> = testMode
+
+    /**
      * Returns the raw JSON value of [trafficType].
      *
      * Unlike [trafficType], this method doesn't throw if the JSON field has an unexpected type.
@@ -383,6 +402,7 @@ private constructor(
         private var phoneNumber: JsonField<String> = JsonMissing.of()
         private var recordType: JsonField<RecordType> = JsonMissing.of()
         private var tags: JsonField<MutableList<String>>? = null
+        private var testMode: JsonField<Boolean> = JsonMissing.of()
         private var trafficType: JsonField<String> = JsonMissing.of()
         private var type: JsonField<Type> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -406,6 +426,7 @@ private constructor(
                 phoneNumber = phoneNumberWithMessagingSettings.phoneNumber
                 recordType = phoneNumberWithMessagingSettings.recordType
                 tags = phoneNumberWithMessagingSettings.tags.map { it.toMutableList() }
+                testMode = phoneNumberWithMessagingSettings.testMode
                 trafficType = phoneNumberWithMessagingSettings.trafficType
                 type = phoneNumberWithMessagingSettings.type
                 updatedAt = phoneNumberWithMessagingSettings.updatedAt
@@ -595,6 +616,21 @@ private constructor(
             tags = (tags ?: JsonField.of(mutableListOf())).also { checkKnown("tags", it).add(tag) }
         }
 
+        /**
+         * If true, one can send test messages from this number to the verified phone number without
+         * campaign registration
+         */
+        fun testMode(testMode: Boolean) = testMode(JsonField.of(testMode))
+
+        /**
+         * Sets [Builder.testMode] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.testMode] with a well-typed [Boolean] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun testMode(testMode: JsonField<Boolean>) = apply { this.testMode = testMode }
+
         /** The messaging traffic or use case for which the number is currently configured. */
         fun trafficType(trafficType: String) = trafficType(JsonField.of(trafficType))
 
@@ -668,6 +704,7 @@ private constructor(
                 phoneNumber,
                 recordType,
                 (tags ?: JsonMissing.of()).map { it.toImmutable() },
+                testMode,
                 trafficType,
                 type,
                 updatedAt,
@@ -702,6 +739,7 @@ private constructor(
         phoneNumber()
         recordType().ifPresent { it.validate() }
         tags()
+        testMode()
         trafficType()
         type().ifPresent { it.validate() }
         updatedAt()
@@ -735,6 +773,7 @@ private constructor(
             (if (phoneNumber.asKnown().isPresent) 1 else 0) +
             (recordType.asKnown().getOrNull()?.validity() ?: 0) +
             (tags.asKnown().getOrNull()?.size ?: 0) +
+            (if (testMode.asKnown().isPresent) 1 else 0) +
             (if (trafficType.asKnown().isPresent) 1 else 0) +
             (type.asKnown().getOrNull()?.validity() ?: 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
@@ -1261,6 +1300,7 @@ private constructor(
             phoneNumber == other.phoneNumber &&
             recordType == other.recordType &&
             tags == other.tags &&
+            testMode == other.testMode &&
             trafficType == other.trafficType &&
             type == other.type &&
             updatedAt == other.updatedAt &&
@@ -1281,6 +1321,7 @@ private constructor(
             phoneNumber,
             recordType,
             tags,
+            testMode,
             trafficType,
             type,
             updatedAt,
@@ -1291,5 +1332,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "PhoneNumberWithMessagingSettings{id=$id, countryCode=$countryCode, createdAt=$createdAt, eligibleMessagingProducts=$eligibleMessagingProducts, features=$features, health=$health, messagingProduct=$messagingProduct, messagingProfileId=$messagingProfileId, organizationId=$organizationId, phoneNumber=$phoneNumber, recordType=$recordType, tags=$tags, trafficType=$trafficType, type=$type, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "PhoneNumberWithMessagingSettings{id=$id, countryCode=$countryCode, createdAt=$createdAt, eligibleMessagingProducts=$eligibleMessagingProducts, features=$features, health=$health, messagingProduct=$messagingProduct, messagingProfileId=$messagingProfileId, organizationId=$organizationId, phoneNumber=$phoneNumber, recordType=$recordType, tags=$tags, testMode=$testMode, trafficType=$trafficType, type=$type, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

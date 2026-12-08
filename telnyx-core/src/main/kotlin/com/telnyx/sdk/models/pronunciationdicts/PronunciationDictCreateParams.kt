@@ -23,16 +23,26 @@ import java.util.Objects
  * (text replacement) or phoneme type (IPA pronunciation notation).
  *
  * As an alternative to providing items directly as JSON, you can upload a dictionary file (PLS/XML
- * or plain text format, max 1MB) using multipart/form-data. PLS files use the standard W3C
+ * or plain text format, max 20 MiB) using multipart/form-data. PLS files use the standard W3C
  * Pronunciation Lexicon Specification XML format. Text files use a line-based format: `word=alias`
  * for aliases, `word:/phoneme/` for IPA phonemes.
  *
+ * PLS import rules:
+ * - A `<lexeme>` with several `<grapheme>` elements becomes one item per grapheme, each with the
+ *   lexeme's alias or phoneme. Graphemes in one lexeme that differ only by case become one item.
+ * - The item limit counts items after this expansion.
+ * - The same grapheme (ignoring case) in two lexemes returns 422.
+ * - A lexeme with more than one `<alias>`, more than one `<phoneme>`, or both an alias and a
+ *   phoneme returns 422.
+ * - An element nested inside `<grapheme>`, `<alias>` or `<phoneme>` returns 422.
+ * - A file with a `DOCTYPE` declaration returns 422.
+ *
  * Limits:
- * - Maximum 50 dictionaries per organization
- * - Maximum 100 items per dictionary
- * - Text: max 200 characters
- * - Alias/phoneme value: max 500 characters
- * - File upload: max 1MB (1,048,576 bytes)
+ * - Maximum 5,000 dictionaries per organization
+ * - Maximum 2,000 items per dictionary
+ * - Text: 1-200 characters and at most 1,600 bytes (UTF-8)
+ * - Alias/phoneme value: 1-500 characters and at most 4,000 bytes (UTF-8)
+ * - File upload: max 20 MiB (20,971,520 bytes)
  */
 class PronunciationDictCreateParams
 private constructor(
@@ -42,7 +52,8 @@ private constructor(
 ) : Params {
 
     /**
-     * List of pronunciation items (alias or phoneme type). At least one item is required.
+     * List of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text` must be
+     * unique, ignoring case.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -121,7 +132,10 @@ private constructor(
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
-        /** List of pronunciation items (alias or phoneme type). At least one item is required. */
+        /**
+         * List of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text` must be
+         * unique, ignoring case.
+         */
         fun items(items: List<PronunciationDictItem>) = apply { body.items(items) }
 
         /**
@@ -314,7 +328,8 @@ private constructor(
     ) {
 
         /**
-         * List of pronunciation items (alias or phoneme type). At least one item is required.
+         * List of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text` must be
+         * unique, ignoring case.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -386,7 +401,8 @@ private constructor(
             }
 
             /**
-             * List of pronunciation items (alias or phoneme type). At least one item is required.
+             * List of pronunciation items (alias or phoneme type). 1-2,000 items. Each `text` must
+             * be unique, ignoring case.
              */
             fun items(items: List<PronunciationDictItem>) = items(MultipartField.of(items))
 

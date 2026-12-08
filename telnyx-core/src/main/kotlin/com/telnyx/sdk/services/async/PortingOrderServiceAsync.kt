@@ -17,8 +17,8 @@ import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveExceptionTypesPar
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveExceptionTypesResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveLoaTemplateParams
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveParams
-import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsPageAsync
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsParams
+import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveSubRequestParams
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveSubRequestResponse
@@ -342,7 +342,7 @@ interface PortingOrderServiceAsync {
     /** Returns a list of all requirements based on country/number type for this porting order. */
     fun retrieveRequirements(
         id: String
-    ): CompletableFuture<PortingOrderRetrieveRequirementsPageAsync> =
+    ): CompletableFuture<PortingOrderRetrieveRequirementsResponse> =
         retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none())
 
     /** @see retrieveRequirements */
@@ -351,7 +351,7 @@ interface PortingOrderServiceAsync {
         params: PortingOrderRetrieveRequirementsParams =
             PortingOrderRetrieveRequirementsParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<PortingOrderRetrieveRequirementsPageAsync> =
+    ): CompletableFuture<PortingOrderRetrieveRequirementsResponse> =
         retrieveRequirements(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see retrieveRequirements */
@@ -359,26 +359,26 @@ interface PortingOrderServiceAsync {
         id: String,
         params: PortingOrderRetrieveRequirementsParams =
             PortingOrderRetrieveRequirementsParams.none(),
-    ): CompletableFuture<PortingOrderRetrieveRequirementsPageAsync> =
+    ): CompletableFuture<PortingOrderRetrieveRequirementsResponse> =
         retrieveRequirements(id, params, RequestOptions.none())
 
     /** @see retrieveRequirements */
     fun retrieveRequirements(
         params: PortingOrderRetrieveRequirementsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<PortingOrderRetrieveRequirementsPageAsync>
+    ): CompletableFuture<PortingOrderRetrieveRequirementsResponse>
 
     /** @see retrieveRequirements */
     fun retrieveRequirements(
         params: PortingOrderRetrieveRequirementsParams
-    ): CompletableFuture<PortingOrderRetrieveRequirementsPageAsync> =
+    ): CompletableFuture<PortingOrderRetrieveRequirementsResponse> =
         retrieveRequirements(params, RequestOptions.none())
 
     /** @see retrieveRequirements */
     fun retrieveRequirements(
         id: String,
         requestOptions: RequestOptions,
-    ): CompletableFuture<PortingOrderRetrieveRequirementsPageAsync> =
+    ): CompletableFuture<PortingOrderRetrieveRequirementsResponse> =
         retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none(), requestOptions)
 
     /** Retrieve the associated V1 sub_request_id and port_request_id */
@@ -745,7 +745,7 @@ interface PortingOrderServiceAsync {
          */
         fun retrieveRequirements(
             id: String
-        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsPageAsync>> =
+        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsResponse>> =
             retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none())
 
         /** @see retrieveRequirements */
@@ -754,7 +754,7 @@ interface PortingOrderServiceAsync {
             params: PortingOrderRetrieveRequirementsParams =
                 PortingOrderRetrieveRequirementsParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsPageAsync>> =
+        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsResponse>> =
             retrieveRequirements(params.toBuilder().id(id).build(), requestOptions)
 
         /** @see retrieveRequirements */
@@ -762,26 +762,26 @@ interface PortingOrderServiceAsync {
             id: String,
             params: PortingOrderRetrieveRequirementsParams =
                 PortingOrderRetrieveRequirementsParams.none(),
-        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsPageAsync>> =
+        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsResponse>> =
             retrieveRequirements(id, params, RequestOptions.none())
 
         /** @see retrieveRequirements */
         fun retrieveRequirements(
             params: PortingOrderRetrieveRequirementsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsPageAsync>>
+        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsResponse>>
 
         /** @see retrieveRequirements */
         fun retrieveRequirements(
             params: PortingOrderRetrieveRequirementsParams
-        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsPageAsync>> =
+        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsResponse>> =
             retrieveRequirements(params, RequestOptions.none())
 
         /** @see retrieveRequirements */
         fun retrieveRequirements(
             id: String,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsPageAsync>> =
+        ): CompletableFuture<HttpResponseFor<PortingOrderRetrieveRequirementsResponse>> =
             retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none(), requestOptions)
 
         /**

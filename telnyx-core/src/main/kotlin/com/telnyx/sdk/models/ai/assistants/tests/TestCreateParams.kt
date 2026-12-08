@@ -33,8 +33,8 @@ private constructor(
     fun idempotencyKey(): Optional<String> = Optional.ofNullable(idempotencyKey)
 
     /**
-     * The target destination for the test conversation. Format depends on the channel: phone number
-     * for SMS/voice, webhook URL for web chat, etc.
+     * The target destination for the test conversation. Use the assistant ID for `web_chat` (the
+     * default channel), or an E.164 phone number for `phone_call`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -228,8 +228,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * The target destination for the test conversation. Format depends on the channel: phone
-         * number for SMS/voice, webhook URL for web chat, etc.
+         * The target destination for the test conversation. Use the assistant ID for `web_chat`
+         * (the default channel), or an E.164 phone number for `phone_call`.
          */
         fun destination(destination: String) = apply { body.destination(destination) }
 
@@ -576,8 +576,8 @@ private constructor(
         )
 
         /**
-         * The target destination for the test conversation. Format depends on the channel: phone
-         * number for SMS/voice, webhook URL for web chat, etc.
+         * The target destination for the test conversation. Use the assistant ID for `web_chat`
+         * (the default channel), or an E.164 phone number for `phone_call`.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -775,8 +775,8 @@ private constructor(
             }
 
             /**
-             * The target destination for the test conversation. Format depends on the channel:
-             * phone number for SMS/voice, webhook URL for web chat, etc.
+             * The target destination for the test conversation. Use the assistant ID for `web_chat`
+             * (the default channel), or an E.164 phone number for `phone_call`.
              */
             fun destination(destination: String) = destination(JsonField.of(destination))
 

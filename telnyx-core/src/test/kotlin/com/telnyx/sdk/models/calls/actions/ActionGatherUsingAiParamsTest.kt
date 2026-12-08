@@ -55,8 +55,10 @@ internal class ActionGatherUsingAiParamsTest {
                     .role(ActionGatherUsingAiParams.MessageHistory.Role.USER)
                     .build()
             )
+            .pronunciationDictId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .sendMessageHistoryUpdates(true)
             .sendPartialResults(true)
+            .timeoutMillis(10000L)
             .transcription(
                 TranscriptionConfig.builder()
                     .apiKeyRef("api_key_ref")
@@ -139,8 +141,10 @@ internal class ActionGatherUsingAiParamsTest {
                         .role(ActionGatherUsingAiParams.MessageHistory.Role.USER)
                         .build()
                 )
+                .pronunciationDictId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .sendMessageHistoryUpdates(true)
                 .sendPartialResults(true)
+                .timeoutMillis(10000L)
                 .transcription(
                     TranscriptionConfig.builder()
                         .apiKeyRef("api_key_ref")
@@ -202,8 +206,10 @@ internal class ActionGatherUsingAiParamsTest {
                     .role(ActionGatherUsingAiParams.MessageHistory.Role.USER)
                     .build(),
             )
+        assertThat(body.pronunciationDictId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
         assertThat(body.sendMessageHistoryUpdates()).contains(true)
         assertThat(body.sendPartialResults()).contains(true)
+        assertThat(body.timeoutMillis()).contains(10000L)
         assertThat(body.transcription())
             .contains(
                 TranscriptionConfig.builder()

@@ -25,7 +25,6 @@ private constructor(
     private val id: JsonField<String>,
     private val createdAt: JsonField<String>,
     private val name: JsonField<String>,
-    private val recordType: JsonField<String>,
     private val type: JsonField<Type>,
     private val updatedAt: JsonField<String>,
     private val values: JsonField<List<String>>,
@@ -37,13 +36,10 @@ private constructor(
         @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
         @JsonProperty("created_at") @ExcludeMissing createdAt: JsonField<String> = JsonMissing.of(),
         @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-        @JsonProperty("record_type")
-        @ExcludeMissing
-        recordType: JsonField<String> = JsonMissing.of(),
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
         @JsonProperty("updated_at") @ExcludeMissing updatedAt: JsonField<String> = JsonMissing.of(),
         @JsonProperty("values") @ExcludeMissing values: JsonField<List<String>> = JsonMissing.of(),
-    ) : this(id, createdAt, name, recordType, type, updatedAt, values, mutableMapOf())
+    ) : this(id, createdAt, name, type, updatedAt, values, mutableMapOf())
 
     /**
      * Identifies the resource.
@@ -68,12 +64,6 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun name(): Optional<String> = name.getOptional("name")
-
-    /**
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun recordType(): Optional<String> = recordType.getOptional("record_type")
 
     /**
      * The type of the wireless blocklist.
@@ -121,13 +111,6 @@ private constructor(
     @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
 
     /**
-     * Returns the raw JSON value of [recordType].
-     *
-     * Unlike [recordType], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("record_type") @ExcludeMissing fun _recordType(): JsonField<String> = recordType
-
-    /**
      * Returns the raw JSON value of [type].
      *
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
@@ -172,7 +155,6 @@ private constructor(
         private var id: JsonField<String> = JsonMissing.of()
         private var createdAt: JsonField<String> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
-        private var recordType: JsonField<String> = JsonMissing.of()
         private var type: JsonField<Type> = JsonMissing.of()
         private var updatedAt: JsonField<String> = JsonMissing.of()
         private var values: JsonField<MutableList<String>>? = null
@@ -183,7 +165,6 @@ private constructor(
             id = wirelessBlocklist.id
             createdAt = wirelessBlocklist.createdAt
             name = wirelessBlocklist.name
-            recordType = wirelessBlocklist.recordType
             type = wirelessBlocklist.type
             updatedAt = wirelessBlocklist.updatedAt
             values = wirelessBlocklist.values.map { it.toMutableList() }
@@ -223,17 +204,6 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun name(name: JsonField<String>) = apply { this.name = name }
-
-        fun recordType(recordType: String) = recordType(JsonField.of(recordType))
-
-        /**
-         * Sets [Builder.recordType] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.recordType] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun recordType(recordType: JsonField<String>) = apply { this.recordType = recordType }
 
         /** The type of the wireless blocklist. */
         fun type(type: Type) = type(JsonField.of(type))
@@ -313,7 +283,6 @@ private constructor(
                 id,
                 createdAt,
                 name,
-                recordType,
                 type,
                 updatedAt,
                 (values ?: JsonMissing.of()).map { it.toImmutable() },
@@ -339,7 +308,6 @@ private constructor(
         id()
         createdAt()
         name()
-        recordType()
         type().ifPresent { it.validate() }
         updatedAt()
         values()
@@ -364,7 +332,6 @@ private constructor(
         (if (id.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
-            (if (recordType.asKnown().isPresent) 1 else 0) +
             (type.asKnown().getOrNull()?.validity() ?: 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0) +
             (values.asKnown().getOrNull()?.size ?: 0)
@@ -519,7 +486,6 @@ private constructor(
             id == other.id &&
             createdAt == other.createdAt &&
             name == other.name &&
-            recordType == other.recordType &&
             type == other.type &&
             updatedAt == other.updatedAt &&
             values == other.values &&
@@ -527,11 +493,11 @@ private constructor(
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, createdAt, name, recordType, type, updatedAt, values, additionalProperties)
+        Objects.hash(id, createdAt, name, type, updatedAt, values, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "WirelessBlocklist{id=$id, createdAt=$createdAt, name=$name, recordType=$recordType, type=$type, updatedAt=$updatedAt, values=$values, additionalProperties=$additionalProperties}"
+        "WirelessBlocklist{id=$id, createdAt=$createdAt, name=$name, type=$type, updatedAt=$updatedAt, values=$values, additionalProperties=$additionalProperties}"
 }

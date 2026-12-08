@@ -4,7 +4,6 @@ package com.telnyx.sdk.services.async
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.core.JsonValue
-import com.telnyx.sdk.models.messages.MessageScheduleParams
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsParams
 import com.telnyx.sdk.models.messages.MessageSendLongCodeParams
 import com.telnyx.sdk.models.messages.MessageSendNumberPoolParams
@@ -12,8 +11,11 @@ import com.telnyx.sdk.models.messages.MessageSendParams
 import com.telnyx.sdk.models.messages.MessageSendShortCodeParams
 import com.telnyx.sdk.models.messages.MessageSendWithAlphanumericSenderParams
 import com.telnyx.sdk.models.messages.MessageWhatsappParams
+import com.telnyx.sdk.models.messages.WhatsappContact
+import com.telnyx.sdk.models.messages.WhatsappInteractive
 import com.telnyx.sdk.models.messages.WhatsappLocation
 import com.telnyx.sdk.models.messages.WhatsappMedia
+import com.telnyx.sdk.models.messages.WhatsappMessageContent
 import com.telnyx.sdk.models.messages.WhatsappReaction
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Disabled
@@ -61,34 +63,6 @@ internal class MessageServiceAsyncTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
-    fun schedule() {
-        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
-        val messageServiceAsync = client.messages()
-
-        val responseFuture =
-            messageServiceAsync.schedule(
-                MessageScheduleParams.builder()
-                    .to("+18445550001")
-                    .autoDetect(true)
-                    .from("+18445550001")
-                    .addMediaUrl("string")
-                    .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600000000")
-                    .sendAt(OffsetDateTime.parse("2019-01-23T18:30:00Z"))
-                    .subject("From Telnyx!")
-                    .text("Hello, World!")
-                    .type(MessageScheduleParams.Type.SMS)
-                    .useProfileWebhooks(true)
-                    .webhookFailoverUrl("https://backup.example.com/hooks")
-                    .webhookUrl("http://example.com/webhooks")
-                    .build()
-            )
-
-        val response = responseFuture.get()
-        response.validate()
-    }
-
-    @Disabled("Mock server tests are disabled")
-    @Test
     fun send() {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val messageServiceAsync = client.messages()
@@ -105,9 +79,11 @@ internal class MessageServiceAsyncTest {
                     .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600000000")
                     .sendAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .subject("From Telnyx!")
+                    .addTag("string")
                     .text("Hello, World!")
                     .type(MessageSendParams.Type.MMS)
                     .useProfileWebhooks(true)
+                    .validityPeriodSecs(0.0)
                     .webhookFailoverUrl("https://backup.example.com/hooks")
                     .webhookUrl("http://example.com/webhooks")
                     .build()
@@ -132,8 +108,10 @@ internal class MessageServiceAsyncTest {
                     .addTo("+14155551234")
                     .addMediaUrl("http://example.com")
                     .subject("From Telnyx!")
+                    .addTag("string")
                     .text("Hello, World!")
                     .useProfileWebhooks(true)
+                    .validityPeriodSecs(0.0)
                     .webhookFailoverUrl("https://backup.example.com/hooks")
                     .webhookUrl("http://example.com/webhooks")
                     .build()
@@ -159,9 +137,11 @@ internal class MessageServiceAsyncTest {
                     .encoding(MessageSendLongCodeParams.Encoding.AUTO)
                     .addMediaUrl("http://example.com")
                     .subject("From Telnyx!")
+                    .addTag("string")
                     .text("Hello, World!")
                     .type(MessageSendLongCodeParams.Type.MMS)
                     .useProfileWebhooks(true)
+                    .validityPeriodSecs(0.0)
                     .webhookFailoverUrl("https://backup.example.com/hooks")
                     .webhookUrl("http://example.com/webhooks")
                     .build()
@@ -187,9 +167,11 @@ internal class MessageServiceAsyncTest {
                     .encoding(MessageSendNumberPoolParams.Encoding.AUTO)
                     .addMediaUrl("http://example.com")
                     .subject("From Telnyx!")
+                    .addTag("string")
                     .text("Hello, World!")
                     .type(MessageSendNumberPoolParams.Type.MMS)
                     .useProfileWebhooks(true)
+                    .validityPeriodSecs(0.0)
                     .webhookFailoverUrl("https://backup.example.com/hooks")
                     .webhookUrl("http://example.com/webhooks")
                     .build()
@@ -215,9 +197,11 @@ internal class MessageServiceAsyncTest {
                     .encoding(MessageSendShortCodeParams.Encoding.AUTO)
                     .addMediaUrl("http://example.com")
                     .subject("From Telnyx!")
+                    .addTag("string")
                     .text("Hello, World!")
                     .type(MessageSendShortCodeParams.Type.MMS)
                     .useProfileWebhooks(true)
+                    .validityPeriodSecs(0.0)
                     .webhookFailoverUrl("https://backup.example.com/hooks")
                     .webhookUrl("http://example.com/webhooks")
                     .build()
@@ -241,7 +225,9 @@ internal class MessageServiceAsyncTest {
                     .messagingProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .text("text")
                     .to("+E.164")
+                    .addTag("string")
                     .useProfileWebhooks(true)
+                    .validityPeriodSecs(0.0)
                     .webhookFailoverUrl("webhook_failover_url")
                     .webhookUrl("webhook_url")
                     .build()
@@ -264,7 +250,7 @@ internal class MessageServiceAsyncTest {
                     .from("+13125551234")
                     .to("+13125551234")
                     .whatsappMessage(
-                        MessageWhatsappParams.WhatsappMessage.builder()
+                        WhatsappMessageContent.builder()
                             .audio(
                                 WhatsappMedia.builder()
                                     .caption("caption")
@@ -275,10 +261,9 @@ internal class MessageServiceAsyncTest {
                             )
                             .bizOpaqueCallbackData("biz_opaque_callback_data")
                             .addContact(
-                                MessageWhatsappParams.WhatsappMessage.Contact.builder()
+                                WhatsappContact.builder()
                                     .addAddress(
-                                        MessageWhatsappParams.WhatsappMessage.Contact.Address
-                                            .builder()
+                                        WhatsappContact.Address.builder()
                                             .city("city")
                                             .country("country")
                                             .countryCode("country_code")
@@ -290,14 +275,13 @@ internal class MessageServiceAsyncTest {
                                     )
                                     .birthday("birthday")
                                     .addEmail(
-                                        MessageWhatsappParams.WhatsappMessage.Contact.Email
-                                            .builder()
+                                        WhatsappContact.Email.builder()
                                             .email("email")
                                             .type("type")
                                             .build()
                                     )
                                     .name(
-                                        MessageWhatsappParams.WhatsappMessage.Contact.Name.builder()
+                                        WhatsappContact.Name.builder()
                                             .formattedName("formatted_name")
                                             .firstName("first_name")
                                             .lastName("last_name")
@@ -307,22 +291,21 @@ internal class MessageServiceAsyncTest {
                                             .build()
                                     )
                                     .org(
-                                        MessageWhatsappParams.WhatsappMessage.Contact.Org.builder()
+                                        WhatsappContact.Org.builder()
                                             .company("company")
                                             .department("department")
                                             .title("title")
                                             .build()
                                     )
                                     .addPhone(
-                                        MessageWhatsappParams.WhatsappMessage.Contact.Phone
-                                            .builder()
+                                        WhatsappContact.Phone.builder()
                                             .phone("phone")
                                             .type("type")
                                             .waId("wa_id")
                                             .build()
                                     )
                                     .addUrl(
-                                        MessageWhatsappParams.WhatsappMessage.Contact.Url.builder()
+                                        WhatsappContact.Url.builder()
                                             .type("type")
                                             .url("url")
                                             .build()
@@ -346,48 +329,28 @@ internal class MessageServiceAsyncTest {
                                     .build()
                             )
                             .interactive(
-                                MessageWhatsappParams.WhatsappMessage.Interactive.builder()
+                                WhatsappInteractive.builder()
                                     .action(
-                                        MessageWhatsappParams.WhatsappMessage.Interactive.Action
-                                            .builder()
+                                        WhatsappInteractive.Action.builder()
                                             .button("button")
                                             .addButton(
-                                                MessageWhatsappParams.WhatsappMessage.Interactive
-                                                    .Action
-                                                    .Button
-                                                    .builder()
+                                                WhatsappInteractive.Action.Button.builder()
                                                     .reply(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Button
-                                                            .Reply
+                                                        WhatsappInteractive.Action.Button.Reply
                                                             .builder()
                                                             .id("id")
                                                             .title("title")
                                                             .build()
                                                     )
                                                     .type(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Button
-                                                            .Type
-                                                            .REPLY
+                                                        WhatsappInteractive.Action.Button.Type.REPLY
                                                     )
                                                     .build()
                                             )
                                             .addCard(
-                                                MessageWhatsappParams.WhatsappMessage.Interactive
-                                                    .Action
-                                                    .Card
-                                                    .builder()
+                                                WhatsappInteractive.Action.Card.builder()
                                                     .action(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Card
-                                                            .CardAction
+                                                        WhatsappInteractive.Action.Card.CardAction
                                                             .builder()
                                                             .catalogId("catalog_id")
                                                             .productRetailerId(
@@ -396,22 +359,14 @@ internal class MessageServiceAsyncTest {
                                                             .build()
                                                     )
                                                     .body(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Card
-                                                            .Body
+                                                        WhatsappInteractive.Action.Card.CardBody
                                                             .builder()
                                                             .text("text")
                                                             .build()
                                                     )
                                                     .cardIndex(0L)
                                                     .header(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Card
-                                                            .Header
+                                                        WhatsappInteractive.Action.Card.Header
                                                             .builder()
                                                             .image(
                                                                 WhatsappMedia.builder()
@@ -424,11 +379,7 @@ internal class MessageServiceAsyncTest {
                                                                     .build()
                                                             )
                                                             .type(
-                                                                MessageWhatsappParams
-                                                                    .WhatsappMessage
-                                                                    .Interactive
-                                                                    .Action
-                                                                    .Card
+                                                                WhatsappInteractive.Action.Card
                                                                     .Header
                                                                     .Type
                                                                     .IMAGE
@@ -446,12 +397,7 @@ internal class MessageServiceAsyncTest {
                                                             .build()
                                                     )
                                                     .type(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Card
-                                                            .Type
-                                                            .CTA_URL
+                                                        WhatsappInteractive.Action.Card.Type.CTA_URL
                                                     )
                                                     .build()
                                             )
@@ -459,31 +405,19 @@ internal class MessageServiceAsyncTest {
                                             .mode("mode")
                                             .name("name")
                                             .parameters(
-                                                MessageWhatsappParams.WhatsappMessage.Interactive
-                                                    .Action
-                                                    .Parameters
-                                                    .builder()
+                                                WhatsappInteractive.Action.Parameters.builder()
                                                     .displayText("display_text")
                                                     .flowAction(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Parameters
+                                                        WhatsappInteractive.Action.Parameters
                                                             .FlowAction
                                                             .NAVIGATE
                                                     )
                                                     .flowActionPayload(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Parameters
+                                                        WhatsappInteractive.Action.Parameters
                                                             .FlowActionPayload
                                                             .builder()
                                                             .data(
-                                                                MessageWhatsappParams
-                                                                    .WhatsappMessage
-                                                                    .Interactive
-                                                                    .Action
+                                                                WhatsappInteractive.Action
                                                                     .Parameters
                                                                     .FlowActionPayload
                                                                     .Data
@@ -503,11 +437,7 @@ internal class MessageServiceAsyncTest {
                                                     .flowName("flow_name")
                                                     .flowToken("flow_token")
                                                     .mode(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Parameters
-                                                            .Mode
+                                                        WhatsappInteractive.Action.Parameters.Mode
                                                             .DRAFT
                                                     )
                                                     .url("url")
@@ -515,15 +445,9 @@ internal class MessageServiceAsyncTest {
                                             )
                                             .productRetailerId("product_retailer_id")
                                             .addSection(
-                                                MessageWhatsappParams.WhatsappMessage.Interactive
-                                                    .Action
-                                                    .Section
-                                                    .builder()
+                                                WhatsappInteractive.Action.Section.builder()
                                                     .addProductItem(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Section
+                                                        WhatsappInteractive.Action.Section
                                                             .ProductItem
                                                             .builder()
                                                             .productRetailerId(
@@ -532,11 +456,7 @@ internal class MessageServiceAsyncTest {
                                                             .build()
                                                     )
                                                     .addRow(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Interactive
-                                                            .Action
-                                                            .Section
-                                                            .Row
+                                                        WhatsappInteractive.Action.Section.Row
                                                             .builder()
                                                             .id("id")
                                                             .description("description")
@@ -549,26 +469,16 @@ internal class MessageServiceAsyncTest {
                                             .build()
                                     )
                                     .body(
-                                        MessageWhatsappParams.WhatsappMessage.Interactive.Body
-                                            .builder()
+                                        WhatsappInteractive.InteractiveBody.builder()
                                             .text("text")
                                             .build()
                                     )
                                     .footer(
-                                        MessageWhatsappParams.WhatsappMessage.Interactive.Footer
-                                            .builder()
-                                            .text("text")
-                                            .build()
+                                        WhatsappInteractive.Footer.builder().text("text").build()
                                     )
                                     .header(
-                                        MessageWhatsappParams.WhatsappMessage.Interactive.Header
-                                            .builder()
-                                            .type(
-                                                MessageWhatsappParams.WhatsappMessage.Interactive
-                                                    .Header
-                                                    .Type
-                                                    .DOCUMENT
-                                            )
+                                        WhatsappInteractive.Header.builder()
+                                            .type(WhatsappInteractive.Header.Type.DOCUMENT)
                                             .document(
                                                 WhatsappMedia.builder()
                                                     .caption("caption")
@@ -597,10 +507,7 @@ internal class MessageServiceAsyncTest {
                                             )
                                             .build()
                                     )
-                                    .type(
-                                        MessageWhatsappParams.WhatsappMessage.Interactive.Type
-                                            .CTA_URL
-                                    )
+                                    .type(WhatsappInteractive.Type.CTA_URL)
                                     .build()
                             )
                             .location(
@@ -626,27 +533,20 @@ internal class MessageServiceAsyncTest {
                                     .build()
                             )
                             .template(
-                                MessageWhatsappParams.WhatsappMessage.Template.builder()
+                                WhatsappMessageContent.Template.builder()
                                     .addComponent(
-                                        MessageWhatsappParams.WhatsappMessage.Template.Component
-                                            .builder()
+                                        WhatsappMessageContent.Template.Component.builder()
                                             .index(0L)
                                             .addParameter(
-                                                MessageWhatsappParams.WhatsappMessage.Template
-                                                    .Component
-                                                    .Parameter
+                                                WhatsappMessageContent.Template.Component.Parameter
                                                     .builder()
                                                     .action(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Template
-                                                            .Component
+                                                        WhatsappMessageContent.Template.Component
                                                             .Parameter
                                                             .Action
                                                             .builder()
                                                             .flowActionData(
-                                                                MessageWhatsappParams
-                                                                    .WhatsappMessage
-                                                                    .Template
+                                                                WhatsappMessageContent.Template
                                                                     .Component
                                                                     .Parameter
                                                                     .Action
@@ -663,9 +563,7 @@ internal class MessageServiceAsyncTest {
                                                     )
                                                     .text("text")
                                                     .type(
-                                                        MessageWhatsappParams.WhatsappMessage
-                                                            .Template
-                                                            .Component
+                                                        WhatsappMessageContent.Template.Component
                                                             .Parameter
                                                             .Type
                                                             .TEXT
@@ -673,22 +571,17 @@ internal class MessageServiceAsyncTest {
                                                     .build()
                                             )
                                             .subType(
-                                                MessageWhatsappParams.WhatsappMessage.Template
-                                                    .Component
-                                                    .SubType
+                                                WhatsappMessageContent.Template.Component.SubType
                                                     .QUICK_REPLY
                                             )
                                             .type(
-                                                MessageWhatsappParams.WhatsappMessage.Template
-                                                    .Component
-                                                    .Type
+                                                WhatsappMessageContent.Template.Component.Type
                                                     .HEADER
                                             )
                                             .build()
                                     )
                                     .language(
-                                        MessageWhatsappParams.WhatsappMessage.Template.Language
-                                            .builder()
+                                        WhatsappMessageContent.Template.Language.builder()
                                             .code("en_US")
                                             .policy("deterministic")
                                             .build()
@@ -698,12 +591,12 @@ internal class MessageServiceAsyncTest {
                                     .build()
                             )
                             .text(
-                                MessageWhatsappParams.WhatsappMessage.Text.builder()
+                                WhatsappMessageContent.Text.builder()
                                     .body("Hello from Telnyx!")
                                     .previewUrl(true)
                                     .build()
                             )
-                            .type(MessageWhatsappParams.WhatsappMessage.Type.AUDIO)
+                            .type(WhatsappMessageContent.Type.AUDIO)
                             .video(
                                 WhatsappMedia.builder()
                                     .caption("caption")
@@ -716,6 +609,7 @@ internal class MessageServiceAsyncTest {
                     )
                     .messagingProfileId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .type(MessageWhatsappParams.Type.WHATSAPP)
+                    .webhookFailoverUrl("webhook_failover_url")
                     .webhookUrl("webhook_url")
                     .build()
             )

@@ -29,9 +29,8 @@ import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveExceptionTypesPar
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveExceptionTypesResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveLoaTemplateParams
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveParams
-import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsPage
-import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsPageResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsParams
+import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveSubRequestParams
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveSubRequestResponse
@@ -197,7 +196,7 @@ class PortingOrderServiceImpl internal constructor(private val clientOptions: Cl
     override fun retrieveRequirements(
         params: PortingOrderRetrieveRequirementsParams,
         requestOptions: RequestOptions,
-    ): PortingOrderRetrieveRequirementsPage =
+    ): PortingOrderRetrieveRequirementsResponse =
         // get /porting_orders/{id}/requirements
         withRawResponse().retrieveRequirements(params, requestOptions).parse()
 
@@ -525,14 +524,13 @@ class PortingOrderServiceImpl internal constructor(private val clientOptions: Cl
             return errorHandler.handle(response)
         }
 
-        private val retrieveRequirementsHandler:
-            Handler<PortingOrderRetrieveRequirementsPageResponse> =
-            jsonHandler<PortingOrderRetrieveRequirementsPageResponse>(clientOptions.jsonMapper)
+        private val retrieveRequirementsHandler: Handler<PortingOrderRetrieveRequirementsResponse> =
+            jsonHandler<PortingOrderRetrieveRequirementsResponse>(clientOptions.jsonMapper)
 
         override fun retrieveRequirements(
             params: PortingOrderRetrieveRequirementsParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<PortingOrderRetrieveRequirementsPage> {
+        ): HttpResponseFor<PortingOrderRetrieveRequirementsResponse> {
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("id", params.id().getOrNull())
@@ -552,13 +550,6 @@ class PortingOrderServiceImpl internal constructor(private val clientOptions: Cl
                         if (requestOptions.responseValidation!!) {
                             it.validate()
                         }
-                    }
-                    .let {
-                        PortingOrderRetrieveRequirementsPage.builder()
-                            .service(PortingOrderServiceImpl(clientOptions))
-                            .params(params)
-                            .response(it)
-                            .build()
                     }
             }
         }

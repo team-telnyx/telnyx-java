@@ -88,6 +88,15 @@ private constructor(
     fun type(): Optional<Type> = body.type()
 
     /**
+     * The failover URL where webhooks related to this message will be sent if the primary
+     * `webhook_url` is unreachable.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun webhookFailoverUrl(): Optional<String> = body.webhookFailoverUrl()
+
+    /**
      * The URL where webhooks related to this message will be sent.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -144,6 +153,14 @@ private constructor(
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _type(): JsonField<Type> = body._type()
+
+    /**
+     * Returns the raw JSON value of [webhookFailoverUrl].
+     *
+     * Unlike [webhookFailoverUrl], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _webhookFailoverUrl(): JsonField<String> = body._webhookFailoverUrl()
 
     /**
      * Returns the raw JSON value of [webhookUrl].
@@ -302,6 +319,25 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun type(type: JsonField<Type>) = apply { body.type(type) }
+
+        /**
+         * The failover URL where webhooks related to this message will be sent if the primary
+         * `webhook_url` is unreachable.
+         */
+        fun webhookFailoverUrl(webhookFailoverUrl: String) = apply {
+            body.webhookFailoverUrl(webhookFailoverUrl)
+        }
+
+        /**
+         * Sets [Builder.webhookFailoverUrl] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.webhookFailoverUrl] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun webhookFailoverUrl(webhookFailoverUrl: JsonField<String>) = apply {
+            body.webhookFailoverUrl(webhookFailoverUrl)
+        }
 
         /** The URL where webhooks related to this message will be sent. */
         fun webhookUrl(webhookUrl: String) = apply { body.webhookUrl(webhookUrl) }
@@ -479,6 +515,7 @@ private constructor(
         private val mmsFallback: JsonField<MmsFallback>,
         private val smsFallback: JsonField<SmsFallback>,
         private val type: JsonField<Type>,
+        private val webhookFailoverUrl: JsonField<String>,
         private val webhookUrl: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
@@ -500,6 +537,9 @@ private constructor(
             @ExcludeMissing
             smsFallback: JsonField<SmsFallback> = JsonMissing.of(),
             @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+            @JsonProperty("webhook_failover_url")
+            @ExcludeMissing
+            webhookFailoverUrl: JsonField<String> = JsonMissing.of(),
             @JsonProperty("webhook_url")
             @ExcludeMissing
             webhookUrl: JsonField<String> = JsonMissing.of(),
@@ -511,6 +551,7 @@ private constructor(
             mmsFallback,
             smsFallback,
             type,
+            webhookFailoverUrl,
             webhookUrl,
             mutableMapOf(),
         )
@@ -564,6 +605,16 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun type(): Optional<Type> = type.getOptional("type")
+
+        /**
+         * The failover URL where webhooks related to this message will be sent if the primary
+         * `webhook_url` is unreachable.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun webhookFailoverUrl(): Optional<String> =
+            webhookFailoverUrl.getOptional("webhook_failover_url")
 
         /**
          * The URL where webhooks related to this message will be sent.
@@ -633,6 +684,16 @@ private constructor(
         @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
 
         /**
+         * Returns the raw JSON value of [webhookFailoverUrl].
+         *
+         * Unlike [webhookFailoverUrl], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("webhook_failover_url")
+        @ExcludeMissing
+        fun _webhookFailoverUrl(): JsonField<String> = webhookFailoverUrl
+
+        /**
          * Returns the raw JSON value of [webhookUrl].
          *
          * Unlike [webhookUrl], this method doesn't throw if the JSON field has an unexpected type.
@@ -679,6 +740,7 @@ private constructor(
             private var mmsFallback: JsonField<MmsFallback> = JsonMissing.of()
             private var smsFallback: JsonField<SmsFallback> = JsonMissing.of()
             private var type: JsonField<Type> = JsonMissing.of()
+            private var webhookFailoverUrl: JsonField<String> = JsonMissing.of()
             private var webhookUrl: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -691,6 +753,7 @@ private constructor(
                 mmsFallback = body.mmsFallback
                 smsFallback = body.smsFallback
                 type = body.type
+                webhookFailoverUrl = body.webhookFailoverUrl
                 webhookUrl = body.webhookUrl
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
@@ -786,6 +849,24 @@ private constructor(
              */
             fun type(type: JsonField<Type>) = apply { this.type = type }
 
+            /**
+             * The failover URL where webhooks related to this message will be sent if the primary
+             * `webhook_url` is unreachable.
+             */
+            fun webhookFailoverUrl(webhookFailoverUrl: String) =
+                webhookFailoverUrl(JsonField.of(webhookFailoverUrl))
+
+            /**
+             * Sets [Builder.webhookFailoverUrl] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.webhookFailoverUrl] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun webhookFailoverUrl(webhookFailoverUrl: JsonField<String>) = apply {
+                this.webhookFailoverUrl = webhookFailoverUrl
+            }
+
             /** The URL where webhooks related to this message will be sent. */
             fun webhookUrl(webhookUrl: String) = webhookUrl(JsonField.of(webhookUrl))
 
@@ -841,6 +922,7 @@ private constructor(
                     mmsFallback,
                     smsFallback,
                     type,
+                    webhookFailoverUrl,
                     webhookUrl,
                     additionalProperties.toMutableMap(),
                 )
@@ -869,6 +951,7 @@ private constructor(
             mmsFallback().ifPresent { it.validate() }
             smsFallback().ifPresent { it.validate() }
             type().ifPresent { it.validate() }
+            webhookFailoverUrl()
             webhookUrl()
             validated = true
         }
@@ -896,6 +979,7 @@ private constructor(
                 (mmsFallback.asKnown().getOrNull()?.validity() ?: 0) +
                 (smsFallback.asKnown().getOrNull()?.validity() ?: 0) +
                 (type.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (webhookFailoverUrl.asKnown().isPresent) 1 else 0) +
                 (if (webhookUrl.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
@@ -911,6 +995,7 @@ private constructor(
                 mmsFallback == other.mmsFallback &&
                 smsFallback == other.smsFallback &&
                 type == other.type &&
+                webhookFailoverUrl == other.webhookFailoverUrl &&
                 webhookUrl == other.webhookUrl &&
                 additionalProperties == other.additionalProperties
         }
@@ -924,6 +1009,7 @@ private constructor(
                 mmsFallback,
                 smsFallback,
                 type,
+                webhookFailoverUrl,
                 webhookUrl,
                 additionalProperties,
             )
@@ -932,7 +1018,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{agentId=$agentId, agentMessage=$agentMessage, messagingProfileId=$messagingProfileId, to=$to, mmsFallback=$mmsFallback, smsFallback=$smsFallback, type=$type, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
+            "Body{agentId=$agentId, agentMessage=$agentMessage, messagingProfileId=$messagingProfileId, to=$to, mmsFallback=$mmsFallback, smsFallback=$smsFallback, type=$type, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
     }
 
     class MmsFallback

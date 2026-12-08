@@ -28,7 +28,6 @@ import com.telnyx.sdk.models.messaging10dlc.brand.BrandGetSmsOtpByReferenceParam
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandListPageAsync
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandListPageResponse
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandListParams
-import com.telnyx.sdk.models.messaging10dlc.brand.BrandResend2faEmailParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveParams
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveResponse
 import com.telnyx.sdk.models.messaging10dlc.brand.BrandRetrieveSmsOtpStatusParams
@@ -113,13 +112,6 @@ class BrandServiceAsyncImpl internal constructor(private val clientOptions: Clie
     ): CompletableFuture<BrandSmsOtpStatus> =
         // get /10dlc/brand/smsOtp/{referenceId}
         withRawResponse().getSmsOtpByReference(params, requestOptions).mapCancellable { it.parse() }
-
-    override fun resend2faEmail(
-        params: BrandResend2faEmailParams,
-        requestOptions: RequestOptions,
-    ): CompletableFuture<Void?> =
-        // post /10dlc/brand/{brandId}/2faEmail
-        withRawResponse().resend2faEmail(params, requestOptions).mapCancellable { null }
 
     override fun retrieveSmsOtpStatus(
         params: BrandRetrieveSmsOtpStatusParams,
@@ -409,35 +401,6 @@ class BrandServiceAsyncImpl internal constructor(private val clientOptions: Clie
                                     it.validate()
                                 }
                             }
-                    }
-                }
-        }
-
-        private val resend2faEmailHandler: Handler<Void?> = emptyHandler()
-
-        override fun resend2faEmail(
-            params: BrandResend2faEmailParams,
-            requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponse> {
-            // We check here instead of in the params builder because this can be specified
-            // positionally or in the params class.
-            checkRequired("brandId", params.brandId().getOrNull())
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.POST)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("10dlc", "brand", params._pathParam(0), "2faEmail")
-                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
-                    .build()
-                    .prepareAsync(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            return request
-                .composeCancellableAsync {
-                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
-                }
-                .mapCancellable { response ->
-                    errorHandler.handle(response).parseable {
-                        response.use { resend2faEmailHandler.handle(it) }
                     }
                 }
         }

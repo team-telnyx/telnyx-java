@@ -27,7 +27,7 @@ Methods:
 
 - <code title="post /legacy/reporting/batch_detail_records/messaging">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">create</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/messaging/{id}">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">retrieve</a>(params)</code>
-- <code title="get /legacy/reporting/batch_detail_records/messaging">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">list</a>()</code>
+- <code title="get /legacy/reporting/batch_detail_records/messaging">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">list</a>(params)</code>
 - <code title="delete /legacy/reporting/batch_detail_records/messaging/{id}">client.legacy().reporting().batchDetailRecords().messaging().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/MessagingService.kt">delete</a>(params)</code>
 
 #### SpeechToText
@@ -36,7 +36,7 @@ Methods:
 
 - <code title="post /legacy/reporting/batch_detail_records/speech_to_text">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">create</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/speech_to_text/{id}">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">retrieve</a>(params)</code>
-- <code title="get /legacy/reporting/batch_detail_records/speech_to_text">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">list</a>()</code>
+- <code title="get /legacy/reporting/batch_detail_records/speech_to_text">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">list</a>(params)</code>
 - <code title="delete /legacy/reporting/batch_detail_records/speech_to_text/{id}">client.legacy().reporting().batchDetailRecords().speechToText().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/SpeechToTextService.kt">delete</a>(params)</code>
 
 #### Voice
@@ -45,7 +45,7 @@ Methods:
 
 - <code title="post /legacy/reporting/batch_detail_records/voice">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">create</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/voice/{id}">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">retrieve</a>(params)</code>
-- <code title="get /legacy/reporting/batch_detail_records/voice">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">list</a>()</code>
+- <code title="get /legacy/reporting/batch_detail_records/voice">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">list</a>(params)</code>
 - <code title="delete /legacy/reporting/batch_detail_records/voice/{id}">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">delete</a>(params)</code>
 - <code title="get /legacy/reporting/batch_detail_records/voice/fields">client.legacy().reporting().batchDetailRecords().voice().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/legacy/reporting/batchdetailrecords/VoiceService.kt">retrieveFields</a>()</code>
 
@@ -100,7 +100,7 @@ Methods:
 
 - <code title="post /oauth_clients">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">create</a>(params)</code>
 - <code title="get /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">retrieve</a>(params)</code>
-- <code title="put /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">update</a>(params)</code>
+- <code title="patch /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">update</a>(params)</code>
 - <code title="get /oauth_clients">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">list</a>(params)</code>
 - <code title="delete /oauth_clients/{id}">client.oauthClients().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/OAuthClientService.kt">delete</a>(params)</code>
 
@@ -378,6 +378,13 @@ Methods:
 
 - <code title="get /ai/conversations/conversation-insights/aggregates">client.ai().conversations().conversationInsights().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/conversations/ConversationInsightService.kt">retrieveAggregates</a>(params)</code>
 
+### Quality
+
+Methods:
+
+- <code title="get /ai/conversations/quality">client.ai().conversations().quality().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/conversations/QualityService.kt">list</a>(params)</code>
+- <code title="get /ai/conversations/{conversation_id}/quality">client.ai().conversations().quality().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/conversations/QualityService.kt">get</a>(params)</code>
+
 ## Embeddings
 
 Methods:
@@ -574,7 +581,6 @@ Methods:
 - <code title="get /ai/memory/namespaces/{namespace}/profiles">client.ai().memory().namespaces().profiles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/memory/namespaces/ProfileService.kt">list</a>(params)</code>
 - <code title="delete /ai/memory/namespaces/{namespace}/profiles/{profile_id}">client.ai().memory().namespaces().profiles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/memory/namespaces/ProfileService.kt">delete</a>(params)</code>
 - <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/ingest">client.ai().memory().namespaces().profiles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/memory/namespaces/ProfileService.kt">ingest</a>(params)</code>
-- <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary/preview">client.ai().memory().namespaces().profiles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/memory/namespaces/ProfileService.kt">preview</a>(params)</code>
 - <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/recall">client.ai().memory().namespaces().profiles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/memory/namespaces/ProfileService.kt">recall</a>(params)</code>
 - <code title="post /ai/memory/namespaces/{namespace}/profiles/{profile_id}/remember">client.ai().memory().namespaces().profiles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/memory/namespaces/ProfileService.kt">remember</a>(params)</code>
 - <code title="get /ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary">client.ai().memory().namespaces().profiles().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ai/memory/namespaces/ProfileService.kt">retrieveSummary</a>(params)</code>
@@ -1138,12 +1144,6 @@ Methods:
 
 - <code title="get /global_ip_allowed_ports">client.globalIpAllowedPorts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpAllowedPortService.kt">list</a>()</code>
 
-# GlobalIpAssignmentHealth
-
-Methods:
-
-- <code title="get /global_ip_assignment_health">client.globalIpAssignmentHealth().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpAssignmentHealthService.kt">retrieve</a>(params)</code>
-
 # GlobalIpAssignments
 
 Methods:
@@ -1158,7 +1158,7 @@ Methods:
 
 Methods:
 
-- <code title="get /global_ip_assignments_usage">client.globalIpAssignmentsUsage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpAssignmentsUsageService.kt">retrieve</a>(params)</code>
+- <code title="get /global_ip_assignments/usage">client.globalIpAssignmentsUsage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpAssignmentsUsageService.kt">retrieve</a>(params)</code>
 
 # GlobalIpHealthCheckTypes
 
@@ -1186,12 +1186,6 @@ Methods:
 Methods:
 
 - <code title="get /global_ip_protocols">client.globalIpProtocols().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpProtocolService.kt">list</a>()</code>
-
-# GlobalIpUsage
-
-Methods:
-
-- <code title="get /global_ip_usage">client.globalIpUsage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/GlobalIpUsageService.kt">retrieve</a>(params)</code>
 
 # GlobalIps
 
@@ -1300,7 +1294,6 @@ Methods:
 - <code title="get /messages/{id}">client.messages().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MessageService.kt">retrieve</a>(params)</code>
 - <code title="delete /messages/{id}">client.messages().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MessageService.kt">cancelScheduled</a>(params)</code>
 - <code title="get /messages/group/{message_id}">client.messages().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MessageService.kt">retrieveGroupMessages</a>(params)</code>
-- <code title="post /messages/schedule">client.messages().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MessageService.kt">schedule</a>(params)</code>
 - <code title="post /messages">client.messages().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MessageService.kt">send</a>(params)</code>
 - <code title="post /messages/group_mms">client.messages().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MessageService.kt">sendGroupMms</a>(params)</code>
 - <code title="post /messages/long_code">client.messages().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MessageService.kt">sendLongCode</a>(params)</code>
@@ -1417,7 +1410,6 @@ Methods:
 - <code title="patch /messaging_tollfree/verification/requests/{id}">client.messagingTollfree().verification().requests().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messagingtollfree/verification/RequestService.kt">update</a>(params)</code>
 - <code title="get /messaging_tollfree/verification/requests">client.messagingTollfree().verification().requests().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messagingtollfree/verification/RequestService.kt">list</a>(params)</code>
 - <code title="delete /messaging_tollfree/verification/requests/{id}">client.messagingTollfree().verification().requests().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messagingtollfree/verification/RequestService.kt">delete</a>(params)</code>
-- <code title="get /messaging_tollfree/verification/requests/{id}/status_history">client.messagingTollfree().verification().requests().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messagingtollfree/verification/RequestService.kt">retrieveStatusHistory</a>(params)</code>
 
 # MessagingUrlDomains
 
@@ -1471,7 +1463,6 @@ Methods:
 
 - <code title="post /notification_channels">client.notificationChannels().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/NotificationChannelService.kt">create</a>(params)</code>
 - <code title="get /notification_channels/{id}">client.notificationChannels().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/NotificationChannelService.kt">retrieve</a>(params)</code>
-- <code title="patch /notification_channels/{id}">client.notificationChannels().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/NotificationChannelService.kt">update</a>(params)</code>
 - <code title="get /notification_channels">client.notificationChannels().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/NotificationChannelService.kt">list</a>(params)</code>
 - <code title="delete /notification_channels/{id}">client.notificationChannels().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/NotificationChannelService.kt">delete</a>(params)</code>
 
@@ -1956,11 +1947,6 @@ Methods:
 
 # Reports
 
-Methods:
-
-- <code title="get /reports/mdrs">client.reports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ReportService.kt">listMdrs</a>(params)</code>
-- <code title="get /reports/wdrs">client.reports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/ReportService.kt">listWdrs</a>(params)</code>
-
 ## CdrUsageReports
 
 Methods:
@@ -2165,7 +2151,6 @@ Methods:
 
 - <code title="post /siprec_connectors">client.siprecConnectors().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SiprecConnectorService.kt">create</a>(params)</code>
 - <code title="get /siprec_connectors/{connector_name}">client.siprecConnectors().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SiprecConnectorService.kt">retrieve</a>(params)</code>
-- <code title="put /siprec_connectors/{connector_name}">client.siprecConnectors().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SiprecConnectorService.kt">update</a>(params)</code>
 - <code title="delete /siprec_connectors/{connector_name}">client.siprecConnectors().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SiprecConnectorService.kt">delete</a>(params)</code>
 
 # Storage
@@ -2425,6 +2410,7 @@ Methods:
 
 - <code title="get /usage_reports">client.usageReports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/UsageReportService.kt">list</a>(params)</code>
 - <code title="get /usage_reports/options">client.usageReports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/UsageReportService.kt">getOptions</a>(params)</code>
+- <code title="get /usage_reports/summary">client.usageReports().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/UsageReportService.kt">retrieveSummary</a>(params)</code>
 
 # UserAddresses
 
@@ -2627,7 +2613,6 @@ Methods:
 - <code title="delete /10dlc/brand/{brandId}">client.messaging10dlc().brand().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messaging10dlc/BrandService.kt">delete</a>(params)</code>
 - <code title="get /10dlc/brand/feedback/{brandId}">client.messaging10dlc().brand().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messaging10dlc/BrandService.kt">getFeedback</a>(params)</code>
 - <code title="get /10dlc/brand/smsOtp/{referenceId}">client.messaging10dlc().brand().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messaging10dlc/BrandService.kt">getSmsOtpByReference</a>(params)</code>
-- <code title="post /10dlc/brand/{brandId}/2faEmail">client.messaging10dlc().brand().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messaging10dlc/BrandService.kt">resend2faEmail</a>(params)</code>
 - <code title="get /10dlc/brand/{brandId}/smsOtp">client.messaging10dlc().brand().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messaging10dlc/BrandService.kt">retrieveSmsOtpStatus</a>(params)</code>
 - <code title="put /10dlc/brand/{brandId}/revet">client.messaging10dlc().brand().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messaging10dlc/BrandService.kt">revet</a>(params)</code>
 - <code title="post /10dlc/brand/{brandId}/smsOtp">client.messaging10dlc().brand().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/messaging10dlc/BrandService.kt">triggerSmsOtp</a>(params)</code>
@@ -2857,9 +2842,9 @@ Methods:
 
 Methods:
 
-- <code title="get /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">update</a>(params)</code>
-- <code title="delete /v2/whatsapp_message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">delete</a>(params)</code>
+- <code title="get /whatsapp/message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">update</a>(params)</code>
+- <code title="delete /whatsapp/message_templates/{id}">client.whatsappMessageTemplates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/WhatsappMessageTemplateService.kt">delete</a>(params)</code>
 
 # X402
 
@@ -3146,7 +3131,6 @@ Methods:
 - <code title="delete /email_domains/{id}">client.emailDomains().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/EmailDomainService.kt">delete</a>(params)</code>
 - <code title="get /email_domains/{domain_id}/dns_records">client.emailDomains().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/EmailDomainService.kt">retrieveDnsRecords</a>(params)</code>
 - <code title="get /email_domains/{id}/health">client.emailDomains().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/EmailDomainService.kt">retrieveHealth</a>(params)</code>
-- <code title="post /email_domains/{domain_id}/rotate_dkim">client.emailDomains().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/EmailDomainService.kt">rotateDkim</a>(params)</code>
 - <code title="post /email_domains/{domain_id}/verify">client.emailDomains().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/EmailDomainService.kt">verify</a>(params)</code>
 
 ## Webhooks
@@ -3415,7 +3399,6 @@ Methods:
 Methods:
 
 - <code title="post /bot_signup">client.botSignup().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/BotSignupService.kt">create</a>(params)</code>
-- <code title="post /bot_signup/resend_magic_link">client.botSignup().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/BotSignupService.kt">resendMagicLink</a>(params)</code>
 
 # MachinePayments
 
@@ -3832,3 +3815,9 @@ Methods:
 - <code title="post /stt_integrations/{id}/enable">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">enable</a>(params)</code>
 - <code title="put /stt_integrations/{id}">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">replace</a>(params)</code>
 - <code title="get /stt_integrations/discoverable">client.sttIntegrations().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/SttIntegrationService.kt">retrieveDiscoverable</a>(params)</code>
+
+# AudioWatermarkDetections
+
+Methods:
+
+- <code title="post /audio_watermark_detections">client.audioWatermarkDetections().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AudioWatermarkDetectionService.kt">create</a>(params)</code>

@@ -23,8 +23,9 @@ import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.Messa
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingCreateResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingDeleteParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingDeleteResponse
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListPageAsync
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListPageResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListParams
-import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingRetrieveParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingRetrieveResponse
 import java.util.concurrent.CompletableFuture
@@ -61,7 +62,7 @@ class MessagingServiceAsyncImpl internal constructor(private val clientOptions: 
     override fun list(
         params: MessagingListParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<MessagingListResponse> =
+    ): CompletableFuture<MessagingListPageAsync> =
         // get /legacy/reporting/batch_detail_records/messaging
         withRawResponse().list(params, requestOptions).mapCancellable { it.parse() }
 
@@ -159,13 +160,13 @@ class MessagingServiceAsyncImpl internal constructor(private val clientOptions: 
                 }
         }
 
-        private val listHandler: Handler<MessagingListResponse> =
-            jsonHandler<MessagingListResponse>(clientOptions.jsonMapper)
+        private val listHandler: Handler<MessagingListPageResponse> =
+            jsonHandler<MessagingListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
             params: MessagingListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<MessagingListResponse>> {
+        ): CompletableFuture<HttpResponseFor<MessagingListPageAsync>> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -186,6 +187,14 @@ class MessagingServiceAsyncImpl internal constructor(private val clientOptions: 
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
                                 }
+                            }
+                            .let {
+                                MessagingListPageAsync.builder()
+                                    .service(MessagingServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
+                                    .build()
                             }
                     }
                 }

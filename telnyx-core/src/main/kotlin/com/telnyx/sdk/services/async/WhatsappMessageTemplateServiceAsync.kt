@@ -156,8 +156,8 @@ interface WhatsappMessageTemplateServiceAsync {
         ): WhatsappMessageTemplateServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp_message_templates/{id}`, but is
-         * otherwise the same as [WhatsappMessageTemplateServiceAsync.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/message_templates/{id}`, but is otherwise
+         * the same as [WhatsappMessageTemplateServiceAsync.retrieve].
          */
         fun retrieve(
             id: String
@@ -201,7 +201,7 @@ interface WhatsappMessageTemplateServiceAsync {
             retrieve(id, WhatsappMessageTemplateRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch /v2/whatsapp_message_templates/{id}`, but is
+         * Returns a raw HTTP response for `patch /whatsapp/message_templates/{id}`, but is
          * otherwise the same as [WhatsappMessageTemplateServiceAsync.update].
          */
         fun update(
@@ -245,7 +245,7 @@ interface WhatsappMessageTemplateServiceAsync {
             update(id, WhatsappMessageTemplateUpdateParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `delete /v2/whatsapp_message_templates/{id}`, but is
+         * Returns a raw HTTP response for `delete /whatsapp/message_templates/{id}`, but is
          * otherwise the same as [WhatsappMessageTemplateServiceAsync.delete].
          */
         fun delete(id: String): CompletableFuture<HttpResponse> =

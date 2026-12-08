@@ -174,28 +174,44 @@ private constructor(
     class Voice
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val id: JsonField<String>,
+        private val accent: JsonField<String>,
         private val gender: JsonField<String>,
         private val hosted: JsonField<Boolean>,
         private val language: JsonField<String>,
         private val name: JsonField<String>,
         private val provider: JsonField<String>,
-        private val voiceId: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
+            @JsonProperty("id") @ExcludeMissing id: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("accent") @ExcludeMissing accent: JsonField<String> = JsonMissing.of(),
             @JsonProperty("gender") @ExcludeMissing gender: JsonField<String> = JsonMissing.of(),
             @JsonProperty("hosted") @ExcludeMissing hosted: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("language")
             @ExcludeMissing
             language: JsonField<String> = JsonMissing.of(),
             @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("provider")
-            @ExcludeMissing
-            provider: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("voice_id") @ExcludeMissing voiceId: JsonField<String> = JsonMissing.of(),
-        ) : this(gender, hosted, language, name, provider, voiceId, mutableMapOf())
+            @JsonProperty("provider") @ExcludeMissing provider: JsonField<String> = JsonMissing.of(),
+        ) : this(id, accent, gender, hosted, language, name, provider, mutableMapOf())
+
+        /**
+         * Voice identifier.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun id(): Optional<String> = id.getOptional("id")
+
+        /**
+         * Accent label, e.g. `New Zealand`, `American`, `British`. Omitted when unknown.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun accent(): Optional<String> = accent.getOptional("accent")
 
         /**
          * Voice gender.
@@ -215,7 +231,7 @@ private constructor(
         fun hosted(): Optional<Boolean> = hosted.getOptional("hosted")
 
         /**
-         * Language code.
+         * Language or locale code, e.g. `en`, `en-US`, `en-NZ`, `hi-IN`.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -239,12 +255,18 @@ private constructor(
         fun provider(): Optional<String> = provider.getOptional("provider")
 
         /**
-         * Voice identifier.
+         * Returns the raw JSON value of [id].
          *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
+         * Unlike [id], this method doesn't throw if the JSON field has an unexpected type.
          */
-        fun voiceId(): Optional<String> = voiceId.getOptional("voice_id")
+        @JsonProperty("id") @ExcludeMissing fun _id(): JsonField<String> = id
+
+        /**
+         * Returns the raw JSON value of [accent].
+         *
+         * Unlike [accent], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("accent") @ExcludeMissing fun _accent(): JsonField<String> = accent
 
         /**
          * Returns the raw JSON value of [gender].
@@ -281,13 +303,6 @@ private constructor(
          */
         @JsonProperty("provider") @ExcludeMissing fun _provider(): JsonField<String> = provider
 
-        /**
-         * Returns the raw JSON value of [voiceId].
-         *
-         * Unlike [voiceId], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("voice_id") @ExcludeMissing fun _voiceId(): JsonField<String> = voiceId
-
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
             additionalProperties.put(key, value)
@@ -309,24 +324,50 @@ private constructor(
         /** A builder for [Voice]. */
         class Builder internal constructor() {
 
+            private var id: JsonField<String> = JsonMissing.of()
+            private var accent: JsonField<String> = JsonMissing.of()
             private var gender: JsonField<String> = JsonMissing.of()
             private var hosted: JsonField<Boolean> = JsonMissing.of()
             private var language: JsonField<String> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
             private var provider: JsonField<String> = JsonMissing.of()
-            private var voiceId: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(voice: Voice) = apply {
+                id = voice.id
+                accent = voice.accent
                 gender = voice.gender
                 hosted = voice.hosted
                 language = voice.language
                 name = voice.name
                 provider = voice.provider
-                voiceId = voice.voiceId
                 additionalProperties = voice.additionalProperties.toMutableMap()
             }
+
+            /** Voice identifier. */
+            fun id(id: String) = id(JsonField.of(id))
+
+            /**
+             * Sets [Builder.id] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.id] with a well-typed [String] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun id(id: JsonField<String>) = apply { this.id = id }
+
+            /** Accent label, e.g. `New Zealand`, `American`, `British`. Omitted when unknown. */
+            fun accent(accent: String) = accent(JsonField.of(accent))
+
+            /**
+             * Sets [Builder.accent] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.accent] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun accent(accent: JsonField<String>) = apply { this.accent = accent }
 
             /** Voice gender. */
             fun gender(gender: String) = gender(JsonField.of(gender))
@@ -355,7 +396,7 @@ private constructor(
              */
             fun hosted(hosted: JsonField<Boolean>) = apply { this.hosted = hosted }
 
-            /** Language code. */
+            /** Language or locale code, e.g. `en`, `en-US`, `en-NZ`, `hi-IN`. */
             fun language(language: String) = language(JsonField.of(language))
 
             /**
@@ -391,18 +432,6 @@ private constructor(
              */
             fun provider(provider: JsonField<String>) = apply { this.provider = provider }
 
-            /** Voice identifier. */
-            fun voiceId(voiceId: String) = voiceId(JsonField.of(voiceId))
-
-            /**
-             * Sets [Builder.voiceId] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.voiceId] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun voiceId(voiceId: JsonField<String>) = apply { this.voiceId = voiceId }
-
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
                 putAllAdditionalProperties(additionalProperties)
@@ -429,12 +458,13 @@ private constructor(
              */
             fun build(): Voice =
                 Voice(
+                    id,
+                    accent,
                     gender,
                     hosted,
                     language,
                     name,
                     provider,
-                    voiceId,
                     additionalProperties.toMutableMap(),
                 )
         }
@@ -455,12 +485,13 @@ private constructor(
                 return@apply
             }
 
+            id()
+            accent()
             gender()
             hosted()
             language()
             name()
             provider()
-            voiceId()
             validated = true
         }
 
@@ -480,12 +511,13 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (gender.asKnown().isPresent) 1 else 0) +
+            (if (id.asKnown().isPresent) 1 else 0) +
+                (if (accent.asKnown().isPresent) 1 else 0) +
+                (if (gender.asKnown().isPresent) 1 else 0) +
                 (if (hosted.asKnown().isPresent) 1 else 0) +
                 (if (language.asKnown().isPresent) 1 else 0) +
                 (if (name.asKnown().isPresent) 1 else 0) +
-                (if (provider.asKnown().isPresent) 1 else 0) +
-                (if (voiceId.asKnown().isPresent) 1 else 0)
+                (if (provider.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -493,23 +525,24 @@ private constructor(
             }
 
             return other is Voice &&
+                id == other.id &&
+                accent == other.accent &&
                 gender == other.gender &&
                 hosted == other.hosted &&
                 language == other.language &&
                 name == other.name &&
                 provider == other.provider &&
-                voiceId == other.voiceId &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(gender, hosted, language, name, provider, voiceId, additionalProperties)
+            Objects.hash(id, accent, gender, hosted, language, name, provider, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Voice{gender=$gender, hosted=$hosted, language=$language, name=$name, provider=$provider, voiceId=$voiceId, additionalProperties=$additionalProperties}"
+            "Voice{id=$id, accent=$accent, gender=$gender, hosted=$hosted, language=$language, name=$name, provider=$provider, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

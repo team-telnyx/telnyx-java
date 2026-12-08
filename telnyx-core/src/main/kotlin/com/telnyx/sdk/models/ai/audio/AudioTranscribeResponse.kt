@@ -26,7 +26,8 @@ import kotlin.jvm.optionals.getOrNull
  * per-word timestamps and speaker labels. The Parakeet models (`nvidia/parakeet-v3`,
  * `omi-health/omi-med-stt-v1`) return `text` only. `reson8/prerecorded` returns `text` and, in
  * `verbose_json` mode, `duration` and `segments` with `words`; with `diarize`, one segment per
- * speaker turn with speaker labels.
+ * speaker turn with speaker labels. `fish/transcribe-2-pro` returns the same shape as
+ * `reson8/prerecorded`.
  */
 class AudioTranscribeResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -59,9 +60,9 @@ private constructor(
     fun text(): String = text.getRequired("text")
 
     /**
-     * The duration of the audio file in seconds. Returned by `distil-whisper/distil-large-v2` and
-     * the `deepgram&#47;*` models when `response_format` is `verbose_json`. Not returned by
-     * `openai/whisper-large-v3-turbo`.
+     * The duration of the audio file in seconds. Returned by `distil-whisper/distil-large-v2`, the
+     * `deepgram&#47;*` models, `reson8/prerecorded`, and `fish/transcribe-2-pro` when
+     * `response_format` is `verbose_json`. Not returned by `openai/whisper-large-v3-turbo`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -70,9 +71,10 @@ private constructor(
 
     /**
      * Segments of the transcribed text and their corresponding details. Returned by
-     * `distil-whisper/distil-large-v2` and the `deepgram&#47;*` models when `response_format` is
-     * `verbose_json`; Deepgram segments also carry nested `words` and `speakers`. Not returned by
-     * `openai/whisper-large-v3-turbo`.
+     * `distil-whisper/distil-large-v2`, the `deepgram&#47;*` models, `reson8/prerecorded`, and
+     * `fish/transcribe-2-pro` when `response_format` is `verbose_json`; Deepgram,
+     * `reson8/prerecorded`, and `fish/transcribe-2-pro` segments also carry nested `words`, and
+     * `speakers` when diarized. Not returned by `openai/whisper-large-v3-turbo`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -173,9 +175,9 @@ private constructor(
         fun text(text: JsonField<String>) = apply { this.text = text }
 
         /**
-         * The duration of the audio file in seconds. Returned by `distil-whisper/distil-large-v2`
-         * and the `deepgram&#47;*` models when `response_format` is `verbose_json`. Not returned by
-         * `openai/whisper-large-v3-turbo`.
+         * The duration of the audio file in seconds. Returned by `distil-whisper/distil-large-v2`,
+         * the `deepgram&#47;*` models, `reson8/prerecorded`, and `fish/transcribe-2-pro` when
+         * `response_format` is `verbose_json`. Not returned by `openai/whisper-large-v3-turbo`.
          */
         fun duration(duration: Double) = duration(JsonField.of(duration))
 
@@ -189,9 +191,10 @@ private constructor(
 
         /**
          * Segments of the transcribed text and their corresponding details. Returned by
-         * `distil-whisper/distil-large-v2` and the `deepgram&#47;*` models when `response_format`
-         * is `verbose_json`; Deepgram segments also carry nested `words` and `speakers`. Not
-         * returned by `openai/whisper-large-v3-turbo`.
+         * `distil-whisper/distil-large-v2`, the `deepgram&#47;*` models, `reson8/prerecorded`, and
+         * `fish/transcribe-2-pro` when `response_format` is `verbose_json`; Deepgram,
+         * `reson8/prerecorded`, and `fish/transcribe-2-pro` segments also carry nested `words`, and
+         * `speakers` when diarized. Not returned by `openai/whisper-large-v3-turbo`.
          */
         fun segments(segments: List<Segment>) = segments(JsonField.of(segments))
 
@@ -399,9 +402,10 @@ private constructor(
         fun channel(): Optional<Long> = channel.getOptional("channel")
 
         /**
-         * Speaker indices heard in this segment. Returned by the `deepgram&#47;*` models and
-         * `reson8/prerecorded` when `diarize` is enabled via `model_config`. With `multichannel`,
-         * speakers are numbered per channel from 0, so identify a speaker by (`channel`, speaker).
+         * Speaker indices heard in this segment. Returned by the `deepgram&#47;*` models,
+         * `reson8/prerecorded`, and `fish/transcribe-2-pro` when `diarize` is enabled via
+         * `model_config`. With `multichannel`, speakers are numbered per channel from 0, so
+         * identify a speaker by (`channel`, speaker).
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -410,7 +414,8 @@ private constructor(
 
         /**
          * Word-level timing detail for this segment. Returned by the `deepgram&#47;*` models when
-         * word-level output is enabled via `model_config`, and by `reson8/prerecorded`.
+         * word-level output is enabled via `model_config`, and by `reson8/prerecorded` and
+         * `fish/transcribe-2-pro`.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -585,10 +590,10 @@ private constructor(
             fun channel(channel: JsonField<Long>) = apply { this.channel = channel }
 
             /**
-             * Speaker indices heard in this segment. Returned by the `deepgram&#47;*` models and
-             * `reson8/prerecorded` when `diarize` is enabled via `model_config`. With
-             * `multichannel`, speakers are numbered per channel from 0, so identify a speaker by
-             * (`channel`, speaker).
+             * Speaker indices heard in this segment. Returned by the `deepgram&#47;*` models,
+             * `reson8/prerecorded`, and `fish/transcribe-2-pro` when `diarize` is enabled via
+             * `model_config`. With `multichannel`, speakers are numbered per channel from 0, so
+             * identify a speaker by (`channel`, speaker).
              */
             fun speakers(speakers: List<Long>) = speakers(JsonField.of(speakers))
 
@@ -617,7 +622,8 @@ private constructor(
 
             /**
              * Word-level timing detail for this segment. Returned by the `deepgram&#47;*` models
-             * when word-level output is enabled via `model_config`, and by `reson8/prerecorded`.
+             * when word-level output is enabled via `model_config`, and by `reson8/prerecorded` and
+             * `fish/transcribe-2-pro`.
              */
             fun words(words: List<AudioTranscriptionResponseWord>) = words(JsonField.of(words))
 

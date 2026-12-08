@@ -21,7 +21,7 @@ internal class TestServiceAsyncTest {
             testServiceAsync.create(
                 TestCreateParams.builder()
                     .idempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9326")
-                    .destination("+15551234567")
+                    .destination("550e8400-e29b-41d4-a716-446655440000")
                     .instructions(
                         "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."
                     )

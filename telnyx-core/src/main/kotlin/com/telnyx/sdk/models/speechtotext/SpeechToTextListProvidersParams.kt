@@ -294,6 +294,8 @@ private constructor(
 
             @JvmField val RESON8 = of("reson8")
 
+            @JvmField val FISH = of("fish")
+
             @JvmField val COHERE = of("cohere")
 
             @JvmField val AZURE = of("azure")
@@ -317,6 +319,7 @@ private constructor(
             PARAKEET,
             HUMAIN,
             RESON8,
+            FISH,
             COHERE,
             AZURE,
             OPENAI,
@@ -342,6 +345,7 @@ private constructor(
             PARAKEET,
             HUMAIN,
             RESON8,
+            FISH,
             COHERE,
             AZURE,
             OPENAI,
@@ -368,6 +372,7 @@ private constructor(
                 PARAKEET -> Value.PARAKEET
                 HUMAIN -> Value.HUMAIN
                 RESON8 -> Value.RESON8
+                FISH -> Value.FISH
                 COHERE -> Value.COHERE
                 AZURE -> Value.AZURE
                 OPENAI -> Value.OPENAI
@@ -395,6 +400,7 @@ private constructor(
                 PARAKEET -> Known.PARAKEET
                 HUMAIN -> Known.HUMAIN
                 RESON8 -> Known.RESON8
+                FISH -> Known.FISH
                 COHERE -> Known.COHERE
                 AZURE -> Known.AZURE
                 OPENAI -> Known.OPENAI

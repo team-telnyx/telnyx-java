@@ -220,7 +220,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun parkAfterUnbridge(): Optional<String> = body.parkAfterUnbridge()
+    fun parkAfterUnbridge(): Optional<ParkAfterUnbridge> = body.parkAfterUnbridge()
 
     /**
      * The list of comma-separated codecs in order of preference to be used during the call. The
@@ -326,18 +326,6 @@ private constructor(
     fun recordTrim(): Optional<RecordTrim> = body.recordTrim()
 
     /**
-     * When set to true, routes the call directly to the mobile device associated with the
-     * destination Telnyx Mobile number, bypassing Inbound Calls Interception configured in the
-     * Telnyx Portal under Mobile Numbers → select the number → Voice → Call Interception. Use this
-     * when transferring an intercepted call to the mobile device to prevent the call from being
-     * intercepted again. Defaults to false.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun routeToMobile(): Optional<Boolean> = body.routeToMobile()
-
-    /**
      * DTMF digits to send automatically after the transfer destination answers. Useful for reaching
      * an extension behind an IVR (e.g. `"200"` to dial extension 200 once the called party picks
      * up). Allowed characters: `0-9`, `A-D`, `w` (0.5s pause), `W` (1s pause), `*`, `#`. Maximum 64
@@ -411,8 +399,8 @@ private constructor(
      * Sets the maximum duration of a Call Control Leg in seconds. If the time limit is reached, the
      * call will hangup and a `call.hangup` webhook with a `hangup_cause` of `time_limit` will be
      * sent. For example, by setting a time limit of 120 seconds, a Call Leg will be automatically
-     * terminated two minutes after being answered. The default time limit is 14400 seconds or 4
-     * hours and this is also the maximum allowed call length.
+     * terminated two minutes after being answered. The default time limit is 14,400 seconds (4
+     * hours). The maximum allowed call length is 43,200 seconds (12 hours).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -583,7 +571,7 @@ private constructor(
      * Unlike [parkAfterUnbridge], this method doesn't throw if the JSON field has an unexpected
      * type.
      */
-    fun _parkAfterUnbridge(): JsonField<String> = body._parkAfterUnbridge()
+    fun _parkAfterUnbridge(): JsonField<ParkAfterUnbridge> = body._parkAfterUnbridge()
 
     /**
      * Returns the raw JSON value of [preferredCodecs].
@@ -663,13 +651,6 @@ private constructor(
      * Unlike [recordTrim], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _recordTrim(): JsonField<RecordTrim> = body._recordTrim()
-
-    /**
-     * Returns the raw JSON value of [routeToMobile].
-     *
-     * Unlike [routeToMobile], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _routeToMobile(): JsonField<Boolean> = body._routeToMobile()
 
     /**
      * Returns the raw JSON value of [sendDigitsOnAnswer].
@@ -1114,18 +1095,18 @@ private constructor(
          * transferred). If supplied with the value `self`, the current leg will be parked after
          * unbridge. If not set, the default behavior is to hang up the leg.
          */
-        fun parkAfterUnbridge(parkAfterUnbridge: String) = apply {
+        fun parkAfterUnbridge(parkAfterUnbridge: ParkAfterUnbridge) = apply {
             body.parkAfterUnbridge(parkAfterUnbridge)
         }
 
         /**
          * Sets [Builder.parkAfterUnbridge] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.parkAfterUnbridge] with a well-typed [String] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
+         * You should usually call [Builder.parkAfterUnbridge] with a well-typed [ParkAfterUnbridge]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
          */
-        fun parkAfterUnbridge(parkAfterUnbridge: JsonField<String>) = apply {
+        fun parkAfterUnbridge(parkAfterUnbridge: JsonField<ParkAfterUnbridge>) = apply {
             body.parkAfterUnbridge(parkAfterUnbridge)
         }
 
@@ -1328,26 +1309,6 @@ private constructor(
         fun recordTrim(recordTrim: JsonField<RecordTrim>) = apply { body.recordTrim(recordTrim) }
 
         /**
-         * When set to true, routes the call directly to the mobile device associated with the
-         * destination Telnyx Mobile number, bypassing Inbound Calls Interception configured in the
-         * Telnyx Portal under Mobile Numbers → select the number → Voice → Call Interception. Use
-         * this when transferring an intercepted call to the mobile device to prevent the call from
-         * being intercepted again. Defaults to false.
-         */
-        fun routeToMobile(routeToMobile: Boolean) = apply { body.routeToMobile(routeToMobile) }
-
-        /**
-         * Sets [Builder.routeToMobile] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.routeToMobile] with a well-typed [Boolean] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun routeToMobile(routeToMobile: JsonField<Boolean>) = apply {
-            body.routeToMobile(routeToMobile)
-        }
-
-        /**
          * DTMF digits to send automatically after the transfer destination answers. Useful for
          * reaching an extension behind an IVR (e.g. `"200"` to dial extension 200 once the called
          * party picks up). Allowed characters: `0-9`, `A-D`, `w` (0.5s pause), `W` (1s pause), `*`,
@@ -1494,7 +1455,7 @@ private constructor(
          * the call will hangup and a `call.hangup` webhook with a `hangup_cause` of `time_limit`
          * will be sent. For example, by setting a time limit of 120 seconds, a Call Leg will be
          * automatically terminated two minutes after being answered. The default time limit is
-         * 14400 seconds or 4 hours and this is also the maximum allowed call length.
+         * 14,400 seconds (4 hours). The maximum allowed call length is 43,200 seconds (12 hours).
          */
         fun timeLimitSecs(timeLimitSecs: Int) = apply { body.timeLimitSecs(timeLimitSecs) }
 
@@ -1779,7 +1740,7 @@ private constructor(
         private val mediaEncryption: JsonField<MediaEncryption>,
         private val mediaName: JsonField<String>,
         private val muteDtmf: JsonField<MuteDtmf>,
-        private val parkAfterUnbridge: JsonField<String>,
+        private val parkAfterUnbridge: JsonField<ParkAfterUnbridge>,
         private val preferredCodecs: JsonField<String>,
         private val privacy: JsonField<Privacy>,
         private val record: JsonField<Record>,
@@ -1791,7 +1752,6 @@ private constructor(
         private val recordTimeoutSecs: JsonField<Int>,
         private val recordTrack: JsonField<RecordTrack>,
         private val recordTrim: JsonField<RecordTrim>,
-        private val routeToMobile: JsonField<Boolean>,
         private val sendDigitsOnAnswer: JsonField<String>,
         private val sipAuthPassword: JsonField<String>,
         private val sipAuthUsername: JsonField<String>,
@@ -1853,7 +1813,7 @@ private constructor(
             muteDtmf: JsonField<MuteDtmf> = JsonMissing.of(),
             @JsonProperty("park_after_unbridge")
             @ExcludeMissing
-            parkAfterUnbridge: JsonField<String> = JsonMissing.of(),
+            parkAfterUnbridge: JsonField<ParkAfterUnbridge> = JsonMissing.of(),
             @JsonProperty("preferred_codecs")
             @ExcludeMissing
             preferredCodecs: JsonField<String> = JsonMissing.of(),
@@ -1883,9 +1843,6 @@ private constructor(
             @JsonProperty("record_trim")
             @ExcludeMissing
             recordTrim: JsonField<RecordTrim> = JsonMissing.of(),
-            @JsonProperty("route_to_mobile")
-            @ExcludeMissing
-            routeToMobile: JsonField<Boolean> = JsonMissing.of(),
             @JsonProperty("send_digits_on_answer")
             @ExcludeMissing
             sendDigitsOnAnswer: JsonField<String> = JsonMissing.of(),
@@ -1958,7 +1915,6 @@ private constructor(
             recordTimeoutSecs,
             recordTrack,
             recordTrim,
-            routeToMobile,
             sendDigitsOnAnswer,
             sipAuthPassword,
             sipAuthUsername,
@@ -2147,7 +2103,7 @@ private constructor(
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
-        fun parkAfterUnbridge(): Optional<String> =
+        fun parkAfterUnbridge(): Optional<ParkAfterUnbridge> =
             parkAfterUnbridge.getOptional("park_after_unbridge")
 
         /**
@@ -2258,18 +2214,6 @@ private constructor(
         fun recordTrim(): Optional<RecordTrim> = recordTrim.getOptional("record_trim")
 
         /**
-         * When set to true, routes the call directly to the mobile device associated with the
-         * destination Telnyx Mobile number, bypassing Inbound Calls Interception configured in the
-         * Telnyx Portal under Mobile Numbers → select the number → Voice → Call Interception. Use
-         * this when transferring an intercepted call to the mobile device to prevent the call from
-         * being intercepted again. Defaults to false.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-         *   server responded with an unexpected value).
-         */
-        fun routeToMobile(): Optional<Boolean> = routeToMobile.getOptional("route_to_mobile")
-
-        /**
          * DTMF digits to send automatically after the transfer destination answers. Useful for
          * reaching an extension behind an IVR (e.g. `"200"` to dial extension 200 once the called
          * party picks up). Allowed characters: `0-9`, `A-D`, `w` (0.5s pause), `W` (1s pause), `*`,
@@ -2349,7 +2293,7 @@ private constructor(
          * the call will hangup and a `call.hangup` webhook with a `hangup_cause` of `time_limit`
          * will be sent. For example, by setting a time limit of 120 seconds, a Call Leg will be
          * automatically terminated two minutes after being answered. The default time limit is
-         * 14400 seconds or 4 hours and this is also the maximum allowed call length.
+         * 14,400 seconds (4 hours). The maximum allowed call length is 43,200 seconds (12 hours).
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -2542,7 +2486,7 @@ private constructor(
          */
         @JsonProperty("park_after_unbridge")
         @ExcludeMissing
-        fun _parkAfterUnbridge(): JsonField<String> = parkAfterUnbridge
+        fun _parkAfterUnbridge(): JsonField<ParkAfterUnbridge> = parkAfterUnbridge
 
         /**
          * Returns the raw JSON value of [preferredCodecs].
@@ -2645,16 +2589,6 @@ private constructor(
         @JsonProperty("record_trim")
         @ExcludeMissing
         fun _recordTrim(): JsonField<RecordTrim> = recordTrim
-
-        /**
-         * Returns the raw JSON value of [routeToMobile].
-         *
-         * Unlike [routeToMobile], this method doesn't throw if the JSON field has an unexpected
-         * type.
-         */
-        @JsonProperty("route_to_mobile")
-        @ExcludeMissing
-        fun _routeToMobile(): JsonField<Boolean> = routeToMobile
 
         /**
          * Returns the raw JSON value of [sendDigitsOnAnswer].
@@ -2846,7 +2780,7 @@ private constructor(
             private var mediaEncryption: JsonField<MediaEncryption> = JsonMissing.of()
             private var mediaName: JsonField<String> = JsonMissing.of()
             private var muteDtmf: JsonField<MuteDtmf> = JsonMissing.of()
-            private var parkAfterUnbridge: JsonField<String> = JsonMissing.of()
+            private var parkAfterUnbridge: JsonField<ParkAfterUnbridge> = JsonMissing.of()
             private var preferredCodecs: JsonField<String> = JsonMissing.of()
             private var privacy: JsonField<Privacy> = JsonMissing.of()
             private var record: JsonField<Record> = JsonMissing.of()
@@ -2858,7 +2792,6 @@ private constructor(
             private var recordTimeoutSecs: JsonField<Int> = JsonMissing.of()
             private var recordTrack: JsonField<RecordTrack> = JsonMissing.of()
             private var recordTrim: JsonField<RecordTrim> = JsonMissing.of()
-            private var routeToMobile: JsonField<Boolean> = JsonMissing.of()
             private var sendDigitsOnAnswer: JsonField<String> = JsonMissing.of()
             private var sipAuthPassword: JsonField<String> = JsonMissing.of()
             private var sipAuthUsername: JsonField<String> = JsonMissing.of()
@@ -2904,7 +2837,6 @@ private constructor(
                 recordTimeoutSecs = body.recordTimeoutSecs
                 recordTrack = body.recordTrack
                 recordTrim = body.recordTrim
-                routeToMobile = body.routeToMobile
                 sendDigitsOnAnswer = body.sendDigitsOnAnswer
                 sipAuthPassword = body.sipAuthPassword
                 sipAuthUsername = body.sipAuthUsername
@@ -3197,17 +3129,17 @@ private constructor(
              * transferred). If supplied with the value `self`, the current leg will be parked after
              * unbridge. If not set, the default behavior is to hang up the leg.
              */
-            fun parkAfterUnbridge(parkAfterUnbridge: String) =
+            fun parkAfterUnbridge(parkAfterUnbridge: ParkAfterUnbridge) =
                 parkAfterUnbridge(JsonField.of(parkAfterUnbridge))
 
             /**
              * Sets [Builder.parkAfterUnbridge] to an arbitrary JSON value.
              *
-             * You should usually call [Builder.parkAfterUnbridge] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
+             * You should usually call [Builder.parkAfterUnbridge] with a well-typed
+             * [ParkAfterUnbridge] value instead. This method is primarily for setting the field to
+             * an undocumented or not yet supported value.
              */
-            fun parkAfterUnbridge(parkAfterUnbridge: JsonField<String>) = apply {
+            fun parkAfterUnbridge(parkAfterUnbridge: JsonField<ParkAfterUnbridge>) = apply {
                 this.parkAfterUnbridge = parkAfterUnbridge
             }
 
@@ -3418,26 +3350,6 @@ private constructor(
             }
 
             /**
-             * When set to true, routes the call directly to the mobile device associated with the
-             * destination Telnyx Mobile number, bypassing Inbound Calls Interception configured in
-             * the Telnyx Portal under Mobile Numbers → select the number → Voice → Call
-             * Interception. Use this when transferring an intercepted call to the mobile device to
-             * prevent the call from being intercepted again. Defaults to false.
-             */
-            fun routeToMobile(routeToMobile: Boolean) = routeToMobile(JsonField.of(routeToMobile))
-
-            /**
-             * Sets [Builder.routeToMobile] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.routeToMobile] with a well-typed [Boolean] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun routeToMobile(routeToMobile: JsonField<Boolean>) = apply {
-                this.routeToMobile = routeToMobile
-            }
-
-            /**
              * DTMF digits to send automatically after the transfer destination answers. Useful for
              * reaching an extension behind an IVR (e.g. `"200"` to dial extension 200 once the
              * called party picks up). Allowed characters: `0-9`, `A-D`, `w` (0.5s pause), `W` (1s
@@ -3585,8 +3497,8 @@ private constructor(
              * reached, the call will hangup and a `call.hangup` webhook with a `hangup_cause` of
              * `time_limit` will be sent. For example, by setting a time limit of 120 seconds, a
              * Call Leg will be automatically terminated two minutes after being answered. The
-             * default time limit is 14400 seconds or 4 hours and this is also the maximum allowed
-             * call length.
+             * default time limit is 14,400 seconds (4 hours). The maximum allowed call length is
+             * 43,200 seconds (12 hours).
              */
             fun timeLimitSecs(timeLimitSecs: Int) = timeLimitSecs(JsonField.of(timeLimitSecs))
 
@@ -3761,7 +3673,6 @@ private constructor(
                     recordTimeoutSecs,
                     recordTrack,
                     recordTrim,
-                    routeToMobile,
                     sendDigitsOnAnswer,
                     sipAuthPassword,
                     sipAuthUsername,
@@ -3811,7 +3722,7 @@ private constructor(
             mediaEncryption().ifPresent { it.validate() }
             mediaName()
             muteDtmf().ifPresent { it.validate() }
-            parkAfterUnbridge()
+            parkAfterUnbridge().ifPresent { it.validate() }
             preferredCodecs()
             privacy().ifPresent { it.validate() }
             record().ifPresent { it.validate() }
@@ -3823,7 +3734,6 @@ private constructor(
             recordTimeoutSecs()
             recordTrack().ifPresent { it.validate() }
             recordTrim().ifPresent { it.validate() }
-            routeToMobile()
             sendDigitsOnAnswer()
             sipAuthPassword()
             sipAuthUsername()
@@ -3872,7 +3782,7 @@ private constructor(
                 (mediaEncryption.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (mediaName.asKnown().isPresent) 1 else 0) +
                 (muteDtmf.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (parkAfterUnbridge.asKnown().isPresent) 1 else 0) +
+                (parkAfterUnbridge.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (preferredCodecs.asKnown().isPresent) 1 else 0) +
                 (privacy.asKnown().getOrNull()?.validity() ?: 0) +
                 (record.asKnown().getOrNull()?.validity() ?: 0) +
@@ -3884,7 +3794,6 @@ private constructor(
                 (if (recordTimeoutSecs.asKnown().isPresent) 1 else 0) +
                 (recordTrack.asKnown().getOrNull()?.validity() ?: 0) +
                 (recordTrim.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (routeToMobile.asKnown().isPresent) 1 else 0) +
                 (if (sendDigitsOnAnswer.asKnown().isPresent) 1 else 0) +
                 (if (sipAuthPassword.asKnown().isPresent) 1 else 0) +
                 (if (sipAuthUsername.asKnown().isPresent) 1 else 0) +
@@ -3933,7 +3842,6 @@ private constructor(
                 recordTimeoutSecs == other.recordTimeoutSecs &&
                 recordTrack == other.recordTrack &&
                 recordTrim == other.recordTrim &&
-                routeToMobile == other.routeToMobile &&
                 sendDigitsOnAnswer == other.sendDigitsOnAnswer &&
                 sipAuthPassword == other.sipAuthPassword &&
                 sipAuthUsername == other.sipAuthUsername &&
@@ -3980,7 +3888,6 @@ private constructor(
                 recordTimeoutSecs,
                 recordTrack,
                 recordTrim,
-                routeToMobile,
                 sendDigitsOnAnswer,
                 sipAuthPassword,
                 sipAuthUsername,
@@ -4003,7 +3910,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{to=$to, answeringMachineDetection=$answeringMachineDetection, answeringMachineDetectionConfig=$answeringMachineDetectionConfig, audioUrl=$audioUrl, clientState=$clientState, commandId=$commandId, customHeaders=$customHeaders, diversion=$diversion, earlyMedia=$earlyMedia, from=$from, fromDisplayName=$fromDisplayName, mediaEncryption=$mediaEncryption, mediaName=$mediaName, muteDtmf=$muteDtmf, parkAfterUnbridge=$parkAfterUnbridge, preferredCodecs=$preferredCodecs, privacy=$privacy, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordRedaction=$recordRedaction, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, routeToMobile=$routeToMobile, sendDigitsOnAnswer=$sendDigitsOnAnswer, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipHeaders=$sipHeaders, sipRegion=$sipRegion, sipTransportProtocol=$sipTransportProtocol, soundModifications=$soundModifications, targetLegClientState=$targetLegClientState, timeLimitSecs=$timeLimitSecs, timeoutSecs=$timeoutSecs, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
+            "Body{to=$to, answeringMachineDetection=$answeringMachineDetection, answeringMachineDetectionConfig=$answeringMachineDetectionConfig, audioUrl=$audioUrl, clientState=$clientState, commandId=$commandId, customHeaders=$customHeaders, diversion=$diversion, earlyMedia=$earlyMedia, from=$from, fromDisplayName=$fromDisplayName, mediaEncryption=$mediaEncryption, mediaName=$mediaName, muteDtmf=$muteDtmf, parkAfterUnbridge=$parkAfterUnbridge, preferredCodecs=$preferredCodecs, privacy=$privacy, record=$record, recordChannels=$recordChannels, recordCustomFileName=$recordCustomFileName, recordFormat=$recordFormat, recordMaxLength=$recordMaxLength, recordRedaction=$recordRedaction, recordTimeoutSecs=$recordTimeoutSecs, recordTrack=$recordTrack, recordTrim=$recordTrim, sendDigitsOnAnswer=$sendDigitsOnAnswer, sipAuthPassword=$sipAuthPassword, sipAuthUsername=$sipAuthUsername, sipHeaders=$sipHeaders, sipRegion=$sipRegion, sipTransportProtocol=$sipTransportProtocol, soundModifications=$soundModifications, targetLegClientState=$targetLegClientState, timeLimitSecs=$timeLimitSecs, timeoutSecs=$timeoutSecs, webhookRetriesPolicies=$webhookRetriesPolicies, webhookUrl=$webhookUrl, webhookUrlMethod=$webhookUrlMethod, webhookUrls=$webhookUrls, webhookUrlsMethod=$webhookUrlsMethod, additionalProperties=$additionalProperties}"
     }
 
     /**
@@ -5723,6 +5630,143 @@ private constructor(
             }
 
             return other is MuteDtmf && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * Specifies behavior after the bridge ends (i.e. the opposite leg either hangs up or is
+     * transferred). If supplied with the value `self`, the current leg will be parked after
+     * unbridge. If not set, the default behavior is to hang up the leg.
+     */
+    class ParkAfterUnbridge @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val SELF = of("self")
+
+            @JvmStatic fun of(value: String) = ParkAfterUnbridge(JsonField.of(value))
+        }
+
+        /** An enum containing [ParkAfterUnbridge]'s known values. */
+        enum class Known {
+            SELF
+        }
+
+        /**
+         * An enum containing [ParkAfterUnbridge]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [ParkAfterUnbridge] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            SELF,
+            /**
+             * An enum member indicating that [ParkAfterUnbridge] was instantiated with an unknown
+             * value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                SELF -> Value.SELF
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                SELF -> Known.SELF
+                else -> throw TelnyxInvalidDataException("Unknown ParkAfterUnbridge: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): ParkAfterUnbridge = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is ParkAfterUnbridge && value == other.value
         }
 
         override fun hashCode() = value.hashCode()

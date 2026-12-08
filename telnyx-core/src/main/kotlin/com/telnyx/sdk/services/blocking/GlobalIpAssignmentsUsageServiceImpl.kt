@@ -40,7 +40,7 @@ internal constructor(private val clientOptions: ClientOptions) : GlobalIpAssignm
         params: GlobalIpAssignmentsUsageRetrieveParams,
         requestOptions: RequestOptions,
     ): GlobalIpAssignmentsUsageRetrieveResponse =
-        // get /global_ip_assignments_usage
+        // get /global_ip_assignments/usage
         withRawResponse().retrieve(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -67,7 +67,7 @@ internal constructor(private val clientOptions: ClientOptions) : GlobalIpAssignm
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("global_ip_assignments_usage")
+                    .addPathSegments("global_ip_assignments", "usage")
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))

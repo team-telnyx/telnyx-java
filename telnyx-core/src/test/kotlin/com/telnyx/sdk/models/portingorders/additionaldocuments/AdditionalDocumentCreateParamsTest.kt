@@ -14,17 +14,17 @@ internal class AdditionalDocumentCreateParamsTest {
             .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
             .addAdditionalDocument(
                 AdditionalDocumentCreateParams.AdditionalDocument.builder()
-                    .documentId("22771a52-c43a-4539-80db-9dd9ec36e237")
+                    .documentId("40bc547a-7f96-4cd5-926a-da4842671e88")
                     .documentType(
-                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.LOA
+                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.INVOICE
                     )
                     .build()
             )
             .addAdditionalDocument(
                 AdditionalDocumentCreateParams.AdditionalDocument.builder()
-                    .documentId("d91474e6-4ebc-4ec1-b379-c596eeb405d6")
+                    .documentId("c1a2b3d4-0000-4000-8000-000000000001")
                     .documentType(
-                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.INVOICE
+                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.LOA
                     )
                     .build()
             )
@@ -50,17 +50,17 @@ internal class AdditionalDocumentCreateParamsTest {
                 .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .addAdditionalDocument(
                     AdditionalDocumentCreateParams.AdditionalDocument.builder()
-                        .documentId("22771a52-c43a-4539-80db-9dd9ec36e237")
+                        .documentId("40bc547a-7f96-4cd5-926a-da4842671e88")
                         .documentType(
-                            AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.LOA
+                            AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.INVOICE
                         )
                         .build()
                 )
                 .addAdditionalDocument(
                     AdditionalDocumentCreateParams.AdditionalDocument.builder()
-                        .documentId("d91474e6-4ebc-4ec1-b379-c596eeb405d6")
+                        .documentId("c1a2b3d4-0000-4000-8000-000000000001")
                         .documentType(
-                            AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.INVOICE
+                            AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.LOA
                         )
                         .build()
                 )
@@ -71,15 +71,15 @@ internal class AdditionalDocumentCreateParamsTest {
         assertThat(body.additionalDocuments().getOrNull())
             .containsExactly(
                 AdditionalDocumentCreateParams.AdditionalDocument.builder()
-                    .documentId("22771a52-c43a-4539-80db-9dd9ec36e237")
+                    .documentId("40bc547a-7f96-4cd5-926a-da4842671e88")
                     .documentType(
-                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.LOA
+                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.INVOICE
                     )
                     .build(),
                 AdditionalDocumentCreateParams.AdditionalDocument.builder()
-                    .documentId("d91474e6-4ebc-4ec1-b379-c596eeb405d6")
+                    .documentId("c1a2b3d4-0000-4000-8000-000000000001")
                     .documentType(
-                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.INVOICE
+                        AdditionalDocumentCreateParams.AdditionalDocument.DocumentType.LOA
                     )
                     .build(),
             )

@@ -45,7 +45,7 @@ internal constructor(private val clientOptions: ClientOptions) :
         params: GlobalIpAssignmentsUsageRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<GlobalIpAssignmentsUsageRetrieveResponse> =
-        // get /global_ip_assignments_usage
+        // get /global_ip_assignments/usage
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -72,7 +72,7 @@ internal constructor(private val clientOptions: ClientOptions) :
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("global_ip_assignments_usage")
+                    .addPathSegments("global_ip_assignments", "usage")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))

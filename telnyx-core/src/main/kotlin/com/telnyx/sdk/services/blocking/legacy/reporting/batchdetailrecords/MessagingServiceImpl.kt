@@ -20,8 +20,9 @@ import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.Messa
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingCreateResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingDeleteParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingDeleteResponse
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListPage
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListPageResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListParams
-import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingRetrieveParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingRetrieveResponse
 import java.util.function.Consumer
@@ -57,7 +58,7 @@ class MessagingServiceImpl internal constructor(private val clientOptions: Clien
     override fun list(
         params: MessagingListParams,
         requestOptions: RequestOptions,
-    ): MessagingListResponse =
+    ): MessagingListPage =
         // get /legacy/reporting/batch_detail_records/messaging
         withRawResponse().list(params, requestOptions).parse()
 
@@ -145,13 +146,13 @@ class MessagingServiceImpl internal constructor(private val clientOptions: Clien
             }
         }
 
-        private val listHandler: Handler<MessagingListResponse> =
-            jsonHandler<MessagingListResponse>(clientOptions.jsonMapper)
+        private val listHandler: Handler<MessagingListPageResponse> =
+            jsonHandler<MessagingListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
             params: MessagingListParams,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<MessagingListResponse> {
+        ): HttpResponseFor<MessagingListPage> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -168,6 +169,13 @@ class MessagingServiceImpl internal constructor(private val clientOptions: Clien
                         if (requestOptions.responseValidation!!) {
                             it.validate()
                         }
+                    }
+                    .let {
+                        MessagingListPage.builder()
+                            .service(MessagingServiceImpl(clientOptions))
+                            .params(params)
+                            .response(it)
+                            .build()
                     }
             }
         }

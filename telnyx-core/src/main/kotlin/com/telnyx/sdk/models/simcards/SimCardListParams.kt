@@ -285,6 +285,7 @@ private constructor(
         QueryParams.builder()
             .apply {
                 filter?.let {
+                    it.enterprise().ifPresent { put("filter[enterprise]", it.toString()) }
                     it.iccid().ifPresent { put("filter[iccid]", it) }
                     it.msisdn().ifPresent { put("filter[msisdn]", it) }
                     it.status().ifPresent {
@@ -312,12 +313,19 @@ private constructor(
      */
     class Filter
     private constructor(
+        private val enterprise: Enterprise?,
         private val iccid: String?,
         private val msisdn: String?,
         private val status: List<Status>?,
         private val tags: List<String>?,
         private val additionalProperties: QueryParams,
     ) {
+
+        /**
+         * When true, returns only SIM cards on the enterprise organization EID whitelist. When
+         * false or omitted, applies no enterprise filtering.
+         */
+        fun enterprise(): Optional<Enterprise> = Optional.ofNullable(enterprise)
 
         /** A search string to partially match for the SIM card's ICCID. */
         fun iccid(): Optional<String> = Optional.ofNullable(iccid)
@@ -356,6 +364,7 @@ private constructor(
         /** A builder for [Filter]. */
         class Builder internal constructor() {
 
+            private var enterprise: Enterprise? = null
             private var iccid: String? = null
             private var msisdn: String? = null
             private var status: MutableList<Status>? = null
@@ -364,12 +373,22 @@ private constructor(
 
             @JvmSynthetic
             internal fun from(filter: Filter) = apply {
+                enterprise = filter.enterprise
                 iccid = filter.iccid
                 msisdn = filter.msisdn
                 status = filter.status?.toMutableList()
                 tags = filter.tags?.toMutableList()
                 additionalProperties = filter.additionalProperties.toBuilder()
             }
+
+            /**
+             * When true, returns only SIM cards on the enterprise organization EID whitelist. When
+             * false or omitted, applies no enterprise filtering.
+             */
+            fun enterprise(enterprise: Enterprise?) = apply { this.enterprise = enterprise }
+
+            /** Alias for calling [Builder.enterprise] with `enterprise.orElse(null)`. */
+            fun enterprise(enterprise: Optional<Enterprise>) = enterprise(enterprise.getOrNull())
 
             /** A search string to partially match for the SIM card's ICCID. */
             fun iccid(iccid: String?) = apply { this.iccid = iccid }
@@ -478,12 +497,158 @@ private constructor(
              */
             fun build(): Filter =
                 Filter(
+                    enterprise,
                     iccid,
                     msisdn,
                     status?.toImmutable(),
                     tags?.toImmutable(),
                     additionalProperties.build(),
                 )
+        }
+
+        /**
+         * When true, returns only SIM cards on the enterprise organization EID whitelist. When
+         * false or omitted, applies no enterprise filtering.
+         */
+        class Enterprise @JsonCreator private constructor(private val value: JsonField<String>) :
+            Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val TRUE = of("true")
+
+                @JvmField val FALSE = of("false")
+
+                @JvmStatic fun of(value: String) = Enterprise(JsonField.of(value))
+            }
+
+            /** An enum containing [Enterprise]'s known values. */
+            enum class Known {
+                TRUE,
+                FALSE,
+            }
+
+            /**
+             * An enum containing [Enterprise]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Enterprise] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                TRUE,
+                FALSE,
+                /**
+                 * An enum member indicating that [Enterprise] was instantiated with an unknown
+                 * value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    TRUE -> Value.TRUE
+                    FALSE -> Value.FALSE
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    TRUE -> Known.TRUE
+                    FALSE -> Known.FALSE
+                    else -> throw TelnyxInvalidDataException("Unknown Enterprise: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    TelnyxInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Enterprise = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Enterprise && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
         }
 
         class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -649,6 +814,7 @@ private constructor(
             }
 
             return other is Filter &&
+                enterprise == other.enterprise &&
                 iccid == other.iccid &&
                 msisdn == other.msisdn &&
                 status == other.status &&
@@ -657,13 +823,13 @@ private constructor(
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(iccid, msisdn, status, tags, additionalProperties)
+            Objects.hash(enterprise, iccid, msisdn, status, tags, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Filter{iccid=$iccid, msisdn=$msisdn, status=$status, tags=$tags, additionalProperties=$additionalProperties}"
+            "Filter{enterprise=$enterprise, iccid=$iccid, msisdn=$msisdn, status=$status, tags=$tags, additionalProperties=$additionalProperties}"
     }
 
     /**

@@ -115,7 +115,10 @@ private constructor(
      * `es-bilingual-en` for Spanish and English bilingual, and the spelling and script variants
      * `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default spelling);
      * unset defaults to `en`, while an explicit `auto`, `auto_beta`, or `multi` is rejected with
-     * a 400.
+     * a 400. For `fish/transcribe-stream-2`, supported values are `auto` (the default) and `ar`,
+     * `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`,
+     * `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio
+     * detects the language of each turn, so a code is validated but does not change recognition.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -133,9 +136,10 @@ private constructor(
      * - `speechmatics/linden-1` (preview) is a vendor-hosted streaming model with no auto-detect;
      *   set `language` from Speechmatics' Realtime language list (defaults to `en`).
      * - `azure/fast` is a multilingual Azure transcription model.
-     * - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a multilingual streaming
-     *   model with configurable turn detection. The legacy aliases `assemblyai/universal-3-5-pro`
-     *   and `assemblyai/universal-streaming` are still accepted and run the same model.
+     * - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) is a multilingual
+     *   streaming model with configurable turn detection. The legacy aliases
+     *   `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+     *   `assemblyai/universal-streaming` are still accepted and run the same model.
      * - `xai/grok-stt` is a multilingual Grok STT model.
      * - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual streaming
      *   models with automatic language detection, configurable endpointing, term biasing
@@ -148,6 +152,8 @@ private constructor(
      *   support.
      * - `reson8/turns` is a turn-based streaming model covering 10 European languages with
      *   automatic language detection.
+     * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that detects the
+     *   language of each turn across 29 languages.
      * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
      * - `telnyx/basira` is a non-streaming Arabic transcription model.
      * - Any other `model` is the name of a community STT engine published by another organization
@@ -371,7 +377,12 @@ private constructor(
          * language list (67 language codes, including `es-bilingual-en` for Spanish and English
          * bilingual, and the spelling and script variants `en-US`, `en-GB`, `en-AU`, `cmn-Hans`,
          * and `cmn-Hant`; `en` alone uses the default spelling); unset defaults to `en`, while an
-         * explicit `auto`, `auto_beta`, or `multi` is rejected with a 400.
+         * explicit `auto`, `auto_beta`, or `multi` is rejected with a 400. For
+         * `fish/transcribe-stream-2`, supported values are `auto` (the default) and `ar`, `cs`,
+         * `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`,
+         * `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio
+         * detects the language of each turn, so a code is validated but does not change
+         * recognition.
          */
         fun language(language: String) = language(JsonField.of(language))
 
@@ -396,10 +407,10 @@ private constructor(
          *   auto-detect; set `language` from Speechmatics' Realtime language list (defaults to
          *   `en`).
          * - `azure/fast` is a multilingual Azure transcription model.
-         * - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a multilingual
-         *   streaming model with configurable turn detection. The legacy aliases
-         *   `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming` are still accepted
-         *   and run the same model.
+         * - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) is a
+         *   multilingual streaming model with configurable turn detection. The legacy aliases
+         *   `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+         *   `assemblyai/universal-streaming` are still accepted and run the same model.
          * - `xai/grok-stt` is a multilingual Grok STT model.
          * - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual
          *   streaming models with automatic language detection, configurable endpointing, term
@@ -412,6 +423,8 @@ private constructor(
          *   code-switching support.
          * - `reson8/turns` is a turn-based streaming model covering 10 European languages with
          *   automatic language detection.
+         * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that detects
+         *   the language of each turn across 29 languages.
          * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
          * - `telnyx/basira` is a non-streaming Arabic transcription model.
          * - Any other `model` is the name of a community STT engine published by another
@@ -561,9 +574,10 @@ private constructor(
      * - `speechmatics/linden-1` (preview) is a vendor-hosted streaming model with no auto-detect;
      *   set `language` from Speechmatics' Realtime language list (defaults to `en`).
      * - `azure/fast` is a multilingual Azure transcription model.
-     * - `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a multilingual streaming
-     *   model with configurable turn detection. The legacy aliases `assemblyai/universal-3-5-pro`
-     *   and `assemblyai/universal-streaming` are still accepted and run the same model.
+     * - `assemblyai/stt-3-7-realtime-agent` (AssemblyAI STT-3.7 Realtime Agent) is a multilingual
+     *   streaming model with configurable turn detection. The legacy aliases
+     *   `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
+     *   `assemblyai/universal-streaming` are still accepted and run the same model.
      * - `xai/grok-stt` is a multilingual Grok STT model.
      * - `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual streaming
      *   models with automatic language detection, configurable endpointing, term biasing
@@ -576,6 +590,8 @@ private constructor(
      *   support.
      * - `reson8/turns` is a turn-based streaming model covering 10 European languages with
      *   automatic language detection.
+     * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that detects the
+     *   language of each turn across 29 languages.
      * - `cohere/ar-stt` is a non-streaming Arabic and English transcription model.
      * - `telnyx/basira` is a non-streaming Arabic transcription model.
      * - Any other `model` is the name of a community STT engine published by another organization
@@ -610,6 +626,9 @@ private constructor(
 
             @JvmField val AZURE_FAST = of("azure/fast")
 
+            @JvmField
+            val ASSEMBLYAI_STT_3_7_REALTIME_AGENT = of("assemblyai/stt-3-7-realtime-agent")
+
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_6_PRO = of("assemblyai/universal-3-6-pro")
 
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_5_PRO = of("assemblyai/universal-3-5-pro")
@@ -632,6 +651,8 @@ private constructor(
 
             @JvmField val RESON8_TURNS = of("reson8/turns")
 
+            @JvmField val FISH_TRANSCRIBE_STREAM_2 = of("fish/transcribe-stream-2")
+
             @JvmField val COHERE_AR_STT = of("cohere/ar-stt")
 
             @JvmField val TELNYX_BASIRA = of("telnyx/basira")
@@ -651,6 +672,7 @@ private constructor(
             SPEECHMATICS_STANDARD,
             SPEECHMATICS_LINDEN_1,
             AZURE_FAST,
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -662,6 +684,7 @@ private constructor(
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
             TELNYX_BASIRA,
             DISTIL_WHISPER_DISTIL_LARGE_V2,
@@ -684,6 +707,7 @@ private constructor(
             SPEECHMATICS_STANDARD,
             SPEECHMATICS_LINDEN_1,
             AZURE_FAST,
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -695,6 +719,7 @@ private constructor(
             OMI_HEALTH_OMI_MED_STT_V1,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
             TELNYX_BASIRA,
             DISTIL_WHISPER_DISTIL_LARGE_V2,
@@ -718,6 +743,7 @@ private constructor(
                 SPEECHMATICS_STANDARD -> Value.SPEECHMATICS_STANDARD
                 SPEECHMATICS_LINDEN_1 -> Value.SPEECHMATICS_LINDEN_1
                 AZURE_FAST -> Value.AZURE_FAST
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Value.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Value.ASSEMBLYAI_UNIVERSAL_STREAMING
@@ -729,6 +755,7 @@ private constructor(
                 OMI_HEALTH_OMI_MED_STT_V1 -> Value.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
                 RESON8_TURNS -> Value.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Value.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Value.COHERE_AR_STT
                 TELNYX_BASIRA -> Value.TELNYX_BASIRA
                 DISTIL_WHISPER_DISTIL_LARGE_V2 -> Value.DISTIL_WHISPER_DISTIL_LARGE_V2
@@ -753,6 +780,7 @@ private constructor(
                 SPEECHMATICS_STANDARD -> Known.SPEECHMATICS_STANDARD
                 SPEECHMATICS_LINDEN_1 -> Known.SPEECHMATICS_LINDEN_1
                 AZURE_FAST -> Known.AZURE_FAST
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Known.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Known.ASSEMBLYAI_UNIVERSAL_STREAMING
@@ -764,6 +792,7 @@ private constructor(
                 OMI_HEALTH_OMI_MED_STT_V1 -> Known.OMI_HEALTH_OMI_MED_STT_V1
                 HUMAIN_REALTIME -> Known.HUMAIN_REALTIME
                 RESON8_TURNS -> Known.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Known.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Known.COHERE_AR_STT
                 TELNYX_BASIRA -> Known.TELNYX_BASIRA
                 DISTIL_WHISPER_DISTIL_LARGE_V2 -> Known.DISTIL_WHISPER_DISTIL_LARGE_V2

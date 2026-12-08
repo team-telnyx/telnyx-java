@@ -23,8 +23,9 @@ import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceCrea
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceCreateResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceDeleteParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceDeleteResponse
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceListPageAsync
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceListPageResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceListParams
-import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceListResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceRetrieveFieldsParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceRetrieveFieldsResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceRetrieveParams
@@ -63,7 +64,7 @@ class VoiceServiceAsyncImpl internal constructor(private val clientOptions: Clie
     override fun list(
         params: VoiceListParams,
         requestOptions: RequestOptions,
-    ): CompletableFuture<VoiceListResponse> =
+    ): CompletableFuture<VoiceListPageAsync> =
         // get /legacy/reporting/batch_detail_records/voice
         withRawResponse().list(params, requestOptions).mapCancellable { it.parse() }
 
@@ -168,13 +169,13 @@ class VoiceServiceAsyncImpl internal constructor(private val clientOptions: Clie
                 }
         }
 
-        private val listHandler: Handler<VoiceListResponse> =
-            jsonHandler<VoiceListResponse>(clientOptions.jsonMapper)
+        private val listHandler: Handler<VoiceListPageResponse> =
+            jsonHandler<VoiceListPageResponse>(clientOptions.jsonMapper)
 
         override fun list(
             params: VoiceListParams,
             requestOptions: RequestOptions,
-        ): CompletableFuture<HttpResponseFor<VoiceListResponse>> {
+        ): CompletableFuture<HttpResponseFor<VoiceListPageAsync>> {
             val request =
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
@@ -195,6 +196,14 @@ class VoiceServiceAsyncImpl internal constructor(private val clientOptions: Clie
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()
                                 }
+                            }
+                            .let {
+                                VoiceListPageAsync.builder()
+                                    .service(VoiceServiceAsyncImpl(clientOptions))
+                                    .streamHandlerExecutor(clientOptions.streamHandlerExecutor)
+                                    .params(params)
+                                    .response(it)
+                                    .build()
                             }
                     }
                 }

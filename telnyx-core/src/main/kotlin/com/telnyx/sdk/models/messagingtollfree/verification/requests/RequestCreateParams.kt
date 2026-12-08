@@ -11,19 +11,16 @@ import java.util.Objects
 /** Submit a new tollfree verification request */
 class RequestCreateParams
 private constructor(
-    private val messagingTollFreeVerificationTfVerificationRequest:
-        MessagingTollFreeVerificationTfVerificationRequest,
+    private val tfVerificationRequest: TfVerificationRequest,
     private val additionalHeaders: com.telnyx.sdk.core.http.Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
     /** The body of a tollfree verification request */
-    fun messagingTollFreeVerificationTfVerificationRequest():
-        MessagingTollFreeVerificationTfVerificationRequest =
-        messagingTollFreeVerificationTfVerificationRequest
+    fun tfVerificationRequest(): TfVerificationRequest = tfVerificationRequest
 
     fun _additionalBodyProperties(): Map<String, JsonValue> =
-        messagingTollFreeVerificationTfVerificationRequest._additionalProperties()
+        tfVerificationRequest._additionalProperties()
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): com.telnyx.sdk.core.http.Headers = additionalHeaders
@@ -40,7 +37,7 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .messagingTollFreeVerificationTfVerificationRequest()
+         * .tfVerificationRequest()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -49,28 +46,21 @@ private constructor(
     /** A builder for [RequestCreateParams]. */
     class Builder internal constructor() {
 
-        private var messagingTollFreeVerificationTfVerificationRequest:
-            MessagingTollFreeVerificationTfVerificationRequest? =
-            null
+        private var tfVerificationRequest: TfVerificationRequest? = null
         private var additionalHeaders: com.telnyx.sdk.core.http.Headers.Builder =
             com.telnyx.sdk.core.http.Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
         internal fun from(requestCreateParams: RequestCreateParams) = apply {
-            messagingTollFreeVerificationTfVerificationRequest =
-                requestCreateParams.messagingTollFreeVerificationTfVerificationRequest
+            tfVerificationRequest = requestCreateParams.tfVerificationRequest
             additionalHeaders = requestCreateParams.additionalHeaders.toBuilder()
             additionalQueryParams = requestCreateParams.additionalQueryParams.toBuilder()
         }
 
         /** The body of a tollfree verification request */
-        fun messagingTollFreeVerificationTfVerificationRequest(
-            messagingTollFreeVerificationTfVerificationRequest:
-                MessagingTollFreeVerificationTfVerificationRequest
-        ) = apply {
-            this.messagingTollFreeVerificationTfVerificationRequest =
-                messagingTollFreeVerificationTfVerificationRequest
+        fun tfVerificationRequest(tfVerificationRequest: TfVerificationRequest) = apply {
+            this.tfVerificationRequest = tfVerificationRequest
         }
 
         fun additionalHeaders(additionalHeaders: com.telnyx.sdk.core.http.Headers) = apply {
@@ -179,24 +169,20 @@ private constructor(
          *
          * The following fields are required:
          * ```java
-         * .messagingTollFreeVerificationTfVerificationRequest()
+         * .tfVerificationRequest()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
          */
         fun build(): RequestCreateParams =
             RequestCreateParams(
-                checkRequired(
-                    "messagingTollFreeVerificationTfVerificationRequest",
-                    messagingTollFreeVerificationTfVerificationRequest,
-                ),
+                checkRequired("tfVerificationRequest", tfVerificationRequest),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
     }
 
-    fun _body(): MessagingTollFreeVerificationTfVerificationRequest =
-        messagingTollFreeVerificationTfVerificationRequest
+    fun _body(): TfVerificationRequest = tfVerificationRequest
 
     override fun _headers(): com.telnyx.sdk.core.http.Headers = additionalHeaders
 
@@ -208,19 +194,14 @@ private constructor(
         }
 
         return other is RequestCreateParams &&
-            messagingTollFreeVerificationTfVerificationRequest ==
-                other.messagingTollFreeVerificationTfVerificationRequest &&
+            tfVerificationRequest == other.tfVerificationRequest &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
     override fun hashCode(): Int =
-        Objects.hash(
-            messagingTollFreeVerificationTfVerificationRequest,
-            additionalHeaders,
-            additionalQueryParams,
-        )
+        Objects.hash(tfVerificationRequest, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "RequestCreateParams{messagingTollFreeVerificationTfVerificationRequest=$messagingTollFreeVerificationTfVerificationRequest, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "RequestCreateParams{tfVerificationRequest=$tfVerificationRequest, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
