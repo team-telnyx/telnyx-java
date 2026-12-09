@@ -155,6 +155,28 @@ private constructor(
     fun numberPoolSettings(): Optional<NumberPoolSettings> = body.numberPoolSettings()
 
     /**
+     * Enables message content redaction for allowlisted organizations. Contact support to enable
+     * access. For organizations not on the allowlist, creation uses redaction_enabled=false and
+     * redaction_level=2.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun redactionEnabled(): Optional<Boolean> = body.redactionEnabled()
+
+    /**
+     * Applies when redaction_enabled is true. Level 1 redacts message records and reporting, but
+     * not inbound webhook payloads. Level 2 (default) also redacts message body, media, and source
+     * phone number in inbound webhook payloads. Available only to allowlisted organizations. For
+     * organizations not on the allowlist, creation uses redaction_enabled=false and
+     * redaction_level=2.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun redactionLevel(): Optional<Long> = body.redactionLevel()
+
+    /**
      * The resource group ID to associate with this messaging profile.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -313,6 +335,21 @@ private constructor(
      * type.
      */
     fun _numberPoolSettings(): JsonField<NumberPoolSettings> = body._numberPoolSettings()
+
+    /**
+     * Returns the raw JSON value of [redactionEnabled].
+     *
+     * Unlike [redactionEnabled], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    fun _redactionEnabled(): JsonField<Boolean> = body._redactionEnabled()
+
+    /**
+     * Returns the raw JSON value of [redactionLevel].
+     *
+     * Unlike [redactionLevel], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _redactionLevel(): JsonField<Long> = body._redactionLevel()
 
     /**
      * Returns the raw JSON value of [resourceGroupId].
@@ -662,6 +699,46 @@ private constructor(
             body.numberPoolSettings(numberPoolSettings)
         }
 
+        /**
+         * Enables message content redaction for allowlisted organizations. Contact support to
+         * enable access. For organizations not on the allowlist, creation uses
+         * redaction_enabled=false and redaction_level=2.
+         */
+        fun redactionEnabled(redactionEnabled: Boolean) = apply {
+            body.redactionEnabled(redactionEnabled)
+        }
+
+        /**
+         * Sets [Builder.redactionEnabled] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.redactionEnabled] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun redactionEnabled(redactionEnabled: JsonField<Boolean>) = apply {
+            body.redactionEnabled(redactionEnabled)
+        }
+
+        /**
+         * Applies when redaction_enabled is true. Level 1 redacts message records and reporting,
+         * but not inbound webhook payloads. Level 2 (default) also redacts message body, media, and
+         * source phone number in inbound webhook payloads. Available only to allowlisted
+         * organizations. For organizations not on the allowlist, creation uses
+         * redaction_enabled=false and redaction_level=2.
+         */
+        fun redactionLevel(redactionLevel: Long) = apply { body.redactionLevel(redactionLevel) }
+
+        /**
+         * Sets [Builder.redactionLevel] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.redactionLevel] with a well-typed [Long] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun redactionLevel(redactionLevel: JsonField<Long>) = apply {
+            body.redactionLevel(redactionLevel)
+        }
+
         /** The resource group ID to associate with this messaging profile. */
         fun resourceGroupId(resourceGroupId: String?) = apply {
             body.resourceGroupId(resourceGroupId)
@@ -952,6 +1029,8 @@ private constructor(
         private val mmsTranscoding: JsonField<Boolean>,
         private val mobileOnly: JsonField<Boolean>,
         private val numberPoolSettings: JsonField<NumberPoolSettings>,
+        private val redactionEnabled: JsonField<Boolean>,
+        private val redactionLevel: JsonField<Long>,
         private val resourceGroupId: JsonField<String>,
         private val smartEncoding: JsonField<Boolean>,
         private val urlShortenerSettings: JsonField<UrlShortenerSettings>,
@@ -1001,6 +1080,12 @@ private constructor(
             @JsonProperty("number_pool_settings")
             @ExcludeMissing
             numberPoolSettings: JsonField<NumberPoolSettings> = JsonMissing.of(),
+            @JsonProperty("redaction_enabled")
+            @ExcludeMissing
+            redactionEnabled: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("redaction_level")
+            @ExcludeMissing
+            redactionLevel: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("resource_group_id")
             @ExcludeMissing
             resourceGroupId: JsonField<String> = JsonMissing.of(),
@@ -1034,6 +1119,8 @@ private constructor(
             mmsTranscoding,
             mobileOnly,
             numberPoolSettings,
+            redactionEnabled,
+            redactionLevel,
             resourceGroupId,
             smartEncoding,
             urlShortenerSettings,
@@ -1169,6 +1256,29 @@ private constructor(
          */
         fun numberPoolSettings(): Optional<NumberPoolSettings> =
             numberPoolSettings.getOptional("number_pool_settings")
+
+        /**
+         * Enables message content redaction for allowlisted organizations. Contact support to
+         * enable access. For organizations not on the allowlist, creation uses
+         * redaction_enabled=false and redaction_level=2.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun redactionEnabled(): Optional<Boolean> =
+            redactionEnabled.getOptional("redaction_enabled")
+
+        /**
+         * Applies when redaction_enabled is true. Level 1 redacts message records and reporting,
+         * but not inbound webhook payloads. Level 2 (default) also redacts message body, media, and
+         * source phone number in inbound webhook payloads. Available only to allowlisted
+         * organizations. For organizations not on the allowlist, creation uses
+         * redaction_enabled=false and redaction_level=2.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun redactionLevel(): Optional<Long> = redactionLevel.getOptional("redaction_level")
 
         /**
          * The resource group ID to associate with this messaging profile.
@@ -1362,6 +1472,26 @@ private constructor(
         fun _numberPoolSettings(): JsonField<NumberPoolSettings> = numberPoolSettings
 
         /**
+         * Returns the raw JSON value of [redactionEnabled].
+         *
+         * Unlike [redactionEnabled], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("redaction_enabled")
+        @ExcludeMissing
+        fun _redactionEnabled(): JsonField<Boolean> = redactionEnabled
+
+        /**
+         * Returns the raw JSON value of [redactionLevel].
+         *
+         * Unlike [redactionLevel], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("redaction_level")
+        @ExcludeMissing
+        fun _redactionLevel(): JsonField<Long> = redactionLevel
+
+        /**
          * Returns the raw JSON value of [resourceGroupId].
          *
          * Unlike [resourceGroupId], this method doesn't throw if the JSON field has an unexpected
@@ -1463,6 +1593,8 @@ private constructor(
             private var mmsTranscoding: JsonField<Boolean> = JsonMissing.of()
             private var mobileOnly: JsonField<Boolean> = JsonMissing.of()
             private var numberPoolSettings: JsonField<NumberPoolSettings> = JsonMissing.of()
+            private var redactionEnabled: JsonField<Boolean> = JsonMissing.of()
+            private var redactionLevel: JsonField<Long> = JsonMissing.of()
             private var resourceGroupId: JsonField<String> = JsonMissing.of()
             private var smartEncoding: JsonField<Boolean> = JsonMissing.of()
             private var urlShortenerSettings: JsonField<UrlShortenerSettings> = JsonMissing.of()
@@ -1487,6 +1619,8 @@ private constructor(
                 mmsTranscoding = body.mmsTranscoding
                 mobileOnly = body.mobileOnly
                 numberPoolSettings = body.numberPoolSettings
+                redactionEnabled = body.redactionEnabled
+                redactionLevel = body.redactionLevel
                 resourceGroupId = body.resourceGroupId
                 smartEncoding = body.smartEncoding
                 urlShortenerSettings = body.urlShortenerSettings
@@ -1756,6 +1890,45 @@ private constructor(
                 this.numberPoolSettings = numberPoolSettings
             }
 
+            /**
+             * Enables message content redaction for allowlisted organizations. Contact support to
+             * enable access. For organizations not on the allowlist, creation uses
+             * redaction_enabled=false and redaction_level=2.
+             */
+            fun redactionEnabled(redactionEnabled: Boolean) =
+                redactionEnabled(JsonField.of(redactionEnabled))
+
+            /**
+             * Sets [Builder.redactionEnabled] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.redactionEnabled] with a well-typed [Boolean] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun redactionEnabled(redactionEnabled: JsonField<Boolean>) = apply {
+                this.redactionEnabled = redactionEnabled
+            }
+
+            /**
+             * Applies when redaction_enabled is true. Level 1 redacts message records and
+             * reporting, but not inbound webhook payloads. Level 2 (default) also redacts message
+             * body, media, and source phone number in inbound webhook payloads. Available only to
+             * allowlisted organizations. For organizations not on the allowlist, creation uses
+             * redaction_enabled=false and redaction_level=2.
+             */
+            fun redactionLevel(redactionLevel: Long) = redactionLevel(JsonField.of(redactionLevel))
+
+            /**
+             * Sets [Builder.redactionLevel] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.redactionLevel] with a well-typed [Long] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun redactionLevel(redactionLevel: JsonField<Long>) = apply {
+                this.redactionLevel = redactionLevel
+            }
+
             /** The resource group ID to associate with this messaging profile. */
             fun resourceGroupId(resourceGroupId: String?) =
                 resourceGroupId(JsonField.ofNullable(resourceGroupId))
@@ -1932,6 +2105,8 @@ private constructor(
                     mmsTranscoding,
                     mobileOnly,
                     numberPoolSettings,
+                    redactionEnabled,
+                    redactionLevel,
                     resourceGroupId,
                     smartEncoding,
                     urlShortenerSettings,
@@ -1972,6 +2147,8 @@ private constructor(
             mmsTranscoding()
             mobileOnly()
             numberPoolSettings().ifPresent { it.validate() }
+            redactionEnabled()
+            redactionLevel()
             resourceGroupId()
             smartEncoding()
             urlShortenerSettings().ifPresent { it.validate() }
@@ -2011,6 +2188,8 @@ private constructor(
                 (if (mmsTranscoding.asKnown().isPresent) 1 else 0) +
                 (if (mobileOnly.asKnown().isPresent) 1 else 0) +
                 (numberPoolSettings.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (redactionEnabled.asKnown().isPresent) 1 else 0) +
+                (if (redactionLevel.asKnown().isPresent) 1 else 0) +
                 (if (resourceGroupId.asKnown().isPresent) 1 else 0) +
                 (if (smartEncoding.asKnown().isPresent) 1 else 0) +
                 (urlShortenerSettings.asKnown().getOrNull()?.validity() ?: 0) +
@@ -2038,6 +2217,8 @@ private constructor(
                 mmsTranscoding == other.mmsTranscoding &&
                 mobileOnly == other.mobileOnly &&
                 numberPoolSettings == other.numberPoolSettings &&
+                redactionEnabled == other.redactionEnabled &&
+                redactionLevel == other.redactionLevel &&
                 resourceGroupId == other.resourceGroupId &&
                 smartEncoding == other.smartEncoding &&
                 urlShortenerSettings == other.urlShortenerSettings &&
@@ -2063,6 +2244,8 @@ private constructor(
                 mmsTranscoding,
                 mobileOnly,
                 numberPoolSettings,
+                redactionEnabled,
+                redactionLevel,
                 resourceGroupId,
                 smartEncoding,
                 urlShortenerSettings,
@@ -2076,7 +2259,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{name=$name, whitelistedDestinations=$whitelistedDestinations, aiAssistantId=$aiAssistantId, alphaSender=$alphaSender, dailySpendLimit=$dailySpendLimit, dailySpendLimitEnabled=$dailySpendLimitEnabled, enabled=$enabled, features=$features, healthWebhookUrl=$healthWebhookUrl, mm7Metadata=$mm7Metadata, mmsFallBackToSms=$mmsFallBackToSms, mmsTranscoding=$mmsTranscoding, mobileOnly=$mobileOnly, numberPoolSettings=$numberPoolSettings, resourceGroupId=$resourceGroupId, smartEncoding=$smartEncoding, urlShortenerSettings=$urlShortenerSettings, webhookApiVersion=$webhookApiVersion, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
+            "Body{name=$name, whitelistedDestinations=$whitelistedDestinations, aiAssistantId=$aiAssistantId, alphaSender=$alphaSender, dailySpendLimit=$dailySpendLimit, dailySpendLimitEnabled=$dailySpendLimitEnabled, enabled=$enabled, features=$features, healthWebhookUrl=$healthWebhookUrl, mm7Metadata=$mm7Metadata, mmsFallBackToSms=$mmsFallBackToSms, mmsTranscoding=$mmsTranscoding, mobileOnly=$mobileOnly, numberPoolSettings=$numberPoolSettings, redactionEnabled=$redactionEnabled, redactionLevel=$redactionLevel, resourceGroupId=$resourceGroupId, smartEncoding=$smartEncoding, urlShortenerSettings=$urlShortenerSettings, webhookApiVersion=$webhookApiVersion, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
     }
 
     /**

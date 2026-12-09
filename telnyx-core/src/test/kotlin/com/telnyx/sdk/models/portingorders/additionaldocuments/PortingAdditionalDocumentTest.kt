@@ -22,7 +22,10 @@ internal class PortingAdditionalDocumentTest {
                 .filename("file.txt")
                 .portingOrderId("f1486bae-f067-460c-ad43-73a92848f902")
                 .recordType("porting_additional_document")
+                .rejectDetails(null)
+                .rejectReason(null)
                 .updatedAt(OffsetDateTime.parse("2021-03-19T10:07:15.527000Z"))
+                .validationStatus(PortingAdditionalDocument.ValidationStatus.PENDING)
                 .build()
 
         assertThat(portingAdditionalDocument.id()).contains("eef3340b-8903-4466-b445-89b697315a3a")
@@ -37,8 +40,12 @@ internal class PortingAdditionalDocumentTest {
         assertThat(portingAdditionalDocument.portingOrderId())
             .contains("f1486bae-f067-460c-ad43-73a92848f902")
         assertThat(portingAdditionalDocument.recordType()).contains("porting_additional_document")
+        assertThat(portingAdditionalDocument.rejectDetails()).isEmpty
+        assertThat(portingAdditionalDocument.rejectReason()).isEmpty
         assertThat(portingAdditionalDocument.updatedAt())
             .contains(OffsetDateTime.parse("2021-03-19T10:07:15.527000Z"))
+        assertThat(portingAdditionalDocument.validationStatus())
+            .contains(PortingAdditionalDocument.ValidationStatus.PENDING)
     }
 
     @Test
@@ -54,7 +61,10 @@ internal class PortingAdditionalDocumentTest {
                 .filename("file.txt")
                 .portingOrderId("f1486bae-f067-460c-ad43-73a92848f902")
                 .recordType("porting_additional_document")
+                .rejectDetails(null)
+                .rejectReason(null)
                 .updatedAt(OffsetDateTime.parse("2021-03-19T10:07:15.527000Z"))
+                .validationStatus(PortingAdditionalDocument.ValidationStatus.PENDING)
                 .build()
 
         val roundtrippedPortingAdditionalDocument =

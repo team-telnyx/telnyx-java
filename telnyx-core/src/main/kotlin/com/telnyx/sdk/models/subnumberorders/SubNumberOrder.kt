@@ -30,6 +30,7 @@ private constructor(
     private val isBlockSubNumberOrder: JsonField<Boolean>,
     private val orderRequestId: JsonField<String>,
     private val phoneNumberType: JsonField<PhoneNumberType>,
+    private val phoneNumbers: JsonField<List<SubNumberOrderPhoneNumber>>,
     private val phoneNumbersCount: JsonField<Long>,
     private val recordType: JsonField<String>,
     private val regulatoryRequirements: JsonField<List<SubNumberOrderRegulatoryRequirement>>,
@@ -61,6 +62,9 @@ private constructor(
         @JsonProperty("phone_number_type")
         @ExcludeMissing
         phoneNumberType: JsonField<PhoneNumberType> = JsonMissing.of(),
+        @JsonProperty("phone_numbers")
+        @ExcludeMissing
+        phoneNumbers: JsonField<List<SubNumberOrderPhoneNumber>> = JsonMissing.of(),
         @JsonProperty("phone_numbers_count")
         @ExcludeMissing
         phoneNumbersCount: JsonField<Long> = JsonMissing.of(),
@@ -87,6 +91,7 @@ private constructor(
         isBlockSubNumberOrder,
         orderRequestId,
         phoneNumberType,
+        phoneNumbers,
         phoneNumbersCount,
         recordType,
         regulatoryRequirements,
@@ -146,6 +151,16 @@ private constructor(
      */
     fun phoneNumberType(): Optional<PhoneNumberType> =
         phoneNumberType.getOptional("phone_number_type")
+
+    /**
+     * The first 50 phone numbers in the sub number order, including their per-number regulatory
+     * requirement statuses. Only present when filter[include_phone_numbers]=true is used.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun phoneNumbers(): Optional<List<SubNumberOrderPhoneNumber>> =
+        phoneNumbers.getOptional("phone_numbers")
 
     /**
      * The count of phone numbers in the number order.
@@ -262,6 +277,15 @@ private constructor(
     fun _phoneNumberType(): JsonField<PhoneNumberType> = phoneNumberType
 
     /**
+     * Returns the raw JSON value of [phoneNumbers].
+     *
+     * Unlike [phoneNumbers], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("phone_numbers")
+    @ExcludeMissing
+    fun _phoneNumbers(): JsonField<List<SubNumberOrderPhoneNumber>> = phoneNumbers
+
+    /**
      * Returns the raw JSON value of [phoneNumbersCount].
      *
      * Unlike [phoneNumbersCount], this method doesn't throw if the JSON field has an unexpected
@@ -349,6 +373,7 @@ private constructor(
         private var isBlockSubNumberOrder: JsonField<Boolean> = JsonMissing.of()
         private var orderRequestId: JsonField<String> = JsonMissing.of()
         private var phoneNumberType: JsonField<PhoneNumberType> = JsonMissing.of()
+        private var phoneNumbers: JsonField<MutableList<SubNumberOrderPhoneNumber>>? = null
         private var phoneNumbersCount: JsonField<Long> = JsonMissing.of()
         private var recordType: JsonField<String> = JsonMissing.of()
         private var regulatoryRequirements:
@@ -369,6 +394,7 @@ private constructor(
             isBlockSubNumberOrder = subNumberOrder.isBlockSubNumberOrder
             orderRequestId = subNumberOrder.orderRequestId
             phoneNumberType = subNumberOrder.phoneNumberType
+            phoneNumbers = subNumberOrder.phoneNumbers.map { it.toMutableList() }
             phoneNumbersCount = subNumberOrder.phoneNumbersCount
             recordType = subNumberOrder.recordType
             regulatoryRequirements =
@@ -468,6 +494,36 @@ private constructor(
          */
         fun phoneNumberType(phoneNumberType: JsonField<PhoneNumberType>) = apply {
             this.phoneNumberType = phoneNumberType
+        }
+
+        /**
+         * The first 50 phone numbers in the sub number order, including their per-number regulatory
+         * requirement statuses. Only present when filter[include_phone_numbers]=true is used.
+         */
+        fun phoneNumbers(phoneNumbers: List<SubNumberOrderPhoneNumber>) =
+            phoneNumbers(JsonField.of(phoneNumbers))
+
+        /**
+         * Sets [Builder.phoneNumbers] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.phoneNumbers] with a well-typed
+         * `List<SubNumberOrderPhoneNumber>` value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun phoneNumbers(phoneNumbers: JsonField<List<SubNumberOrderPhoneNumber>>) = apply {
+            this.phoneNumbers = phoneNumbers.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [SubNumberOrderPhoneNumber] to [phoneNumbers].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addPhoneNumber(phoneNumber: SubNumberOrderPhoneNumber) = apply {
+            phoneNumbers =
+                (phoneNumbers ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("phoneNumbers", it).add(phoneNumber)
+                }
         }
 
         /** The count of phone numbers in the number order. */
@@ -607,6 +663,7 @@ private constructor(
                 isBlockSubNumberOrder,
                 orderRequestId,
                 phoneNumberType,
+                (phoneNumbers ?: JsonMissing.of()).map { it.toImmutable() },
                 phoneNumbersCount,
                 recordType,
                 (regulatoryRequirements ?: JsonMissing.of()).map { it.toImmutable() },
@@ -640,6 +697,7 @@ private constructor(
         isBlockSubNumberOrder()
         orderRequestId()
         phoneNumberType().ifPresent { it.validate() }
+        phoneNumbers().ifPresent { it.forEach { it.validate() } }
         phoneNumbersCount()
         recordType()
         regulatoryRequirements().ifPresent { it.forEach { it.validate() } }
@@ -672,6 +730,7 @@ private constructor(
             (if (isBlockSubNumberOrder.asKnown().isPresent) 1 else 0) +
             (if (orderRequestId.asKnown().isPresent) 1 else 0) +
             (phoneNumberType.asKnown().getOrNull()?.validity() ?: 0) +
+            (phoneNumbers.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (phoneNumbersCount.asKnown().isPresent) 1 else 0) +
             (if (recordType.asKnown().isPresent) 1 else 0) +
             (regulatoryRequirements.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
@@ -996,6 +1055,7 @@ private constructor(
             isBlockSubNumberOrder == other.isBlockSubNumberOrder &&
             orderRequestId == other.orderRequestId &&
             phoneNumberType == other.phoneNumberType &&
+            phoneNumbers == other.phoneNumbers &&
             phoneNumbersCount == other.phoneNumbersCount &&
             recordType == other.recordType &&
             regulatoryRequirements == other.regulatoryRequirements &&
@@ -1015,6 +1075,7 @@ private constructor(
             isBlockSubNumberOrder,
             orderRequestId,
             phoneNumberType,
+            phoneNumbers,
             phoneNumbersCount,
             recordType,
             regulatoryRequirements,
@@ -1029,5 +1090,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SubNumberOrder{id=$id, countryCode=$countryCode, createdAt=$createdAt, customerReference=$customerReference, isBlockSubNumberOrder=$isBlockSubNumberOrder, orderRequestId=$orderRequestId, phoneNumberType=$phoneNumberType, phoneNumbersCount=$phoneNumbersCount, recordType=$recordType, regulatoryRequirements=$regulatoryRequirements, requirementsMet=$requirementsMet, status=$status, updatedAt=$updatedAt, userId=$userId, additionalProperties=$additionalProperties}"
+        "SubNumberOrder{id=$id, countryCode=$countryCode, createdAt=$createdAt, customerReference=$customerReference, isBlockSubNumberOrder=$isBlockSubNumberOrder, orderRequestId=$orderRequestId, phoneNumberType=$phoneNumberType, phoneNumbers=$phoneNumbers, phoneNumbersCount=$phoneNumbersCount, recordType=$recordType, regulatoryRequirements=$regulatoryRequirements, requirementsMet=$requirementsMet, status=$status, updatedAt=$updatedAt, userId=$userId, additionalProperties=$additionalProperties}"
 }

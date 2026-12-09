@@ -4,9 +4,6 @@ package com.telnyx.sdk.models.webhooks
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.SubNumberOrderRegulatoryRequirementWithValue
-import com.telnyx.sdk.models.numberorders.NumberOrderWithPhoneNumbers
-import com.telnyx.sdk.models.numberorders.PhoneNumber
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -23,7 +20,7 @@ internal class NumberOrderStatusUpdateTest {
                         .eventType(NumberOrderStatusUpdate.Data.EventType.NUMBER_ORDER_COMPLETE)
                         .occurredAt(OffsetDateTime.parse("2025-08-22T16:23:54.496464Z"))
                         .payload(
-                            NumberOrderWithPhoneNumbers.builder()
+                            NumberOrderStatusUpdate.Data.Payload.builder()
                                 .id("12ade33a-21c0-473b-b055-b3c836e1c292")
                                 .billingGroupId("abc85f64-5717-4562-b3fc-2c9600")
                                 .connectionId("346789098765567")
@@ -31,18 +28,25 @@ internal class NumberOrderStatusUpdateTest {
                                 .customerReference("MY REF 001")
                                 .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600")
                                 .addPhoneNumber(
-                                    PhoneNumber.builder()
+                                    NumberOrderStatusUpdate.Data.Payload.PhoneNumber.builder()
                                         .id("dc8e4d67-33a0-4cbb-af74-7b58f05bd494")
                                         .bundleId("bc8e4d67-33a0-4cbb-af74-7b58f05bd474")
                                         .countryCode("US")
                                         .countryIsoAlpha2("US")
                                         .phoneNumber("+19705555098")
-                                        .phoneNumberType(PhoneNumber.PhoneNumberType.LOCAL)
+                                        .phoneNumberType(
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                .PhoneNumberType
+                                                .LOCAL
+                                        )
                                         .recordType("number_order_phone_number")
                                         .addRegulatoryRequirement(
-                                            SubNumberOrderRegulatoryRequirementWithValue.builder()
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                .RegulatoryRequirement
+                                                .builder()
                                                 .fieldType(
-                                                    SubNumberOrderRegulatoryRequirementWithValue
+                                                    NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                        .RegulatoryRequirement
                                                         .FieldType
                                                         .ADDRESS
                                                 )
@@ -54,14 +58,21 @@ internal class NumberOrderStatusUpdateTest {
                                                 .build()
                                         )
                                         .requirementsMet(true)
-                                        .requirementsStatus(PhoneNumber.RequirementsStatus.PENDING)
-                                        .status(PhoneNumber.Status.SUCCESS)
+                                        .requirementsStatus(
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                .RequirementsStatus
+                                                .PENDING
+                                        )
+                                        .status(
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber.Status
+                                                .SUCCESS
+                                        )
                                         .build()
                                 )
                                 .phoneNumbersCount(1L)
                                 .recordType("number_order")
                                 .requirementsMet(true)
-                                .status(NumberOrderWithPhoneNumbers.Status.PENDING)
+                                .status(NumberOrderStatusUpdate.Data.Payload.Status.PENDING)
                                 .addSubNumberOrdersId("string")
                                 .updatedAt(OffsetDateTime.parse("2018-01-01T00:00:00.000000Z"))
                                 .build()
@@ -84,7 +95,7 @@ internal class NumberOrderStatusUpdateTest {
                     .eventType(NumberOrderStatusUpdate.Data.EventType.NUMBER_ORDER_COMPLETE)
                     .occurredAt(OffsetDateTime.parse("2025-08-22T16:23:54.496464Z"))
                     .payload(
-                        NumberOrderWithPhoneNumbers.builder()
+                        NumberOrderStatusUpdate.Data.Payload.builder()
                             .id("12ade33a-21c0-473b-b055-b3c836e1c292")
                             .billingGroupId("abc85f64-5717-4562-b3fc-2c9600")
                             .connectionId("346789098765567")
@@ -92,18 +103,25 @@ internal class NumberOrderStatusUpdateTest {
                             .customerReference("MY REF 001")
                             .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600")
                             .addPhoneNumber(
-                                PhoneNumber.builder()
+                                NumberOrderStatusUpdate.Data.Payload.PhoneNumber.builder()
                                     .id("dc8e4d67-33a0-4cbb-af74-7b58f05bd494")
                                     .bundleId("bc8e4d67-33a0-4cbb-af74-7b58f05bd474")
                                     .countryCode("US")
                                     .countryIsoAlpha2("US")
                                     .phoneNumber("+19705555098")
-                                    .phoneNumberType(PhoneNumber.PhoneNumberType.LOCAL)
+                                    .phoneNumberType(
+                                        NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                            .PhoneNumberType
+                                            .LOCAL
+                                    )
                                     .recordType("number_order_phone_number")
                                     .addRegulatoryRequirement(
-                                        SubNumberOrderRegulatoryRequirementWithValue.builder()
+                                        NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                            .RegulatoryRequirement
+                                            .builder()
                                             .fieldType(
-                                                SubNumberOrderRegulatoryRequirementWithValue
+                                                NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                    .RegulatoryRequirement
                                                     .FieldType
                                                     .ADDRESS
                                             )
@@ -113,14 +131,21 @@ internal class NumberOrderStatusUpdateTest {
                                             .build()
                                     )
                                     .requirementsMet(true)
-                                    .requirementsStatus(PhoneNumber.RequirementsStatus.PENDING)
-                                    .status(PhoneNumber.Status.SUCCESS)
+                                    .requirementsStatus(
+                                        NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                            .RequirementsStatus
+                                            .PENDING
+                                    )
+                                    .status(
+                                        NumberOrderStatusUpdate.Data.Payload.PhoneNumber.Status
+                                            .SUCCESS
+                                    )
                                     .build()
                             )
                             .phoneNumbersCount(1L)
                             .recordType("number_order")
                             .requirementsMet(true)
-                            .status(NumberOrderWithPhoneNumbers.Status.PENDING)
+                            .status(NumberOrderStatusUpdate.Data.Payload.Status.PENDING)
                             .addSubNumberOrdersId("string")
                             .updatedAt(OffsetDateTime.parse("2018-01-01T00:00:00.000000Z"))
                             .build()
@@ -148,7 +173,7 @@ internal class NumberOrderStatusUpdateTest {
                         .eventType(NumberOrderStatusUpdate.Data.EventType.NUMBER_ORDER_COMPLETE)
                         .occurredAt(OffsetDateTime.parse("2025-08-22T16:23:54.496464Z"))
                         .payload(
-                            NumberOrderWithPhoneNumbers.builder()
+                            NumberOrderStatusUpdate.Data.Payload.builder()
                                 .id("12ade33a-21c0-473b-b055-b3c836e1c292")
                                 .billingGroupId("abc85f64-5717-4562-b3fc-2c9600")
                                 .connectionId("346789098765567")
@@ -156,18 +181,25 @@ internal class NumberOrderStatusUpdateTest {
                                 .customerReference("MY REF 001")
                                 .messagingProfileId("abc85f64-5717-4562-b3fc-2c9600")
                                 .addPhoneNumber(
-                                    PhoneNumber.builder()
+                                    NumberOrderStatusUpdate.Data.Payload.PhoneNumber.builder()
                                         .id("dc8e4d67-33a0-4cbb-af74-7b58f05bd494")
                                         .bundleId("bc8e4d67-33a0-4cbb-af74-7b58f05bd474")
                                         .countryCode("US")
                                         .countryIsoAlpha2("US")
                                         .phoneNumber("+19705555098")
-                                        .phoneNumberType(PhoneNumber.PhoneNumberType.LOCAL)
+                                        .phoneNumberType(
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                .PhoneNumberType
+                                                .LOCAL
+                                        )
                                         .recordType("number_order_phone_number")
                                         .addRegulatoryRequirement(
-                                            SubNumberOrderRegulatoryRequirementWithValue.builder()
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                .RegulatoryRequirement
+                                                .builder()
                                                 .fieldType(
-                                                    SubNumberOrderRegulatoryRequirementWithValue
+                                                    NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                        .RegulatoryRequirement
                                                         .FieldType
                                                         .ADDRESS
                                                 )
@@ -179,14 +211,21 @@ internal class NumberOrderStatusUpdateTest {
                                                 .build()
                                         )
                                         .requirementsMet(true)
-                                        .requirementsStatus(PhoneNumber.RequirementsStatus.PENDING)
-                                        .status(PhoneNumber.Status.SUCCESS)
+                                        .requirementsStatus(
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber
+                                                .RequirementsStatus
+                                                .PENDING
+                                        )
+                                        .status(
+                                            NumberOrderStatusUpdate.Data.Payload.PhoneNumber.Status
+                                                .SUCCESS
+                                        )
                                         .build()
                                 )
                                 .phoneNumbersCount(1L)
                                 .recordType("number_order")
                                 .requirementsMet(true)
-                                .status(NumberOrderWithPhoneNumbers.Status.PENDING)
+                                .status(NumberOrderStatusUpdate.Data.Payload.Status.PENDING)
                                 .addSubNumberOrdersId("string")
                                 .updatedAt(OffsetDateTime.parse("2018-01-01T00:00:00.000000Z"))
                                 .build()

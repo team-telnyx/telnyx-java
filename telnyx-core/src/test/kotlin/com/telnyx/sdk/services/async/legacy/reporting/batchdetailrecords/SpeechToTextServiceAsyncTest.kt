@@ -4,6 +4,7 @@ package com.telnyx.sdk.services.async.legacy.reporting.batchdetailrecords
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.speechtotext.SpeechToTextCreateParams
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.speechtotext.SpeechToTextListParams
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -50,7 +51,10 @@ internal class SpeechToTextServiceAsyncTest {
         val speechToTextServiceAsync =
             client.legacy().reporting().batchDetailRecords().speechToText()
 
-        val speechToTextsFuture = speechToTextServiceAsync.list()
+        val speechToTextsFuture =
+            speechToTextServiceAsync.list(
+                SpeechToTextListParams.builder().pageNumber(0L).pageSize(0L).build()
+            )
 
         val speechToTexts = speechToTextsFuture.get()
         speechToTexts.validate()

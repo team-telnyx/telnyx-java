@@ -110,10 +110,16 @@ internal class PortingOrderCreateResponseTest {
                         .recordType("porting_order")
                         .addRequirement(
                             PortingOrderRequirement.builder()
-                                .fieldType(PortingOrderRequirement.FieldType.DOCUMENT)
-                                .fieldValue("9787fb5f-cbe5-4de4-b765-3303774ee9fe")
+                                .fieldType(PortingOrderRequirement.FieldType.TEXTUAL)
+                                .fieldValue(null)
+                                .missing(true)
                                 .recordType("porting_requirement")
-                                .requirementTypeId("59b0762a-b274-4f76-ac32-4d5cf0272e66")
+                                .required(true)
+                                .requirementStatus(
+                                    PortingOrderRequirement.RequirementStatus
+                                        .REQUIREMENT_INFO_PENDING
+                                )
+                                .requirementTypeId("53970723-fbff-4f46-a975-f62be6c1a585")
                                 .build()
                         )
                         .requirementsMet(false)
@@ -250,10 +256,15 @@ internal class PortingOrderCreateResponseTest {
                     .recordType("porting_order")
                     .addRequirement(
                         PortingOrderRequirement.builder()
-                            .fieldType(PortingOrderRequirement.FieldType.DOCUMENT)
-                            .fieldValue("9787fb5f-cbe5-4de4-b765-3303774ee9fe")
+                            .fieldType(PortingOrderRequirement.FieldType.TEXTUAL)
+                            .fieldValue(null)
+                            .missing(true)
                             .recordType("porting_requirement")
-                            .requirementTypeId("59b0762a-b274-4f76-ac32-4d5cf0272e66")
+                            .required(true)
+                            .requirementStatus(
+                                PortingOrderRequirement.RequirementStatus.REQUIREMENT_INFO_PENDING
+                            )
+                            .requirementTypeId("53970723-fbff-4f46-a975-f62be6c1a585")
                             .build()
                     )
                     .requirementsMet(false)
@@ -394,10 +405,16 @@ internal class PortingOrderCreateResponseTest {
                         .recordType("porting_order")
                         .addRequirement(
                             PortingOrderRequirement.builder()
-                                .fieldType(PortingOrderRequirement.FieldType.DOCUMENT)
-                                .fieldValue("9787fb5f-cbe5-4de4-b765-3303774ee9fe")
+                                .fieldType(PortingOrderRequirement.FieldType.TEXTUAL)
+                                .fieldValue(null)
+                                .missing(true)
                                 .recordType("porting_requirement")
-                                .requirementTypeId("59b0762a-b274-4f76-ac32-4d5cf0272e66")
+                                .required(true)
+                                .requirementStatus(
+                                    PortingOrderRequirement.RequirementStatus
+                                        .REQUIREMENT_INFO_PENDING
+                                )
+                                .requirementTypeId("53970723-fbff-4f46-a975-f62be6c1a585")
                                 .build()
                         )
                         .requirementsMet(false)

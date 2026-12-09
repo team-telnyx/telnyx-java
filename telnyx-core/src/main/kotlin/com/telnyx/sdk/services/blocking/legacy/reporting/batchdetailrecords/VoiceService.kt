@@ -10,8 +10,8 @@ import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceCrea
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceCreateResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceDeleteParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceDeleteResponse
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceListPage
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceListParams
-import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceListResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceRetrieveFieldsParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceRetrieveFieldsResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.voice.VoiceRetrieveParams
@@ -74,20 +74,20 @@ interface VoiceService {
         retrieve(id, VoiceRetrieveParams.none(), requestOptions)
 
     /** Retrieves all CDR report requests for the authenticated user */
-    fun list(): VoiceListResponse = list(VoiceListParams.none())
+    fun list(): VoiceListPage = list(VoiceListParams.none())
 
     /** @see list */
     fun list(
         params: VoiceListParams = VoiceListParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): VoiceListResponse
+    ): VoiceListPage
 
     /** @see list */
-    fun list(params: VoiceListParams = VoiceListParams.none()): VoiceListResponse =
+    fun list(params: VoiceListParams = VoiceListParams.none()): VoiceListPage =
         list(params, RequestOptions.none())
 
     /** @see list */
-    fun list(requestOptions: RequestOptions): VoiceListResponse =
+    fun list(requestOptions: RequestOptions): VoiceListPage =
         list(VoiceListParams.none(), requestOptions)
 
     /** Deletes a specific CDR report request by ID */
@@ -212,24 +212,23 @@ interface VoiceService {
          * Returns a raw HTTP response for `get /legacy/reporting/batch_detail_records/voice`, but
          * is otherwise the same as [VoiceService.list].
          */
-        @MustBeClosed fun list(): HttpResponseFor<VoiceListResponse> = list(VoiceListParams.none())
+        @MustBeClosed fun list(): HttpResponseFor<VoiceListPage> = list(VoiceListParams.none())
 
         /** @see list */
         @MustBeClosed
         fun list(
             params: VoiceListParams = VoiceListParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<VoiceListResponse>
+        ): HttpResponseFor<VoiceListPage>
 
         /** @see list */
         @MustBeClosed
-        fun list(
-            params: VoiceListParams = VoiceListParams.none()
-        ): HttpResponseFor<VoiceListResponse> = list(params, RequestOptions.none())
+        fun list(params: VoiceListParams = VoiceListParams.none()): HttpResponseFor<VoiceListPage> =
+            list(params, RequestOptions.none())
 
         /** @see list */
         @MustBeClosed
-        fun list(requestOptions: RequestOptions): HttpResponseFor<VoiceListResponse> =
+        fun list(requestOptions: RequestOptions): HttpResponseFor<VoiceListPage> =
             list(VoiceListParams.none(), requestOptions)
 
         /**

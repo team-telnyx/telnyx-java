@@ -14,19 +14,17 @@ internal class ActionDisableResponseTest {
         val actionDisableResponse =
             ActionDisableResponse.builder()
                 .data(
-                    WirelessSimCardAction.builder()
+                    SimCardAction.builder()
                         .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
-                        .actionType(WirelessSimCardAction.ActionType.ENABLE)
+                        .actionType(SimCardAction.ActionType.ENABLE)
                         .createdAt("2018-02-02T22:25:27.521Z")
                         .recordType("sim_card_action")
-                        .settings(WirelessSimCardAction.Settings.builder().build())
+                        .settings(SimCardAction.Settings.builder().build())
                         .simCardId("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                         .status(
-                            WirelessSimCardAction.Status.builder()
+                            SimCardAction.Status.builder()
                                 .reason("The data limit was exceeded.")
-                                .value(
-                                    WirelessSimCardAction.Status.SimCardActionStatusValue.COMPLETED
-                                )
+                                .value(SimCardAction.Status.SimCardActionStatusValue.COMPLETED)
                                 .build()
                         )
                         .updatedAt("2018-02-02T22:25:27.521Z")
@@ -36,17 +34,17 @@ internal class ActionDisableResponseTest {
 
         assertThat(actionDisableResponse.data())
             .contains(
-                WirelessSimCardAction.builder()
+                SimCardAction.builder()
                     .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
-                    .actionType(WirelessSimCardAction.ActionType.ENABLE)
+                    .actionType(SimCardAction.ActionType.ENABLE)
                     .createdAt("2018-02-02T22:25:27.521Z")
                     .recordType("sim_card_action")
-                    .settings(WirelessSimCardAction.Settings.builder().build())
+                    .settings(SimCardAction.Settings.builder().build())
                     .simCardId("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                     .status(
-                        WirelessSimCardAction.Status.builder()
+                        SimCardAction.Status.builder()
                             .reason("The data limit was exceeded.")
-                            .value(WirelessSimCardAction.Status.SimCardActionStatusValue.COMPLETED)
+                            .value(SimCardAction.Status.SimCardActionStatusValue.COMPLETED)
                             .build()
                     )
                     .updatedAt("2018-02-02T22:25:27.521Z")
@@ -60,19 +58,17 @@ internal class ActionDisableResponseTest {
         val actionDisableResponse =
             ActionDisableResponse.builder()
                 .data(
-                    WirelessSimCardAction.builder()
+                    SimCardAction.builder()
                         .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
-                        .actionType(WirelessSimCardAction.ActionType.ENABLE)
+                        .actionType(SimCardAction.ActionType.ENABLE)
                         .createdAt("2018-02-02T22:25:27.521Z")
                         .recordType("sim_card_action")
-                        .settings(WirelessSimCardAction.Settings.builder().build())
+                        .settings(SimCardAction.Settings.builder().build())
                         .simCardId("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                         .status(
-                            WirelessSimCardAction.Status.builder()
+                            SimCardAction.Status.builder()
                                 .reason("The data limit was exceeded.")
-                                .value(
-                                    WirelessSimCardAction.Status.SimCardActionStatusValue.COMPLETED
-                                )
+                                .value(SimCardAction.Status.SimCardActionStatusValue.COMPLETED)
                                 .build()
                         )
                         .updatedAt("2018-02-02T22:25:27.521Z")

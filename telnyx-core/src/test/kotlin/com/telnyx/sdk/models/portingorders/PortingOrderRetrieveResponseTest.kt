@@ -119,7 +119,12 @@ internal class PortingOrderRetrieveResponseTest {
                             PortingOrderRequirement.builder()
                                 .fieldType(PortingOrderRequirement.FieldType.DOCUMENT)
                                 .fieldValue("9787fb5f-cbe5-4de4-b765-3303774ee9fe")
+                                .missing(false)
                                 .recordType("porting_requirement")
+                                .required(true)
+                                .requirementStatus(
+                                    PortingOrderRequirement.RequirementStatus.APPROVED
+                                )
                                 .requirementTypeId("59b0762a-b274-4f76-ac32-4d5cf0272e66")
                                 .build()
                         )
@@ -268,7 +273,10 @@ internal class PortingOrderRetrieveResponseTest {
                         PortingOrderRequirement.builder()
                             .fieldType(PortingOrderRequirement.FieldType.DOCUMENT)
                             .fieldValue("9787fb5f-cbe5-4de4-b765-3303774ee9fe")
+                            .missing(false)
                             .recordType("porting_requirement")
+                            .required(true)
+                            .requirementStatus(PortingOrderRequirement.RequirementStatus.APPROVED)
                             .requirementTypeId("59b0762a-b274-4f76-ac32-4d5cf0272e66")
                             .build()
                     )
@@ -428,7 +436,12 @@ internal class PortingOrderRetrieveResponseTest {
                             PortingOrderRequirement.builder()
                                 .fieldType(PortingOrderRequirement.FieldType.DOCUMENT)
                                 .fieldValue("9787fb5f-cbe5-4de4-b765-3303774ee9fe")
+                                .missing(false)
                                 .recordType("porting_requirement")
+                                .required(true)
+                                .requirementStatus(
+                                    PortingOrderRequirement.RequirementStatus.APPROVED
+                                )
                                 .requirementTypeId("59b0762a-b274-4f76-ac32-4d5cf0272e66")
                                 .build()
                         )

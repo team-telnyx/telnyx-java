@@ -72,10 +72,10 @@ internal class MessagingServiceAsyncTest {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val messagingServiceAsync = client.legacy().reporting().batchDetailRecords().messaging()
 
-        val messagingsFuture = messagingServiceAsync.list()
+        val pageFuture = messagingServiceAsync.list()
 
-        val messagings = messagingsFuture.get()
-        messagings.validate()
+        val page = pageFuture.get()
+        page.response().validate()
     }
 
     @Disabled("Mock server tests are disabled")

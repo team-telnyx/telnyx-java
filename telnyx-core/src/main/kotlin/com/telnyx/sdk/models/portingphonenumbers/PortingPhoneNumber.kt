@@ -854,6 +854,8 @@ private constructor(
 
             @JvmField val FOC_DATE_CONFIRMED = of("foc-date-confirmed")
 
+            @JvmField val ACTIVATION_IN_PROGRESS = of("activation-in-progress")
+
             @JvmField val CANCEL_PENDING = of("cancel-pending")
 
             @JvmField val PORTED = of("ported")
@@ -870,6 +872,7 @@ private constructor(
             SUBMITTED,
             EXCEPTION,
             FOC_DATE_CONFIRMED,
+            ACTIVATION_IN_PROGRESS,
             CANCEL_PENDING,
             PORTED,
             CANCELLED,
@@ -890,6 +893,7 @@ private constructor(
             SUBMITTED,
             EXCEPTION,
             FOC_DATE_CONFIRMED,
+            ACTIVATION_IN_PROGRESS,
             CANCEL_PENDING,
             PORTED,
             CANCELLED,
@@ -914,6 +918,7 @@ private constructor(
                 SUBMITTED -> Value.SUBMITTED
                 EXCEPTION -> Value.EXCEPTION
                 FOC_DATE_CONFIRMED -> Value.FOC_DATE_CONFIRMED
+                ACTIVATION_IN_PROGRESS -> Value.ACTIVATION_IN_PROGRESS
                 CANCEL_PENDING -> Value.CANCEL_PENDING
                 PORTED -> Value.PORTED
                 CANCELLED -> Value.CANCELLED
@@ -936,6 +941,7 @@ private constructor(
                 SUBMITTED -> Known.SUBMITTED
                 EXCEPTION -> Known.EXCEPTION
                 FOC_DATE_CONFIRMED -> Known.FOC_DATE_CONFIRMED
+                ACTIVATION_IN_PROGRESS -> Known.ACTIVATION_IN_PROGRESS
                 CANCEL_PENDING -> Known.CANCEL_PENDING
                 PORTED -> Known.PORTED
                 CANCELLED -> Known.CANCELLED

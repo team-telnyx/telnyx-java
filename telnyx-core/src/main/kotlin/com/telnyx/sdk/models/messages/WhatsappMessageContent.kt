@@ -1127,6 +1127,7 @@ private constructor(
             class Parameter
             @JsonCreator(mode = JsonCreator.Mode.DISABLED)
             private constructor(
+                private val action: JsonField<Action>,
                 private val text: JsonField<String>,
                 private val type: JsonField<Type>,
                 private val additionalProperties: MutableMap<String, JsonValue>,
@@ -1134,11 +1135,22 @@ private constructor(
 
                 @JsonCreator
                 private constructor(
+                    @JsonProperty("action")
+                    @ExcludeMissing
+                    action: JsonField<Action> = JsonMissing.of(),
                     @JsonProperty("text")
                     @ExcludeMissing
                     text: JsonField<String> = JsonMissing.of(),
                     @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-                ) : this(text, type, mutableMapOf())
+                ) : this(action, text, type, mutableMapOf())
+
+                /**
+                 * Flow button parameters. Used with type action on a flow button component
+                 *
+                 * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
+                 *   if the server responded with an unexpected value).
+                 */
+                fun action(): Optional<Action> = action.getOptional("action")
 
                 /**
                  * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g.
@@ -1151,6 +1163,14 @@ private constructor(
                  *   if the server responded with an unexpected value).
                  */
                 fun type(): Optional<Type> = type.getOptional("type")
+
+                /**
+                 * Returns the raw JSON value of [action].
+                 *
+                 * Unlike [action], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("action") @ExcludeMissing fun _action(): JsonField<Action> = action
 
                 /**
                  * Returns the raw JSON value of [text].
@@ -1189,16 +1209,30 @@ private constructor(
                 /** A builder for [Parameter]. */
                 class Builder internal constructor() {
 
+                    private var action: JsonField<Action> = JsonMissing.of()
                     private var text: JsonField<String> = JsonMissing.of()
                     private var type: JsonField<Type> = JsonMissing.of()
                     private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                     @JvmSynthetic
                     internal fun from(parameter: Parameter) = apply {
+                        action = parameter.action
                         text = parameter.text
                         type = parameter.type
                         additionalProperties = parameter.additionalProperties.toMutableMap()
                     }
+
+                    /** Flow button parameters. Used with type action on a flow button component */
+                    fun action(action: Action) = action(JsonField.of(action))
+
+                    /**
+                     * Sets [Builder.action] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.action] with a well-typed [Action] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun action(action: JsonField<Action>) = apply { this.action = action }
 
                     fun text(text: String) = text(JsonField.of(text))
 
@@ -1250,7 +1284,7 @@ private constructor(
                      * Further updates to this [Builder] will not mutate the returned instance.
                      */
                     fun build(): Parameter =
-                        Parameter(text, type, additionalProperties.toMutableMap())
+                        Parameter(action, text, type, additionalProperties.toMutableMap())
                 }
 
                 private var validated: Boolean = false
@@ -1270,6 +1304,7 @@ private constructor(
                         return@apply
                     }
 
+                    action().ifPresent { it.validate() }
                     text()
                     type().ifPresent { it.validate() }
                     validated = true
@@ -1291,8 +1326,348 @@ private constructor(
                  */
                 @JvmSynthetic
                 internal fun validity(): Int =
-                    (if (text.asKnown().isPresent) 1 else 0) +
+                    (action.asKnown().getOrNull()?.validity() ?: 0) +
+                        (if (text.asKnown().isPresent) 1 else 0) +
                         (type.asKnown().getOrNull()?.validity() ?: 0)
+
+                /** Flow button parameters. Used with type action on a flow button component */
+                class Action
+                @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                private constructor(
+                    private val flowActionData: JsonField<FlowActionData>,
+                    private val flowToken: JsonField<String>,
+                    private val additionalProperties: MutableMap<String, JsonValue>,
+                ) {
+
+                    @JsonCreator
+                    private constructor(
+                        @JsonProperty("flow_action_data")
+                        @ExcludeMissing
+                        flowActionData: JsonField<FlowActionData> = JsonMissing.of(),
+                        @JsonProperty("flow_token")
+                        @ExcludeMissing
+                        flowToken: JsonField<String> = JsonMissing.of(),
+                    ) : this(flowActionData, flowToken, mutableMapOf())
+
+                    /**
+                     * input data for the first screen of the flow
+                     *
+                     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type
+                     *   (e.g. if the server responded with an unexpected value).
+                     */
+                    fun flowActionData(): Optional<FlowActionData> =
+                        flowActionData.getOptional("flow_action_data")
+
+                    /**
+                     * business-generated identifier for the flow session. Returned in the flow
+                     * response for correlation
+                     *
+                     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type
+                     *   (e.g. if the server responded with an unexpected value).
+                     */
+                    fun flowToken(): Optional<String> = flowToken.getOptional("flow_token")
+
+                    /**
+                     * Returns the raw JSON value of [flowActionData].
+                     *
+                     * Unlike [flowActionData], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("flow_action_data")
+                    @ExcludeMissing
+                    fun _flowActionData(): JsonField<FlowActionData> = flowActionData
+
+                    /**
+                     * Returns the raw JSON value of [flowToken].
+                     *
+                     * Unlike [flowToken], this method doesn't throw if the JSON field has an
+                     * unexpected type.
+                     */
+                    @JsonProperty("flow_token")
+                    @ExcludeMissing
+                    fun _flowToken(): JsonField<String> = flowToken
+
+                    @JsonAnySetter
+                    private fun putAdditionalProperty(key: String, value: JsonValue) {
+                        additionalProperties.put(key, value)
+                    }
+
+                    @JsonAnyGetter
+                    @ExcludeMissing
+                    fun _additionalProperties(): Map<String, JsonValue> =
+                        Collections.unmodifiableMap(additionalProperties)
+
+                    fun toBuilder() = Builder().from(this)
+
+                    companion object {
+
+                        /** Returns a mutable builder for constructing an instance of [Action]. */
+                        @JvmStatic fun builder() = Builder()
+                    }
+
+                    /** A builder for [Action]. */
+                    class Builder internal constructor() {
+
+                        private var flowActionData: JsonField<FlowActionData> = JsonMissing.of()
+                        private var flowToken: JsonField<String> = JsonMissing.of()
+                        private var additionalProperties: MutableMap<String, JsonValue> =
+                            mutableMapOf()
+
+                        @JvmSynthetic
+                        internal fun from(action: Action) = apply {
+                            flowActionData = action.flowActionData
+                            flowToken = action.flowToken
+                            additionalProperties = action.additionalProperties.toMutableMap()
+                        }
+
+                        /** input data for the first screen of the flow */
+                        fun flowActionData(flowActionData: FlowActionData) =
+                            flowActionData(JsonField.of(flowActionData))
+
+                        /**
+                         * Sets [Builder.flowActionData] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.flowActionData] with a well-typed
+                         * [FlowActionData] value instead. This method is primarily for setting the
+                         * field to an undocumented or not yet supported value.
+                         */
+                        fun flowActionData(flowActionData: JsonField<FlowActionData>) = apply {
+                            this.flowActionData = flowActionData
+                        }
+
+                        /**
+                         * business-generated identifier for the flow session. Returned in the flow
+                         * response for correlation
+                         */
+                        fun flowToken(flowToken: String) = flowToken(JsonField.of(flowToken))
+
+                        /**
+                         * Sets [Builder.flowToken] to an arbitrary JSON value.
+                         *
+                         * You should usually call [Builder.flowToken] with a well-typed [String]
+                         * value instead. This method is primarily for setting the field to an
+                         * undocumented or not yet supported value.
+                         */
+                        fun flowToken(flowToken: JsonField<String>) = apply {
+                            this.flowToken = flowToken
+                        }
+
+                        fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                            apply {
+                                this.additionalProperties.clear()
+                                putAllAdditionalProperties(additionalProperties)
+                            }
+
+                        fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                            additionalProperties.put(key, value)
+                        }
+
+                        fun putAllAdditionalProperties(
+                            additionalProperties: Map<String, JsonValue>
+                        ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                        fun removeAdditionalProperty(key: String) = apply {
+                            additionalProperties.remove(key)
+                        }
+
+                        fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                            keys.forEach(::removeAdditionalProperty)
+                        }
+
+                        /**
+                         * Returns an immutable instance of [Action].
+                         *
+                         * Further updates to this [Builder] will not mutate the returned instance.
+                         */
+                        fun build(): Action =
+                            Action(flowActionData, flowToken, additionalProperties.toMutableMap())
+                    }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws TelnyxInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Action = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        flowActionData().ifPresent { it.validate() }
+                        flowToken()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: TelnyxInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        (flowActionData.asKnown().getOrNull()?.validity() ?: 0) +
+                            (if (flowToken.asKnown().isPresent) 1 else 0)
+
+                    /** input data for the first screen of the flow */
+                    class FlowActionData
+                    @JsonCreator
+                    private constructor(
+                        @com.fasterxml.jackson.annotation.JsonValue
+                        private val additionalProperties: Map<String, JsonValue>
+                    ) {
+
+                        @JsonAnyGetter
+                        @ExcludeMissing
+                        fun _additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                        fun toBuilder() = Builder().from(this)
+
+                        companion object {
+
+                            /**
+                             * Returns a mutable builder for constructing an instance of
+                             * [FlowActionData].
+                             */
+                            @JvmStatic fun builder() = Builder()
+                        }
+
+                        /** A builder for [FlowActionData]. */
+                        class Builder internal constructor() {
+
+                            private var additionalProperties: MutableMap<String, JsonValue> =
+                                mutableMapOf()
+
+                            @JvmSynthetic
+                            internal fun from(flowActionData: FlowActionData) = apply {
+                                additionalProperties =
+                                    flowActionData.additionalProperties.toMutableMap()
+                            }
+
+                            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                                apply {
+                                    this.additionalProperties.clear()
+                                    putAllAdditionalProperties(additionalProperties)
+                                }
+
+                            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                                additionalProperties.put(key, value)
+                            }
+
+                            fun putAllAdditionalProperties(
+                                additionalProperties: Map<String, JsonValue>
+                            ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                            fun removeAdditionalProperty(key: String) = apply {
+                                additionalProperties.remove(key)
+                            }
+
+                            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                                keys.forEach(::removeAdditionalProperty)
+                            }
+
+                            /**
+                             * Returns an immutable instance of [FlowActionData].
+                             *
+                             * Further updates to this [Builder] will not mutate the returned
+                             * instance.
+                             */
+                            fun build(): FlowActionData =
+                                FlowActionData(additionalProperties.toImmutable())
+                        }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws TelnyxInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): FlowActionData = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: TelnyxInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int =
+                            additionalProperties.count { (_, value) ->
+                                !value.isNull() && !value.isMissing()
+                            }
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is FlowActionData &&
+                                additionalProperties == other.additionalProperties
+                        }
+
+                        private val hashCode: Int by lazy { Objects.hash(additionalProperties) }
+
+                        override fun hashCode(): Int = hashCode
+
+                        override fun toString() =
+                            "FlowActionData{additionalProperties=$additionalProperties}"
+                    }
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Action &&
+                            flowActionData == other.flowActionData &&
+                            flowToken == other.flowToken &&
+                            additionalProperties == other.additionalProperties
+                    }
+
+                    private val hashCode: Int by lazy {
+                        Objects.hash(flowActionData, flowToken, additionalProperties)
+                    }
+
+                    override fun hashCode(): Int = hashCode
+
+                    override fun toString() =
+                        "Action{flowActionData=$flowActionData, flowToken=$flowToken, additionalProperties=$additionalProperties}"
+                }
 
                 class Type @JsonCreator private constructor(private val value: JsonField<String>) :
                     Enum {
@@ -1322,6 +1697,8 @@ private constructor(
 
                         @JvmField val DATE_TIME = of("date_time")
 
+                        @JvmField val ACTION = of("action")
+
                         @JvmStatic fun of(value: String) = Type(JsonField.of(value))
                     }
 
@@ -1333,6 +1710,7 @@ private constructor(
                         DOCUMENT,
                         CURRENCY,
                         DATE_TIME,
+                        ACTION,
                     }
 
                     /**
@@ -1351,6 +1729,7 @@ private constructor(
                         DOCUMENT,
                         CURRENCY,
                         DATE_TIME,
+                        ACTION,
                         /**
                          * An enum member indicating that [Type] was instantiated with an unknown
                          * value.
@@ -1373,6 +1752,7 @@ private constructor(
                             DOCUMENT -> Value.DOCUMENT
                             CURRENCY -> Value.CURRENCY
                             DATE_TIME -> Value.DATE_TIME
+                            ACTION -> Value.ACTION
                             else -> Value._UNKNOWN
                         }
 
@@ -1393,6 +1773,7 @@ private constructor(
                             DOCUMENT -> Known.DOCUMENT
                             CURRENCY -> Known.CURRENCY
                             DATE_TIME -> Known.DATE_TIME
+                            ACTION -> Known.ACTION
                             else -> throw TelnyxInvalidDataException("Unknown Type: $value")
                         }
 
@@ -1467,17 +1848,20 @@ private constructor(
                     }
 
                     return other is Parameter &&
+                        action == other.action &&
                         text == other.text &&
                         type == other.type &&
                         additionalProperties == other.additionalProperties
                 }
 
-                private val hashCode: Int by lazy { Objects.hash(text, type, additionalProperties) }
+                private val hashCode: Int by lazy {
+                    Objects.hash(action, text, type, additionalProperties)
+                }
 
                 override fun hashCode(): Int = hashCode
 
                 override fun toString() =
-                    "Parameter{text=$text, type=$type, additionalProperties=$additionalProperties}"
+                    "Parameter{action=$action, text=$text, type=$type, additionalProperties=$additionalProperties}"
             }
 
             class SubType @JsonCreator private constructor(private val value: JsonField<String>) :
@@ -1499,6 +1883,8 @@ private constructor(
 
                     @JvmField val URL = of("url")
 
+                    @JvmField val FLOW = of("flow")
+
                     @JvmStatic fun of(value: String) = SubType(JsonField.of(value))
                 }
 
@@ -1506,6 +1892,7 @@ private constructor(
                 enum class Known {
                     QUICK_REPLY,
                     URL,
+                    FLOW,
                 }
 
                 /**
@@ -1520,6 +1907,7 @@ private constructor(
                 enum class Value {
                     QUICK_REPLY,
                     URL,
+                    FLOW,
                     /**
                      * An enum member indicating that [SubType] was instantiated with an unknown
                      * value.
@@ -1538,6 +1926,7 @@ private constructor(
                     when (this) {
                         QUICK_REPLY -> Value.QUICK_REPLY
                         URL -> Value.URL
+                        FLOW -> Value.FLOW
                         else -> Value._UNKNOWN
                     }
 
@@ -1554,6 +1943,7 @@ private constructor(
                     when (this) {
                         QUICK_REPLY -> Known.QUICK_REPLY
                         URL -> Known.URL
+                        FLOW -> Known.FLOW
                         else -> throw TelnyxInvalidDataException("Unknown SubType: $value")
                     }
 

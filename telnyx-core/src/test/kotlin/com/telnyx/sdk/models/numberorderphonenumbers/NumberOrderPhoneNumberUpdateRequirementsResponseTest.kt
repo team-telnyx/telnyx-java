@@ -35,6 +35,9 @@ internal class NumberOrderPhoneNumberUpdateRequirementsResponseTest {
                                 .fieldValue("45f45a04-b4be-4592-95b1-9306b9db2b21")
                                 .recordType("phone_number_regulatory_requirement")
                                 .requirementId("8ffb3622-7c6b-4ccc-b65f-7a3dc0099576")
+                                .status(
+                                    SubNumberOrderRegulatoryRequirementWithValue.Status.APPROVED
+                                )
                                 .build()
                         )
                         .requirementsMet(true)
@@ -66,6 +69,7 @@ internal class NumberOrderPhoneNumberUpdateRequirementsResponseTest {
                             .fieldValue("45f45a04-b4be-4592-95b1-9306b9db2b21")
                             .recordType("phone_number_regulatory_requirement")
                             .requirementId("8ffb3622-7c6b-4ccc-b65f-7a3dc0099576")
+                            .status(SubNumberOrderRegulatoryRequirementWithValue.Status.APPROVED)
                             .build()
                     )
                     .requirementsMet(true)
@@ -101,6 +105,9 @@ internal class NumberOrderPhoneNumberUpdateRequirementsResponseTest {
                                 .fieldValue("45f45a04-b4be-4592-95b1-9306b9db2b21")
                                 .recordType("phone_number_regulatory_requirement")
                                 .requirementId("8ffb3622-7c6b-4ccc-b65f-7a3dc0099576")
+                                .status(
+                                    SubNumberOrderRegulatoryRequirementWithValue.Status.APPROVED
+                                )
                                 .build()
                         )
                         .requirementsMet(true)

@@ -13,6 +13,7 @@ internal class SimCardListParamsTest {
         SimCardListParams.builder()
             .filter(
                 SimCardListParams.Filter.builder()
+                    .enterprise(SimCardListParams.Filter.Enterprise.TRUE)
                     .iccid("89310410106543789301")
                     .msisdn("+13109976224")
                     .addStatus(SimCardListParams.Filter.Status.ENABLED)
@@ -33,6 +34,7 @@ internal class SimCardListParamsTest {
             SimCardListParams.builder()
                 .filter(
                     SimCardListParams.Filter.builder()
+                        .enterprise(SimCardListParams.Filter.Enterprise.TRUE)
                         .iccid("89310410106543789301")
                         .msisdn("+13109976224")
                         .addStatus(SimCardListParams.Filter.Status.ENABLED)
@@ -51,6 +53,7 @@ internal class SimCardListParamsTest {
         assertThat(queryParams)
             .isEqualTo(
                 QueryParams.builder()
+                    .put("filter[enterprise]", "true")
                     .put("filter[iccid]", "89310410106543789301")
                     .put("filter[msisdn]", "+13109976224")
                     .put("filter[status]", listOf("enabled").joinToString(","))

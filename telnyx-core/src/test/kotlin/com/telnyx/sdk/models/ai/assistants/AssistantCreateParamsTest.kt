@@ -40,8 +40,9 @@ internal class AssistantCreateParamsTest {
             .avatarSettings(
                 AvatarSettingsRequest.builder()
                     .avatarId("elena")
-                    .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                     .model(AvatarSettingsRequest.Model.FOXTROT_1)
+                    .backgroundColor("#1F1F1F")
+                    .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                     .build()
             )
             .conversationFlow(
@@ -882,8 +883,9 @@ internal class AssistantCreateParamsTest {
                 .avatarSettings(
                     AvatarSettingsRequest.builder()
                         .avatarId("elena")
-                        .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                         .model(AvatarSettingsRequest.Model.FOXTROT_1)
+                        .backgroundColor("#1F1F1F")
+                        .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                         .build()
                 )
                 .conversationFlow(
@@ -1769,8 +1771,9 @@ internal class AssistantCreateParamsTest {
                 .avatarSettings(
                     AvatarSettingsRequest.builder()
                         .avatarId("elena")
-                        .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                         .model(AvatarSettingsRequest.Model.FOXTROT_1)
+                        .backgroundColor("#1F1F1F")
+                        .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                         .build()
                 )
                 .conversationFlow(
@@ -2633,8 +2636,9 @@ internal class AssistantCreateParamsTest {
             .contains(
                 AvatarSettingsRequest.builder()
                     .avatarId("elena")
-                    .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                     .model(AvatarSettingsRequest.Model.FOXTROT_1)
+                    .backgroundColor("#1F1F1F")
+                    .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                     .build()
             )
         assertThat(body.conversationFlow())

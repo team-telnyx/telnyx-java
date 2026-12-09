@@ -4,7 +4,6 @@ package com.telnyx.sdk.services.blocking
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClient
 import com.telnyx.sdk.models.messaginghostednumbers.MessagingHostedNumberUpdateParams
-import com.telnyx.sdk.models.messaginghostednumbers.UpdatePhoneNumberMessagingSettingsRequest
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
@@ -31,13 +30,9 @@ internal class MessagingHostedNumberServiceTest {
             messagingHostedNumberService.update(
                 MessagingHostedNumberUpdateParams.builder()
                     .id("id")
-                    .updatePhoneNumberMessagingSettingsRequest(
-                        UpdatePhoneNumberMessagingSettingsRequest.builder()
-                            .messagingProduct("P2P")
-                            .messagingProfileId("dd50eba1-a0c0-4563-9925-b25e842a7cb6")
-                            .addTag("string")
-                            .build()
-                    )
+                    .messagingProduct("P2P")
+                    .messagingProfileId("dd50eba1-a0c0-4563-9925-b25e842a7cb6")
+                    .addTag("string")
                     .build()
             )
 

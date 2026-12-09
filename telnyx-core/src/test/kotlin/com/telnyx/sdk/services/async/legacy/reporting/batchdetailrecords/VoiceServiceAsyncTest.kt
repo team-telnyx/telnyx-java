@@ -72,10 +72,10 @@ internal class VoiceServiceAsyncTest {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val voiceServiceAsync = client.legacy().reporting().batchDetailRecords().voice()
 
-        val voicesFuture = voiceServiceAsync.list()
+        val pageFuture = voiceServiceAsync.list()
 
-        val voices = voicesFuture.get()
-        voices.validate()
+        val page = pageFuture.get()
+        page.response().validate()
     }
 
     @Disabled("Mock server tests are disabled")

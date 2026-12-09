@@ -1098,8 +1098,6 @@ private constructor(
 
                 @JvmField val INVOICE = of("invoice")
 
-                @JvmField val NULL = of("null")
-
                 @JvmStatic fun of(value: String) = RequiredDocument(JsonField.of(value))
             }
 
@@ -1107,7 +1105,6 @@ private constructor(
             enum class Known {
                 LOA,
                 INVOICE,
-                NULL,
             }
 
             /**
@@ -1123,7 +1120,6 @@ private constructor(
             enum class Value {
                 LOA,
                 INVOICE,
-                NULL,
                 /**
                  * An enum member indicating that [RequiredDocument] was instantiated with an
                  * unknown value.
@@ -1142,7 +1138,6 @@ private constructor(
                 when (this) {
                     LOA -> Value.LOA
                     INVOICE -> Value.INVOICE
-                    NULL -> Value.NULL
                     else -> Value._UNKNOWN
                 }
 
@@ -1159,7 +1154,6 @@ private constructor(
                 when (this) {
                     LOA -> Known.LOA
                     INVOICE -> Known.INVOICE
-                    NULL -> Known.NULL
                     else -> throw TelnyxInvalidDataException("Unknown RequiredDocument: $value")
                 }
 

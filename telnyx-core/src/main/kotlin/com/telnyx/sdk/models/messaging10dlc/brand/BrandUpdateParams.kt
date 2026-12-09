@@ -11,7 +11,6 @@ import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.Params
-import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.core.http.QueryParams
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
@@ -29,46 +28,6 @@ private constructor(
 ) : Params {
 
     fun brandId(): Optional<String> = Optional.ofNullable(brandId)
-
-    /**
-     * ISO2 2 characters country code. Example: US - United States
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun country(): String = body.country()
-
-    /**
-     * Display or marketing name of the brand.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun displayName(): String = body.displayName()
-
-    /**
-     * Valid email address of brand support contact.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun email(): String = body.email()
-
-    /**
-     * Entity type behind the brand. This is the form of business establishment.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun entityType(): EntityType = body.entityType()
-
-    /**
-     * Vertical or industry segment of the brand or campaign.
-     *
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun vertical(): Vertical = body.vertical()
 
     /**
      * Alternate business identifier such as DUNS, LEI, or GIIN
@@ -114,12 +73,44 @@ private constructor(
     fun companyName(): Optional<String> = body.companyName()
 
     /**
+     * ISO2 2 characters country code. Example: US - United States
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun country(): Optional<String> = body.country()
+
+    /**
+     * Display or marketing name of the brand.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun displayName(): Optional<String> = body.displayName()
+
+    /**
      * (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits in U.S.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun ein(): Optional<String> = body.ein()
+
+    /**
+     * Valid email address of brand support contact.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun email(): Optional<String> = body.email()
+
+    /**
+     * Entity type behind the brand. This is the form of business establishment.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun entityType(): Optional<EntityType> = body.entityType()
 
     /**
      * First name of business contact.
@@ -208,6 +199,14 @@ private constructor(
     fun street(): Optional<String> = body.street()
 
     /**
+     * Vertical or industry segment of the brand or campaign.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun vertical(): Optional<Vertical> = body.vertical()
+
+    /**
      * Webhook failover URL for brand status updates.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -230,41 +229,6 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun website(): Optional<String> = body.website()
-
-    /**
-     * Returns the raw JSON value of [country].
-     *
-     * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _country(): JsonField<String> = body._country()
-
-    /**
-     * Returns the raw JSON value of [displayName].
-     *
-     * Unlike [displayName], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _displayName(): JsonField<String> = body._displayName()
-
-    /**
-     * Returns the raw JSON value of [email].
-     *
-     * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _email(): JsonField<String> = body._email()
-
-    /**
-     * Returns the raw JSON value of [entityType].
-     *
-     * Unlike [entityType], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _entityType(): JsonField<EntityType> = body._entityType()
-
-    /**
-     * Returns the raw JSON value of [vertical].
-     *
-     * Unlike [vertical], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    fun _vertical(): JsonField<Vertical> = body._vertical()
 
     /**
      * Returns the raw JSON value of [altBusinessId].
@@ -304,11 +268,39 @@ private constructor(
     fun _companyName(): JsonField<String> = body._companyName()
 
     /**
+     * Returns the raw JSON value of [country].
+     *
+     * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _country(): JsonField<String> = body._country()
+
+    /**
+     * Returns the raw JSON value of [displayName].
+     *
+     * Unlike [displayName], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _displayName(): JsonField<String> = body._displayName()
+
+    /**
      * Returns the raw JSON value of [ein].
      *
      * Unlike [ein], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _ein(): JsonField<String> = body._ein()
+
+    /**
+     * Returns the raw JSON value of [email].
+     *
+     * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _email(): JsonField<String> = body._email()
+
+    /**
+     * Returns the raw JSON value of [entityType].
+     *
+     * Unlike [entityType], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _entityType(): JsonField<EntityType> = body._entityType()
 
     /**
      * Returns the raw JSON value of [firstName].
@@ -388,6 +380,13 @@ private constructor(
     fun _street(): JsonField<String> = body._street()
 
     /**
+     * Returns the raw JSON value of [vertical].
+     *
+     * Unlike [vertical], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _vertical(): JsonField<Vertical> = body._vertical()
+
+    /**
      * Returns the raw JSON value of [webhookFailoverUrl].
      *
      * Unlike [webhookFailoverUrl], this method doesn't throw if the JSON field has an unexpected
@@ -421,18 +420,9 @@ private constructor(
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [BrandUpdateParams].
-         *
-         * The following fields are required:
-         * ```java
-         * .country()
-         * .displayName()
-         * .email()
-         * .entityType()
-         * .vertical()
-         * ```
-         */
+        @JvmStatic fun none(): BrandUpdateParams = builder().build()
+
+        /** Returns a mutable builder for constructing an instance of [BrandUpdateParams]. */
         @JvmStatic fun builder() = Builder()
     }
 
@@ -463,72 +453,14 @@ private constructor(
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
-         * - [country]
-         * - [displayName]
-         * - [email]
-         * - [entityType]
-         * - [vertical]
+         * - [altBusinessId]
+         * - [altBusinessIdType]
+         * - [businessContactEmail]
+         * - [city]
+         * - [companyName]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
-
-        /** ISO2 2 characters country code. Example: US - United States */
-        fun country(country: String) = apply { body.country(country) }
-
-        /**
-         * Sets [Builder.country] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.country] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun country(country: JsonField<String>) = apply { body.country(country) }
-
-        /** Display or marketing name of the brand. */
-        fun displayName(displayName: String) = apply { body.displayName(displayName) }
-
-        /**
-         * Sets [Builder.displayName] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.displayName] with a well-typed [String] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun displayName(displayName: JsonField<String>) = apply { body.displayName(displayName) }
-
-        /** Valid email address of brand support contact. */
-        fun email(email: String) = apply { body.email(email) }
-
-        /**
-         * Sets [Builder.email] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.email] with a well-typed [String] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun email(email: JsonField<String>) = apply { body.email(email) }
-
-        /** Entity type behind the brand. This is the form of business establishment. */
-        fun entityType(entityType: EntityType) = apply { body.entityType(entityType) }
-
-        /**
-         * Sets [Builder.entityType] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.entityType] with a well-typed [EntityType] value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun entityType(entityType: JsonField<EntityType>) = apply { body.entityType(entityType) }
-
-        /** Vertical or industry segment of the brand or campaign. */
-        fun vertical(vertical: Vertical) = apply { body.vertical(vertical) }
-
-        /**
-         * Sets [Builder.vertical] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.vertical] with a well-typed [Vertical] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun vertical(vertical: JsonField<Vertical>) = apply { body.vertical(vertical) }
 
         /** Alternate business identifier such as DUNS, LEI, or GIIN */
         fun altBusinessId(altBusinessId: String) = apply { body.altBusinessId(altBusinessId) }
@@ -604,6 +536,29 @@ private constructor(
          */
         fun companyName(companyName: JsonField<String>) = apply { body.companyName(companyName) }
 
+        /** ISO2 2 characters country code. Example: US - United States */
+        fun country(country: String) = apply { body.country(country) }
+
+        /**
+         * Sets [Builder.country] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.country] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun country(country: JsonField<String>) = apply { body.country(country) }
+
+        /** Display or marketing name of the brand. */
+        fun displayName(displayName: String) = apply { body.displayName(displayName) }
+
+        /**
+         * Sets [Builder.displayName] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.displayName] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun displayName(displayName: JsonField<String>) = apply { body.displayName(displayName) }
+
         /**
          * (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits in U.S.
          */
@@ -616,6 +571,29 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun ein(ein: JsonField<String>) = apply { body.ein(ein) }
+
+        /** Valid email address of brand support contact. */
+        fun email(email: String) = apply { body.email(email) }
+
+        /**
+         * Sets [Builder.email] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.email] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun email(email: JsonField<String>) = apply { body.email(email) }
+
+        /** Entity type behind the brand. This is the form of business establishment. */
+        fun entityType(entityType: EntityType) = apply { body.entityType(entityType) }
+
+        /**
+         * Sets [Builder.entityType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.entityType] with a well-typed [EntityType] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun entityType(entityType: JsonField<EntityType>) = apply { body.entityType(entityType) }
 
         /** First name of business contact. */
         fun firstName(firstName: String) = apply { body.firstName(firstName) }
@@ -751,6 +729,18 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun street(street: JsonField<String>) = apply { body.street(street) }
+
+        /** Vertical or industry segment of the brand or campaign. */
+        fun vertical(vertical: Vertical) = apply { body.vertical(vertical) }
+
+        /**
+         * Sets [Builder.vertical] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.vertical] with a well-typed [Vertical] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun vertical(vertical: JsonField<Vertical>) = apply { body.vertical(vertical) }
 
         /** Webhook failover URL for brand status updates. */
         fun webhookFailoverUrl(webhookFailoverUrl: String) = apply {
@@ -913,17 +903,6 @@ private constructor(
          * Returns an immutable instance of [BrandUpdateParams].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         * ```java
-         * .country()
-         * .displayName()
-         * .email()
-         * .entityType()
-         * .vertical()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
         fun build(): BrandUpdateParams =
             BrandUpdateParams(
@@ -949,17 +928,16 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
-        private val country: JsonField<String>,
-        private val displayName: JsonField<String>,
-        private val email: JsonField<String>,
-        private val entityType: JsonField<EntityType>,
-        private val vertical: JsonField<Vertical>,
         private val altBusinessId: JsonField<String>,
         private val altBusinessIdType: JsonField<AltBusinessIdType>,
         private val businessContactEmail: JsonField<String>,
         private val city: JsonField<String>,
         private val companyName: JsonField<String>,
+        private val country: JsonField<String>,
+        private val displayName: JsonField<String>,
         private val ein: JsonField<String>,
+        private val email: JsonField<String>,
+        private val entityType: JsonField<EntityType>,
         private val firstName: JsonField<String>,
         private val identityStatus: JsonField<BrandIdentityStatus>,
         private val ipAddress: JsonField<String>,
@@ -971,6 +949,7 @@ private constructor(
         private val stockExchange: JsonField<StockExchange>,
         private val stockSymbol: JsonField<String>,
         private val street: JsonField<String>,
+        private val vertical: JsonField<Vertical>,
         private val webhookFailoverUrl: JsonField<String>,
         private val webhookUrl: JsonField<String>,
         private val website: JsonField<String>,
@@ -979,17 +958,6 @@ private constructor(
 
         @JsonCreator
         private constructor(
-            @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("displayName")
-            @ExcludeMissing
-            displayName: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
-            @JsonProperty("entityType")
-            @ExcludeMissing
-            entityType: JsonField<EntityType> = JsonMissing.of(),
-            @JsonProperty("vertical")
-            @ExcludeMissing
-            vertical: JsonField<Vertical> = JsonMissing.of(),
             @JsonProperty("altBusinessId")
             @ExcludeMissing
             altBusinessId: JsonField<String> = JsonMissing.of(),
@@ -1003,7 +971,15 @@ private constructor(
             @JsonProperty("companyName")
             @ExcludeMissing
             companyName: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("country") @ExcludeMissing country: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("displayName")
+            @ExcludeMissing
+            displayName: JsonField<String> = JsonMissing.of(),
             @JsonProperty("ein") @ExcludeMissing ein: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("email") @ExcludeMissing email: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("entityType")
+            @ExcludeMissing
+            entityType: JsonField<EntityType> = JsonMissing.of(),
             @JsonProperty("firstName")
             @ExcludeMissing
             firstName: JsonField<String> = JsonMissing.of(),
@@ -1031,6 +1007,9 @@ private constructor(
             @ExcludeMissing
             stockSymbol: JsonField<String> = JsonMissing.of(),
             @JsonProperty("street") @ExcludeMissing street: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("vertical")
+            @ExcludeMissing
+            vertical: JsonField<Vertical> = JsonMissing.of(),
             @JsonProperty("webhookFailoverURL")
             @ExcludeMissing
             webhookFailoverUrl: JsonField<String> = JsonMissing.of(),
@@ -1039,17 +1018,16 @@ private constructor(
             webhookUrl: JsonField<String> = JsonMissing.of(),
             @JsonProperty("website") @ExcludeMissing website: JsonField<String> = JsonMissing.of(),
         ) : this(
-            country,
-            displayName,
-            email,
-            entityType,
-            vertical,
             altBusinessId,
             altBusinessIdType,
             businessContactEmail,
             city,
             companyName,
+            country,
+            displayName,
             ein,
+            email,
+            entityType,
             firstName,
             identityStatus,
             ipAddress,
@@ -1061,51 +1039,12 @@ private constructor(
             stockExchange,
             stockSymbol,
             street,
+            vertical,
             webhookFailoverUrl,
             webhookUrl,
             website,
             mutableMapOf(),
         )
-
-        /**
-         * ISO2 2 characters country code. Example: US - United States
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun country(): String = country.getRequired("country")
-
-        /**
-         * Display or marketing name of the brand.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun displayName(): String = displayName.getRequired("displayName")
-
-        /**
-         * Valid email address of brand support contact.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun email(): String = email.getRequired("email")
-
-        /**
-         * Entity type behind the brand. This is the form of business establishment.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun entityType(): EntityType = entityType.getRequired("entityType")
-
-        /**
-         * Vertical or industry segment of the brand or campaign.
-         *
-         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-         */
-        fun vertical(): Vertical = vertical.getRequired("vertical")
 
         /**
          * Alternate business identifier such as DUNS, LEI, or GIIN
@@ -1153,12 +1092,44 @@ private constructor(
         fun companyName(): Optional<String> = companyName.getOptional("companyName")
 
         /**
+         * ISO2 2 characters country code. Example: US - United States
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun country(): Optional<String> = country.getOptional("country")
+
+        /**
+         * Display or marketing name of the brand.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun displayName(): Optional<String> = displayName.getOptional("displayName")
+
+        /**
          * (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits in U.S.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
         fun ein(): Optional<String> = ein.getOptional("ein")
+
+        /**
+         * Valid email address of brand support contact.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun email(): Optional<String> = email.getOptional("email")
+
+        /**
+         * Entity type behind the brand. This is the form of business establishment.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun entityType(): Optional<EntityType> = entityType.getOptional("entityType")
 
         /**
          * First name of business contact.
@@ -1248,6 +1219,14 @@ private constructor(
         fun street(): Optional<String> = street.getOptional("street")
 
         /**
+         * Vertical or industry segment of the brand or campaign.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun vertical(): Optional<Vertical> = vertical.getOptional("vertical")
+
+        /**
          * Webhook failover URL for brand status updates.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -1271,45 +1250,6 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun website(): Optional<String> = website.getOptional("website")
-
-        /**
-         * Returns the raw JSON value of [country].
-         *
-         * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("country") @ExcludeMissing fun _country(): JsonField<String> = country
-
-        /**
-         * Returns the raw JSON value of [displayName].
-         *
-         * Unlike [displayName], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("displayName")
-        @ExcludeMissing
-        fun _displayName(): JsonField<String> = displayName
-
-        /**
-         * Returns the raw JSON value of [email].
-         *
-         * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
-
-        /**
-         * Returns the raw JSON value of [entityType].
-         *
-         * Unlike [entityType], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("entityType")
-        @ExcludeMissing
-        fun _entityType(): JsonField<EntityType> = entityType
-
-        /**
-         * Returns the raw JSON value of [vertical].
-         *
-         * Unlike [vertical], this method doesn't throw if the JSON field has an unexpected type.
-         */
-        @JsonProperty("vertical") @ExcludeMissing fun _vertical(): JsonField<Vertical> = vertical
 
         /**
          * Returns the raw JSON value of [altBusinessId].
@@ -1358,11 +1298,43 @@ private constructor(
         fun _companyName(): JsonField<String> = companyName
 
         /**
+         * Returns the raw JSON value of [country].
+         *
+         * Unlike [country], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("country") @ExcludeMissing fun _country(): JsonField<String> = country
+
+        /**
+         * Returns the raw JSON value of [displayName].
+         *
+         * Unlike [displayName], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("displayName")
+        @ExcludeMissing
+        fun _displayName(): JsonField<String> = displayName
+
+        /**
          * Returns the raw JSON value of [ein].
          *
          * Unlike [ein], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("ein") @ExcludeMissing fun _ein(): JsonField<String> = ein
+
+        /**
+         * Returns the raw JSON value of [email].
+         *
+         * Unlike [email], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("email") @ExcludeMissing fun _email(): JsonField<String> = email
+
+        /**
+         * Returns the raw JSON value of [entityType].
+         *
+         * Unlike [entityType], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("entityType")
+        @ExcludeMissing
+        fun _entityType(): JsonField<EntityType> = entityType
 
         /**
          * Returns the raw JSON value of [firstName].
@@ -1454,6 +1426,13 @@ private constructor(
         @JsonProperty("street") @ExcludeMissing fun _street(): JsonField<String> = street
 
         /**
+         * Returns the raw JSON value of [vertical].
+         *
+         * Unlike [vertical], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("vertical") @ExcludeMissing fun _vertical(): JsonField<Vertical> = vertical
+
+        /**
          * Returns the raw JSON value of [webhookFailoverUrl].
          *
          * Unlike [webhookFailoverUrl], this method doesn't throw if the JSON field has an
@@ -1493,35 +1472,23 @@ private constructor(
 
         companion object {
 
-            /**
-             * Returns a mutable builder for constructing an instance of [Body].
-             *
-             * The following fields are required:
-             * ```java
-             * .country()
-             * .displayName()
-             * .email()
-             * .entityType()
-             * .vertical()
-             * ```
-             */
+            /** Returns a mutable builder for constructing an instance of [Body]. */
             @JvmStatic fun builder() = Builder()
         }
 
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
-            private var country: JsonField<String>? = null
-            private var displayName: JsonField<String>? = null
-            private var email: JsonField<String>? = null
-            private var entityType: JsonField<EntityType>? = null
-            private var vertical: JsonField<Vertical>? = null
             private var altBusinessId: JsonField<String> = JsonMissing.of()
             private var altBusinessIdType: JsonField<AltBusinessIdType> = JsonMissing.of()
             private var businessContactEmail: JsonField<String> = JsonMissing.of()
             private var city: JsonField<String> = JsonMissing.of()
             private var companyName: JsonField<String> = JsonMissing.of()
+            private var country: JsonField<String> = JsonMissing.of()
+            private var displayName: JsonField<String> = JsonMissing.of()
             private var ein: JsonField<String> = JsonMissing.of()
+            private var email: JsonField<String> = JsonMissing.of()
+            private var entityType: JsonField<EntityType> = JsonMissing.of()
             private var firstName: JsonField<String> = JsonMissing.of()
             private var identityStatus: JsonField<BrandIdentityStatus> = JsonMissing.of()
             private var ipAddress: JsonField<String> = JsonMissing.of()
@@ -1533,6 +1500,7 @@ private constructor(
             private var stockExchange: JsonField<StockExchange> = JsonMissing.of()
             private var stockSymbol: JsonField<String> = JsonMissing.of()
             private var street: JsonField<String> = JsonMissing.of()
+            private var vertical: JsonField<Vertical> = JsonMissing.of()
             private var webhookFailoverUrl: JsonField<String> = JsonMissing.of()
             private var webhookUrl: JsonField<String> = JsonMissing.of()
             private var website: JsonField<String> = JsonMissing.of()
@@ -1540,17 +1508,16 @@ private constructor(
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
-                country = body.country
-                displayName = body.displayName
-                email = body.email
-                entityType = body.entityType
-                vertical = body.vertical
                 altBusinessId = body.altBusinessId
                 altBusinessIdType = body.altBusinessIdType
                 businessContactEmail = body.businessContactEmail
                 city = body.city
                 companyName = body.companyName
+                country = body.country
+                displayName = body.displayName
                 ein = body.ein
+                email = body.email
+                entityType = body.entityType
                 firstName = body.firstName
                 identityStatus = body.identityStatus
                 ipAddress = body.ipAddress
@@ -1562,75 +1529,12 @@ private constructor(
                 stockExchange = body.stockExchange
                 stockSymbol = body.stockSymbol
                 street = body.street
+                vertical = body.vertical
                 webhookFailoverUrl = body.webhookFailoverUrl
                 webhookUrl = body.webhookUrl
                 website = body.website
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
-
-            /** ISO2 2 characters country code. Example: US - United States */
-            fun country(country: String) = country(JsonField.of(country))
-
-            /**
-             * Sets [Builder.country] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.country] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun country(country: JsonField<String>) = apply { this.country = country }
-
-            /** Display or marketing name of the brand. */
-            fun displayName(displayName: String) = displayName(JsonField.of(displayName))
-
-            /**
-             * Sets [Builder.displayName] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.displayName] with a well-typed [String] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun displayName(displayName: JsonField<String>) = apply {
-                this.displayName = displayName
-            }
-
-            /** Valid email address of brand support contact. */
-            fun email(email: String) = email(JsonField.of(email))
-
-            /**
-             * Sets [Builder.email] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.email] with a well-typed [String] value instead.
-             * This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun email(email: JsonField<String>) = apply { this.email = email }
-
-            /** Entity type behind the brand. This is the form of business establishment. */
-            fun entityType(entityType: EntityType) = entityType(JsonField.of(entityType))
-
-            /**
-             * Sets [Builder.entityType] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.entityType] with a well-typed [EntityType] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun entityType(entityType: JsonField<EntityType>) = apply {
-                this.entityType = entityType
-            }
-
-            /** Vertical or industry segment of the brand or campaign. */
-            fun vertical(vertical: Vertical) = vertical(JsonField.of(vertical))
-
-            /**
-             * Sets [Builder.vertical] to an arbitrary JSON value.
-             *
-             * You should usually call [Builder.vertical] with a well-typed [Vertical] value
-             * instead. This method is primarily for setting the field to an undocumented or not yet
-             * supported value.
-             */
-            fun vertical(vertical: JsonField<Vertical>) = apply { this.vertical = vertical }
 
             /** Alternate business identifier such as DUNS, LEI, or GIIN */
             fun altBusinessId(altBusinessId: String) = altBusinessId(JsonField.of(altBusinessId))
@@ -1707,6 +1611,32 @@ private constructor(
                 this.companyName = companyName
             }
 
+            /** ISO2 2 characters country code. Example: US - United States */
+            fun country(country: String) = country(JsonField.of(country))
+
+            /**
+             * Sets [Builder.country] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.country] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun country(country: JsonField<String>) = apply { this.country = country }
+
+            /** Display or marketing name of the brand. */
+            fun displayName(displayName: String) = displayName(JsonField.of(displayName))
+
+            /**
+             * Sets [Builder.displayName] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.displayName] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun displayName(displayName: JsonField<String>) = apply {
+                this.displayName = displayName
+            }
+
             /**
              * (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits in
              * U.S.
@@ -1721,6 +1651,32 @@ private constructor(
              * value.
              */
             fun ein(ein: JsonField<String>) = apply { this.ein = ein }
+
+            /** Valid email address of brand support contact. */
+            fun email(email: String) = email(JsonField.of(email))
+
+            /**
+             * Sets [Builder.email] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.email] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun email(email: JsonField<String>) = apply { this.email = email }
+
+            /** Entity type behind the brand. This is the form of business establishment. */
+            fun entityType(entityType: EntityType) = entityType(JsonField.of(entityType))
+
+            /**
+             * Sets [Builder.entityType] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.entityType] with a well-typed [EntityType] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun entityType(entityType: JsonField<EntityType>) = apply {
+                this.entityType = entityType
+            }
 
             /** First name of business contact. */
             fun firstName(firstName: String) = firstName(JsonField.of(firstName))
@@ -1861,6 +1817,18 @@ private constructor(
              */
             fun street(street: JsonField<String>) = apply { this.street = street }
 
+            /** Vertical or industry segment of the brand or campaign. */
+            fun vertical(vertical: Vertical) = vertical(JsonField.of(vertical))
+
+            /**
+             * Sets [Builder.vertical] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.vertical] with a well-typed [Vertical] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun vertical(vertical: JsonField<Vertical>) = apply { this.vertical = vertical }
+
             /** Webhook failover URL for brand status updates. */
             fun webhookFailoverUrl(webhookFailoverUrl: String) =
                 webhookFailoverUrl(JsonField.of(webhookFailoverUrl))
@@ -1923,31 +1891,19 @@ private constructor(
              * Returns an immutable instance of [Body].
              *
              * Further updates to this [Builder] will not mutate the returned instance.
-             *
-             * The following fields are required:
-             * ```java
-             * .country()
-             * .displayName()
-             * .email()
-             * .entityType()
-             * .vertical()
-             * ```
-             *
-             * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Body =
                 Body(
-                    checkRequired("country", country),
-                    checkRequired("displayName", displayName),
-                    checkRequired("email", email),
-                    checkRequired("entityType", entityType),
-                    checkRequired("vertical", vertical),
                     altBusinessId,
                     altBusinessIdType,
                     businessContactEmail,
                     city,
                     companyName,
+                    country,
+                    displayName,
                     ein,
+                    email,
+                    entityType,
                     firstName,
                     identityStatus,
                     ipAddress,
@@ -1959,6 +1915,7 @@ private constructor(
                     stockExchange,
                     stockSymbol,
                     street,
+                    vertical,
                     webhookFailoverUrl,
                     webhookUrl,
                     website,
@@ -1982,17 +1939,16 @@ private constructor(
                 return@apply
             }
 
-            country()
-            displayName()
-            email()
-            entityType().validate()
-            vertical().validate()
             altBusinessId()
             altBusinessIdType().ifPresent { it.validate() }
             businessContactEmail()
             city()
             companyName()
+            country()
+            displayName()
             ein()
+            email()
+            entityType().ifPresent { it.validate() }
             firstName()
             identityStatus().ifPresent { it.validate() }
             ipAddress()
@@ -2004,6 +1960,7 @@ private constructor(
             stockExchange().ifPresent { it.validate() }
             stockSymbol()
             street()
+            vertical().ifPresent { it.validate() }
             webhookFailoverUrl()
             webhookUrl()
             website()
@@ -2026,17 +1983,16 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (country.asKnown().isPresent) 1 else 0) +
-                (if (displayName.asKnown().isPresent) 1 else 0) +
-                (if (email.asKnown().isPresent) 1 else 0) +
-                (entityType.asKnown().getOrNull()?.validity() ?: 0) +
-                (vertical.asKnown().getOrNull()?.validity() ?: 0) +
-                (if (altBusinessId.asKnown().isPresent) 1 else 0) +
+            (if (altBusinessId.asKnown().isPresent) 1 else 0) +
                 (altBusinessIdType.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (businessContactEmail.asKnown().isPresent) 1 else 0) +
                 (if (city.asKnown().isPresent) 1 else 0) +
                 (if (companyName.asKnown().isPresent) 1 else 0) +
+                (if (country.asKnown().isPresent) 1 else 0) +
+                (if (displayName.asKnown().isPresent) 1 else 0) +
                 (if (ein.asKnown().isPresent) 1 else 0) +
+                (if (email.asKnown().isPresent) 1 else 0) +
+                (entityType.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (firstName.asKnown().isPresent) 1 else 0) +
                 (identityStatus.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (ipAddress.asKnown().isPresent) 1 else 0) +
@@ -2048,6 +2004,7 @@ private constructor(
                 (stockExchange.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (stockSymbol.asKnown().isPresent) 1 else 0) +
                 (if (street.asKnown().isPresent) 1 else 0) +
+                (vertical.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (webhookFailoverUrl.asKnown().isPresent) 1 else 0) +
                 (if (webhookUrl.asKnown().isPresent) 1 else 0) +
                 (if (website.asKnown().isPresent) 1 else 0)
@@ -2058,17 +2015,16 @@ private constructor(
             }
 
             return other is Body &&
-                country == other.country &&
-                displayName == other.displayName &&
-                email == other.email &&
-                entityType == other.entityType &&
-                vertical == other.vertical &&
                 altBusinessId == other.altBusinessId &&
                 altBusinessIdType == other.altBusinessIdType &&
                 businessContactEmail == other.businessContactEmail &&
                 city == other.city &&
                 companyName == other.companyName &&
+                country == other.country &&
+                displayName == other.displayName &&
                 ein == other.ein &&
+                email == other.email &&
+                entityType == other.entityType &&
                 firstName == other.firstName &&
                 identityStatus == other.identityStatus &&
                 ipAddress == other.ipAddress &&
@@ -2080,6 +2036,7 @@ private constructor(
                 stockExchange == other.stockExchange &&
                 stockSymbol == other.stockSymbol &&
                 street == other.street &&
+                vertical == other.vertical &&
                 webhookFailoverUrl == other.webhookFailoverUrl &&
                 webhookUrl == other.webhookUrl &&
                 website == other.website &&
@@ -2088,17 +2045,16 @@ private constructor(
 
         private val hashCode: Int by lazy {
             Objects.hash(
-                country,
-                displayName,
-                email,
-                entityType,
-                vertical,
                 altBusinessId,
                 altBusinessIdType,
                 businessContactEmail,
                 city,
                 companyName,
+                country,
+                displayName,
                 ein,
+                email,
+                entityType,
                 firstName,
                 identityStatus,
                 ipAddress,
@@ -2110,6 +2066,7 @@ private constructor(
                 stockExchange,
                 stockSymbol,
                 street,
+                vertical,
                 webhookFailoverUrl,
                 webhookUrl,
                 website,
@@ -2120,7 +2077,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{country=$country, displayName=$displayName, email=$email, entityType=$entityType, vertical=$vertical, altBusinessId=$altBusinessId, altBusinessIdType=$altBusinessIdType, businessContactEmail=$businessContactEmail, city=$city, companyName=$companyName, ein=$ein, firstName=$firstName, identityStatus=$identityStatus, ipAddress=$ipAddress, isReseller=$isReseller, lastName=$lastName, phone=$phone, postalCode=$postalCode, state=$state, stockExchange=$stockExchange, stockSymbol=$stockSymbol, street=$street, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, website=$website, additionalProperties=$additionalProperties}"
+            "Body{altBusinessId=$altBusinessId, altBusinessIdType=$altBusinessIdType, businessContactEmail=$businessContactEmail, city=$city, companyName=$companyName, country=$country, displayName=$displayName, ein=$ein, email=$email, entityType=$entityType, firstName=$firstName, identityStatus=$identityStatus, ipAddress=$ipAddress, isReseller=$isReseller, lastName=$lastName, phone=$phone, postalCode=$postalCode, state=$state, stockExchange=$stockExchange, stockSymbol=$stockSymbol, street=$street, vertical=$vertical, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, website=$website, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

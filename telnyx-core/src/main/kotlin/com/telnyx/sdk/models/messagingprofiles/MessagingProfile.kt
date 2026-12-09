@@ -30,7 +30,9 @@ private constructor(
     private val dailySpendLimit: JsonField<String>,
     private val dailySpendLimitEnabled: JsonField<Boolean>,
     private val enabled: JsonField<Boolean>,
+    private val features: JsonField<MessagingProfileFeatures>,
     private val healthWebhookUrl: JsonField<String>,
+    private val mm7Metadata: JsonField<Mm7Metadata>,
     private val mmsFallBackToSms: JsonField<Boolean>,
     private val mmsTranscoding: JsonField<Boolean>,
     private val mobileOnly: JsonField<Boolean>,
@@ -71,9 +73,15 @@ private constructor(
         @ExcludeMissing
         dailySpendLimitEnabled: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("enabled") @ExcludeMissing enabled: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("features")
+        @ExcludeMissing
+        features: JsonField<MessagingProfileFeatures> = JsonMissing.of(),
         @JsonProperty("health_webhook_url")
         @ExcludeMissing
         healthWebhookUrl: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("mm7_metadata")
+        @ExcludeMissing
+        mm7Metadata: JsonField<Mm7Metadata> = JsonMissing.of(),
         @JsonProperty("mms_fall_back_to_sms")
         @ExcludeMissing
         mmsFallBackToSms: JsonField<Boolean> = JsonMissing.of(),
@@ -132,7 +140,9 @@ private constructor(
         dailySpendLimit,
         dailySpendLimitEnabled,
         enabled,
+        features,
         healthWebhookUrl,
+        mm7Metadata,
         mmsFallBackToSms,
         mmsTranscoding,
         mobileOnly,
@@ -213,12 +223,30 @@ private constructor(
     fun enabled(): Optional<Boolean> = enabled.getOptional("enabled")
 
     /**
+     * Telnyx product features the messaging customer can enable on the messaging profile. Keys map
+     * to individual feature flags; unknown keys are accepted and preserved for forward
+     * compatibility with rolling deployments.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun features(): Optional<MessagingProfileFeatures> = features.getOptional("features")
+
+    /**
      * DEPRECATED: health check url service checking
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun healthWebhookUrl(): Optional<String> = healthWebhookUrl.getOptional("health_webhook_url")
+
+    /**
+     * MM7 settings for inbound messages
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun mm7Metadata(): Optional<Mm7Metadata> = mm7Metadata.getOptional("mm7_metadata")
 
     /**
      * enables SMS fallback for MMS messages.
@@ -282,7 +310,10 @@ private constructor(
     fun recordType(): Optional<RecordType> = recordType.getOptional("record_type")
 
     /**
-     * Indicates whether message content redaction is enabled for this profile.
+     * Indicates whether message content redaction is enabled for this profile. When enabled,
+     * message text, MMS media, and the counterparty phone number are redacted in message records
+     * and reporting. Requires organization activation — contact support to enable. The field is
+     * only present in responses for organizations with redaction access.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -290,7 +321,9 @@ private constructor(
     fun redactionEnabled(): Optional<Boolean> = redactionEnabled.getOptional("redaction_enabled")
 
     /**
-     * Determines how much information is redacted in messages for privacy or compliance purposes.
+     * Determines how much information is redacted for privacy or compliance purposes. Level 1:
+     * message records and reporting are redacted, but inbound webhook payloads are not. Level 2
+     * (default): message records, reporting, and inbound webhook payloads are all redacted.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -445,6 +478,15 @@ private constructor(
     @JsonProperty("enabled") @ExcludeMissing fun _enabled(): JsonField<Boolean> = enabled
 
     /**
+     * Returns the raw JSON value of [features].
+     *
+     * Unlike [features], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("features")
+    @ExcludeMissing
+    fun _features(): JsonField<MessagingProfileFeatures> = features
+
+    /**
      * Returns the raw JSON value of [healthWebhookUrl].
      *
      * Unlike [healthWebhookUrl], this method doesn't throw if the JSON field has an unexpected
@@ -453,6 +495,15 @@ private constructor(
     @JsonProperty("health_webhook_url")
     @ExcludeMissing
     fun _healthWebhookUrl(): JsonField<String> = healthWebhookUrl
+
+    /**
+     * Returns the raw JSON value of [mm7Metadata].
+     *
+     * Unlike [mm7Metadata], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("mm7_metadata")
+    @ExcludeMissing
+    fun _mm7Metadata(): JsonField<Mm7Metadata> = mm7Metadata
 
     /**
      * Returns the raw JSON value of [mmsFallBackToSms].
@@ -643,7 +694,9 @@ private constructor(
         private var dailySpendLimit: JsonField<String> = JsonMissing.of()
         private var dailySpendLimitEnabled: JsonField<Boolean> = JsonMissing.of()
         private var enabled: JsonField<Boolean> = JsonMissing.of()
+        private var features: JsonField<MessagingProfileFeatures> = JsonMissing.of()
         private var healthWebhookUrl: JsonField<String> = JsonMissing.of()
+        private var mm7Metadata: JsonField<Mm7Metadata> = JsonMissing.of()
         private var mmsFallBackToSms: JsonField<Boolean> = JsonMissing.of()
         private var mmsTranscoding: JsonField<Boolean> = JsonMissing.of()
         private var mobileOnly: JsonField<Boolean> = JsonMissing.of()
@@ -673,7 +726,9 @@ private constructor(
             dailySpendLimit = messagingProfile.dailySpendLimit
             dailySpendLimitEnabled = messagingProfile.dailySpendLimitEnabled
             enabled = messagingProfile.enabled
+            features = messagingProfile.features
             healthWebhookUrl = messagingProfile.healthWebhookUrl
+            mm7Metadata = messagingProfile.mm7Metadata
             mmsFallBackToSms = messagingProfile.mmsFallBackToSms
             mmsTranscoding = messagingProfile.mmsTranscoding
             mobileOnly = messagingProfile.mobileOnly
@@ -800,6 +855,27 @@ private constructor(
          */
         fun enabled(enabled: JsonField<Boolean>) = apply { this.enabled = enabled }
 
+        /**
+         * Telnyx product features the messaging customer can enable on the messaging profile. Keys
+         * map to individual feature flags; unknown keys are accepted and preserved for forward
+         * compatibility with rolling deployments.
+         */
+        fun features(features: MessagingProfileFeatures?) = features(JsonField.ofNullable(features))
+
+        /** Alias for calling [Builder.features] with `features.orElse(null)`. */
+        fun features(features: Optional<MessagingProfileFeatures>) = features(features.getOrNull())
+
+        /**
+         * Sets [Builder.features] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.features] with a well-typed [MessagingProfileFeatures]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun features(features: JsonField<MessagingProfileFeatures>) = apply {
+            this.features = features
+        }
+
         /** DEPRECATED: health check url service checking */
         fun healthWebhookUrl(healthWebhookUrl: String?) =
             healthWebhookUrl(JsonField.ofNullable(healthWebhookUrl))
@@ -817,6 +893,23 @@ private constructor(
          */
         fun healthWebhookUrl(healthWebhookUrl: JsonField<String>) = apply {
             this.healthWebhookUrl = healthWebhookUrl
+        }
+
+        /** MM7 settings for inbound messages */
+        fun mm7Metadata(mm7Metadata: Mm7Metadata?) = mm7Metadata(JsonField.ofNullable(mm7Metadata))
+
+        /** Alias for calling [Builder.mm7Metadata] with `mm7Metadata.orElse(null)`. */
+        fun mm7Metadata(mm7Metadata: Optional<Mm7Metadata>) = mm7Metadata(mm7Metadata.getOrNull())
+
+        /**
+         * Sets [Builder.mm7Metadata] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.mm7Metadata] with a well-typed [Mm7Metadata] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun mm7Metadata(mm7Metadata: JsonField<Mm7Metadata>) = apply {
+            this.mm7Metadata = mm7Metadata
         }
 
         /** enables SMS fallback for MMS messages. */
@@ -924,7 +1017,12 @@ private constructor(
          */
         fun recordType(recordType: JsonField<RecordType>) = apply { this.recordType = recordType }
 
-        /** Indicates whether message content redaction is enabled for this profile. */
+        /**
+         * Indicates whether message content redaction is enabled for this profile. When enabled,
+         * message text, MMS media, and the counterparty phone number are redacted in message
+         * records and reporting. Requires organization activation — contact support to enable. The
+         * field is only present in responses for organizations with redaction access.
+         */
         fun redactionEnabled(redactionEnabled: Boolean) =
             redactionEnabled(JsonField.of(redactionEnabled))
 
@@ -940,8 +1038,9 @@ private constructor(
         }
 
         /**
-         * Determines how much information is redacted in messages for privacy or compliance
-         * purposes.
+         * Determines how much information is redacted for privacy or compliance purposes. Level 1:
+         * message records and reporting are redacted, but inbound webhook payloads are not. Level 2
+         * (default): message records, reporting, and inbound webhook payloads are all redacted.
          */
         fun redactionLevel(redactionLevel: Long) = redactionLevel(JsonField.of(redactionLevel))
 
@@ -1167,7 +1266,9 @@ private constructor(
                 dailySpendLimit,
                 dailySpendLimitEnabled,
                 enabled,
+                features,
                 healthWebhookUrl,
+                mm7Metadata,
                 mmsFallBackToSms,
                 mmsTranscoding,
                 mobileOnly,
@@ -1212,7 +1313,9 @@ private constructor(
         dailySpendLimit()
         dailySpendLimitEnabled()
         enabled()
+        features().ifPresent { it.validate() }
         healthWebhookUrl()
+        mm7Metadata().ifPresent { it.validate() }
         mmsFallBackToSms()
         mmsTranscoding()
         mobileOnly()
@@ -1256,7 +1359,9 @@ private constructor(
             (if (dailySpendLimit.asKnown().isPresent) 1 else 0) +
             (if (dailySpendLimitEnabled.asKnown().isPresent) 1 else 0) +
             (if (enabled.asKnown().isPresent) 1 else 0) +
+            (features.asKnown().getOrNull()?.validity() ?: 0) +
             (if (healthWebhookUrl.asKnown().isPresent) 1 else 0) +
+            (mm7Metadata.asKnown().getOrNull()?.validity() ?: 0) +
             (if (mmsFallBackToSms.asKnown().isPresent) 1 else 0) +
             (if (mmsTranscoding.asKnown().isPresent) 1 else 0) +
             (if (mobileOnly.asKnown().isPresent) 1 else 0) +
@@ -1568,7 +1673,9 @@ private constructor(
             dailySpendLimit == other.dailySpendLimit &&
             dailySpendLimitEnabled == other.dailySpendLimitEnabled &&
             enabled == other.enabled &&
+            features == other.features &&
             healthWebhookUrl == other.healthWebhookUrl &&
+            mm7Metadata == other.mm7Metadata &&
             mmsFallBackToSms == other.mmsFallBackToSms &&
             mmsTranscoding == other.mmsTranscoding &&
             mobileOnly == other.mobileOnly &&
@@ -1599,7 +1706,9 @@ private constructor(
             dailySpendLimit,
             dailySpendLimitEnabled,
             enabled,
+            features,
             healthWebhookUrl,
+            mm7Metadata,
             mmsFallBackToSms,
             mmsTranscoding,
             mobileOnly,
@@ -1625,5 +1734,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "MessagingProfile{id=$id, aiAssistantId=$aiAssistantId, alphaSender=$alphaSender, createdAt=$createdAt, dailySpendLimit=$dailySpendLimit, dailySpendLimitEnabled=$dailySpendLimitEnabled, enabled=$enabled, healthWebhookUrl=$healthWebhookUrl, mmsFallBackToSms=$mmsFallBackToSms, mmsTranscoding=$mmsTranscoding, mobileOnly=$mobileOnly, name=$name, numberPoolSettings=$numberPoolSettings, organizationId=$organizationId, recordType=$recordType, redactionEnabled=$redactionEnabled, redactionLevel=$redactionLevel, resourceGroupId=$resourceGroupId, smartEncoding=$smartEncoding, updatedAt=$updatedAt, urlShortenerSettings=$urlShortenerSettings, v1Secret=$v1Secret, webhookApiVersion=$webhookApiVersion, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, whitelistedDestinations=$whitelistedDestinations, additionalProperties=$additionalProperties}"
+        "MessagingProfile{id=$id, aiAssistantId=$aiAssistantId, alphaSender=$alphaSender, createdAt=$createdAt, dailySpendLimit=$dailySpendLimit, dailySpendLimitEnabled=$dailySpendLimitEnabled, enabled=$enabled, features=$features, healthWebhookUrl=$healthWebhookUrl, mm7Metadata=$mm7Metadata, mmsFallBackToSms=$mmsFallBackToSms, mmsTranscoding=$mmsTranscoding, mobileOnly=$mobileOnly, name=$name, numberPoolSettings=$numberPoolSettings, organizationId=$organizationId, recordType=$recordType, redactionEnabled=$redactionEnabled, redactionLevel=$redactionLevel, resourceGroupId=$resourceGroupId, smartEncoding=$smartEncoding, updatedAt=$updatedAt, urlShortenerSettings=$urlShortenerSettings, v1Secret=$v1Secret, webhookApiVersion=$webhookApiVersion, webhookFailoverUrl=$webhookFailoverUrl, webhookUrl=$webhookUrl, whitelistedDestinations=$whitelistedDestinations, additionalProperties=$additionalProperties}"
 }

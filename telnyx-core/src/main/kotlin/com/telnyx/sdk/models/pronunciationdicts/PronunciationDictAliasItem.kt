@@ -38,7 +38,8 @@ private constructor(
     ) : this(alias, text, type, mutableMapOf())
 
     /**
-     * The replacement text that will be spoken instead.
+     * The replacement text that will be spoken instead: 1-500 characters and at most 4,000 bytes
+     * (UTF-8).
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -46,7 +47,11 @@ private constructor(
     fun alias(): String = alias.getRequired("alias")
 
     /**
-     * The text to match in the input. Case-insensitive matching is used during synthesis.
+     * The text to match in the input: 1-200 characters and at most 1,600 bytes (UTF-8). Matching is
+     * case-insensitive. Text that starts and ends with a letter, digit or underscore matches whole
+     * words only; other text matches anywhere, including inside a word, and only its ASCII letters
+     * match case-insensitively. When items overlap, the leftmost match wins, and the longest match
+     * wins at the same position.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -125,7 +130,10 @@ private constructor(
             additionalProperties = pronunciationDictAliasItem.additionalProperties.toMutableMap()
         }
 
-        /** The replacement text that will be spoken instead. */
+        /**
+         * The replacement text that will be spoken instead: 1-500 characters and at most 4,000
+         * bytes (UTF-8).
+         */
         fun alias(alias: String) = alias(JsonField.of(alias))
 
         /**
@@ -136,7 +144,13 @@ private constructor(
          */
         fun alias(alias: JsonField<String>) = apply { this.alias = alias }
 
-        /** The text to match in the input. Case-insensitive matching is used during synthesis. */
+        /**
+         * The text to match in the input: 1-200 characters and at most 1,600 bytes (UTF-8).
+         * Matching is case-insensitive. Text that starts and ends with a letter, digit or
+         * underscore matches whole words only; other text matches anywhere, including inside a
+         * word, and only its ASCII letters match case-insensitively. When items overlap, the
+         * leftmost match wins, and the longest match wins at the same position.
+         */
         fun text(text: String) = text(JsonField.of(text))
 
         /**

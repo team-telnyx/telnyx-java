@@ -23,6 +23,7 @@ import com.telnyx.sdk.services.async.ai.conversations.ConversationInsightService
 import com.telnyx.sdk.services.async.ai.conversations.InsightGroupServiceAsync
 import com.telnyx.sdk.services.async.ai.conversations.InsightServiceAsync
 import com.telnyx.sdk.services.async.ai.conversations.MessageServiceAsync
+import com.telnyx.sdk.services.async.ai.conversations.QualityServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -52,6 +53,9 @@ interface ConversationServiceAsync {
 
     /** Manage historical AI assistant conversations */
     fun conversationInsights(): ConversationInsightServiceAsync
+
+    /** Manage historical AI assistant conversations */
+    fun quality(): QualityServiceAsync
 
     /**
      * Creates a new AI conversation, the container for messages exchanged with an assistant, and
@@ -343,6 +347,9 @@ interface ConversationServiceAsync {
 
         /** Manage historical AI assistant conversations */
         fun conversationInsights(): ConversationInsightServiceAsync.WithRawResponse
+
+        /** Manage historical AI assistant conversations */
+        fun quality(): QualityServiceAsync.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /ai/conversations`, but is otherwise the same as

@@ -14,14 +14,16 @@ internal class AvatarSettingsRequestTest {
         val avatarSettingsRequest =
             AvatarSettingsRequest.builder()
                 .avatarId("elena")
-                .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                 .model(AvatarSettingsRequest.Model.FOXTROT_1)
+                .backgroundColor("#1F1F1F")
+                .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                 .build()
 
         assertThat(avatarSettingsRequest.avatarId()).isEqualTo("elena")
-        assertThat(avatarSettingsRequest.backgroundId())
-            .isEqualTo(AvatarSettingsRequest.BackgroundId.OFFICE)
         assertThat(avatarSettingsRequest.model()).isEqualTo(AvatarSettingsRequest.Model.FOXTROT_1)
+        assertThat(avatarSettingsRequest.backgroundColor()).contains("#1F1F1F")
+        assertThat(avatarSettingsRequest.backgroundId())
+            .contains(AvatarSettingsRequest.BackgroundId.OFFICE)
     }
 
     @Test
@@ -30,8 +32,9 @@ internal class AvatarSettingsRequestTest {
         val avatarSettingsRequest =
             AvatarSettingsRequest.builder()
                 .avatarId("elena")
-                .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                 .model(AvatarSettingsRequest.Model.FOXTROT_1)
+                .backgroundColor("#1F1F1F")
+                .backgroundId(AvatarSettingsRequest.BackgroundId.OFFICE)
                 .build()
 
         val roundtrippedAvatarSettingsRequest =

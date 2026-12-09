@@ -199,18 +199,29 @@ private constructor(
             .apply {
                 filter?.let {
                     it.administrativeArea().ifPresent { put("filter[administrative_area]", it) }
+                    it.agedNumbers().ifPresent { put("filter[aged_numbers]", it.toString()) }
                     it.bestEffort().ifPresent { put("filter[best_effort]", it.toString()) }
+                    it.consecutive().ifPresent { put("filter[consecutive]", it.toString()) }
                     it.countryCode().ifPresent { put("filter[country_code]", it) }
                     it.excludeHeldNumbers().ifPresent {
                         put("filter[exclude_held_numbers]", it.toString())
                     }
+                    it.excludePrevOwnedNumbers().ifPresent {
+                        put("filter[exclude_prev_owned_numbers]", it.toString())
+                    }
                     it.features().ifPresent {
                         put("filter[features]", it.joinToString(",") { it.toString() })
+                    }
+                    it.internationalSmsCapable().ifPresent {
+                        put("filter[international_sms_capable]", it.toString())
                     }
                     it.limit().ifPresent { put("filter[limit]", it.toString()) }
                     it.locality().ifPresent { put("filter[locality]", it) }
                     it.nationalDestinationCode().ifPresent {
-                        put("filter[national_destination_code]", it)
+                        put("filter[national_destination_code]", it.joinToString(","))
+                    }
+                    it.onlyReservedNumbers().ifPresent {
+                        put("filter[only_reserved_numbers]", it.toString())
                     }
                     it.phoneNumber().ifPresent {
                         it.contains().ifPresent { put("filter[phone_number][contains]", it) }
@@ -228,6 +239,7 @@ private constructor(
                     it.quickship().ifPresent { put("filter[quickship]", it.toString()) }
                     it.rateCenter().ifPresent { put("filter[rate_center]", it) }
                     it.reservable().ifPresent { put("filter[reservable]", it.toString()) }
+                    it.telnyxBundle().ifPresent { put("filter[telnyx_bundle]", it.toString()) }
                     it._additionalProperties().keys().forEach { key ->
                         it._additionalProperties().values(key).forEach { value ->
                             put("filter[$key]", value)
@@ -248,18 +260,24 @@ private constructor(
     class Filter
     private constructor(
         private val administrativeArea: String?,
+        private val agedNumbers: Boolean?,
         private val bestEffort: Boolean?,
+        private val consecutive: Long?,
         private val countryCode: String?,
         private val excludeHeldNumbers: Boolean?,
+        private val excludePrevOwnedNumbers: Boolean?,
         private val features: List<Feature>?,
+        private val internationalSmsCapable: Boolean?,
         private val limit: Long?,
         private val locality: String?,
-        private val nationalDestinationCode: String?,
+        private val nationalDestinationCode: List<String>?,
+        private val onlyReservedNumbers: Boolean?,
         private val phoneNumber: PhoneNumber?,
         private val phoneNumberType: PhoneNumberType?,
         private val quickship: Boolean?,
         private val rateCenter: String?,
         private val reservable: Boolean?,
+        private val telnyxBundle: Boolean?,
         private val additionalProperties: QueryParams,
     ) {
 
@@ -267,10 +285,23 @@ private constructor(
         fun administrativeArea(): Optional<String> = Optional.ofNullable(administrativeArea)
 
         /**
+         * When true, filters available warehouse inventory to numbers whose modified_on timestamp
+         * is at least 120 days old. Reserved or held numbers are not subject to this age condition;
+         * behavior for other inventory providers may differ.
+         */
+        fun agedNumbers(): Optional<Boolean> = Optional.ofNullable(agedNumbers)
+
+        /**
          * Filter to determine if best effort results should be included. Only available in
          * USA/CANADA.
          */
         fun bestEffort(): Optional<Boolean> = Optional.ofNullable(bestEffort)
+
+        /**
+         * Return consecutive blocks of available numbers. Determines the block size for consecutive
+         * number search.
+         */
+        fun consecutive(): Optional<Long> = Optional.ofNullable(consecutive)
 
         /** Filter phone numbers by country. */
         fun countryCode(): Optional<String> = Optional.ofNullable(countryCode)
@@ -278,18 +309,35 @@ private constructor(
         /** Filter to exclude phone numbers that are currently on hold/reserved for your account. */
         fun excludeHeldNumbers(): Optional<Boolean> = Optional.ofNullable(excludeHeldNumbers)
 
+        /** When true, excludes numbers previously owned by the account. */
+        fun excludePrevOwnedNumbers(): Optional<Boolean> =
+            Optional.ofNullable(excludePrevOwnedNumbers)
+
         /** Filter phone numbers with specific features. */
         fun features(): Optional<List<Feature>> = Optional.ofNullable(features)
 
-        /** Limits the number of results. */
+        /** Filter to numbers that support international SMS. */
+        fun internationalSmsCapable(): Optional<Boolean> =
+            Optional.ofNullable(internationalSmsCapable)
+
+        /**
+         * Limits the number of results. Defaults to 50. Values above the normal limit of 500 are
+         * clamped; account-specific limits may differ.
+         */
         fun limit(): Optional<Long> = Optional.ofNullable(limit)
 
         /** Filter phone numbers by city. */
         fun locality(): Optional<String> = Optional.ofNullable(locality)
 
-        /** Filter by the national destination code of the number. */
-        fun nationalDestinationCode(): Optional<String> =
+        /**
+         * Filter by the national destination code (area code) of the number. Accepts a single
+         * value, a comma-separated list, or repeated parameters.
+         */
+        fun nationalDestinationCode(): Optional<List<String>> =
             Optional.ofNullable(nationalDestinationCode)
+
+        /** When true, returns only numbers currently reserved for the account. */
+        fun onlyReservedNumbers(): Optional<Boolean> = Optional.ofNullable(onlyReservedNumbers)
 
         /** Filter phone numbers by pattern matching. */
         fun phoneNumber(): Optional<PhoneNumber> = Optional.ofNullable(phoneNumber)
@@ -312,6 +360,12 @@ private constructor(
         /** Filter to ensure only numbers that can be reserved are included in the results. */
         fun reservable(): Optional<Boolean> = Optional.ofNullable(reservable)
 
+        /**
+         * When true, filters for numbers eligible for a Telnyx bundle, not numbers already assigned
+         * to a bundle.
+         */
+        fun telnyxBundle(): Optional<Boolean> = Optional.ofNullable(telnyxBundle)
+
         /** Query params to send with the request. */
         fun _additionalProperties(): QueryParams = additionalProperties
 
@@ -327,35 +381,47 @@ private constructor(
         class Builder internal constructor() {
 
             private var administrativeArea: String? = null
+            private var agedNumbers: Boolean? = null
             private var bestEffort: Boolean? = null
+            private var consecutive: Long? = null
             private var countryCode: String? = null
             private var excludeHeldNumbers: Boolean? = null
+            private var excludePrevOwnedNumbers: Boolean? = null
             private var features: MutableList<Feature>? = null
+            private var internationalSmsCapable: Boolean? = null
             private var limit: Long? = null
             private var locality: String? = null
-            private var nationalDestinationCode: String? = null
+            private var nationalDestinationCode: MutableList<String>? = null
+            private var onlyReservedNumbers: Boolean? = null
             private var phoneNumber: PhoneNumber? = null
             private var phoneNumberType: PhoneNumberType? = null
             private var quickship: Boolean? = null
             private var rateCenter: String? = null
             private var reservable: Boolean? = null
+            private var telnyxBundle: Boolean? = null
             private var additionalProperties: QueryParams.Builder = QueryParams.builder()
 
             @JvmSynthetic
             internal fun from(filter: Filter) = apply {
                 administrativeArea = filter.administrativeArea
+                agedNumbers = filter.agedNumbers
                 bestEffort = filter.bestEffort
+                consecutive = filter.consecutive
                 countryCode = filter.countryCode
                 excludeHeldNumbers = filter.excludeHeldNumbers
+                excludePrevOwnedNumbers = filter.excludePrevOwnedNumbers
                 features = filter.features?.toMutableList()
+                internationalSmsCapable = filter.internationalSmsCapable
                 limit = filter.limit
                 locality = filter.locality
-                nationalDestinationCode = filter.nationalDestinationCode
+                nationalDestinationCode = filter.nationalDestinationCode?.toMutableList()
+                onlyReservedNumbers = filter.onlyReservedNumbers
                 phoneNumber = filter.phoneNumber
                 phoneNumberType = filter.phoneNumberType
                 quickship = filter.quickship
                 rateCenter = filter.rateCenter
                 reservable = filter.reservable
+                telnyxBundle = filter.telnyxBundle
                 additionalProperties = filter.additionalProperties.toBuilder()
             }
 
@@ -372,6 +438,23 @@ private constructor(
                 administrativeArea(administrativeArea.getOrNull())
 
             /**
+             * When true, filters available warehouse inventory to numbers whose modified_on
+             * timestamp is at least 120 days old. Reserved or held numbers are not subject to this
+             * age condition; behavior for other inventory providers may differ.
+             */
+            fun agedNumbers(agedNumbers: Boolean?) = apply { this.agedNumbers = agedNumbers }
+
+            /**
+             * Alias for [Builder.agedNumbers].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun agedNumbers(agedNumbers: Boolean) = agedNumbers(agedNumbers as Boolean?)
+
+            /** Alias for calling [Builder.agedNumbers] with `agedNumbers.orElse(null)`. */
+            fun agedNumbers(agedNumbers: Optional<Boolean>) = agedNumbers(agedNumbers.getOrNull())
+
+            /**
              * Filter to determine if best effort results should be included. Only available in
              * USA/CANADA.
              */
@@ -386,6 +469,22 @@ private constructor(
 
             /** Alias for calling [Builder.bestEffort] with `bestEffort.orElse(null)`. */
             fun bestEffort(bestEffort: Optional<Boolean>) = bestEffort(bestEffort.getOrNull())
+
+            /**
+             * Return consecutive blocks of available numbers. Determines the block size for
+             * consecutive number search.
+             */
+            fun consecutive(consecutive: Long?) = apply { this.consecutive = consecutive }
+
+            /**
+             * Alias for [Builder.consecutive].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun consecutive(consecutive: Long) = consecutive(consecutive as Long?)
+
+            /** Alias for calling [Builder.consecutive] with `consecutive.orElse(null)`. */
+            fun consecutive(consecutive: Optional<Long>) = consecutive(consecutive.getOrNull())
 
             /** Filter phone numbers by country. */
             fun countryCode(countryCode: String?) = apply { this.countryCode = countryCode }
@@ -415,6 +514,26 @@ private constructor(
             fun excludeHeldNumbers(excludeHeldNumbers: Optional<Boolean>) =
                 excludeHeldNumbers(excludeHeldNumbers.getOrNull())
 
+            /** When true, excludes numbers previously owned by the account. */
+            fun excludePrevOwnedNumbers(excludePrevOwnedNumbers: Boolean?) = apply {
+                this.excludePrevOwnedNumbers = excludePrevOwnedNumbers
+            }
+
+            /**
+             * Alias for [Builder.excludePrevOwnedNumbers].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun excludePrevOwnedNumbers(excludePrevOwnedNumbers: Boolean) =
+                excludePrevOwnedNumbers(excludePrevOwnedNumbers as Boolean?)
+
+            /**
+             * Alias for calling [Builder.excludePrevOwnedNumbers] with
+             * `excludePrevOwnedNumbers.orElse(null)`.
+             */
+            fun excludePrevOwnedNumbers(excludePrevOwnedNumbers: Optional<Boolean>) =
+                excludePrevOwnedNumbers(excludePrevOwnedNumbers.getOrNull())
+
             /** Filter phone numbers with specific features. */
             fun features(features: List<Feature>?) = apply {
                 this.features = features?.toMutableList()
@@ -432,7 +551,30 @@ private constructor(
                 features = (features ?: mutableListOf()).apply { add(feature) }
             }
 
-            /** Limits the number of results. */
+            /** Filter to numbers that support international SMS. */
+            fun internationalSmsCapable(internationalSmsCapable: Boolean?) = apply {
+                this.internationalSmsCapable = internationalSmsCapable
+            }
+
+            /**
+             * Alias for [Builder.internationalSmsCapable].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun internationalSmsCapable(internationalSmsCapable: Boolean) =
+                internationalSmsCapable(internationalSmsCapable as Boolean?)
+
+            /**
+             * Alias for calling [Builder.internationalSmsCapable] with
+             * `internationalSmsCapable.orElse(null)`.
+             */
+            fun internationalSmsCapable(internationalSmsCapable: Optional<Boolean>) =
+                internationalSmsCapable(internationalSmsCapable.getOrNull())
+
+            /**
+             * Limits the number of results. Defaults to 50. Values above the normal limit of 500
+             * are clamped; account-specific limits may differ.
+             */
             fun limit(limit: Long?) = apply { this.limit = limit }
 
             /**
@@ -451,17 +593,52 @@ private constructor(
             /** Alias for calling [Builder.locality] with `locality.orElse(null)`. */
             fun locality(locality: Optional<String>) = locality(locality.getOrNull())
 
-            /** Filter by the national destination code of the number. */
-            fun nationalDestinationCode(nationalDestinationCode: String?) = apply {
-                this.nationalDestinationCode = nationalDestinationCode
+            /**
+             * Filter by the national destination code (area code) of the number. Accepts a single
+             * value, a comma-separated list, or repeated parameters.
+             */
+            fun nationalDestinationCode(nationalDestinationCode: List<String>?) = apply {
+                this.nationalDestinationCode = nationalDestinationCode?.toMutableList()
             }
 
             /**
              * Alias for calling [Builder.nationalDestinationCode] with
              * `nationalDestinationCode.orElse(null)`.
              */
-            fun nationalDestinationCode(nationalDestinationCode: Optional<String>) =
+            fun nationalDestinationCode(nationalDestinationCode: Optional<List<String>>) =
                 nationalDestinationCode(nationalDestinationCode.getOrNull())
+
+            /**
+             * Adds a single [String] to [Builder.nationalDestinationCode].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addNationalDestinationCode(nationalDestinationCode: String) = apply {
+                this.nationalDestinationCode =
+                    (this.nationalDestinationCode ?: mutableListOf()).apply {
+                        add(nationalDestinationCode)
+                    }
+            }
+
+            /** When true, returns only numbers currently reserved for the account. */
+            fun onlyReservedNumbers(onlyReservedNumbers: Boolean?) = apply {
+                this.onlyReservedNumbers = onlyReservedNumbers
+            }
+
+            /**
+             * Alias for [Builder.onlyReservedNumbers].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun onlyReservedNumbers(onlyReservedNumbers: Boolean) =
+                onlyReservedNumbers(onlyReservedNumbers as Boolean?)
+
+            /**
+             * Alias for calling [Builder.onlyReservedNumbers] with
+             * `onlyReservedNumbers.orElse(null)`.
+             */
+            fun onlyReservedNumbers(onlyReservedNumbers: Optional<Boolean>) =
+                onlyReservedNumbers(onlyReservedNumbers.getOrNull())
 
             /** Filter phone numbers by pattern matching. */
             fun phoneNumber(phoneNumber: PhoneNumber?) = apply { this.phoneNumber = phoneNumber }
@@ -516,6 +693,23 @@ private constructor(
 
             /** Alias for calling [Builder.reservable] with `reservable.orElse(null)`. */
             fun reservable(reservable: Optional<Boolean>) = reservable(reservable.getOrNull())
+
+            /**
+             * When true, filters for numbers eligible for a Telnyx bundle, not numbers already
+             * assigned to a bundle.
+             */
+            fun telnyxBundle(telnyxBundle: Boolean?) = apply { this.telnyxBundle = telnyxBundle }
+
+            /**
+             * Alias for [Builder.telnyxBundle].
+             *
+             * This unboxed primitive overload exists for backwards compatibility.
+             */
+            fun telnyxBundle(telnyxBundle: Boolean) = telnyxBundle(telnyxBundle as Boolean?)
+
+            /** Alias for calling [Builder.telnyxBundle] with `telnyxBundle.orElse(null)`. */
+            fun telnyxBundle(telnyxBundle: Optional<Boolean>) =
+                telnyxBundle(telnyxBundle.getOrNull())
 
             fun additionalProperties(additionalProperties: QueryParams) = apply {
                 this.additionalProperties.clear()
@@ -574,18 +768,24 @@ private constructor(
             fun build(): Filter =
                 Filter(
                     administrativeArea,
+                    agedNumbers,
                     bestEffort,
+                    consecutive,
                     countryCode,
                     excludeHeldNumbers,
+                    excludePrevOwnedNumbers,
                     features?.toImmutable(),
+                    internationalSmsCapable,
                     limit,
                     locality,
-                    nationalDestinationCode,
+                    nationalDestinationCode?.toImmutable(),
+                    onlyReservedNumbers,
                     phoneNumber,
                     phoneNumberType,
                     quickship,
                     rateCenter,
                     reservable,
+                    telnyxBundle,
                     additionalProperties.build(),
                 )
         }
@@ -621,6 +821,10 @@ private constructor(
 
                 @JvmField val LOCAL_CALLING = of("local_calling")
 
+                @JvmField val SMS_IN = of("sms_in")
+
+                @JvmField val SMS_OUT = of("sms_out")
+
                 @JvmStatic fun of(value: String) = Feature(JsonField.of(value))
             }
 
@@ -634,6 +838,8 @@ private constructor(
                 HD_VOICE,
                 INTERNATIONAL_SMS,
                 LOCAL_CALLING,
+                SMS_IN,
+                SMS_OUT,
             }
 
             /**
@@ -654,6 +860,8 @@ private constructor(
                 HD_VOICE,
                 INTERNATIONAL_SMS,
                 LOCAL_CALLING,
+                SMS_IN,
+                SMS_OUT,
                 /**
                  * An enum member indicating that [Feature] was instantiated with an unknown value.
                  */
@@ -677,6 +885,8 @@ private constructor(
                     HD_VOICE -> Value.HD_VOICE
                     INTERNATIONAL_SMS -> Value.INTERNATIONAL_SMS
                     LOCAL_CALLING -> Value.LOCAL_CALLING
+                    SMS_IN -> Value.SMS_IN
+                    SMS_OUT -> Value.SMS_OUT
                     else -> Value._UNKNOWN
                 }
 
@@ -699,6 +909,8 @@ private constructor(
                     HD_VOICE -> Known.HD_VOICE
                     INTERNATIONAL_SMS -> Known.INTERNATIONAL_SMS
                     LOCAL_CALLING -> Known.LOCAL_CALLING
+                    SMS_IN -> Known.SMS_IN
+                    SMS_OUT -> Known.SMS_OUT
                     else -> throw TelnyxInvalidDataException("Unknown Feature: $value")
                 }
 
@@ -1097,36 +1309,48 @@ private constructor(
 
             return other is Filter &&
                 administrativeArea == other.administrativeArea &&
+                agedNumbers == other.agedNumbers &&
                 bestEffort == other.bestEffort &&
+                consecutive == other.consecutive &&
                 countryCode == other.countryCode &&
                 excludeHeldNumbers == other.excludeHeldNumbers &&
+                excludePrevOwnedNumbers == other.excludePrevOwnedNumbers &&
                 features == other.features &&
+                internationalSmsCapable == other.internationalSmsCapable &&
                 limit == other.limit &&
                 locality == other.locality &&
                 nationalDestinationCode == other.nationalDestinationCode &&
+                onlyReservedNumbers == other.onlyReservedNumbers &&
                 phoneNumber == other.phoneNumber &&
                 phoneNumberType == other.phoneNumberType &&
                 quickship == other.quickship &&
                 rateCenter == other.rateCenter &&
                 reservable == other.reservable &&
+                telnyxBundle == other.telnyxBundle &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
             Objects.hash(
                 administrativeArea,
+                agedNumbers,
                 bestEffort,
+                consecutive,
                 countryCode,
                 excludeHeldNumbers,
+                excludePrevOwnedNumbers,
                 features,
+                internationalSmsCapable,
                 limit,
                 locality,
                 nationalDestinationCode,
+                onlyReservedNumbers,
                 phoneNumber,
                 phoneNumberType,
                 quickship,
                 rateCenter,
                 reservable,
+                telnyxBundle,
                 additionalProperties,
             )
         }
@@ -1134,7 +1358,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Filter{administrativeArea=$administrativeArea, bestEffort=$bestEffort, countryCode=$countryCode, excludeHeldNumbers=$excludeHeldNumbers, features=$features, limit=$limit, locality=$locality, nationalDestinationCode=$nationalDestinationCode, phoneNumber=$phoneNumber, phoneNumberType=$phoneNumberType, quickship=$quickship, rateCenter=$rateCenter, reservable=$reservable, additionalProperties=$additionalProperties}"
+            "Filter{administrativeArea=$administrativeArea, agedNumbers=$agedNumbers, bestEffort=$bestEffort, consecutive=$consecutive, countryCode=$countryCode, excludeHeldNumbers=$excludeHeldNumbers, excludePrevOwnedNumbers=$excludePrevOwnedNumbers, features=$features, internationalSmsCapable=$internationalSmsCapable, limit=$limit, locality=$locality, nationalDestinationCode=$nationalDestinationCode, onlyReservedNumbers=$onlyReservedNumbers, phoneNumber=$phoneNumber, phoneNumberType=$phoneNumberType, quickship=$quickship, rateCenter=$rateCenter, reservable=$reservable, telnyxBundle=$telnyxBundle, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

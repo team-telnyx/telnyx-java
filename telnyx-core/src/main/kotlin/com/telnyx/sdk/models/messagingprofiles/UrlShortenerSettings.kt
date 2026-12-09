@@ -29,6 +29,7 @@ class UrlShortenerSettings
 private constructor(
     private val domain: JsonField<String>,
     private val prefix: JsonField<String>,
+    private val preventAdditionalSegments: JsonField<Boolean>,
     private val replaceBlacklistOnly: JsonField<Boolean>,
     private val sendWebhooks: JsonField<Boolean>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -38,13 +39,23 @@ private constructor(
     private constructor(
         @JsonProperty("domain") @ExcludeMissing domain: JsonField<String> = JsonMissing.of(),
         @JsonProperty("prefix") @ExcludeMissing prefix: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("prevent_additional_segments")
+        @ExcludeMissing
+        preventAdditionalSegments: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("replace_blacklist_only")
         @ExcludeMissing
         replaceBlacklistOnly: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("send_webhooks")
         @ExcludeMissing
         sendWebhooks: JsonField<Boolean> = JsonMissing.of(),
-    ) : this(domain, prefix, replaceBlacklistOnly, sendWebhooks, mutableMapOf())
+    ) : this(
+        domain,
+        prefix,
+        preventAdditionalSegments,
+        replaceBlacklistOnly,
+        sendWebhooks,
+        mutableMapOf(),
+    )
 
     /**
      * One of the domains provided by the Telnyx URL shortener service.
@@ -62,6 +73,16 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun prefix(): Optional<String> = prefix.getOptional("prefix")
+
+    /**
+     * When true, preserves the original message body if URL replacement would increase the number
+     * of SMS message parts (segments).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun preventAdditionalSegments(): Optional<Boolean> =
+        preventAdditionalSegments.getOptional("prevent_additional_segments")
 
     /**
      * Use the link replacement tool only for links that are specifically blacklisted by Telnyx.
@@ -94,6 +115,16 @@ private constructor(
      * Unlike [prefix], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("prefix") @ExcludeMissing fun _prefix(): JsonField<String> = prefix
+
+    /**
+     * Returns the raw JSON value of [preventAdditionalSegments].
+     *
+     * Unlike [preventAdditionalSegments], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("prevent_additional_segments")
+    @ExcludeMissing
+    fun _preventAdditionalSegments(): JsonField<Boolean> = preventAdditionalSegments
 
     /**
      * Returns the raw JSON value of [replaceBlacklistOnly].
@@ -144,6 +175,7 @@ private constructor(
 
         private var domain: JsonField<String>? = null
         private var prefix: JsonField<String> = JsonMissing.of()
+        private var preventAdditionalSegments: JsonField<Boolean> = JsonMissing.of()
         private var replaceBlacklistOnly: JsonField<Boolean> = JsonMissing.of()
         private var sendWebhooks: JsonField<Boolean> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -152,6 +184,7 @@ private constructor(
         internal fun from(urlShortenerSettings: UrlShortenerSettings) = apply {
             domain = urlShortenerSettings.domain
             prefix = urlShortenerSettings.prefix
+            preventAdditionalSegments = urlShortenerSettings.preventAdditionalSegments
             replaceBlacklistOnly = urlShortenerSettings.replaceBlacklistOnly
             sendWebhooks = urlShortenerSettings.sendWebhooks
             additionalProperties = urlShortenerSettings.additionalProperties.toMutableMap()
@@ -181,6 +214,24 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun prefix(prefix: JsonField<String>) = apply { this.prefix = prefix }
+
+        /**
+         * When true, preserves the original message body if URL replacement would increase the
+         * number of SMS message parts (segments).
+         */
+        fun preventAdditionalSegments(preventAdditionalSegments: Boolean) =
+            preventAdditionalSegments(JsonField.of(preventAdditionalSegments))
+
+        /**
+         * Sets [Builder.preventAdditionalSegments] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.preventAdditionalSegments] with a well-typed [Boolean]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun preventAdditionalSegments(preventAdditionalSegments: JsonField<Boolean>) = apply {
+            this.preventAdditionalSegments = preventAdditionalSegments
+        }
 
         /**
          * Use the link replacement tool only for links that are specifically blacklisted by Telnyx.
@@ -251,6 +302,7 @@ private constructor(
             UrlShortenerSettings(
                 checkRequired("domain", domain),
                 prefix,
+                preventAdditionalSegments,
                 replaceBlacklistOnly,
                 sendWebhooks,
                 additionalProperties.toMutableMap(),
@@ -274,6 +326,7 @@ private constructor(
 
         domain()
         prefix()
+        preventAdditionalSegments()
         replaceBlacklistOnly()
         sendWebhooks()
         validated = true
@@ -296,6 +349,7 @@ private constructor(
     internal fun validity(): Int =
         (if (domain.asKnown().isPresent) 1 else 0) +
             (if (prefix.asKnown().isPresent) 1 else 0) +
+            (if (preventAdditionalSegments.asKnown().isPresent) 1 else 0) +
             (if (replaceBlacklistOnly.asKnown().isPresent) 1 else 0) +
             (if (sendWebhooks.asKnown().isPresent) 1 else 0)
 
@@ -307,17 +361,25 @@ private constructor(
         return other is UrlShortenerSettings &&
             domain == other.domain &&
             prefix == other.prefix &&
+            preventAdditionalSegments == other.preventAdditionalSegments &&
             replaceBlacklistOnly == other.replaceBlacklistOnly &&
             sendWebhooks == other.sendWebhooks &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(domain, prefix, replaceBlacklistOnly, sendWebhooks, additionalProperties)
+        Objects.hash(
+            domain,
+            prefix,
+            preventAdditionalSegments,
+            replaceBlacklistOnly,
+            sendWebhooks,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "UrlShortenerSettings{domain=$domain, prefix=$prefix, replaceBlacklistOnly=$replaceBlacklistOnly, sendWebhooks=$sendWebhooks, additionalProperties=$additionalProperties}"
+        "UrlShortenerSettings{domain=$domain, prefix=$prefix, preventAdditionalSegments=$preventAdditionalSegments, replaceBlacklistOnly=$replaceBlacklistOnly, sendWebhooks=$sendWebhooks, additionalProperties=$additionalProperties}"
 }

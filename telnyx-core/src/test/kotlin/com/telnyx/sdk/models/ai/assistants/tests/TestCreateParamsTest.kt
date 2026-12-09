@@ -11,7 +11,7 @@ internal class TestCreateParamsTest {
     fun create() {
         TestCreateParams.builder()
             .idempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9326")
-            .destination("+15551234567")
+            .destination("550e8400-e29b-41d4-a716-446655440000")
             .instructions(
                 "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."
             )
@@ -40,7 +40,7 @@ internal class TestCreateParamsTest {
         val params =
             TestCreateParams.builder()
                 .idempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9326")
-                .destination("+15551234567")
+                .destination("550e8400-e29b-41d4-a716-446655440000")
                 .instructions(
                     "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."
                 )
@@ -77,7 +77,7 @@ internal class TestCreateParamsTest {
     fun headersWithoutOptionalFields() {
         val params =
             TestCreateParams.builder()
-                .destination("+15551234567")
+                .destination("550e8400-e29b-41d4-a716-446655440000")
                 .instructions(
                     "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."
                 )
@@ -106,7 +106,7 @@ internal class TestCreateParamsTest {
         val params =
             TestCreateParams.builder()
                 .idempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9326")
-                .destination("+15551234567")
+                .destination("550e8400-e29b-41d4-a716-446655440000")
                 .instructions(
                     "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."
                 )
@@ -131,7 +131,7 @@ internal class TestCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.destination()).isEqualTo("+15551234567")
+        assertThat(body.destination()).isEqualTo("550e8400-e29b-41d4-a716-446655440000")
         assertThat(body.instructions())
             .isEqualTo(
                 "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."
@@ -158,7 +158,7 @@ internal class TestCreateParamsTest {
     fun bodyWithoutOptionalFields() {
         val params =
             TestCreateParams.builder()
-                .destination("+15551234567")
+                .destination("550e8400-e29b-41d4-a716-446655440000")
                 .instructions(
                     "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."
                 )
@@ -179,7 +179,7 @@ internal class TestCreateParamsTest {
 
         val body = params._body()
 
-        assertThat(body.destination()).isEqualTo("+15551234567")
+        assertThat(body.destination()).isEqualTo("550e8400-e29b-41d4-a716-446655440000")
         assertThat(body.instructions())
             .isEqualTo(
                 "Act as a frustrated customer who received a damaged product. Ask for a refund and escalate if not satisfied with the initial response."

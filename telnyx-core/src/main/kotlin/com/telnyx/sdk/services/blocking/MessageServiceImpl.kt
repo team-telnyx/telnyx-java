@@ -22,8 +22,6 @@ import com.telnyx.sdk.models.messages.MessageRetrieveGroupMessagesParams
 import com.telnyx.sdk.models.messages.MessageRetrieveGroupMessagesResponse
 import com.telnyx.sdk.models.messages.MessageRetrieveParams
 import com.telnyx.sdk.models.messages.MessageRetrieveResponse
-import com.telnyx.sdk.models.messages.MessageScheduleParams
-import com.telnyx.sdk.models.messages.MessageScheduleResponse
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsParams
 import com.telnyx.sdk.models.messages.MessageSendGroupMmsResponse
 import com.telnyx.sdk.models.messages.MessageSendLongCodeParams
@@ -80,13 +78,6 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
     ): MessageRetrieveGroupMessagesResponse =
         // get /messages/group/{message_id}
         withRawResponse().retrieveGroupMessages(params, requestOptions).parse()
-
-    override fun schedule(
-        params: MessageScheduleParams,
-        requestOptions: RequestOptions,
-    ): MessageScheduleResponse =
-        // post /messages/schedule
-        withRawResponse().schedule(params, requestOptions).parse()
 
     override fun send(
         params: MessageSendParams,
@@ -240,34 +231,6 @@ class MessageServiceImpl internal constructor(private val clientOptions: ClientO
             return errorHandler.handle(response).parseable {
                 response
                     .use { retrieveGroupMessagesHandler.handle(it) }
-                    .also {
-                        if (requestOptions.responseValidation!!) {
-                            it.validate()
-                        }
-                    }
-            }
-        }
-
-        private val scheduleHandler: Handler<MessageScheduleResponse> =
-            jsonHandler<MessageScheduleResponse>(clientOptions.jsonMapper)
-
-        override fun schedule(
-            params: MessageScheduleParams,
-            requestOptions: RequestOptions,
-        ): HttpResponseFor<MessageScheduleResponse> {
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.POST)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("messages", "schedule")
-                    .body(json(clientOptions.jsonMapper, params._body()))
-                    .build()
-                    .prepare(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            val response = clientOptions.httpClient.execute(request, requestOptions)
-            return errorHandler.handle(response).parseable {
-                response
-                    .use { scheduleHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()

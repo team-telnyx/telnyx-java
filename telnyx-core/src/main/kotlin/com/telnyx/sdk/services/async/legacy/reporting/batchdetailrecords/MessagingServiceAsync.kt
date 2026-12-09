@@ -9,8 +9,8 @@ import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.Messa
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingCreateResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingDeleteParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingDeleteResponse
+import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListPageAsync
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListParams
-import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingListResponse
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingRetrieveParams
 import com.telnyx.sdk.models.legacy.reporting.batchdetailrecords.messaging.MessagingRetrieveResponse
 import java.util.concurrent.CompletableFuture
@@ -77,21 +77,21 @@ interface MessagingServiceAsync {
         retrieve(id, MessagingRetrieveParams.none(), requestOptions)
 
     /** Retrieves all MDR detailed report requests for the authenticated user */
-    fun list(): CompletableFuture<MessagingListResponse> = list(MessagingListParams.none())
+    fun list(): CompletableFuture<MessagingListPageAsync> = list(MessagingListParams.none())
 
     /** @see list */
     fun list(
         params: MessagingListParams = MessagingListParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): CompletableFuture<MessagingListResponse>
+    ): CompletableFuture<MessagingListPageAsync>
 
     /** @see list */
     fun list(
         params: MessagingListParams = MessagingListParams.none()
-    ): CompletableFuture<MessagingListResponse> = list(params, RequestOptions.none())
+    ): CompletableFuture<MessagingListPageAsync> = list(params, RequestOptions.none())
 
     /** @see list */
-    fun list(requestOptions: RequestOptions): CompletableFuture<MessagingListResponse> =
+    fun list(requestOptions: RequestOptions): CompletableFuture<MessagingListPageAsync> =
         list(MessagingListParams.none(), requestOptions)
 
     /** Deletes a specific MDR detailed report request by ID */
@@ -204,25 +204,25 @@ interface MessagingServiceAsync {
          * Returns a raw HTTP response for `get /legacy/reporting/batch_detail_records/messaging`,
          * but is otherwise the same as [MessagingServiceAsync.list].
          */
-        fun list(): CompletableFuture<HttpResponseFor<MessagingListResponse>> =
+        fun list(): CompletableFuture<HttpResponseFor<MessagingListPageAsync>> =
             list(MessagingListParams.none())
 
         /** @see list */
         fun list(
             params: MessagingListParams = MessagingListParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): CompletableFuture<HttpResponseFor<MessagingListResponse>>
+        ): CompletableFuture<HttpResponseFor<MessagingListPageAsync>>
 
         /** @see list */
         fun list(
             params: MessagingListParams = MessagingListParams.none()
-        ): CompletableFuture<HttpResponseFor<MessagingListResponse>> =
+        ): CompletableFuture<HttpResponseFor<MessagingListPageAsync>> =
             list(params, RequestOptions.none())
 
         /** @see list */
         fun list(
             requestOptions: RequestOptions
-        ): CompletableFuture<HttpResponseFor<MessagingListResponse>> =
+        ): CompletableFuture<HttpResponseFor<MessagingListPageAsync>> =
             list(MessagingListParams.none(), requestOptions)
 
         /**

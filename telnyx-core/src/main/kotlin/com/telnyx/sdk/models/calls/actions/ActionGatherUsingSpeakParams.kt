@@ -104,8 +104,8 @@ private constructor(
      *   `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`), supported
      *   by `TTS2` only.
      * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId` is
-     *   a Fish Voice-Library reference ID.
+     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
+     *   `VoiceId` is a Fish Voice-Library reference ID.
      * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
      *   model: `tts-rt-v2`. Browse the catalog via the
      *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -474,8 +474,8 @@ private constructor(
          *   Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`),
          *   supported by `TTS2` only.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId`
-         *   is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
+         *   `VoiceId` is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -1039,8 +1039,8 @@ private constructor(
          *   Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`),
          *   supported by `TTS2` only.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`. `VoiceId`
-         *   is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
+         *   `VoiceId` is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -1451,8 +1451,8 @@ private constructor(
              *   `TTS2`. Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`,
              *   `CREATIVE`), supported by `TTS2` only.
              * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-             *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s2.1-pro`, `s2-pro`.
-             *   `VoiceId` is a Fish Voice-Library reference ID.
+             *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
+             *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
              * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
              *   Supported model: `tts-rt-v2`. Browse the catalog via the
              *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).

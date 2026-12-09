@@ -226,7 +226,7 @@ interface OAuthClientService {
             retrieve(id, OAuthClientRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `put /oauth_clients/{id}`, but is otherwise the same as
+         * Returns a raw HTTP response for `patch /oauth_clients/{id}`, but is otherwise the same as
          * [OAuthClientService.update].
          */
         @MustBeClosed

@@ -16,7 +16,6 @@ import com.telnyx.sdk.core.http.json
 import com.telnyx.sdk.core.http.parseable
 import com.telnyx.sdk.core.prepare
 import com.telnyx.sdk.models.botsignup.BotSignupCreateParams
-import com.telnyx.sdk.models.botsignup.BotSignupResendMagicLinkParams
 import com.telnyx.sdk.models.botsignup.SuccessResponse
 import java.util.function.Consumer
 
@@ -44,13 +43,6 @@ class BotSignupServiceImpl internal constructor(private val clientOptions: Clien
     ): SuccessResponse =
         // post /bot_signup
         withRawResponse().create(params, requestOptions).parse()
-
-    override fun resendMagicLink(
-        params: BotSignupResendMagicLinkParams,
-        requestOptions: RequestOptions,
-    ): SuccessResponse =
-        // post /bot_signup/resend_magic_link
-        withRawResponse().resendMagicLink(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         BotSignupService.WithRawResponse {
@@ -85,34 +77,6 @@ class BotSignupServiceImpl internal constructor(private val clientOptions: Clien
             return errorHandler.handle(response).parseable {
                 response
                     .use { createHandler.handle(it) }
-                    .also {
-                        if (requestOptions.responseValidation!!) {
-                            it.validate()
-                        }
-                    }
-            }
-        }
-
-        private val resendMagicLinkHandler: Handler<SuccessResponse> =
-            jsonHandler<SuccessResponse>(clientOptions.jsonMapper)
-
-        override fun resendMagicLink(
-            params: BotSignupResendMagicLinkParams,
-            requestOptions: RequestOptions,
-        ): HttpResponseFor<SuccessResponse> {
-            val request =
-                HttpRequest.builder()
-                    .method(HttpMethod.POST)
-                    .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("bot_signup", "resend_magic_link")
-                    .body(json(clientOptions.jsonMapper, params._body()))
-                    .build()
-                    .prepare(clientOptions, params)
-            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
-            val response = clientOptions.httpClient.execute(request, requestOptions)
-            return errorHandler.handle(response).parseable {
-                response
-                    .use { resendMagicLinkHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()

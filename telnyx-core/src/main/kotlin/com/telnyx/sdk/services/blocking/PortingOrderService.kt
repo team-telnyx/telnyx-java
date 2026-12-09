@@ -18,8 +18,8 @@ import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveExceptionTypesPar
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveExceptionTypesResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveLoaTemplateParams
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveParams
-import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsPage
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsParams
+import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveResponse
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveSubRequestParams
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveSubRequestResponse
@@ -325,7 +325,7 @@ interface PortingOrderService {
         retrieveLoaTemplate(id, PortingOrderRetrieveLoaTemplateParams.none(), requestOptions)
 
     /** Returns a list of all requirements based on country/number type for this porting order. */
-    fun retrieveRequirements(id: String): PortingOrderRetrieveRequirementsPage =
+    fun retrieveRequirements(id: String): PortingOrderRetrieveRequirementsResponse =
         retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none())
 
     /** @see retrieveRequirements */
@@ -334,7 +334,7 @@ interface PortingOrderService {
         params: PortingOrderRetrieveRequirementsParams =
             PortingOrderRetrieveRequirementsParams.none(),
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): PortingOrderRetrieveRequirementsPage =
+    ): PortingOrderRetrieveRequirementsResponse =
         retrieveRequirements(params.toBuilder().id(id).build(), requestOptions)
 
     /** @see retrieveRequirements */
@@ -342,25 +342,26 @@ interface PortingOrderService {
         id: String,
         params: PortingOrderRetrieveRequirementsParams =
             PortingOrderRetrieveRequirementsParams.none(),
-    ): PortingOrderRetrieveRequirementsPage =
+    ): PortingOrderRetrieveRequirementsResponse =
         retrieveRequirements(id, params, RequestOptions.none())
 
     /** @see retrieveRequirements */
     fun retrieveRequirements(
         params: PortingOrderRetrieveRequirementsParams,
         requestOptions: RequestOptions = RequestOptions.none(),
-    ): PortingOrderRetrieveRequirementsPage
+    ): PortingOrderRetrieveRequirementsResponse
 
     /** @see retrieveRequirements */
     fun retrieveRequirements(
         params: PortingOrderRetrieveRequirementsParams
-    ): PortingOrderRetrieveRequirementsPage = retrieveRequirements(params, RequestOptions.none())
+    ): PortingOrderRetrieveRequirementsResponse =
+        retrieveRequirements(params, RequestOptions.none())
 
     /** @see retrieveRequirements */
     fun retrieveRequirements(
         id: String,
         requestOptions: RequestOptions,
-    ): PortingOrderRetrieveRequirementsPage =
+    ): PortingOrderRetrieveRequirementsResponse =
         retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none(), requestOptions)
 
     /** Retrieve the associated V1 sub_request_id and port_request_id */
@@ -748,7 +749,7 @@ interface PortingOrderService {
         @MustBeClosed
         fun retrieveRequirements(
             id: String
-        ): HttpResponseFor<PortingOrderRetrieveRequirementsPage> =
+        ): HttpResponseFor<PortingOrderRetrieveRequirementsResponse> =
             retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none())
 
         /** @see retrieveRequirements */
@@ -758,7 +759,7 @@ interface PortingOrderService {
             params: PortingOrderRetrieveRequirementsParams =
                 PortingOrderRetrieveRequirementsParams.none(),
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<PortingOrderRetrieveRequirementsPage> =
+        ): HttpResponseFor<PortingOrderRetrieveRequirementsResponse> =
             retrieveRequirements(params.toBuilder().id(id).build(), requestOptions)
 
         /** @see retrieveRequirements */
@@ -767,7 +768,7 @@ interface PortingOrderService {
             id: String,
             params: PortingOrderRetrieveRequirementsParams =
                 PortingOrderRetrieveRequirementsParams.none(),
-        ): HttpResponseFor<PortingOrderRetrieveRequirementsPage> =
+        ): HttpResponseFor<PortingOrderRetrieveRequirementsResponse> =
             retrieveRequirements(id, params, RequestOptions.none())
 
         /** @see retrieveRequirements */
@@ -775,13 +776,13 @@ interface PortingOrderService {
         fun retrieveRequirements(
             params: PortingOrderRetrieveRequirementsParams,
             requestOptions: RequestOptions = RequestOptions.none(),
-        ): HttpResponseFor<PortingOrderRetrieveRequirementsPage>
+        ): HttpResponseFor<PortingOrderRetrieveRequirementsResponse>
 
         /** @see retrieveRequirements */
         @MustBeClosed
         fun retrieveRequirements(
             params: PortingOrderRetrieveRequirementsParams
-        ): HttpResponseFor<PortingOrderRetrieveRequirementsPage> =
+        ): HttpResponseFor<PortingOrderRetrieveRequirementsResponse> =
             retrieveRequirements(params, RequestOptions.none())
 
         /** @see retrieveRequirements */
@@ -789,7 +790,7 @@ interface PortingOrderService {
         fun retrieveRequirements(
             id: String,
             requestOptions: RequestOptions,
-        ): HttpResponseFor<PortingOrderRetrieveRequirementsPage> =
+        ): HttpResponseFor<PortingOrderRetrieveRequirementsResponse> =
             retrieveRequirements(id, PortingOrderRetrieveRequirementsParams.none(), requestOptions)
 
         /**

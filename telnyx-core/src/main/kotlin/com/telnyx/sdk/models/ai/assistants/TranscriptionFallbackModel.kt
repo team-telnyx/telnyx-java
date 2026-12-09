@@ -40,9 +40,10 @@ private constructor(
     /**
      * The fallback model. It must be a streaming model other than `transcription.model` and the
      * other fallbacks: `deepgram/flux`, `deepgram/nova-3`, `deepgram/nova-2`,
-     * `assemblyai/universal-3-6-pro` (or its legacy aliases `assemblyai/universal-3-5-pro` and
-     * `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`,
-     * `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
+     * `assemblyai/stt-3-7-realtime-agent` (or its legacy aliases `assemblyai/universal-3-6-pro`,
+     * `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`), `xai/grok-stt`,
+     * `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`,
+     * `reson8/turns`, or `fish/transcribe-stream-2`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -137,9 +138,11 @@ private constructor(
         /**
          * The fallback model. It must be a streaming model other than `transcription.model` and the
          * other fallbacks: `deepgram/flux`, `deepgram/nova-3`, `deepgram/nova-2`,
-         * `assemblyai/universal-3-6-pro` (or its legacy aliases `assemblyai/universal-3-5-pro` and
+         * `assemblyai/stt-3-7-realtime-agent` (or its legacy aliases
+         * `assemblyai/universal-3-6-pro`, `assemblyai/universal-3-5-pro`, and
          * `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`,
-         * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
+         * `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`, `reson8/turns`, or
+         * `fish/transcribe-stream-2`.
          */
         fun model(model: Model) = model(JsonField.of(model))
 
@@ -276,9 +279,10 @@ private constructor(
     /**
      * The fallback model. It must be a streaming model other than `transcription.model` and the
      * other fallbacks: `deepgram/flux`, `deepgram/nova-3`, `deepgram/nova-2`,
-     * `assemblyai/universal-3-6-pro` (or its legacy aliases `assemblyai/universal-3-5-pro` and
-     * `assemblyai/universal-streaming`), `xai/grok-stt`, `soniox/stt-rt-v4`, `soniox/stt-rt-v5`,
-     * `soniox/stt-rt-v6`, `humain/realtime`, or `reson8/turns`.
+     * `assemblyai/stt-3-7-realtime-agent` (or its legacy aliases `assemblyai/universal-3-6-pro`,
+     * `assemblyai/universal-3-5-pro`, and `assemblyai/universal-streaming`), `xai/grok-stt`,
+     * `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, `soniox/stt-rt-v6`, `humain/realtime`,
+     * `reson8/turns`, or `fish/transcribe-stream-2`.
      */
     class Model @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -300,6 +304,9 @@ private constructor(
 
             @JvmField val DEEPGRAM_NOVA_2 = of("deepgram/nova-2")
 
+            @JvmField
+            val ASSEMBLYAI_STT_3_7_REALTIME_AGENT = of("assemblyai/stt-3-7-realtime-agent")
+
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_6_PRO = of("assemblyai/universal-3-6-pro")
 
             @JvmField val ASSEMBLYAI_UNIVERSAL_3_5_PRO = of("assemblyai/universal-3-5-pro")
@@ -318,6 +325,8 @@ private constructor(
 
             @JvmField val RESON8_TURNS = of("reson8/turns")
 
+            @JvmField val FISH_TRANSCRIBE_STREAM_2 = of("fish/transcribe-stream-2")
+
             @JvmStatic fun of(value: String) = Model(JsonField.of(value))
         }
 
@@ -326,6 +335,7 @@ private constructor(
             DEEPGRAM_FLUX,
             DEEPGRAM_NOVA_3,
             DEEPGRAM_NOVA_2,
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -335,6 +345,7 @@ private constructor(
             SONIOX_STT_RT_V6,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
         }
 
         /**
@@ -350,6 +361,7 @@ private constructor(
             DEEPGRAM_FLUX,
             DEEPGRAM_NOVA_3,
             DEEPGRAM_NOVA_2,
+            ASSEMBLYAI_STT_3_7_REALTIME_AGENT,
             ASSEMBLYAI_UNIVERSAL_3_6_PRO,
             ASSEMBLYAI_UNIVERSAL_3_5_PRO,
             ASSEMBLYAI_UNIVERSAL_STREAMING,
@@ -359,6 +371,7 @@ private constructor(
             SONIOX_STT_RT_V6,
             HUMAIN_REALTIME,
             RESON8_TURNS,
+            FISH_TRANSCRIBE_STREAM_2,
             /** An enum member indicating that [Model] was instantiated with an unknown value. */
             _UNKNOWN,
         }
@@ -375,6 +388,7 @@ private constructor(
                 DEEPGRAM_FLUX -> Value.DEEPGRAM_FLUX
                 DEEPGRAM_NOVA_3 -> Value.DEEPGRAM_NOVA_3
                 DEEPGRAM_NOVA_2 -> Value.DEEPGRAM_NOVA_2
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Value.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Value.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Value.ASSEMBLYAI_UNIVERSAL_STREAMING
@@ -384,6 +398,7 @@ private constructor(
                 SONIOX_STT_RT_V6 -> Value.SONIOX_STT_RT_V6
                 HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
                 RESON8_TURNS -> Value.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Value.FISH_TRANSCRIBE_STREAM_2
                 else -> Value._UNKNOWN
             }
 
@@ -401,6 +416,7 @@ private constructor(
                 DEEPGRAM_FLUX -> Known.DEEPGRAM_FLUX
                 DEEPGRAM_NOVA_3 -> Known.DEEPGRAM_NOVA_3
                 DEEPGRAM_NOVA_2 -> Known.DEEPGRAM_NOVA_2
+                ASSEMBLYAI_STT_3_7_REALTIME_AGENT -> Known.ASSEMBLYAI_STT_3_7_REALTIME_AGENT
                 ASSEMBLYAI_UNIVERSAL_3_6_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_6_PRO
                 ASSEMBLYAI_UNIVERSAL_3_5_PRO -> Known.ASSEMBLYAI_UNIVERSAL_3_5_PRO
                 ASSEMBLYAI_UNIVERSAL_STREAMING -> Known.ASSEMBLYAI_UNIVERSAL_STREAMING
@@ -410,6 +426,7 @@ private constructor(
                 SONIOX_STT_RT_V6 -> Known.SONIOX_STT_RT_V6
                 HUMAIN_REALTIME -> Known.HUMAIN_REALTIME
                 RESON8_TURNS -> Known.RESON8_TURNS
+                FISH_TRANSCRIBE_STREAM_2 -> Known.FISH_TRANSCRIBE_STREAM_2
                 else -> throw TelnyxInvalidDataException("Unknown Model: $value")
             }
 

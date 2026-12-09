@@ -18,6 +18,7 @@ import com.telnyx.sdk.models.portingorders.PortingOrderMisc
 import com.telnyx.sdk.models.portingorders.PortingOrderPhoneNumberConfiguration
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveLoaTemplateParams
 import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveParams
+import com.telnyx.sdk.models.portingorders.PortingOrderRetrieveRequirementsParams
 import com.telnyx.sdk.models.portingorders.PortingOrderType
 import com.telnyx.sdk.models.portingorders.PortingOrderUpdateParams
 import com.telnyx.sdk.models.portingorders.PortingOrderUserFeedback
@@ -226,9 +227,16 @@ internal class PortingOrderServiceTest {
         val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
         val portingOrderService = client.portingOrders()
 
-        val page = portingOrderService.retrieveRequirements("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+        val response =
+            portingOrderService.retrieveRequirements(
+                PortingOrderRetrieveRequirementsParams.builder()
+                    .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .build()
+            )
 
-        page.response().validate()
+        response.validate()
     }
 
     @Disabled("Mock server tests are disabled")

@@ -43,24 +43,41 @@ private constructor(
     ) : this(countryCode, keywords, op, respText, mutableMapOf())
 
     /**
+     * ISO 3166-1 alpha-2 code of the sender's country the rule applies to, or `*` for every
+     * country. A rule for the sender's country takes precedence over a `*` rule, keyword by
+     * keyword. A `*` rule must include its `op`'s default keyword, exactly as written: `STOP` for
+     * `stop`, `START` for `start`, `HELP` for `info`.
+     *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun countryCode(): String = countryCode.getRequired("country_code")
 
     /**
+     * Keywords that trigger this rule, 1 to 20 characters each. Matching ignores case and
+     * surrounding spaces, and a keyword can appear in only one rule per messaging profile and
+     * `country_code`. Reserved keywords can only be used with one `op`: `STOP`, `STOPALL`, `STOP
+     * ALL`, `END`, `CANCEL`, `UNSUBSCRIBE`, `QUIT`, `REVOKE`, `OPT OUT`, `OPTOUT` and `OPT-OUT`
+     * with `stop`; `START` and `UNSTOP` with `start`; `HELP` with `info`. A rule created before
+     * these limits may keep an existing keyword that breaks them when updated with the same `op`.
+     *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun keywords(): List<String> = keywords.getRequired("keywords")
 
     /**
+     * What a matching inbound message does: `stop` opts the sender out (creates a block rule),
+     * `start` opts them back in (removes it), and `info` only sends `resp_text`.
+     *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun op(): Op = op.getRequired("op")
 
     /**
+     * Reply sent to the sender when the rule matches.
+     *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -141,6 +158,12 @@ private constructor(
             additionalProperties = autoRespConfigCreate.additionalProperties.toMutableMap()
         }
 
+        /**
+         * ISO 3166-1 alpha-2 code of the sender's country the rule applies to, or `*` for every
+         * country. A rule for the sender's country takes precedence over a `*` rule, keyword by
+         * keyword. A `*` rule must include its `op`'s default keyword, exactly as written: `STOP`
+         * for `stop`, `START` for `start`, `HELP` for `info`.
+         */
         fun countryCode(countryCode: String) = countryCode(JsonField.of(countryCode))
 
         /**
@@ -152,6 +175,15 @@ private constructor(
          */
         fun countryCode(countryCode: JsonField<String>) = apply { this.countryCode = countryCode }
 
+        /**
+         * Keywords that trigger this rule, 1 to 20 characters each. Matching ignores case and
+         * surrounding spaces, and a keyword can appear in only one rule per messaging profile and
+         * `country_code`. Reserved keywords can only be used with one `op`: `STOP`, `STOPALL`,
+         * `STOP ALL`, `END`, `CANCEL`, `UNSUBSCRIBE`, `QUIT`, `REVOKE`, `OPT OUT`, `OPTOUT` and
+         * `OPT-OUT` with `stop`; `START` and `UNSTOP` with `start`; `HELP` with `info`. A rule
+         * created before these limits may keep an existing keyword that breaks them when updated
+         * with the same `op`.
+         */
         fun keywords(keywords: List<String>) = keywords(JsonField.of(keywords))
 
         /**
@@ -177,6 +209,10 @@ private constructor(
                 }
         }
 
+        /**
+         * What a matching inbound message does: `stop` opts the sender out (creates a block rule),
+         * `start` opts them back in (removes it), and `info` only sends `resp_text`.
+         */
         fun op(op: Op) = op(JsonField.of(op))
 
         /**
@@ -187,6 +223,7 @@ private constructor(
          */
         fun op(op: JsonField<Op>) = apply { this.op = op }
 
+        /** Reply sent to the sender when the rule matches. */
         fun respText(respText: String) = respText(JsonField.of(respText))
 
         /**
@@ -282,6 +319,10 @@ private constructor(
             (op.asKnown().getOrNull()?.validity() ?: 0) +
             (if (respText.asKnown().isPresent) 1 else 0)
 
+    /**
+     * What a matching inbound message does: `stop` opts the sender out (creates a block rule),
+     * `start` opts them back in (removes it), and `info` only sends `resp_text`.
+     */
     class Op @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
         /**
