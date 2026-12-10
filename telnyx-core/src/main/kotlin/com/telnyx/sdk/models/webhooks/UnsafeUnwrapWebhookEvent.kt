@@ -35,6 +35,7 @@ private constructor(
     private val callConversationEnded: CallConversationEndedWebhookEvent? = null,
     private val callConversationInsightsGenerated: CallConversationInsightsGeneratedWebhookEvent? =
         null,
+    private val callConversationMessagesAdded: CallConversationMessagesAddedWebhookEvent? = null,
     private val callConversationStartFailed: CallConversationStartFailedWebhookEvent? = null,
     private val callCost: CallCostWebhookEvent? = null,
     private val callDeepfakeDetectionError: CallDeepfakeDetectionErrorWebhookEvent? = null,
@@ -160,6 +161,9 @@ private constructor(
     fun callConversationInsightsGenerated():
         Optional<CallConversationInsightsGeneratedWebhookEvent> =
         Optional.ofNullable(callConversationInsightsGenerated)
+
+    fun callConversationMessagesAdded(): Optional<CallConversationMessagesAddedWebhookEvent> =
+        Optional.ofNullable(callConversationMessagesAdded)
 
     fun callConversationStartFailed(): Optional<CallConversationStartFailedWebhookEvent> =
         Optional.ofNullable(callConversationStartFailed)
@@ -404,6 +408,8 @@ private constructor(
 
     fun isCallConversationInsightsGenerated(): Boolean = callConversationInsightsGenerated != null
 
+    fun isCallConversationMessagesAdded(): Boolean = callConversationMessagesAdded != null
+
     fun isCallConversationStartFailed(): Boolean = callConversationStartFailed != null
 
     fun isCallCost(): Boolean = callCost != null
@@ -589,6 +595,9 @@ private constructor(
 
     fun asCallConversationInsightsGenerated(): CallConversationInsightsGeneratedWebhookEvent =
         callConversationInsightsGenerated.getOrThrow("callConversationInsightsGenerated")
+
+    fun asCallConversationMessagesAdded(): CallConversationMessagesAddedWebhookEvent =
+        callConversationMessagesAdded.getOrThrow("callConversationMessagesAdded")
 
     fun asCallConversationStartFailed(): CallConversationStartFailedWebhookEvent =
         callConversationStartFailed.getOrThrow("callConversationStartFailed")
@@ -860,6 +869,8 @@ private constructor(
                 visitor.visitCallConversationEnded(callConversationEnded)
             callConversationInsightsGenerated != null ->
                 visitor.visitCallConversationInsightsGenerated(callConversationInsightsGenerated)
+            callConversationMessagesAdded != null ->
+                visitor.visitCallConversationMessagesAdded(callConversationMessagesAdded)
             callConversationStartFailed != null ->
                 visitor.visitCallConversationStartFailed(callConversationStartFailed)
             callCost != null -> visitor.visitCallCost(callCost)
@@ -1048,6 +1059,12 @@ private constructor(
                     callConversationInsightsGenerated: CallConversationInsightsGeneratedWebhookEvent
                 ) {
                     callConversationInsightsGenerated.validate()
+                }
+
+                override fun visitCallConversationMessagesAdded(
+                    callConversationMessagesAdded: CallConversationMessagesAddedWebhookEvent
+                ) {
+                    callConversationMessagesAdded.validate()
                 }
 
                 override fun visitCallConversationStartFailed(
@@ -1522,6 +1539,10 @@ private constructor(
                     callConversationInsightsGenerated: CallConversationInsightsGeneratedWebhookEvent
                 ) = callConversationInsightsGenerated.validity()
 
+                override fun visitCallConversationMessagesAdded(
+                    callConversationMessagesAdded: CallConversationMessagesAddedWebhookEvent
+                ) = callConversationMessagesAdded.validity()
+
                 override fun visitCallConversationStartFailed(
                     callConversationStartFailed: CallConversationStartFailedWebhookEvent
                 ) = callConversationStartFailed.validity()
@@ -1823,6 +1844,7 @@ private constructor(
             callConversationCreated == other.callConversationCreated &&
             callConversationEnded == other.callConversationEnded &&
             callConversationInsightsGenerated == other.callConversationInsightsGenerated &&
+            callConversationMessagesAdded == other.callConversationMessagesAdded &&
             callConversationStartFailed == other.callConversationStartFailed &&
             callCost == other.callCost &&
             callDeepfakeDetectionError == other.callDeepfakeDetectionError &&
@@ -1917,6 +1939,7 @@ private constructor(
             callConversationCreated,
             callConversationEnded,
             callConversationInsightsGenerated,
+            callConversationMessagesAdded,
             callConversationStartFailed,
             callCost,
             callDeepfakeDetectionError,
@@ -2016,6 +2039,8 @@ private constructor(
                 "UnsafeUnwrapWebhookEvent{callConversationEnded=$callConversationEnded}"
             callConversationInsightsGenerated != null ->
                 "UnsafeUnwrapWebhookEvent{callConversationInsightsGenerated=$callConversationInsightsGenerated}"
+            callConversationMessagesAdded != null ->
+                "UnsafeUnwrapWebhookEvent{callConversationMessagesAdded=$callConversationMessagesAdded}"
             callConversationStartFailed != null ->
                 "UnsafeUnwrapWebhookEvent{callConversationStartFailed=$callConversationStartFailed}"
             callCost != null -> "UnsafeUnwrapWebhookEvent{callCost=$callCost}"
@@ -2210,6 +2235,11 @@ private constructor(
             UnsafeUnwrapWebhookEvent(
                 callConversationInsightsGenerated = callConversationInsightsGenerated
             )
+
+        @JvmStatic
+        fun ofCallConversationMessagesAdded(
+            callConversationMessagesAdded: CallConversationMessagesAddedWebhookEvent
+        ) = UnsafeUnwrapWebhookEvent(callConversationMessagesAdded = callConversationMessagesAdded)
 
         @JvmStatic
         fun ofCallConversationStartFailed(
@@ -2610,6 +2640,10 @@ private constructor(
             callConversationInsightsGenerated: CallConversationInsightsGeneratedWebhookEvent
         ): T
 
+        fun visitCallConversationMessagesAdded(
+            callConversationMessagesAdded: CallConversationMessagesAddedWebhookEvent
+        ): T
+
         fun visitCallConversationStartFailed(
             callConversationStartFailed: CallConversationStartFailedWebhookEvent
         ): T
@@ -2892,6 +2926,16 @@ private constructor(
                             ?.let {
                                 UnsafeUnwrapWebhookEvent(
                                     callConversationInsightsGenerated = it,
+                                    _json = json,
+                                )
+                            },
+                        tryDeserialize(
+                                node,
+                                jacksonTypeRef<CallConversationMessagesAddedWebhookEvent>(),
+                            )
+                            ?.let {
+                                UnsafeUnwrapWebhookEvent(
+                                    callConversationMessagesAdded = it,
                                     _json = json,
                                 )
                             },
@@ -3329,6 +3373,8 @@ private constructor(
                     generator.writeObject(value.callConversationEnded)
                 value.callConversationInsightsGenerated != null ->
                     generator.writeObject(value.callConversationInsightsGenerated)
+                value.callConversationMessagesAdded != null ->
+                    generator.writeObject(value.callConversationMessagesAdded)
                 value.callConversationStartFailed != null ->
                     generator.writeObject(value.callConversationStartFailed)
                 value.callCost != null -> generator.writeObject(value.callCost)

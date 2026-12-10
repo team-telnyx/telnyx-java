@@ -97,16 +97,18 @@ private constructor(
 
     /**
      * Additional model-specific configuration parameters. Only allowed with the `deepgram&#47;*`
-     * models, `reson8/prerecorded`, and `fish/transcribe-2-pro`. Sent as a JSON string in multipart
+     * models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the Parakeet models
+     * (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`). Sent as a JSON string in multipart
      * requests; for the `deepgram&#47;*` models it is passed through to Deepgram as query
      * parameters, while `reson8/prerecorded` accepts only `diarize` (speaker labels) and
-     * `max_speakers` (1 to 8), and `fish/transcribe-2-pro` accepts only `diarize` (speaker labels,
-     * default `false`) and `max_speakers` (1 or more, requires `diarize`). Any other model with
-     * `model_config` returns 400. Can include Deepgram-specific options such as `smart_format`,
-     * `punctuate`, `diarize` (speaker labels), `multichannel` (transcribe each channel
-     * independently; billed duration is file duration multiplied by the number of channels),
-     * `utterances`, `numerals`, and `language`. If `language` is provided both as a top-level
-     * parameter and in `model_config`, the top-level parameter takes precedence.
+     * `max_speakers` (1 to 8), the Parakeet models take the same two options, and
+     * `fish/transcribe-2-pro` accepts only `diarize` (speaker labels, default `false`) and
+     * `max_speakers` (1 or more, requires `diarize`). Any other model with `model_config`
+     * returns 400. Can include Deepgram-specific options such as `smart_format`, `punctuate`,
+     * `diarize` (speaker labels), `multichannel` (transcribe each channel independently; billed
+     * duration is file duration multiplied by the number of channels), `utterances`, `numerals`,
+     * and `language`. If `language` is provided both as a top-level parameter and in
+     * `model_config`, the top-level parameter takes precedence.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -331,17 +333,18 @@ private constructor(
 
         /**
          * Additional model-specific configuration parameters. Only allowed with the
-         * `deepgram&#47;*` models, `reson8/prerecorded`, and `fish/transcribe-2-pro`. Sent as a
-         * JSON string in multipart requests; for the `deepgram&#47;*` models it is passed through
-         * to Deepgram as query parameters, while `reson8/prerecorded` accepts only `diarize`
-         * (speaker labels) and `max_speakers` (1 to 8), and `fish/transcribe-2-pro` accepts only
-         * `diarize` (speaker labels, default `false`) and `max_speakers` (1 or more, requires
-         * `diarize`). Any other model with `model_config` returns 400. Can include
-         * Deepgram-specific options such as `smart_format`, `punctuate`, `diarize` (speaker
-         * labels), `multichannel` (transcribe each channel independently; billed duration is file
-         * duration multiplied by the number of channels), `utterances`, `numerals`, and `language`.
-         * If `language` is provided both as a top-level parameter and in `model_config`, the
-         * top-level parameter takes precedence.
+         * `deepgram&#47;*` models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the Parakeet
+         * models (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`). Sent as a JSON string in
+         * multipart requests; for the `deepgram&#47;*` models it is passed through to Deepgram as
+         * query parameters, while `reson8/prerecorded` accepts only `diarize` (speaker labels) and
+         * `max_speakers` (1 to 8), the Parakeet models take the same two options, and
+         * `fish/transcribe-2-pro` accepts only `diarize` (speaker labels, default `false`) and
+         * `max_speakers` (1 or more, requires `diarize`). Any other model with `model_config`
+         * returns 400. Can include Deepgram-specific options such as `smart_format`, `punctuate`,
+         * `diarize` (speaker labels), `multichannel` (transcribe each channel independently; billed
+         * duration is file duration multiplied by the number of channels), `utterances`,
+         * `numerals`, and `language`. If `language` is provided both as a top-level parameter and
+         * in `model_config`, the top-level parameter takes precedence.
          */
         fun modelConfig(modelConfig: ModelConfig) = apply { body.modelConfig(modelConfig) }
 
@@ -621,17 +624,18 @@ private constructor(
 
         /**
          * Additional model-specific configuration parameters. Only allowed with the
-         * `deepgram&#47;*` models, `reson8/prerecorded`, and `fish/transcribe-2-pro`. Sent as a
-         * JSON string in multipart requests; for the `deepgram&#47;*` models it is passed through
-         * to Deepgram as query parameters, while `reson8/prerecorded` accepts only `diarize`
-         * (speaker labels) and `max_speakers` (1 to 8), and `fish/transcribe-2-pro` accepts only
-         * `diarize` (speaker labels, default `false`) and `max_speakers` (1 or more, requires
-         * `diarize`). Any other model with `model_config` returns 400. Can include
-         * Deepgram-specific options such as `smart_format`, `punctuate`, `diarize` (speaker
-         * labels), `multichannel` (transcribe each channel independently; billed duration is file
-         * duration multiplied by the number of channels), `utterances`, `numerals`, and `language`.
-         * If `language` is provided both as a top-level parameter and in `model_config`, the
-         * top-level parameter takes precedence.
+         * `deepgram&#47;*` models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the Parakeet
+         * models (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`). Sent as a JSON string in
+         * multipart requests; for the `deepgram&#47;*` models it is passed through to Deepgram as
+         * query parameters, while `reson8/prerecorded` accepts only `diarize` (speaker labels) and
+         * `max_speakers` (1 to 8), the Parakeet models take the same two options, and
+         * `fish/transcribe-2-pro` accepts only `diarize` (speaker labels, default `false`) and
+         * `max_speakers` (1 or more, requires `diarize`). Any other model with `model_config`
+         * returns 400. Can include Deepgram-specific options such as `smart_format`, `punctuate`,
+         * `diarize` (speaker labels), `multichannel` (transcribe each channel independently; billed
+         * duration is file duration multiplied by the number of channels), `utterances`,
+         * `numerals`, and `language`. If `language` is provided both as a top-level parameter and
+         * in `model_config`, the top-level parameter takes precedence.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -880,17 +884,19 @@ private constructor(
 
             /**
              * Additional model-specific configuration parameters. Only allowed with the
-             * `deepgram&#47;*` models, `reson8/prerecorded`, and `fish/transcribe-2-pro`. Sent as a
-             * JSON string in multipart requests; for the `deepgram&#47;*` models it is passed
-             * through to Deepgram as query parameters, while `reson8/prerecorded` accepts only
-             * `diarize` (speaker labels) and `max_speakers` (1 to 8), and `fish/transcribe-2-pro`
-             * accepts only `diarize` (speaker labels, default `false`) and `max_speakers` (1 or
-             * more, requires `diarize`). Any other model with `model_config` returns 400. Can
-             * include Deepgram-specific options such as `smart_format`, `punctuate`, `diarize`
-             * (speaker labels), `multichannel` (transcribe each channel independently; billed
-             * duration is file duration multiplied by the number of channels), `utterances`,
-             * `numerals`, and `language`. If `language` is provided both as a top-level parameter
-             * and in `model_config`, the top-level parameter takes precedence.
+             * `deepgram&#47;*` models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the
+             * Parakeet models (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`). Sent as a JSON
+             * string in multipart requests; for the `deepgram&#47;*` models it is passed through to
+             * Deepgram as query parameters, while `reson8/prerecorded` accepts only `diarize`
+             * (speaker labels) and `max_speakers` (1 to 8), the Parakeet models take the same two
+             * options, and `fish/transcribe-2-pro` accepts only `diarize` (speaker labels, default
+             * `false`) and `max_speakers` (1 or more, requires `diarize`). Any other model with
+             * `model_config` returns 400. Can include Deepgram-specific options such as
+             * `smart_format`, `punctuate`, `diarize` (speaker labels), `multichannel` (transcribe
+             * each channel independently; billed duration is file duration multiplied by the number
+             * of channels), `utterances`, `numerals`, and `language`. If `language` is provided
+             * both as a top-level parameter and in `model_config`, the top-level parameter takes
+             * precedence.
              */
             fun modelConfig(modelConfig: ModelConfig) = modelConfig(MultipartField.of(modelConfig))
 
@@ -1252,16 +1258,18 @@ private constructor(
 
     /**
      * Additional model-specific configuration parameters. Only allowed with the `deepgram&#47;*`
-     * models, `reson8/prerecorded`, and `fish/transcribe-2-pro`. Sent as a JSON string in multipart
+     * models, `reson8/prerecorded`, `fish/transcribe-2-pro`, and the Parakeet models
+     * (`nvidia/parakeet-v3`, `omi-health/omi-med-stt-v1`). Sent as a JSON string in multipart
      * requests; for the `deepgram&#47;*` models it is passed through to Deepgram as query
      * parameters, while `reson8/prerecorded` accepts only `diarize` (speaker labels) and
-     * `max_speakers` (1 to 8), and `fish/transcribe-2-pro` accepts only `diarize` (speaker labels,
-     * default `false`) and `max_speakers` (1 or more, requires `diarize`). Any other model with
-     * `model_config` returns 400. Can include Deepgram-specific options such as `smart_format`,
-     * `punctuate`, `diarize` (speaker labels), `multichannel` (transcribe each channel
-     * independently; billed duration is file duration multiplied by the number of channels),
-     * `utterances`, `numerals`, and `language`. If `language` is provided both as a top-level
-     * parameter and in `model_config`, the top-level parameter takes precedence.
+     * `max_speakers` (1 to 8), the Parakeet models take the same two options, and
+     * `fish/transcribe-2-pro` accepts only `diarize` (speaker labels, default `false`) and
+     * `max_speakers` (1 or more, requires `diarize`). Any other model with `model_config`
+     * returns 400. Can include Deepgram-specific options such as `smart_format`, `punctuate`,
+     * `diarize` (speaker labels), `multichannel` (transcribe each channel independently; billed
+     * duration is file duration multiplied by the number of channels), `utterances`, `numerals`,
+     * and `language`. If `language` is provided both as a top-level parameter and in
+     * `model_config`, the top-level parameter takes precedence.
      */
     class ModelConfig
     private constructor(

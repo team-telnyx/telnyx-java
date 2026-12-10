@@ -30,6 +30,7 @@ private constructor(
     private val noiseSuppression: JsonField<NoiseSuppression>,
     private val noiseSuppressionConfig: JsonField<NoiseSuppressionConfig>,
     private val recordingSettings: JsonField<RecordingSettings>,
+    private val sendConversationMessageEvents: JsonField<Boolean>,
     private val sendMessageHistoryUpdates: JsonField<Boolean>,
     private val supportsUnauthenticatedWebCalls: JsonField<Boolean>,
     private val timeLimitSecs: JsonField<Long>,
@@ -65,6 +66,9 @@ private constructor(
         @JsonProperty("recording_settings")
         @ExcludeMissing
         recordingSettings: JsonField<RecordingSettings> = JsonMissing.of(),
+        @JsonProperty("send_conversation_message_events")
+        @ExcludeMissing
+        sendConversationMessageEvents: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("send_message_history_updates")
         @ExcludeMissing
         sendMessageHistoryUpdates: JsonField<Boolean> = JsonMissing.of(),
@@ -92,6 +96,7 @@ private constructor(
         noiseSuppression,
         noiseSuppressionConfig,
         recordingSettings,
+        sendConversationMessageEvents,
         sendMessageHistoryUpdates,
         supportsUnauthenticatedWebCalls,
         timeLimitSecs,
@@ -191,13 +196,33 @@ private constructor(
         recordingSettings.getOptional("recording_settings")
 
     /**
+     * Whether the assistant sends a
+     * [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+     * webhook carrying only the messages added since the previous one, once per conversation turn.
+     * A lighter alternative to `send_message_history_updates`, which sends the full history each
+     * time. On TeXML the event is delivered as a callback with
+     * `CallStatus=conversation_messages_added` to the `conversationMessagesCallback` URL of
+     * `<AIAssistant>`, otherwise to the call's `StatusCallback` and every `StatusCallbacks` URL.
+     * Only sent when the assistant's data retention is enabled: the messages are reported as they
+     * are stored.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun sendConversationMessageEvents(): Optional<Boolean> =
+        sendConversationMessageEvents.getOptional("send_conversation_message_events")
+
+    /**
      * Whether the assistant sends a `call.ai_gather.message_history_updated` webhook with the full
      * message history every time the conversation history changes. Leave unset to inherit the
      * `send_message_history_updates` value from the `ai_assistant_start` or `gather_using_ai`
      * command that started the conversation. Setting it here is authoritative: `true` turns the
      * webhooks on even when the start command did not request them, and `false` turns them off even
      * when it did. Messages exchanged during a private warm transfer acceptance phase are never
-     * included.
+     * included. On TeXML the update is delivered as a callback with
+     * `CallStatus=message_history_updated` and the history in `MessageHistory`, to the
+     * `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+     * `StatusCallback` and every `StatusCallbacks` URL.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -353,6 +378,16 @@ private constructor(
     fun _recordingSettings(): JsonField<RecordingSettings> = recordingSettings
 
     /**
+     * Returns the raw JSON value of [sendConversationMessageEvents].
+     *
+     * Unlike [sendConversationMessageEvents], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("send_conversation_message_events")
+    @ExcludeMissing
+    fun _sendConversationMessageEvents(): JsonField<Boolean> = sendConversationMessageEvents
+
+    /**
      * Returns the raw JSON value of [sendMessageHistoryUpdates].
      *
      * Unlike [sendMessageHistoryUpdates], this method doesn't throw if the JSON field has an
@@ -440,6 +475,7 @@ private constructor(
         private var noiseSuppression: JsonField<NoiseSuppression> = JsonMissing.of()
         private var noiseSuppressionConfig: JsonField<NoiseSuppressionConfig> = JsonMissing.of()
         private var recordingSettings: JsonField<RecordingSettings> = JsonMissing.of()
+        private var sendConversationMessageEvents: JsonField<Boolean> = JsonMissing.of()
         private var sendMessageHistoryUpdates: JsonField<Boolean> = JsonMissing.of()
         private var supportsUnauthenticatedWebCalls: JsonField<Boolean> = JsonMissing.of()
         private var timeLimitSecs: JsonField<Long> = JsonMissing.of()
@@ -458,6 +494,7 @@ private constructor(
             noiseSuppression = telephonySettings.noiseSuppression
             noiseSuppressionConfig = telephonySettings.noiseSuppressionConfig
             recordingSettings = telephonySettings.recordingSettings
+            sendConversationMessageEvents = telephonySettings.sendConversationMessageEvents
             sendMessageHistoryUpdates = telephonySettings.sendMessageHistoryUpdates
             supportsUnauthenticatedWebCalls = telephonySettings.supportsUnauthenticatedWebCalls
             timeLimitSecs = telephonySettings.timeLimitSecs
@@ -630,13 +667,42 @@ private constructor(
         }
 
         /**
+         * Whether the assistant sends a
+         * [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+         * webhook carrying only the messages added since the previous one, once per conversation
+         * turn. A lighter alternative to `send_message_history_updates`, which sends the full
+         * history each time. On TeXML the event is delivered as a callback with
+         * `CallStatus=conversation_messages_added` to the `conversationMessagesCallback` URL of
+         * `<AIAssistant>`, otherwise to the call's `StatusCallback` and every `StatusCallbacks`
+         * URL. Only sent when the assistant's data retention is enabled: the messages are reported
+         * as they are stored.
+         */
+        fun sendConversationMessageEvents(sendConversationMessageEvents: Boolean) =
+            sendConversationMessageEvents(JsonField.of(sendConversationMessageEvents))
+
+        /**
+         * Sets [Builder.sendConversationMessageEvents] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.sendConversationMessageEvents] with a well-typed
+         * [Boolean] value instead. This method is primarily for setting the field to an
+         * undocumented or not yet supported value.
+         */
+        fun sendConversationMessageEvents(sendConversationMessageEvents: JsonField<Boolean>) =
+            apply {
+                this.sendConversationMessageEvents = sendConversationMessageEvents
+            }
+
+        /**
          * Whether the assistant sends a `call.ai_gather.message_history_updated` webhook with the
          * full message history every time the conversation history changes. Leave unset to inherit
          * the `send_message_history_updates` value from the `ai_assistant_start` or
          * `gather_using_ai` command that started the conversation. Setting it here is
          * authoritative: `true` turns the webhooks on even when the start command did not request
          * them, and `false` turns them off even when it did. Messages exchanged during a private
-         * warm transfer acceptance phase are never included.
+         * warm transfer acceptance phase are never included. On TeXML the update is delivered as a
+         * callback with `CallStatus=message_history_updated` and the history in `MessageHistory`,
+         * to the `conversationMessagesCallback` URL of `<AIAssistant>`, otherwise to the call's
+         * `StatusCallback` and every `StatusCallbacks` URL.
          */
         fun sendMessageHistoryUpdates(sendMessageHistoryUpdates: Boolean) =
             sendMessageHistoryUpdates(JsonField.of(sendMessageHistoryUpdates))
@@ -797,6 +863,7 @@ private constructor(
                 noiseSuppression,
                 noiseSuppressionConfig,
                 recordingSettings,
+                sendConversationMessageEvents,
                 sendMessageHistoryUpdates,
                 supportsUnauthenticatedWebCalls,
                 timeLimitSecs,
@@ -830,6 +897,7 @@ private constructor(
         noiseSuppression().ifPresent { it.validate() }
         noiseSuppressionConfig().ifPresent { it.validate() }
         recordingSettings().ifPresent { it.validate() }
+        sendConversationMessageEvents()
         sendMessageHistoryUpdates()
         supportsUnauthenticatedWebCalls()
         timeLimitSecs()
@@ -862,6 +930,7 @@ private constructor(
             (noiseSuppression.asKnown().getOrNull()?.validity() ?: 0) +
             (noiseSuppressionConfig.asKnown().getOrNull()?.validity() ?: 0) +
             (recordingSettings.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (sendConversationMessageEvents.asKnown().isPresent) 1 else 0) +
             (if (sendMessageHistoryUpdates.asKnown().isPresent) 1 else 0) +
             (if (supportsUnauthenticatedWebCalls.asKnown().isPresent) 1 else 0) +
             (if (timeLimitSecs.asKnown().isPresent) 1 else 0) +
@@ -3518,6 +3587,7 @@ private constructor(
             noiseSuppression == other.noiseSuppression &&
             noiseSuppressionConfig == other.noiseSuppressionConfig &&
             recordingSettings == other.recordingSettings &&
+            sendConversationMessageEvents == other.sendConversationMessageEvents &&
             sendMessageHistoryUpdates == other.sendMessageHistoryUpdates &&
             supportsUnauthenticatedWebCalls == other.supportsUnauthenticatedWebCalls &&
             timeLimitSecs == other.timeLimitSecs &&
@@ -3537,6 +3607,7 @@ private constructor(
             noiseSuppression,
             noiseSuppressionConfig,
             recordingSettings,
+            sendConversationMessageEvents,
             sendMessageHistoryUpdates,
             supportsUnauthenticatedWebCalls,
             timeLimitSecs,
@@ -3550,5 +3621,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TelephonySettings{conversationEndedFullHistory=$conversationEndedFullHistory, defaultTexmlAppId=$defaultTexmlAppId, disableDtmf=$disableDtmf, fallbackDestination=$fallbackDestination, greetingDelayMs=$greetingDelayMs, noiseSuppression=$noiseSuppression, noiseSuppressionConfig=$noiseSuppressionConfig, recordingSettings=$recordingSettings, sendMessageHistoryUpdates=$sendMessageHistoryUpdates, supportsUnauthenticatedWebCalls=$supportsUnauthenticatedWebCalls, timeLimitSecs=$timeLimitSecs, userIdleReplySecs=$userIdleReplySecs, userIdleTimeoutSecs=$userIdleTimeoutSecs, voicemailDetection=$voicemailDetection, additionalProperties=$additionalProperties}"
+        "TelephonySettings{conversationEndedFullHistory=$conversationEndedFullHistory, defaultTexmlAppId=$defaultTexmlAppId, disableDtmf=$disableDtmf, fallbackDestination=$fallbackDestination, greetingDelayMs=$greetingDelayMs, noiseSuppression=$noiseSuppression, noiseSuppressionConfig=$noiseSuppressionConfig, recordingSettings=$recordingSettings, sendConversationMessageEvents=$sendConversationMessageEvents, sendMessageHistoryUpdates=$sendMessageHistoryUpdates, supportsUnauthenticatedWebCalls=$supportsUnauthenticatedWebCalls, timeLimitSecs=$timeLimitSecs, userIdleReplySecs=$userIdleReplySecs, userIdleTimeoutSecs=$userIdleTimeoutSecs, voicemailDetection=$voicemailDetection, additionalProperties=$additionalProperties}"
 }

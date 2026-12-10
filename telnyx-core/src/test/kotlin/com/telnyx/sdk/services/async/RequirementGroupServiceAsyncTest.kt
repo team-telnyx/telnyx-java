@@ -24,6 +24,7 @@ internal class RequirementGroupServiceAsyncTest {
                     .countryCode("US")
                     .phoneNumberType(RequirementGroupCreateParams.PhoneNumberType.LOCAL)
                     .customerReference("My Requirement Group")
+                    .endUserType(RequirementGroupCreateParams.EndUserType.INDIVIDUAL)
                     .addRegulatoryRequirement(
                         RequirementGroupCreateParams.RegulatoryRequirement.builder()
                             .fieldValue("field_value")
