@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.102.0](https://github.com/team-telnyx/telnyx-java/compare/v6.101.0...v6.102.0) (2026-12-10)
+
+
+### Features
+
+* promote from staging 0c7e647 ([cd5ee77](https://github.com/team-telnyx/telnyx-java/commit/cd5ee7794166a55807655210577323a0c42d380d))
+
 ## [6.101.0](https://github.com/team-telnyx/telnyx-java/compare/v6.100.0...v6.101.0) (2026-12-08)
 
 
