@@ -108,7 +108,13 @@ jobs:
           "${{ steps.release.outputs.version }}"
           --github-output "${GITHUB_OUTPUT}"
 
-      - name: Publish to Maven Central
+      - name: Prepare isolated signed publication
+        if: steps.preflight.outputs.needs_publish == 'true'
+        env:
+          PUBLICATION_DIRECTORY: ${{ runner.temp }}/sonatype-publication
+        run: python3 trusted-policy/.github/scripts/maven_publication_guard.py prepare "${PUBLICATION_DIRECTORY}"
+
+      - name: Build signed local publication
         id: gradle_publish
         if: steps.preflight.outputs.needs_publish == 'true'
         continue-on-error: true
@@ -116,19 +122,44 @@ jobs:
         env:
           GPG_SIGNING_KEY: ${{ secrets.TELNYX_SONATYPE_GPG_SIGNING_KEY || secrets.GPG_SIGNING_KEY }}
           GPG_SIGNING_PASSWORD: ${{ secrets.TELNYX_SONATYPE_GPG_SIGNING_PASSWORD || secrets.GPG_SIGNING_PASSWORD }}
-          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.TELNYX_SONATYPE_USERNAME || secrets.SONATYPE_USERNAME }}
-          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.TELNYX_SONATYPE_PASSWORD || secrets.SONATYPE_PASSWORD }}
+          PUBLICATION_DIRECTORY: ${{ runner.temp }}/sonatype-publication
         run: |
           set -euo pipefail
           export GPG_SIGNING_KEY_ID
           printenv -- GPG_SIGNING_KEY | gpg --batch --passphrase-fd 3 --import 3<<< "${GPG_SIGNING_PASSWORD}"
           GPG_SIGNING_KEY_ID="$(gpg --with-colons --list-keys | awk -F : -- '/^pub:/ { getline; print "0x" substr($10, length($10) - 7) }')"
-          ./gradlew publishAndReleaseToMavenCentral \
+          ./gradlew publishAllPublicationsToPublicationBundleRepository \
+            --init-script "${PUBLICATION_DIRECTORY}/publish.init.gradle" \
             --no-daemon \
             --no-configuration-cache \
             --stacktrace \
             -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process
+
+      - name: Upload once and verify Sonatype deployment
+        id: portal
+        if: steps.gradle_publish.outcome == 'success'
+        continue-on-error: true
+        env:
+          SONATYPE_USERNAME: ${{ secrets.TELNYX_SONATYPE_USERNAME || secrets.SONATYPE_USERNAME }}
+          SONATYPE_PASSWORD: ${{ secrets.TELNYX_SONATYPE_PASSWORD || secrets.SONATYPE_PASSWORD }}
+          PUBLICATION_DIRECTORY: ${{ runner.temp }}/sonatype-publication
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 trusted-policy/.github/scripts/maven_publication_guard.py bundle "${PUBLICATION_DIRECTORY}" "${RELEASE_VERSION}"
+          python3 trusted-policy/.github/scripts/maven_publication_guard.py deploy "${PUBLICATION_DIRECTORY}/bundle.zip" \
+            --receipt "${PUBLICATION_DIRECTORY}/sonatype-deployment.json" \
+            --timeout-seconds 1200 --interval-seconds 30
+
+      - name: Retain sanitized deployment receipt
+        if: always() && steps.portal.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: sonatype-deployment-${{ steps.release.outputs.tag }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/sonatype-publication/sonatype-deployment.json
+          if-no-files-found: warn
+          retention-days: 30
 
       - name: Verify complete Maven Central publication
         id: postflight
@@ -147,17 +178,15 @@ jobs:
           NEEDS_PUBLISH: ${{ steps.preflight.outputs.needs_publish }}
           GRADLE_OUTCOME: ${{ steps.gradle_publish.outcome }}
           POSTFLIGHT_OUTCOME: ${{ steps.postflight.outcome }}
+          PORTAL_OUTCOME: ${{ steps.portal.outcome }}
         run: |
           set -euo pipefail
           if [[ "${NEEDS_PUBLISH}" == "false" ]]; then
             echo "All immutable coordinates already exist; retry is an idempotent no-op."
             exit 0
           fi
-          if [[ "${POSTFLIGHT_OUTCOME}" == "success" ]]; then
-            if [[ "${GRADLE_OUTCOME}" != "success" ]]; then
-              echo "Gradle reported ${GRADLE_OUTCOME}, but authoritative Maven Central verification is complete."
-            fi
+          if [[ "${GRADLE_OUTCOME}" == "success" && "${PORTAL_OUTCOME}" == "success" && "${POSTFLIGHT_OUTCOME}" == "success" ]]; then
             exit 0
           fi
-          echo "Publication is incomplete: Gradle=${GRADLE_OUTCOME}, Maven Central postflight=${POSTFLIGHT_OUTCOME}." >&2
+          echo "Publication is incomplete: Gradle=${GRADLE_OUTCOME}, Portal=${PORTAL_OUTCOME}, Maven Central postflight=${POSTFLIGHT_OUTCOME}. Inspect the deployment receipt before any retry." >&2
           exit 1
