@@ -84,6 +84,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -258,10 +259,42 @@ internal class UnsafeUnwrapWebhookEventTest {
                                         .content(
                                             "Hello, can you tell me your age and where you live?"
                                         )
+                                        .metadata(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
                                         .role(
                                             CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                                 .Role
                                                 .ASSISTANT
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
                                         )
                                         .build()
                                 )
@@ -269,10 +302,42 @@ internal class UnsafeUnwrapWebhookEventTest {
                                     CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                         .builder()
                                         .content("Hello, I'm 29 and I live in Paris?")
+                                        .metadata(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
                                         .role(
                                             CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                                 .Role
                                                 .USER
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
                                         )
                                         .build()
                                 )
@@ -301,6 +366,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -411,11 +477,48 @@ internal class UnsafeUnwrapWebhookEventTest {
                                             .content(
                                                 "Hello, can you tell me your age and where you live?"
                                             )
+                                            .metadata(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .Metadata
+                                                    .builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
                                             .role(
                                                 CallAiGatherMessageHistoryUpdated.Payload
                                                     .MessageHistory
                                                     .Role
                                                     .ASSISTANT
+                                            )
+                                            .toolCallId("tool_call_id")
+                                            .addToolCall(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .ToolCall
+                                                    .builder()
+                                                    .id("call_1")
+                                                    .function(
+                                                        CallAiGatherMessageHistoryUpdated.Payload
+                                                            .MessageHistory
+                                                            .ToolCall
+                                                            .Function
+                                                            .builder()
+                                                            .arguments("{\"account\":\"123\"}")
+                                                            .name("get_balance")
+                                                            .build()
+                                                    )
+                                                    .type(
+                                                        CallAiGatherMessageHistoryUpdated.Payload
+                                                            .MessageHistory
+                                                            .ToolCall
+                                                            .Type
+                                                            .FUNCTION
+                                                    )
+                                                    .build()
                                             )
                                             .build()
                                     )
@@ -423,11 +526,48 @@ internal class UnsafeUnwrapWebhookEventTest {
                                         CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                             .builder()
                                             .content("Hello, I'm 29 and I live in Paris?")
+                                            .metadata(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .Metadata
+                                                    .builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
                                             .role(
                                                 CallAiGatherMessageHistoryUpdated.Payload
                                                     .MessageHistory
                                                     .Role
                                                     .USER
+                                            )
+                                            .toolCallId("tool_call_id")
+                                            .addToolCall(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .ToolCall
+                                                    .builder()
+                                                    .id("call_1")
+                                                    .function(
+                                                        CallAiGatherMessageHistoryUpdated.Payload
+                                                            .MessageHistory
+                                                            .ToolCall
+                                                            .Function
+                                                            .builder()
+                                                            .arguments("{\"account\":\"123\"}")
+                                                            .name("get_balance")
+                                                            .build()
+                                                    )
+                                                    .type(
+                                                        CallAiGatherMessageHistoryUpdated.Payload
+                                                            .MessageHistory
+                                                            .ToolCall
+                                                            .Type
+                                                            .FUNCTION
+                                                    )
+                                                    .build()
                                             )
                                             .build()
                                     )
@@ -520,6 +660,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -713,6 +854,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -865,6 +1007,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -1110,6 +1253,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -1389,6 +1533,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -1577,6 +1722,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -1751,6 +1897,7 @@ internal class UnsafeUnwrapWebhookEventTest {
             .contains(callConversationCreated)
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -1997,6 +2144,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).contains(callConversationEnded)
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -2256,6 +2404,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated())
             .contains(callConversationInsightsGenerated)
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -2392,6 +2541,389 @@ internal class UnsafeUnwrapWebhookEventTest {
     }
 
     @Test
+    fun ofCallConversationMessagesAdded() {
+        val callConversationMessagesAdded =
+            CallConversationMessagesAddedWebhookEvent.builder()
+                .data(
+                    CallConversationMessagesAddedWebhookEvent.Data.builder()
+                        .id("0ccc7b54-4df3-4bca-a65a-3da1ecc777f0")
+                        .eventType(
+                            CallConversationMessagesAddedWebhookEvent.Data.EventType
+                                .CALL_CONVERSATION_MESSAGES_ADDED
+                        )
+                        .occurredAt(OffsetDateTime.parse("2018-02-02T22:25:27.521992Z"))
+                        .payload(
+                            CallConversationMessagesAddedWebhookEvent.Data.Payload.builder()
+                                .callControlId(
+                                    "v2:T02llQxIyaRkhfRKxgAP8nY511EhFLizdvdUKJiSw8d6A9BborherQ"
+                                )
+                                .callLegId("428c31b6-7af4-4bcb-b7f5-5013ef9657c1")
+                                .callSessionId("428c31b6-7af4-4bcb-b7f5-5013ef9657c1")
+                                .clientState("aGF2ZSBhIG5pY2UgZGF5ID1d")
+                                .connectionId("7267xxxxxxxxxxxxxx")
+                                .conversationId("3a5bbc65-42bd-409e-a1d1-1340f682fb34")
+                                .from("+35319605860")
+                                .addMessage(
+                                    CallConversationMessagesAddedWebhookEvent.Data.Payload.Message
+                                        .builder()
+                                        .content("I'd like to check my order status.")
+                                        .metadata(
+                                            CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                                .Message
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .role(
+                                            CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                                .Message
+                                                .Role
+                                                .USER
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                                .Message
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallConversationMessagesAddedWebhookEvent.Data
+                                                        .Payload
+                                                        .Message
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallConversationMessagesAddedWebhookEvent.Data
+                                                        .Payload
+                                                        .Message
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .addMessage(
+                                    CallConversationMessagesAddedWebhookEvent.Data.Payload.Message
+                                        .builder()
+                                        .content("Sure, what is your order number?")
+                                        .metadata(
+                                            CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                                .Message
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
+                                        .role(
+                                            CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                                .Message
+                                                .Role
+                                                .ASSISTANT
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                                .Message
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallConversationMessagesAddedWebhookEvent.Data
+                                                        .Payload
+                                                        .Message
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallConversationMessagesAddedWebhookEvent.Data
+                                                        .Payload
+                                                        .Message
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
+                                        )
+                                        .build()
+                                )
+                                .to("+13129457420")
+                                .build()
+                        )
+                        .recordType(CallConversationMessagesAddedWebhookEvent.Data.RecordType.EVENT)
+                        .build()
+                )
+                .build()
+
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCallConversationMessagesAdded(callConversationMessagesAdded)
+
+        assertThat(unsafeUnwrapWebhookEvent.callAiGatherEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callAiGatherMessageHistoryUpdated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callAiGatherPartialResults()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.artifactCompleted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.artifactFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callAnalyzed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callAnswered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callBridged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded())
+            .contains(callConversationMessagesAdded)
+        assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionResult()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callDtmfReceived()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callEnqueued()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callForkStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callForkStopped()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callGatherEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callHangup()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callHold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callInitiated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callLeftQueue()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callMachineDetectionEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callMachineGreetingEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callMachinePremiumCallScreeningDetected()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callMachinePremiumDetectionEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callMachinePremiumDetectionStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callMachinePremiumGreetingEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callPaymentCompleted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callPaymentProgress()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callPlaybackEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callPlaybackStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callRecordingError()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callRecordingSaved()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callRecordingTranscriptionSaved()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callReferCompleted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callReferFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callReferStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callSiprecFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callSiprecStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callSiprecStopped()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callSpeakEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callSpeakStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callStreamingFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callStreamingStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callStreamingStopped()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callUnhold()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.campaignStatusUpdate()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceCreated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceFloorChanged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceParticipantJoined()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceParticipantLeft()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceParticipantPlaybackEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceParticipantPlaybackStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceParticipantSpeakEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceParticipantSpeakStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferencePlaybackEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferencePlaybackStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceRecordingSaved()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceSpeakEnded()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.conferenceSpeakStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.deliveryUpdate()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.faxDelivered()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.faxFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.faxMediaProcessed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.faxQueued()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.faxSendingStarted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.hostedNumberOrderEvent()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.inboundMessage()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.numberOrderStatusUpdate()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.numberReputationExternalVerificationStatusChanged())
+            .isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.numberReputationNumberFlagged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.numberReputationNumberRemoved()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.recordingDeleted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.recordingDeletionFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.recordingExportFailed()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.recordingExported()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.replacedLinkClick()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.sessionStatusChanged()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.transcriptCompleted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.transcriptDeleted()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.transcription()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.whatsappAccountUpdate()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.whatsappMessageEcho()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.whatsappWabaAdded()).isEmpty
+    }
+
+    @Test
+    fun ofCallConversationMessagesAddedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unsafeUnwrapWebhookEvent =
+            UnsafeUnwrapWebhookEvent.ofCallConversationMessagesAdded(
+                CallConversationMessagesAddedWebhookEvent.builder()
+                    .data(
+                        CallConversationMessagesAddedWebhookEvent.Data.builder()
+                            .id("0ccc7b54-4df3-4bca-a65a-3da1ecc777f0")
+                            .eventType(
+                                CallConversationMessagesAddedWebhookEvent.Data.EventType
+                                    .CALL_CONVERSATION_MESSAGES_ADDED
+                            )
+                            .occurredAt(OffsetDateTime.parse("2018-02-02T22:25:27.521992Z"))
+                            .payload(
+                                CallConversationMessagesAddedWebhookEvent.Data.Payload.builder()
+                                    .callControlId(
+                                        "v2:T02llQxIyaRkhfRKxgAP8nY511EhFLizdvdUKJiSw8d6A9BborherQ"
+                                    )
+                                    .callLegId("428c31b6-7af4-4bcb-b7f5-5013ef9657c1")
+                                    .callSessionId("428c31b6-7af4-4bcb-b7f5-5013ef9657c1")
+                                    .clientState("aGF2ZSBhIG5pY2UgZGF5ID1d")
+                                    .connectionId("7267xxxxxxxxxxxxxx")
+                                    .conversationId("3a5bbc65-42bd-409e-a1d1-1340f682fb34")
+                                    .from("+35319605860")
+                                    .addMessage(
+                                        CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                            .Message
+                                            .builder()
+                                            .content("I'd like to check my order status.")
+                                            .metadata(
+                                                CallConversationMessagesAddedWebhookEvent.Data
+                                                    .Payload
+                                                    .Message
+                                                    .Metadata
+                                                    .builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .role(
+                                                CallConversationMessagesAddedWebhookEvent.Data
+                                                    .Payload
+                                                    .Message
+                                                    .Role
+                                                    .USER
+                                            )
+                                            .toolCallId("tool_call_id")
+                                            .addToolCall(
+                                                CallConversationMessagesAddedWebhookEvent.Data
+                                                    .Payload
+                                                    .Message
+                                                    .ToolCall
+                                                    .builder()
+                                                    .id("call_1")
+                                                    .function(
+                                                        CallConversationMessagesAddedWebhookEvent
+                                                            .Data
+                                                            .Payload
+                                                            .Message
+                                                            .ToolCall
+                                                            .Function
+                                                            .builder()
+                                                            .arguments("{\"account\":\"123\"}")
+                                                            .name("get_balance")
+                                                            .build()
+                                                    )
+                                                    .type(
+                                                        CallConversationMessagesAddedWebhookEvent
+                                                            .Data
+                                                            .Payload
+                                                            .Message
+                                                            .ToolCall
+                                                            .Type
+                                                            .FUNCTION
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .addMessage(
+                                        CallConversationMessagesAddedWebhookEvent.Data.Payload
+                                            .Message
+                                            .builder()
+                                            .content("Sure, what is your order number?")
+                                            .metadata(
+                                                CallConversationMessagesAddedWebhookEvent.Data
+                                                    .Payload
+                                                    .Message
+                                                    .Metadata
+                                                    .builder()
+                                                    .putAdditionalProperty(
+                                                        "foo",
+                                                        JsonValue.from("bar"),
+                                                    )
+                                                    .build()
+                                            )
+                                            .role(
+                                                CallConversationMessagesAddedWebhookEvent.Data
+                                                    .Payload
+                                                    .Message
+                                                    .Role
+                                                    .ASSISTANT
+                                            )
+                                            .toolCallId("tool_call_id")
+                                            .addToolCall(
+                                                CallConversationMessagesAddedWebhookEvent.Data
+                                                    .Payload
+                                                    .Message
+                                                    .ToolCall
+                                                    .builder()
+                                                    .id("call_1")
+                                                    .function(
+                                                        CallConversationMessagesAddedWebhookEvent
+                                                            .Data
+                                                            .Payload
+                                                            .Message
+                                                            .ToolCall
+                                                            .Function
+                                                            .builder()
+                                                            .arguments("{\"account\":\"123\"}")
+                                                            .name("get_balance")
+                                                            .build()
+                                                    )
+                                                    .type(
+                                                        CallConversationMessagesAddedWebhookEvent
+                                                            .Data
+                                                            .Payload
+                                                            .Message
+                                                            .ToolCall
+                                                            .Type
+                                                            .FUNCTION
+                                                    )
+                                                    .build()
+                                            )
+                                            .build()
+                                    )
+                                    .to("+13129457420")
+                                    .build()
+                            )
+                            .recordType(
+                                CallConversationMessagesAddedWebhookEvent.Data.RecordType.EVENT
+                            )
+                            .build()
+                    )
+                    .build()
+            )
+
+        val roundtrippedUnsafeUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unsafeUnwrapWebhookEvent),
+                jacksonTypeRef<UnsafeUnwrapWebhookEvent>(),
+            )
+
+        assertThat(jsonMapper.writeValueAsString(roundtrippedUnsafeUnwrapWebhookEvent))
+            .isEqualTo(jsonMapper.writeValueAsString(unsafeUnwrapWebhookEvent))
+    }
+
+    @Test
     fun ofCallConversationStartFailed() {
         val callConversationStartFailed =
             CallConversationStartFailedWebhookEvent.builder()
@@ -2448,6 +2980,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed())
             .contains(callConversationStartFailed)
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
@@ -2655,6 +3188,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).contains(callCost)
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -2849,6 +3383,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError())
@@ -3025,6 +3560,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -3196,6 +3732,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -3358,6 +3895,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -3518,6 +4056,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -3676,6 +4215,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -3837,6 +4377,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -4043,6 +4584,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -4255,6 +4797,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -4444,6 +4987,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -4641,6 +5185,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -4805,6 +5350,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -4971,6 +5517,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -5150,6 +5697,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -5331,6 +5879,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -5504,6 +6053,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -5680,6 +6230,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -5875,6 +6426,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -6096,6 +6648,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -6293,6 +6846,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -6460,6 +7014,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -6621,6 +7176,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -6795,6 +7351,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -6980,6 +7537,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -7156,6 +7714,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -7318,6 +7877,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -7480,6 +8040,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -7638,6 +8199,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -7792,6 +8354,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -7946,6 +8509,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -8102,6 +8666,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -8259,6 +8824,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -8426,6 +8992,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -8592,6 +9159,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -8747,6 +9315,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -8904,6 +9473,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -9052,6 +9622,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -9199,6 +9770,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -9358,6 +9930,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -9512,6 +10085,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -9670,6 +10244,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -9832,6 +10407,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -10002,6 +10578,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -10176,6 +10753,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -10348,6 +10926,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -10518,6 +11097,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -10679,6 +11259,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -10833,6 +11414,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -11011,6 +11593,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -11188,6 +11771,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -11337,6 +11921,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -11593,6 +12178,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -11868,6 +12454,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -12046,6 +12633,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -12223,6 +12811,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -12397,6 +12986,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -12572,6 +13162,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -12755,6 +13346,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -13102,6 +13694,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -13495,6 +14088,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -13740,6 +14334,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -13944,6 +14539,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -14146,6 +14742,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -14318,6 +14915,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -14462,6 +15060,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -14609,6 +15208,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -14755,6 +15355,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -14899,6 +15500,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -15042,6 +15644,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -15188,6 +15791,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -15330,6 +15934,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -15490,6 +16095,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -15657,6 +16263,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -15861,6 +16468,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty
@@ -16073,6 +16681,7 @@ internal class UnsafeUnwrapWebhookEventTest {
         assertThat(unsafeUnwrapWebhookEvent.callConversationCreated()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationEnded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationInsightsGenerated()).isEmpty
+        assertThat(unsafeUnwrapWebhookEvent.callConversationMessagesAdded()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callConversationStartFailed()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callCost()).isEmpty
         assertThat(unsafeUnwrapWebhookEvent.callDeepfakeDetectionError()).isEmpty

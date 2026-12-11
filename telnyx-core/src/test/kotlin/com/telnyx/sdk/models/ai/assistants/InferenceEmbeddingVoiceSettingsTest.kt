@@ -4,6 +4,7 @@ package com.telnyx.sdk.models.ai.assistants
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
+import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -32,6 +33,25 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                 .expressiveMode(true)
                 .language("language")
                 .languageBoost(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
+                .addLanguageVoice(
+                    InferenceEmbeddingVoiceSettings.LanguageVoice.builder()
+                        .language("se")
+                        .voice("voice")
+                        .apiKeyRef("api_key_ref")
+                        .expressiveMode(true)
+                        .languageBoost(
+                            InferenceEmbeddingVoiceSettings.LanguageVoice.LanguageBoost.AUTO
+                        )
+                        .region(InferenceEmbeddingVoiceSettings.LanguageVoice.Region.GLOBAL)
+                        .repetitionPenalty(1.0)
+                        .similarityBoost(0.0)
+                        .style(0.0)
+                        .temperature(0.0)
+                        .topP(1.0)
+                        .useSpeakerBoost(true)
+                        .voiceSpeed(1.0)
+                        .build()
+                )
                 .similarityBoost(0.0)
                 .style(0.0)
                 .temperature(0.0)
@@ -76,6 +96,24 @@ internal class InferenceEmbeddingVoiceSettingsTest {
         assertThat(inferenceEmbeddingVoiceSettings.language()).contains("language")
         assertThat(inferenceEmbeddingVoiceSettings.languageBoost())
             .contains(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
+        assertThat(inferenceEmbeddingVoiceSettings.languageVoices().getOrNull())
+            .containsExactly(
+                InferenceEmbeddingVoiceSettings.LanguageVoice.builder()
+                    .language("se")
+                    .voice("voice")
+                    .apiKeyRef("api_key_ref")
+                    .expressiveMode(true)
+                    .languageBoost(InferenceEmbeddingVoiceSettings.LanguageVoice.LanguageBoost.AUTO)
+                    .region(InferenceEmbeddingVoiceSettings.LanguageVoice.Region.GLOBAL)
+                    .repetitionPenalty(1.0)
+                    .similarityBoost(0.0)
+                    .style(0.0)
+                    .temperature(0.0)
+                    .topP(1.0)
+                    .useSpeakerBoost(true)
+                    .voiceSpeed(1.0)
+                    .build()
+            )
         assertThat(inferenceEmbeddingVoiceSettings.similarityBoost()).contains(0.0)
         assertThat(inferenceEmbeddingVoiceSettings.style()).contains(0.0)
         assertThat(inferenceEmbeddingVoiceSettings.temperature()).contains(0.0)
@@ -124,6 +162,25 @@ internal class InferenceEmbeddingVoiceSettingsTest {
                 .expressiveMode(true)
                 .language("language")
                 .languageBoost(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
+                .addLanguageVoice(
+                    InferenceEmbeddingVoiceSettings.LanguageVoice.builder()
+                        .language("se")
+                        .voice("voice")
+                        .apiKeyRef("api_key_ref")
+                        .expressiveMode(true)
+                        .languageBoost(
+                            InferenceEmbeddingVoiceSettings.LanguageVoice.LanguageBoost.AUTO
+                        )
+                        .region(InferenceEmbeddingVoiceSettings.LanguageVoice.Region.GLOBAL)
+                        .repetitionPenalty(1.0)
+                        .similarityBoost(0.0)
+                        .style(0.0)
+                        .temperature(0.0)
+                        .topP(1.0)
+                        .useSpeakerBoost(true)
+                        .voiceSpeed(1.0)
+                        .build()
+                )
                 .similarityBoost(0.0)
                 .style(0.0)
                 .temperature(0.0)

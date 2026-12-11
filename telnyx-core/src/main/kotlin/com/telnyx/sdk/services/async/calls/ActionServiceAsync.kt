@@ -884,6 +884,10 @@ interface ActionServiceAsync {
      *   `conversation_id` during startup
      * - `call.conversation.ended`
      * - `call.conversation_insights.generated`
+     * - [`call.conversation.messages_added`](/api-reference/callbacks/call-conversation-messages-added)
+     *   (if the assistant has `telephony_settings.send_conversation_message_events` enabled)
+     * - `call.ai_gather.message_history_updated` (if `send_message_history_updates` is set to
+     *   `true`, or the assistant has `telephony_settings.send_message_history_updates` enabled)
      */
     fun startAiAssistant(callControlId: String): CompletableFuture<ActionStartAiAssistantResponse> =
         startAiAssistant(callControlId, ActionStartAiAssistantParams.none())

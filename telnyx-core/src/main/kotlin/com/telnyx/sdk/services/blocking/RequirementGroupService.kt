@@ -33,6 +33,9 @@ interface RequirementGroupService {
     /**
      * Creates a regulatory requirement group for a country, number type, and ordering or porting
      * action. Optional customer-reference and requirement values are retained on the created group.
+     * Where the requirements that apply depend on who holds the numbers (currently India, `IN`),
+     * `end_user_type` is required: send it at creation and then read `regulatory_requirements` from
+     * `GET /requirement_groups/{id}` to see which values must be supplied.
      */
     fun create(params: RequirementGroupCreateParams): RequirementGroup =
         create(params, RequestOptions.none())

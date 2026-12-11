@@ -232,7 +232,7 @@ internal class AssistantsListTest {
                                         )
                                         .type(FlowNode.Type.PROMPT)
                                         .voiceSettings(
-                                            InferenceEmbeddingVoiceSettings.builder()
+                                            FlowNode.VoiceSettings.builder()
                                                 .voice("voice")
                                                 .apiKeyRef("api_key_ref")
                                                 .backgroundAudio(
@@ -261,6 +261,34 @@ internal class AssistantsListTest {
                                                 .languageBoost(
                                                     InferenceEmbeddingVoiceSettings.LanguageBoost
                                                         .AUTO
+                                                )
+                                                .addLanguageVoice(
+                                                    InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                        .builder()
+                                                        .language("se")
+                                                        .voice("voice")
+                                                        .apiKeyRef("api_key_ref")
+                                                        .expressiveMode(true)
+                                                        .languageBoost(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .LanguageBoost
+                                                                .AUTO
+                                                        )
+                                                        .region(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .Region
+                                                                .GLOBAL
+                                                        )
+                                                        .repetitionPenalty(1.0)
+                                                        .similarityBoost(0.0)
+                                                        .style(0.0)
+                                                        .temperature(0.0)
+                                                        .topP(1.0)
+                                                        .useSpeakerBoost(true)
+                                                        .voiceSpeed(1.0)
+                                                        .build()
                                                 )
                                                 .similarityBoost(0.0)
                                                 .style(0.0)
@@ -468,7 +496,7 @@ internal class AssistantsListTest {
                                         )
                                         .type(FlowNode.Type.PROMPT)
                                         .voiceSettings(
-                                            InferenceEmbeddingVoiceSettings.builder()
+                                            FlowNode.VoiceSettings.builder()
                                                 .voice("voice")
                                                 .apiKeyRef("api_key_ref")
                                                 .backgroundAudio(
@@ -497,6 +525,34 @@ internal class AssistantsListTest {
                                                 .languageBoost(
                                                     InferenceEmbeddingVoiceSettings.LanguageBoost
                                                         .AUTO
+                                                )
+                                                .addLanguageVoice(
+                                                    InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                        .builder()
+                                                        .language("se")
+                                                        .voice("voice")
+                                                        .apiKeyRef("api_key_ref")
+                                                        .expressiveMode(true)
+                                                        .languageBoost(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .LanguageBoost
+                                                                .AUTO
+                                                        )
+                                                        .region(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .Region
+                                                                .GLOBAL
+                                                        )
+                                                        .repetitionPenalty(1.0)
+                                                        .similarityBoost(0.0)
+                                                        .style(0.0)
+                                                        .temperature(0.0)
+                                                        .topP(1.0)
+                                                        .useSpeakerBoost(true)
+                                                        .voiceSpeed(1.0)
+                                                        .build()
                                                 )
                                                 .similarityBoost(0.0)
                                                 .style(0.0)
@@ -750,6 +806,7 @@ internal class AssistantsListTest {
                                         .stopOnConversationEnd(true)
                                         .build()
                                 )
+                                .sendConversationMessageEvents(true)
                                 .sendMessageHistoryUpdates(true)
                                 .supportsUnauthenticatedWebCalls(true)
                                 .timeLimitSecs(30L)
@@ -939,6 +996,30 @@ internal class AssistantsListTest {
                                 .expressiveMode(true)
                                 .language("language")
                                 .languageBoost(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
+                                .addLanguageVoice(
+                                    InferenceEmbeddingVoiceSettings.LanguageVoice.builder()
+                                        .language("se")
+                                        .voice("voice")
+                                        .apiKeyRef("api_key_ref")
+                                        .expressiveMode(true)
+                                        .languageBoost(
+                                            InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                .LanguageBoost
+                                                .AUTO
+                                        )
+                                        .region(
+                                            InferenceEmbeddingVoiceSettings.LanguageVoice.Region
+                                                .GLOBAL
+                                        )
+                                        .repetitionPenalty(1.0)
+                                        .similarityBoost(0.0)
+                                        .style(0.0)
+                                        .temperature(0.0)
+                                        .topP(1.0)
+                                        .useSpeakerBoost(true)
+                                        .voiceSpeed(1.0)
+                                        .build()
+                                )
                                 .similarityBoost(0.0)
                                 .style(0.0)
                                 .temperature(0.0)
@@ -1210,7 +1291,7 @@ internal class AssistantsListTest {
                                     )
                                     .type(FlowNode.Type.PROMPT)
                                     .voiceSettings(
-                                        InferenceEmbeddingVoiceSettings.builder()
+                                        FlowNode.VoiceSettings.builder()
                                             .voice("voice")
                                             .apiKeyRef("api_key_ref")
                                             .backgroundAudio(
@@ -1238,6 +1319,34 @@ internal class AssistantsListTest {
                                             .language("language")
                                             .languageBoost(
                                                 InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO
+                                            )
+                                            .addLanguageVoice(
+                                                InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                    .builder()
+                                                    .language("se")
+                                                    .voice("voice")
+                                                    .apiKeyRef("api_key_ref")
+                                                    .expressiveMode(true)
+                                                    .languageBoost(
+                                                        InferenceEmbeddingVoiceSettings
+                                                            .LanguageVoice
+                                                            .LanguageBoost
+                                                            .AUTO
+                                                    )
+                                                    .region(
+                                                        InferenceEmbeddingVoiceSettings
+                                                            .LanguageVoice
+                                                            .Region
+                                                            .GLOBAL
+                                                    )
+                                                    .repetitionPenalty(1.0)
+                                                    .similarityBoost(0.0)
+                                                    .style(0.0)
+                                                    .temperature(0.0)
+                                                    .topP(1.0)
+                                                    .useSpeakerBoost(true)
+                                                    .voiceSpeed(1.0)
+                                                    .build()
                                             )
                                             .similarityBoost(0.0)
                                             .style(0.0)
@@ -1443,7 +1552,7 @@ internal class AssistantsListTest {
                                     )
                                     .type(FlowNode.Type.PROMPT)
                                     .voiceSettings(
-                                        InferenceEmbeddingVoiceSettings.builder()
+                                        FlowNode.VoiceSettings.builder()
                                             .voice("voice")
                                             .apiKeyRef("api_key_ref")
                                             .backgroundAudio(
@@ -1471,6 +1580,34 @@ internal class AssistantsListTest {
                                             .language("language")
                                             .languageBoost(
                                                 InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO
+                                            )
+                                            .addLanguageVoice(
+                                                InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                    .builder()
+                                                    .language("se")
+                                                    .voice("voice")
+                                                    .apiKeyRef("api_key_ref")
+                                                    .expressiveMode(true)
+                                                    .languageBoost(
+                                                        InferenceEmbeddingVoiceSettings
+                                                            .LanguageVoice
+                                                            .LanguageBoost
+                                                            .AUTO
+                                                    )
+                                                    .region(
+                                                        InferenceEmbeddingVoiceSettings
+                                                            .LanguageVoice
+                                                            .Region
+                                                            .GLOBAL
+                                                    )
+                                                    .repetitionPenalty(1.0)
+                                                    .similarityBoost(0.0)
+                                                    .style(0.0)
+                                                    .temperature(0.0)
+                                                    .topP(1.0)
+                                                    .useSpeakerBoost(true)
+                                                    .voiceSpeed(1.0)
+                                                    .build()
                                             )
                                             .similarityBoost(0.0)
                                             .style(0.0)
@@ -1702,6 +1839,7 @@ internal class AssistantsListTest {
                                     .stopOnConversationEnd(true)
                                     .build()
                             )
+                            .sendConversationMessageEvents(true)
                             .sendMessageHistoryUpdates(true)
                             .supportsUnauthenticatedWebCalls(true)
                             .timeLimitSecs(30L)
@@ -1891,6 +2029,28 @@ internal class AssistantsListTest {
                             .expressiveMode(true)
                             .language("language")
                             .languageBoost(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
+                            .addLanguageVoice(
+                                InferenceEmbeddingVoiceSettings.LanguageVoice.builder()
+                                    .language("se")
+                                    .voice("voice")
+                                    .apiKeyRef("api_key_ref")
+                                    .expressiveMode(true)
+                                    .languageBoost(
+                                        InferenceEmbeddingVoiceSettings.LanguageVoice.LanguageBoost
+                                            .AUTO
+                                    )
+                                    .region(
+                                        InferenceEmbeddingVoiceSettings.LanguageVoice.Region.GLOBAL
+                                    )
+                                    .repetitionPenalty(1.0)
+                                    .similarityBoost(0.0)
+                                    .style(0.0)
+                                    .temperature(0.0)
+                                    .topP(1.0)
+                                    .useSpeakerBoost(true)
+                                    .voiceSpeed(1.0)
+                                    .build()
+                            )
                             .similarityBoost(0.0)
                             .style(0.0)
                             .temperature(0.0)
@@ -2168,7 +2328,7 @@ internal class AssistantsListTest {
                                         )
                                         .type(FlowNode.Type.PROMPT)
                                         .voiceSettings(
-                                            InferenceEmbeddingVoiceSettings.builder()
+                                            FlowNode.VoiceSettings.builder()
                                                 .voice("voice")
                                                 .apiKeyRef("api_key_ref")
                                                 .backgroundAudio(
@@ -2197,6 +2357,34 @@ internal class AssistantsListTest {
                                                 .languageBoost(
                                                     InferenceEmbeddingVoiceSettings.LanguageBoost
                                                         .AUTO
+                                                )
+                                                .addLanguageVoice(
+                                                    InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                        .builder()
+                                                        .language("se")
+                                                        .voice("voice")
+                                                        .apiKeyRef("api_key_ref")
+                                                        .expressiveMode(true)
+                                                        .languageBoost(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .LanguageBoost
+                                                                .AUTO
+                                                        )
+                                                        .region(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .Region
+                                                                .GLOBAL
+                                                        )
+                                                        .repetitionPenalty(1.0)
+                                                        .similarityBoost(0.0)
+                                                        .style(0.0)
+                                                        .temperature(0.0)
+                                                        .topP(1.0)
+                                                        .useSpeakerBoost(true)
+                                                        .voiceSpeed(1.0)
+                                                        .build()
                                                 )
                                                 .similarityBoost(0.0)
                                                 .style(0.0)
@@ -2404,7 +2592,7 @@ internal class AssistantsListTest {
                                         )
                                         .type(FlowNode.Type.PROMPT)
                                         .voiceSettings(
-                                            InferenceEmbeddingVoiceSettings.builder()
+                                            FlowNode.VoiceSettings.builder()
                                                 .voice("voice")
                                                 .apiKeyRef("api_key_ref")
                                                 .backgroundAudio(
@@ -2433,6 +2621,34 @@ internal class AssistantsListTest {
                                                 .languageBoost(
                                                     InferenceEmbeddingVoiceSettings.LanguageBoost
                                                         .AUTO
+                                                )
+                                                .addLanguageVoice(
+                                                    InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                        .builder()
+                                                        .language("se")
+                                                        .voice("voice")
+                                                        .apiKeyRef("api_key_ref")
+                                                        .expressiveMode(true)
+                                                        .languageBoost(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .LanguageBoost
+                                                                .AUTO
+                                                        )
+                                                        .region(
+                                                            InferenceEmbeddingVoiceSettings
+                                                                .LanguageVoice
+                                                                .Region
+                                                                .GLOBAL
+                                                        )
+                                                        .repetitionPenalty(1.0)
+                                                        .similarityBoost(0.0)
+                                                        .style(0.0)
+                                                        .temperature(0.0)
+                                                        .topP(1.0)
+                                                        .useSpeakerBoost(true)
+                                                        .voiceSpeed(1.0)
+                                                        .build()
                                                 )
                                                 .similarityBoost(0.0)
                                                 .style(0.0)
@@ -2686,6 +2902,7 @@ internal class AssistantsListTest {
                                         .stopOnConversationEnd(true)
                                         .build()
                                 )
+                                .sendConversationMessageEvents(true)
                                 .sendMessageHistoryUpdates(true)
                                 .supportsUnauthenticatedWebCalls(true)
                                 .timeLimitSecs(30L)
@@ -2875,6 +3092,30 @@ internal class AssistantsListTest {
                                 .expressiveMode(true)
                                 .language("language")
                                 .languageBoost(InferenceEmbeddingVoiceSettings.LanguageBoost.AUTO)
+                                .addLanguageVoice(
+                                    InferenceEmbeddingVoiceSettings.LanguageVoice.builder()
+                                        .language("se")
+                                        .voice("voice")
+                                        .apiKeyRef("api_key_ref")
+                                        .expressiveMode(true)
+                                        .languageBoost(
+                                            InferenceEmbeddingVoiceSettings.LanguageVoice
+                                                .LanguageBoost
+                                                .AUTO
+                                        )
+                                        .region(
+                                            InferenceEmbeddingVoiceSettings.LanguageVoice.Region
+                                                .GLOBAL
+                                        )
+                                        .repetitionPenalty(1.0)
+                                        .similarityBoost(0.0)
+                                        .style(0.0)
+                                        .temperature(0.0)
+                                        .topP(1.0)
+                                        .useSpeakerBoost(true)
+                                        .voiceSpeed(1.0)
+                                        .build()
+                                )
                                 .similarityBoost(0.0)
                                 .style(0.0)
                                 .temperature(0.0)

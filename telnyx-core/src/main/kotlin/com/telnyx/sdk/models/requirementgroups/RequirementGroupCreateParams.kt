@@ -25,6 +25,9 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Creates a regulatory requirement group for a country, number type, and ordering or porting
  * action. Optional customer-reference and requirement values are retained on the created group.
+ * Where the requirements that apply depend on who holds the numbers (currently India, `IN`),
+ * `end_user_type` is required: send it at creation and then read `regulatory_requirements` from
+ * `GET /requirement_groups/{id}` to see which values must be supplied.
  */
 class RequirementGroupCreateParams
 private constructor(
@@ -58,6 +61,18 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun customerReference(): Optional<String> = body.customerReference()
+
+    /**
+     * Who will hold the phone numbers ordered with this requirement group: a business (`company`)
+     * or a person (`individual`). Accepted for any country. Required where the regulatory
+     * requirements that apply differ for a company and for an individual, which is currently India
+     * (`IN`); omitting it there returns `422`. Optional elsewhere. This value is accepted on
+     * create, cannot be changed afterwards, and is not returned in the requirement group response.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun endUserType(): Optional<EndUserType> = body.endUserType()
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -94,6 +109,13 @@ private constructor(
      * type.
      */
     fun _customerReference(): JsonField<String> = body._customerReference()
+
+    /**
+     * Returns the raw JSON value of [endUserType].
+     *
+     * Unlike [endUserType], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _endUserType(): JsonField<EndUserType> = body._endUserType()
 
     /**
      * Returns the raw JSON value of [regulatoryRequirements].
@@ -153,7 +175,7 @@ private constructor(
          * - [countryCode]
          * - [phoneNumberType]
          * - [customerReference]
-         * - [regulatoryRequirements]
+         * - [endUserType]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -208,6 +230,27 @@ private constructor(
          */
         fun customerReference(customerReference: JsonField<String>) = apply {
             body.customerReference(customerReference)
+        }
+
+        /**
+         * Who will hold the phone numbers ordered with this requirement group: a business
+         * (`company`) or a person (`individual`). Accepted for any country. Required where the
+         * regulatory requirements that apply differ for a company and for an individual, which is
+         * currently India (`IN`); omitting it there returns `422`. Optional elsewhere. This value
+         * is accepted on create, cannot be changed afterwards, and is not returned in the
+         * requirement group response.
+         */
+        fun endUserType(endUserType: EndUserType) = apply { body.endUserType(endUserType) }
+
+        /**
+         * Sets [Builder.endUserType] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.endUserType] with a well-typed [EndUserType] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun endUserType(endUserType: JsonField<EndUserType>) = apply {
+            body.endUserType(endUserType)
         }
 
         fun regulatoryRequirements(regulatoryRequirements: List<RegulatoryRequirement>) = apply {
@@ -388,6 +431,7 @@ private constructor(
         private val countryCode: JsonField<String>,
         private val phoneNumberType: JsonField<PhoneNumberType>,
         private val customerReference: JsonField<String>,
+        private val endUserType: JsonField<EndUserType>,
         private val regulatoryRequirements: JsonField<List<RegulatoryRequirement>>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
@@ -404,6 +448,9 @@ private constructor(
             @JsonProperty("customer_reference")
             @ExcludeMissing
             customerReference: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("end_user_type")
+            @ExcludeMissing
+            endUserType: JsonField<EndUserType> = JsonMissing.of(),
             @JsonProperty("regulatory_requirements")
             @ExcludeMissing
             regulatoryRequirements: JsonField<List<RegulatoryRequirement>> = JsonMissing.of(),
@@ -412,6 +459,7 @@ private constructor(
             countryCode,
             phoneNumberType,
             customerReference,
+            endUserType,
             regulatoryRequirements,
             mutableMapOf(),
         )
@@ -442,6 +490,19 @@ private constructor(
          */
         fun customerReference(): Optional<String> =
             customerReference.getOptional("customer_reference")
+
+        /**
+         * Who will hold the phone numbers ordered with this requirement group: a business
+         * (`company`) or a person (`individual`). Accepted for any country. Required where the
+         * regulatory requirements that apply differ for a company and for an individual, which is
+         * currently India (`IN`); omitting it there returns `422`. Optional elsewhere. This value
+         * is accepted on create, cannot be changed afterwards, and is not returned in the
+         * requirement group response.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun endUserType(): Optional<EndUserType> = endUserType.getOptional("end_user_type")
 
         /**
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -485,6 +546,15 @@ private constructor(
         @JsonProperty("customer_reference")
         @ExcludeMissing
         fun _customerReference(): JsonField<String> = customerReference
+
+        /**
+         * Returns the raw JSON value of [endUserType].
+         *
+         * Unlike [endUserType], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("end_user_type")
+        @ExcludeMissing
+        fun _endUserType(): JsonField<EndUserType> = endUserType
 
         /**
          * Returns the raw JSON value of [regulatoryRequirements].
@@ -531,6 +601,7 @@ private constructor(
             private var countryCode: JsonField<String>? = null
             private var phoneNumberType: JsonField<PhoneNumberType>? = null
             private var customerReference: JsonField<String> = JsonMissing.of()
+            private var endUserType: JsonField<EndUserType> = JsonMissing.of()
             private var regulatoryRequirements: JsonField<MutableList<RegulatoryRequirement>>? =
                 null
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -541,6 +612,7 @@ private constructor(
                 countryCode = body.countryCode
                 phoneNumberType = body.phoneNumberType
                 customerReference = body.customerReference
+                endUserType = body.endUserType
                 regulatoryRequirements = body.regulatoryRequirements.map { it.toMutableList() }
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
@@ -596,6 +668,27 @@ private constructor(
              */
             fun customerReference(customerReference: JsonField<String>) = apply {
                 this.customerReference = customerReference
+            }
+
+            /**
+             * Who will hold the phone numbers ordered with this requirement group: a business
+             * (`company`) or a person (`individual`). Accepted for any country. Required where the
+             * regulatory requirements that apply differ for a company and for an individual, which
+             * is currently India (`IN`); omitting it there returns `422`. Optional elsewhere. This
+             * value is accepted on create, cannot be changed afterwards, and is not returned in the
+             * requirement group response.
+             */
+            fun endUserType(endUserType: EndUserType) = endUserType(JsonField.of(endUserType))
+
+            /**
+             * Sets [Builder.endUserType] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.endUserType] with a well-typed [EndUserType] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun endUserType(endUserType: JsonField<EndUserType>) = apply {
+                this.endUserType = endUserType
             }
 
             fun regulatoryRequirements(regulatoryRequirements: List<RegulatoryRequirement>) =
@@ -665,6 +758,7 @@ private constructor(
                     checkRequired("countryCode", countryCode),
                     checkRequired("phoneNumberType", phoneNumberType),
                     customerReference,
+                    endUserType,
                     (regulatoryRequirements ?: JsonMissing.of()).map { it.toImmutable() },
                     additionalProperties.toMutableMap(),
                 )
@@ -690,6 +784,7 @@ private constructor(
             countryCode()
             phoneNumberType().validate()
             customerReference()
+            endUserType().ifPresent { it.validate() }
             regulatoryRequirements().ifPresent { it.forEach { it.validate() } }
             validated = true
         }
@@ -714,6 +809,7 @@ private constructor(
                 (if (countryCode.asKnown().isPresent) 1 else 0) +
                 (phoneNumberType.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (customerReference.asKnown().isPresent) 1 else 0) +
+                (endUserType.asKnown().getOrNull()?.validity() ?: 0) +
                 (regulatoryRequirements.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
 
         override fun equals(other: Any?): Boolean {
@@ -726,6 +822,7 @@ private constructor(
                 countryCode == other.countryCode &&
                 phoneNumberType == other.phoneNumberType &&
                 customerReference == other.customerReference &&
+                endUserType == other.endUserType &&
                 regulatoryRequirements == other.regulatoryRequirements &&
                 additionalProperties == other.additionalProperties
         }
@@ -736,6 +833,7 @@ private constructor(
                 countryCode,
                 phoneNumberType,
                 customerReference,
+                endUserType,
                 regulatoryRequirements,
                 additionalProperties,
             )
@@ -744,7 +842,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{action=$action, countryCode=$countryCode, phoneNumberType=$phoneNumberType, customerReference=$customerReference, regulatoryRequirements=$regulatoryRequirements, additionalProperties=$additionalProperties}"
+            "Body{action=$action, countryCode=$countryCode, phoneNumberType=$phoneNumberType, customerReference=$customerReference, endUserType=$endUserType, regulatoryRequirements=$regulatoryRequirements, additionalProperties=$additionalProperties}"
     }
 
     class Action @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -1030,6 +1128,150 @@ private constructor(
             }
 
             return other is PhoneNumberType && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
+
+    /**
+     * Who will hold the phone numbers ordered with this requirement group: a business (`company`)
+     * or a person (`individual`). Accepted for any country. Required where the regulatory
+     * requirements that apply differ for a company and for an individual, which is currently India
+     * (`IN`); omitting it there returns `422`. Optional elsewhere. This value is accepted on
+     * create, cannot be changed afterwards, and is not returned in the requirement group response.
+     */
+    class EndUserType @JsonCreator private constructor(private val value: JsonField<String>) :
+        Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val COMPANY = of("company")
+
+            @JvmField val INDIVIDUAL = of("individual")
+
+            @JvmStatic fun of(value: String) = EndUserType(JsonField.of(value))
+        }
+
+        /** An enum containing [EndUserType]'s known values. */
+        enum class Known {
+            COMPANY,
+            INDIVIDUAL,
+        }
+
+        /**
+         * An enum containing [EndUserType]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [EndUserType] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            COMPANY,
+            INDIVIDUAL,
+            /**
+             * An enum member indicating that [EndUserType] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                COMPANY -> Value.COMPANY
+                INDIVIDUAL -> Value.INDIVIDUAL
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                COMPANY -> Known.COMPANY
+                INDIVIDUAL -> Known.INDIVIDUAL
+                else -> throw TelnyxInvalidDataException("Unknown EndUserType: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): EndUserType = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is EndUserType && value == other.value
         }
 
         override fun hashCode() = value.hashCode()
