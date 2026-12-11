@@ -3,6 +3,7 @@
 package com.telnyx.sdk.models.webhooks
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -38,10 +39,42 @@ internal class CallAiGatherMessageHistoryUpdatedWebhookEventTest {
                                         .content(
                                             "Hello, can you tell me your age and where you live?"
                                         )
+                                        .metadata(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
                                         .role(
                                             CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                                 .Role
                                                 .ASSISTANT
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
                                         )
                                         .build()
                                 )
@@ -49,10 +82,42 @@ internal class CallAiGatherMessageHistoryUpdatedWebhookEventTest {
                                     CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                         .builder()
                                         .content("Hello, I'm 29 and I live in Paris?")
+                                        .metadata(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
                                         .role(
                                             CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                                 .Role
                                                 .USER
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
                                         )
                                         .build()
                                 )
@@ -86,20 +151,84 @@ internal class CallAiGatherMessageHistoryUpdatedWebhookEventTest {
                             .addMessageHistory(
                                 CallAiGatherMessageHistoryUpdated.Payload.MessageHistory.builder()
                                     .content("Hello, can you tell me your age and where you live?")
+                                    .metadata(
+                                        CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                            .Metadata
+                                            .builder()
+                                            .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                            .build()
+                                    )
                                     .role(
                                         CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                             .Role
                                             .ASSISTANT
+                                    )
+                                    .toolCallId("tool_call_id")
+                                    .addToolCall(
+                                        CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                            .ToolCall
+                                            .builder()
+                                            .id("call_1")
+                                            .function(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .ToolCall
+                                                    .Function
+                                                    .builder()
+                                                    .arguments("{\"account\":\"123\"}")
+                                                    .name("get_balance")
+                                                    .build()
+                                            )
+                                            .type(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .ToolCall
+                                                    .Type
+                                                    .FUNCTION
+                                            )
+                                            .build()
                                     )
                                     .build()
                             )
                             .addMessageHistory(
                                 CallAiGatherMessageHistoryUpdated.Payload.MessageHistory.builder()
                                     .content("Hello, I'm 29 and I live in Paris?")
+                                    .metadata(
+                                        CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                            .Metadata
+                                            .builder()
+                                            .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                            .build()
+                                    )
                                     .role(
                                         CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                             .Role
                                             .USER
+                                    )
+                                    .toolCallId("tool_call_id")
+                                    .addToolCall(
+                                        CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                            .ToolCall
+                                            .builder()
+                                            .id("call_1")
+                                            .function(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .ToolCall
+                                                    .Function
+                                                    .builder()
+                                                    .arguments("{\"account\":\"123\"}")
+                                                    .name("get_balance")
+                                                    .build()
+                                            )
+                                            .type(
+                                                CallAiGatherMessageHistoryUpdated.Payload
+                                                    .MessageHistory
+                                                    .ToolCall
+                                                    .Type
+                                                    .FUNCTION
+                                            )
+                                            .build()
                                     )
                                     .build()
                             )
@@ -140,10 +269,42 @@ internal class CallAiGatherMessageHistoryUpdatedWebhookEventTest {
                                         .content(
                                             "Hello, can you tell me your age and where you live?"
                                         )
+                                        .metadata(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
                                         .role(
                                             CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                                 .Role
                                                 .ASSISTANT
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
                                         )
                                         .build()
                                 )
@@ -151,10 +312,42 @@ internal class CallAiGatherMessageHistoryUpdatedWebhookEventTest {
                                     CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                         .builder()
                                         .content("Hello, I'm 29 and I live in Paris?")
+                                        .metadata(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .Metadata
+                                                .builder()
+                                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                                .build()
+                                        )
                                         .role(
                                             CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
                                                 .Role
                                                 .USER
+                                        )
+                                        .toolCallId("tool_call_id")
+                                        .addToolCall(
+                                            CallAiGatherMessageHistoryUpdated.Payload.MessageHistory
+                                                .ToolCall
+                                                .builder()
+                                                .id("call_1")
+                                                .function(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Function
+                                                        .builder()
+                                                        .arguments("{\"account\":\"123\"}")
+                                                        .name("get_balance")
+                                                        .build()
+                                                )
+                                                .type(
+                                                    CallAiGatherMessageHistoryUpdated.Payload
+                                                        .MessageHistory
+                                                        .ToolCall
+                                                        .Type
+                                                        .FUNCTION
+                                                )
+                                                .build()
                                         )
                                         .build()
                                 )

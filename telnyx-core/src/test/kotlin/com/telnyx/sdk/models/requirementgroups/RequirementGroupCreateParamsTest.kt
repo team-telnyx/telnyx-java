@@ -15,6 +15,7 @@ internal class RequirementGroupCreateParamsTest {
             .countryCode("US")
             .phoneNumberType(RequirementGroupCreateParams.PhoneNumberType.LOCAL)
             .customerReference("My Requirement Group")
+            .endUserType(RequirementGroupCreateParams.EndUserType.INDIVIDUAL)
             .addRegulatoryRequirement(
                 RequirementGroupCreateParams.RegulatoryRequirement.builder()
                     .fieldValue("field_value")
@@ -32,6 +33,7 @@ internal class RequirementGroupCreateParamsTest {
                 .countryCode("US")
                 .phoneNumberType(RequirementGroupCreateParams.PhoneNumberType.LOCAL)
                 .customerReference("My Requirement Group")
+                .endUserType(RequirementGroupCreateParams.EndUserType.INDIVIDUAL)
                 .addRegulatoryRequirement(
                     RequirementGroupCreateParams.RegulatoryRequirement.builder()
                         .fieldValue("field_value")
@@ -47,6 +49,7 @@ internal class RequirementGroupCreateParamsTest {
         assertThat(body.phoneNumberType())
             .isEqualTo(RequirementGroupCreateParams.PhoneNumberType.LOCAL)
         assertThat(body.customerReference()).contains("My Requirement Group")
+        assertThat(body.endUserType()).contains(RequirementGroupCreateParams.EndUserType.INDIVIDUAL)
         assertThat(body.regulatoryRequirements().getOrNull())
             .containsExactly(
                 RequirementGroupCreateParams.RegulatoryRequirement.builder()
