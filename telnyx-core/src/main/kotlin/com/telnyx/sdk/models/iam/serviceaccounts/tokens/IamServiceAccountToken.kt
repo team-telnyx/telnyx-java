@@ -92,7 +92,10 @@ private constructor(
     fun createdAt(): OffsetDateTime = createdAt.getRequired("created_at")
 
     /**
-     * When the token expires. `null` for a token that never expires.
+     * When the token expires. `null` for a token that never expires. When IAM lifetime enforcement
+     * applies, creation requires an explicit expiry within
+     * service_account_token_rules.max_lifetime_days from creation. Existing tokens are not
+     * rewritten.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -325,7 +328,12 @@ private constructor(
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
 
-        /** When the token expires. `null` for a token that never expires. */
+        /**
+         * When the token expires. `null` for a token that never expires. When IAM lifetime
+         * enforcement applies, creation requires an explicit expiry within
+         * service_account_token_rules.max_lifetime_days from creation. Existing tokens are not
+         * rewritten.
+         */
         fun expiresAt(expiresAt: OffsetDateTime?) = expiresAt(JsonField.ofNullable(expiresAt))
 
         /** Alias for calling [Builder.expiresAt] with `expiresAt.orElse(null)`. */

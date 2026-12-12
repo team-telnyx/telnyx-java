@@ -919,7 +919,7 @@ private constructor(
         /** The cursor from `meta.cursors.after` of the previous page. */
         fun after(): Optional<String> = Optional.ofNullable(after)
 
-        /** The number of results per page. */
+        /** The number of results per page. Values above 100 are clamped to 100. */
         fun limit(): Optional<Long> = Optional.ofNullable(limit)
 
         /** Query params to send with the request. */
@@ -953,7 +953,7 @@ private constructor(
             /** Alias for calling [Builder.after] with `after.orElse(null)`. */
             fun after(after: Optional<String>) = after(after.getOrNull())
 
-            /** The number of results per page. */
+            /** The number of results per page. Values above 100 are clamped to 100. */
             fun limit(limit: Long?) = apply { this.limit = limit }
 
             /**

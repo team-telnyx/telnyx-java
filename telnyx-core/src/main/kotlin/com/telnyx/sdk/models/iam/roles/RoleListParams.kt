@@ -11,8 +11,9 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Lists the organization's roles, newest first.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_roles.read`. Other users
- * and service account tokens get `403`.
+ * Its action is `iam_roles.read`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class RoleListParams
 private constructor(

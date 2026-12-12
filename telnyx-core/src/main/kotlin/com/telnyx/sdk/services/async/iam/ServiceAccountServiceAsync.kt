@@ -13,6 +13,7 @@ import com.telnyx.sdk.models.iam.serviceaccounts.ServiceAccountListParams
 import com.telnyx.sdk.models.iam.serviceaccounts.ServiceAccountRetrieveParams
 import com.telnyx.sdk.models.iam.serviceaccounts.ServiceAccountUpdateParams
 import com.telnyx.sdk.services.async.iam.serviceaccounts.ActionServiceAsync
+import com.telnyx.sdk.services.async.iam.serviceaccounts.FederatedCredentialServiceAsync
 import com.telnyx.sdk.services.async.iam.serviceaccounts.TokenServiceAsync
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
@@ -39,12 +40,19 @@ interface ServiceAccountServiceAsync {
     fun tokens(): TokenServiceAsync
 
     /**
+     * Which workloads outside Telnyx, such as a GitHub Actions workflow, act as a service account
+     * with the token their own platform signs.
+     */
+    fun federatedCredentials(): FederatedCredentialServiceAsync
+
+    /**
      * Creates a service account, a principal for a workload such as a server, a pipeline, or an
      * integration. It starts `active` and authenticates with tokens of its own, created at `POST
      * /v2/iam/service_accounts/{id}/tokens`. Give it roles with `POST /v2/iam/grants`.
      *
-     * Only the organization owner can call this endpoint. Its action is `service_accounts.create`.
-     * Other users and service account tokens get `403`.
+     * Its action is `service_accounts.create`. The organization owner can always call this
+     * endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action.
+     * Service account tokens get `403`.
      */
     fun create(params: ServiceAccountCreateParams): CompletableFuture<IamServiceAccountResponse> =
         create(params, RequestOptions.none())
@@ -58,8 +66,9 @@ interface ServiceAccountServiceAsync {
     /**
      * Returns one of the organization's service accounts.
      *
-     * Only the organization owner can call this endpoint. Its action is `service_accounts.read`.
-     * Other users and service account tokens get `403`.
+     * Its action is `service_accounts.read`. The organization owner can always call this endpoint.
+     * Once the organization has enabled IAM, so can a user whose roles allow the action. Service
+     * account tokens get `403`.
      */
     fun retrieve(id: String): CompletableFuture<IamServiceAccountResponse> =
         retrieve(id, ServiceAccountRetrieveParams.none())
@@ -99,8 +108,9 @@ interface ServiceAccountServiceAsync {
     /**
      * Changes a service account's name, its description, or both. A field left out keeps its value.
      *
-     * Only the organization owner can call this endpoint. Its action is `service_accounts.update`.
-     * Other users and service account tokens get `403`.
+     * Its action is `service_accounts.update`. The organization owner can always call this
+     * endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action.
+     * Service account tokens get `403`.
      */
     fun update(id: String): CompletableFuture<IamServiceAccountResponse> =
         update(id, ServiceAccountUpdateParams.none())
@@ -140,8 +150,9 @@ interface ServiceAccountServiceAsync {
      * Lists the organization's service accounts, newest first. Deleted service accounts are not
      * listed.
      *
-     * Only the organization owner can call this endpoint. Its action is `service_accounts.read`.
-     * Other users and service account tokens get `403`.
+     * Its action is `service_accounts.read`. The organization owner can always call this endpoint.
+     * Once the organization has enabled IAM, so can a user whose roles allow the action. Service
+     * account tokens get `403`.
      */
     fun list(): CompletableFuture<ServiceAccountListPageAsync> =
         list(ServiceAccountListParams.none())
@@ -165,8 +176,9 @@ interface ServiceAccountServiceAsync {
      * Deletes a service account and every token it holds. A deleted service account is no longer
      * listed, and its tokens no longer authenticate.
      *
-     * Only the organization owner can call this endpoint. Its action is `service_accounts.delete`.
-     * Other users and service account tokens get `403`.
+     * Its action is `service_accounts.delete`. The organization owner can always call this
+     * endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action.
+     * Service account tokens get `403`.
      */
     fun delete(id: String): CompletableFuture<IamServiceAccountResponse> =
         delete(id, ServiceAccountDeleteParams.none())
@@ -222,6 +234,12 @@ interface ServiceAccountServiceAsync {
 
         /** The credentials a service account authenticates with. */
         fun tokens(): TokenServiceAsync.WithRawResponse
+
+        /**
+         * Which workloads outside Telnyx, such as a GitHub Actions workflow, act as a service
+         * account with the token their own platform signs.
+         */
+        fun federatedCredentials(): FederatedCredentialServiceAsync.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /iam/service_accounts`, but is otherwise the same

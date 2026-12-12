@@ -25,8 +25,9 @@ import kotlin.jvm.optionals.getOrNull
  * Changes a token's name, its tags, or both. A field left out keeps its value. The service account
  * must be active.
  *
- * Only the organization owner can call this endpoint. Its action is
- * `service_account_tokens.update`. Other users and service account tokens get `403`.
+ * Its action is `service_account_tokens.update`. The organization owner can always call this
+ * endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action.
+ * Service account tokens get `403`.
  */
 class TokenUpdateParams
 private constructor(

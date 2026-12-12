@@ -17,8 +17,9 @@ import kotlin.jvm.optionals.getOrNull
  * Lists a service account's tokens, newest first, without their values. Deleted tokens are not
  * listed.
  *
- * Only the organization owner can call this endpoint. Its action is `service_account_tokens.read`.
- * Other users and service account tokens get `403`.
+ * Its action is `service_account_tokens.read`. The organization owner can always call this
+ * endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action.
+ * Service account tokens get `403`.
  */
 class TokenListParams
 private constructor(

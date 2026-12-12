@@ -16,11 +16,12 @@ internal class WireguardPeerListPageResponseTest {
         val wireguardPeerListPageResponse =
             WireguardPeerListPageResponse.builder()
                 .addData(
-                    WireguardPeer.builder()
+                    NetappsWireguardPeer.builder()
                         .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                         .createdAt("2018-02-02T22:25:27.521Z")
-                        .recordType("sample_record_type")
+                        .recordType("wireguard_peer")
                         .updatedAt("2018-02-02T22:25:27.521Z")
+                        .publicKey("qF4EqlZq+5JL2IKYY8ij49daYyfKVhevJrcDxdqC8GU=")
                         .lastSeen("2018-02-02T22:25:27.521Z")
                         .privateKey("qF4EqlZq+5JL2IKYY8ij49daYyfKVhevJrcDxdqC8GU=")
                         .wireguardInterfaceId("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
@@ -38,11 +39,12 @@ internal class WireguardPeerListPageResponseTest {
 
         assertThat(wireguardPeerListPageResponse.data().getOrNull())
             .containsExactly(
-                WireguardPeer.builder()
+                NetappsWireguardPeer.builder()
                     .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                     .createdAt("2018-02-02T22:25:27.521Z")
-                    .recordType("sample_record_type")
+                    .recordType("wireguard_peer")
                     .updatedAt("2018-02-02T22:25:27.521Z")
+                    .publicKey("qF4EqlZq+5JL2IKYY8ij49daYyfKVhevJrcDxdqC8GU=")
                     .lastSeen("2018-02-02T22:25:27.521Z")
                     .privateKey("qF4EqlZq+5JL2IKYY8ij49daYyfKVhevJrcDxdqC8GU=")
                     .wireguardInterfaceId("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
@@ -65,11 +67,12 @@ internal class WireguardPeerListPageResponseTest {
         val wireguardPeerListPageResponse =
             WireguardPeerListPageResponse.builder()
                 .addData(
-                    WireguardPeer.builder()
+                    NetappsWireguardPeer.builder()
                         .id("6a09cdc3-8948-47f0-aa62-74ac943d6c58")
                         .createdAt("2018-02-02T22:25:27.521Z")
-                        .recordType("sample_record_type")
+                        .recordType("wireguard_peer")
                         .updatedAt("2018-02-02T22:25:27.521Z")
+                        .publicKey("qF4EqlZq+5JL2IKYY8ij49daYyfKVhevJrcDxdqC8GU=")
                         .lastSeen("2018-02-02T22:25:27.521Z")
                         .privateKey("qF4EqlZq+5JL2IKYY8ij49daYyfKVhevJrcDxdqC8GU=")
                         .wireguardInterfaceId("6a09cdc3-8948-47f0-aa62-74ac943d6c58")

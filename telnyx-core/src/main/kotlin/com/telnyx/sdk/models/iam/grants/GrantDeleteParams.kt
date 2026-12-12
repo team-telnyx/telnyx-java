@@ -17,8 +17,9 @@ import kotlin.jvm.optionals.getOrNull
  * `in_app_notification.read`, `organization.read`, `self.read`, `self.update`, `whoami.read`, and
  * `workspace.read`. A change applies to new requests within five seconds.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_grants.delete`. Other
- * users and service account tokens get `403`.
+ * Its action is `iam_grants.delete`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class GrantDeleteParams
 private constructor(

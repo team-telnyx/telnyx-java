@@ -31,11 +31,7 @@ internal class ScheduledPhoneCallEventResponseTest {
                         .build()
                 )
                 .callDuration(0L)
-                .callSettings(
-                    ScheduledCallSettings.builder()
-                        .sipRegion(ScheduledCallSettings.SipRegion.US)
-                        .build()
-                )
+                .callSettings(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
                 .callStatus("call_status")
                 .conversationId("conversation_id")
                 .conversationMetadata(
@@ -80,11 +76,7 @@ internal class ScheduledPhoneCallEventResponseTest {
             )
         assertThat(scheduledPhoneCallEventResponse.callDuration()).contains(0L)
         assertThat(scheduledPhoneCallEventResponse.callSettings())
-            .contains(
-                ScheduledCallSettings.builder()
-                    .sipRegion(ScheduledCallSettings.SipRegion.US)
-                    .build()
-            )
+            .contains(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
         assertThat(scheduledPhoneCallEventResponse.callStatus()).contains("call_status")
         assertThat(scheduledPhoneCallEventResponse.conversationId()).contains("conversation_id")
         assertThat(scheduledPhoneCallEventResponse.conversationMetadata())
@@ -133,11 +125,7 @@ internal class ScheduledPhoneCallEventResponseTest {
                         .build()
                 )
                 .callDuration(0L)
-                .callSettings(
-                    ScheduledCallSettings.builder()
-                        .sipRegion(ScheduledCallSettings.SipRegion.US)
-                        .build()
-                )
+                .callSettings(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
                 .callStatus("call_status")
                 .conversationId("conversation_id")
                 .conversationMetadata(

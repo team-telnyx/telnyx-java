@@ -31,8 +31,9 @@ import kotlin.jvm.optionals.getOrNull
  * answers `allow` whether or not IAM is enabled. Explain does not check that the principal exists,
  * so an unknown ID is decided like a principal without grants.
  *
- * Only the organization owner can call this endpoint. Its action is `iam.explain`. Other users and
- * service account tokens get `403`.
+ * Its action is `iam.explain`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class IamExplainParams
 private constructor(
@@ -48,6 +49,14 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun action(): String = body.action()
+
+    /**
+     * Authentication method of the hypothetical request. Actual API-key scopes are not evaluated.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun authMethod(): AuthMethod = body.authMethod()
 
     /**
      * The ID of the user or service account to decide for.
@@ -80,6 +89,13 @@ private constructor(
      * Unlike [action], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _action(): JsonField<String> = body._action()
+
+    /**
+     * Returns the raw JSON value of [authMethod].
+     *
+     * Unlike [authMethod], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _authMethod(): JsonField<AuthMethod> = body._authMethod()
 
     /**
      * Returns the raw JSON value of [principalId].
@@ -120,6 +136,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .action()
+         * .authMethod()
          * .principalId()
          * .principalType()
          * ```
@@ -148,9 +165,11 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [action]
+         * - [authMethod]
          * - [principalId]
          * - [principalType]
          * - [ip]
+         * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -164,6 +183,21 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun action(action: JsonField<String>) = apply { body.action(action) }
+
+        /**
+         * Authentication method of the hypothetical request. Actual API-key scopes are not
+         * evaluated.
+         */
+        fun authMethod(authMethod: AuthMethod) = apply { body.authMethod(authMethod) }
+
+        /**
+         * Sets [Builder.authMethod] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.authMethod] with a well-typed [AuthMethod] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun authMethod(authMethod: JsonField<AuthMethod>) = apply { body.authMethod(authMethod) }
 
         /** The ID of the user or service account to decide for. */
         fun principalId(principalId: String) = apply { body.principalId(principalId) }
@@ -336,6 +370,7 @@ private constructor(
          * The following fields are required:
          * ```java
          * .action()
+         * .authMethod()
          * .principalId()
          * .principalType()
          * ```
@@ -356,6 +391,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val action: JsonField<String>,
+        private val authMethod: JsonField<AuthMethod>,
         private val principalId: JsonField<String>,
         private val principalType: JsonField<PrincipalType>,
         private val ip: JsonField<String>,
@@ -365,6 +401,9 @@ private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("action") @ExcludeMissing action: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("auth_method")
+            @ExcludeMissing
+            authMethod: JsonField<AuthMethod> = JsonMissing.of(),
             @JsonProperty("principal_id")
             @ExcludeMissing
             principalId: JsonField<String> = JsonMissing.of(),
@@ -372,7 +411,7 @@ private constructor(
             @ExcludeMissing
             principalType: JsonField<PrincipalType> = JsonMissing.of(),
             @JsonProperty("ip") @ExcludeMissing ip: JsonField<String> = JsonMissing.of(),
-        ) : this(action, principalId, principalType, ip, mutableMapOf())
+        ) : this(action, authMethod, principalId, principalType, ip, mutableMapOf())
 
         /**
          * An exact action ID from the catalog. A wildcard is refused.
@@ -381,6 +420,15 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun action(): String = action.getRequired("action")
+
+        /**
+         * Authentication method of the hypothetical request. Actual API-key scopes are not
+         * evaluated.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun authMethod(): AuthMethod = authMethod.getRequired("auth_method")
 
         /**
          * The ID of the user or service account to decide for.
@@ -413,6 +461,15 @@ private constructor(
          * Unlike [action], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("action") @ExcludeMissing fun _action(): JsonField<String> = action
+
+        /**
+         * Returns the raw JSON value of [authMethod].
+         *
+         * Unlike [authMethod], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("auth_method")
+        @ExcludeMissing
+        fun _authMethod(): JsonField<AuthMethod> = authMethod
 
         /**
          * Returns the raw JSON value of [principalId].
@@ -460,6 +517,7 @@ private constructor(
              * The following fields are required:
              * ```java
              * .action()
+             * .authMethod()
              * .principalId()
              * .principalType()
              * ```
@@ -471,6 +529,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var action: JsonField<String>? = null
+            private var authMethod: JsonField<AuthMethod>? = null
             private var principalId: JsonField<String>? = null
             private var principalType: JsonField<PrincipalType>? = null
             private var ip: JsonField<String> = JsonMissing.of()
@@ -479,6 +538,7 @@ private constructor(
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 action = body.action
+                authMethod = body.authMethod
                 principalId = body.principalId
                 principalType = body.principalType
                 ip = body.ip
@@ -496,6 +556,23 @@ private constructor(
              * supported value.
              */
             fun action(action: JsonField<String>) = apply { this.action = action }
+
+            /**
+             * Authentication method of the hypothetical request. Actual API-key scopes are not
+             * evaluated.
+             */
+            fun authMethod(authMethod: AuthMethod) = authMethod(JsonField.of(authMethod))
+
+            /**
+             * Sets [Builder.authMethod] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.authMethod] with a well-typed [AuthMethod] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun authMethod(authMethod: JsonField<AuthMethod>) = apply {
+                this.authMethod = authMethod
+            }
 
             /** The ID of the user or service account to decide for. */
             fun principalId(principalId: String) = principalId(JsonField.of(principalId))
@@ -571,6 +648,7 @@ private constructor(
              * The following fields are required:
              * ```java
              * .action()
+             * .authMethod()
              * .principalId()
              * .principalType()
              * ```
@@ -580,6 +658,7 @@ private constructor(
             fun build(): Body =
                 Body(
                     checkRequired("action", action),
+                    checkRequired("authMethod", authMethod),
                     checkRequired("principalId", principalId),
                     checkRequired("principalType", principalType),
                     ip,
@@ -604,6 +683,7 @@ private constructor(
             }
 
             action()
+            authMethod().validate()
             principalId()
             principalType().validate()
             ip()
@@ -627,6 +707,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (action.asKnown().isPresent) 1 else 0) +
+                (authMethod.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (principalId.asKnown().isPresent) 1 else 0) +
                 (principalType.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (ip.asKnown().isPresent) 1 else 0)
@@ -638,6 +719,7 @@ private constructor(
 
             return other is Body &&
                 action == other.action &&
+                authMethod == other.authMethod &&
                 principalId == other.principalId &&
                 principalType == other.principalType &&
                 ip == other.ip &&
@@ -645,13 +727,164 @@ private constructor(
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(action, principalId, principalType, ip, additionalProperties)
+            Objects.hash(action, authMethod, principalId, principalType, ip, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{action=$action, principalId=$principalId, principalType=$principalType, ip=$ip, additionalProperties=$additionalProperties}"
+            "Body{action=$action, authMethod=$authMethod, principalId=$principalId, principalType=$principalType, ip=$ip, additionalProperties=$additionalProperties}"
+    }
+
+    /**
+     * Authentication method of the hypothetical request. Actual API-key scopes are not evaluated.
+     */
+    class AuthMethod @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val V2_API_KEY = of("v2_api_key")
+
+            @JvmField val OAUTH2 = of("oauth2")
+
+            @JvmField val SERVICE_ACCOUNT_TOKEN = of("service_account_token")
+
+            @JvmField val WORKLOAD_IDENTITY_TOKEN = of("workload_identity_token")
+
+            @JvmStatic fun of(value: String) = AuthMethod(JsonField.of(value))
+        }
+
+        /** An enum containing [AuthMethod]'s known values. */
+        enum class Known {
+            V2_API_KEY,
+            OAUTH2,
+            SERVICE_ACCOUNT_TOKEN,
+            WORKLOAD_IDENTITY_TOKEN,
+        }
+
+        /**
+         * An enum containing [AuthMethod]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [AuthMethod] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            V2_API_KEY,
+            OAUTH2,
+            SERVICE_ACCOUNT_TOKEN,
+            WORKLOAD_IDENTITY_TOKEN,
+            /**
+             * An enum member indicating that [AuthMethod] was instantiated with an unknown value.
+             */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                V2_API_KEY -> Value.V2_API_KEY
+                OAUTH2 -> Value.OAUTH2
+                SERVICE_ACCOUNT_TOKEN -> Value.SERVICE_ACCOUNT_TOKEN
+                WORKLOAD_IDENTITY_TOKEN -> Value.WORKLOAD_IDENTITY_TOKEN
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                V2_API_KEY -> Known.V2_API_KEY
+                OAUTH2 -> Known.OAUTH2
+                SERVICE_ACCOUNT_TOKEN -> Known.SERVICE_ACCOUNT_TOKEN
+                WORKLOAD_IDENTITY_TOKEN -> Known.WORKLOAD_IDENTITY_TOKEN
+                else -> throw TelnyxInvalidDataException("Unknown AuthMethod: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws TelnyxInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { TelnyxInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AuthMethod = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AuthMethod && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
     }
 
     /** Whether the principal is a user or a service account. */

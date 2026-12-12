@@ -14,8 +14,9 @@ import kotlin.jvm.optionals.getOrNull
  * Deletes a role and its statements. A role that is still granted to a user or a service account
  * cannot be deleted and answers `409`, so revoke its grants first.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_roles.delete`. Other users
- * and service account tokens get `403`.
+ * Its action is `iam_roles.delete`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class RoleDeleteParams
 private constructor(

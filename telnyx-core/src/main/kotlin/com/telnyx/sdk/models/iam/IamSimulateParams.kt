@@ -35,8 +35,9 @@ import kotlin.jvm.optionals.getOrNull
  * owner too. The organization owner holds no roles, so the given roles do not change the owner's
  * decisions.
  *
- * Only the organization owner can call this endpoint. Its action is `iam.simulate`. Other users and
- * service account tokens get `403`.
+ * Its action is `iam.simulate`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class IamSimulateParams
 private constructor(
@@ -857,6 +858,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val action: JsonField<String>,
+        private val authMethod: JsonField<AuthMethod>,
         private val ip: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
@@ -864,8 +866,11 @@ private constructor(
         @JsonCreator
         private constructor(
             @JsonProperty("action") @ExcludeMissing action: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("auth_method")
+            @ExcludeMissing
+            authMethod: JsonField<AuthMethod> = JsonMissing.of(),
             @JsonProperty("ip") @ExcludeMissing ip: JsonField<String> = JsonMissing.of(),
-        ) : this(action, ip, mutableMapOf())
+        ) : this(action, authMethod, ip, mutableMapOf())
 
         /**
          * An exact action ID from the catalog. A wildcard is refused.
@@ -874,6 +879,15 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun action(): String = action.getRequired("action")
+
+        /**
+         * Authentication method of the hypothetical request. Actual API-key scopes are not
+         * evaluated.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun authMethod(): AuthMethod = authMethod.getRequired("auth_method")
 
         /**
          * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a
@@ -890,6 +904,15 @@ private constructor(
          * Unlike [action], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("action") @ExcludeMissing fun _action(): JsonField<String> = action
+
+        /**
+         * Returns the raw JSON value of [authMethod].
+         *
+         * Unlike [authMethod], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("auth_method")
+        @ExcludeMissing
+        fun _authMethod(): JsonField<AuthMethod> = authMethod
 
         /**
          * Returns the raw JSON value of [ip].
@@ -918,6 +941,7 @@ private constructor(
              * The following fields are required:
              * ```java
              * .action()
+             * .authMethod()
              * ```
              */
             @JvmStatic fun builder() = Builder()
@@ -927,12 +951,14 @@ private constructor(
         class Builder internal constructor() {
 
             private var action: JsonField<String>? = null
+            private var authMethod: JsonField<AuthMethod>? = null
             private var ip: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(request: Request) = apply {
                 action = request.action
+                authMethod = request.authMethod
                 ip = request.ip
                 additionalProperties = request.additionalProperties.toMutableMap()
             }
@@ -948,6 +974,23 @@ private constructor(
              * supported value.
              */
             fun action(action: JsonField<String>) = apply { this.action = action }
+
+            /**
+             * Authentication method of the hypothetical request. Actual API-key scopes are not
+             * evaluated.
+             */
+            fun authMethod(authMethod: AuthMethod) = authMethod(JsonField.of(authMethod))
+
+            /**
+             * Sets [Builder.authMethod] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.authMethod] with a well-typed [AuthMethod] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun authMethod(authMethod: JsonField<AuthMethod>) = apply {
+                this.authMethod = authMethod
+            }
 
             /**
              * The client IPv4 or IPv6 address to decide for, without a CIDR prefix. Without it, a
@@ -994,12 +1037,18 @@ private constructor(
              * The following fields are required:
              * ```java
              * .action()
+             * .authMethod()
              * ```
              *
              * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Request =
-                Request(checkRequired("action", action), ip, additionalProperties.toMutableMap())
+                Request(
+                    checkRequired("action", action),
+                    checkRequired("authMethod", authMethod),
+                    ip,
+                    additionalProperties.toMutableMap(),
+                )
         }
 
         private var validated: Boolean = false
@@ -1019,6 +1068,7 @@ private constructor(
             }
 
             action()
+            authMethod().validate()
             ip()
             validated = true
         }
@@ -1039,7 +1089,166 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (if (action.asKnown().isPresent) 1 else 0) + (if (ip.asKnown().isPresent) 1 else 0)
+            (if (action.asKnown().isPresent) 1 else 0) +
+                (authMethod.asKnown().getOrNull()?.validity() ?: 0) +
+                (if (ip.asKnown().isPresent) 1 else 0)
+
+        /**
+         * Authentication method of the hypothetical request. Actual API-key scopes are not
+         * evaluated.
+         */
+        class AuthMethod @JsonCreator private constructor(private val value: JsonField<String>) :
+            Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val V2_API_KEY = of("v2_api_key")
+
+                @JvmField val OAUTH2 = of("oauth2")
+
+                @JvmField val SERVICE_ACCOUNT_TOKEN = of("service_account_token")
+
+                @JvmField val WORKLOAD_IDENTITY_TOKEN = of("workload_identity_token")
+
+                @JvmStatic fun of(value: String) = AuthMethod(JsonField.of(value))
+            }
+
+            /** An enum containing [AuthMethod]'s known values. */
+            enum class Known {
+                V2_API_KEY,
+                OAUTH2,
+                SERVICE_ACCOUNT_TOKEN,
+                WORKLOAD_IDENTITY_TOKEN,
+            }
+
+            /**
+             * An enum containing [AuthMethod]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [AuthMethod] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                V2_API_KEY,
+                OAUTH2,
+                SERVICE_ACCOUNT_TOKEN,
+                WORKLOAD_IDENTITY_TOKEN,
+                /**
+                 * An enum member indicating that [AuthMethod] was instantiated with an unknown
+                 * value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    V2_API_KEY -> Value.V2_API_KEY
+                    OAUTH2 -> Value.OAUTH2
+                    SERVICE_ACCOUNT_TOKEN -> Value.SERVICE_ACCOUNT_TOKEN
+                    WORKLOAD_IDENTITY_TOKEN -> Value.WORKLOAD_IDENTITY_TOKEN
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    V2_API_KEY -> Known.V2_API_KEY
+                    OAUTH2 -> Known.OAUTH2
+                    SERVICE_ACCOUNT_TOKEN -> Known.SERVICE_ACCOUNT_TOKEN
+                    WORKLOAD_IDENTITY_TOKEN -> Known.WORKLOAD_IDENTITY_TOKEN
+                    else -> throw TelnyxInvalidDataException("Unknown AuthMethod: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    TelnyxInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): AuthMethod = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is AuthMethod && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -1048,16 +1257,19 @@ private constructor(
 
             return other is Request &&
                 action == other.action &&
+                authMethod == other.authMethod &&
                 ip == other.ip &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(action, ip, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(action, authMethod, ip, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Request{action=$action, ip=$ip, additionalProperties=$additionalProperties}"
+            "Request{action=$action, authMethod=$authMethod, ip=$ip, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

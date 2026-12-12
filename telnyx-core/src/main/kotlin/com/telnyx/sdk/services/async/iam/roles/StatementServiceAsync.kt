@@ -38,8 +38,9 @@ interface StatementServiceAsync {
      * and then applies only to requests from those addresses. A change applies to new requests
      * within five seconds.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun create(
         roleId: String,
@@ -69,8 +70,9 @@ interface StatementServiceAsync {
      * and leaving out `conditions` clears them. A change applies to new requests within five
      * seconds.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun update(
         statementId: String,
@@ -99,8 +101,9 @@ interface StatementServiceAsync {
     /**
      * Lists a role's statements, oldest first.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.read`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.read`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun list(roleId: String): CompletableFuture<StatementListPageAsync> =
         list(roleId, StatementListParams.none())
@@ -139,8 +142,9 @@ interface StatementServiceAsync {
     /**
      * Deletes one statement from a role. A role without statements allows nothing.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun delete(
         statementId: String,

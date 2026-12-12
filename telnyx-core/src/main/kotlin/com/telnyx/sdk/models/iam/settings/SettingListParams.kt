@@ -7,11 +7,17 @@ import com.telnyx.sdk.core.http.QueryParams
 import java.util.Objects
 
 /**
- * Returns whether the organization has enabled IAM. An organization starts with IAM disabled, and
- * `updated_at` is `null` until its settings are first changed.
+ * Returns IAM enablement and the organization's API-key and service account token rules. An
+ * organization starts with IAM disabled, and `updated_at` is `null` until its settings are first
+ * changed.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_settings.read`. Other
- * users and service account tokens get `403`.
+ * Rules apply when IAM is enabled and enforcement is active. API-key lifetime caps apply on
+ * creation and user updates; service account token lifetime caps apply on creation only. Existing
+ * credentials are not rewritten.
+ *
+ * Its action is `iam_settings.read`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class SettingListParams
 private constructor(

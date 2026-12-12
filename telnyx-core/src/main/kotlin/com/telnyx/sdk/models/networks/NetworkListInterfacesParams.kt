@@ -2,8 +2,12 @@
 
 package com.telnyx.sdk.models.networks
 
+import com.fasterxml.jackson.annotation.JsonCreator
+import com.telnyx.sdk.core.Enum
+import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.Params
 import com.telnyx.sdk.core.http.QueryParams
+import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
@@ -260,7 +264,7 @@ private constructor(
     class Filter
     private constructor(
         private val name: String?,
-        private val status: InterfaceStatus?,
+        private val status: Status?,
         private val type: String?,
         private val additionalProperties: QueryParams,
     ) {
@@ -269,7 +273,7 @@ private constructor(
         fun name(): Optional<String> = Optional.ofNullable(name)
 
         /** The interface status to filter on. */
-        fun status(): Optional<InterfaceStatus> = Optional.ofNullable(status)
+        fun status(): Optional<Status> = Optional.ofNullable(status)
 
         /** The interface type to filter on. */
         fun type(): Optional<String> = Optional.ofNullable(type)
@@ -289,7 +293,7 @@ private constructor(
         class Builder internal constructor() {
 
             private var name: String? = null
-            private var status: InterfaceStatus? = null
+            private var status: Status? = null
             private var type: String? = null
             private var additionalProperties: QueryParams.Builder = QueryParams.builder()
 
@@ -308,10 +312,10 @@ private constructor(
             fun name(name: Optional<String>) = name(name.getOrNull())
 
             /** The interface status to filter on. */
-            fun status(status: InterfaceStatus?) = apply { this.status = status }
+            fun status(status: Status?) = apply { this.status = status }
 
             /** Alias for calling [Builder.status] with `status.orElse(null)`. */
-            fun status(status: Optional<InterfaceStatus>) = status(status.getOrNull())
+            fun status(status: Optional<Status>) = status(status.getOrNull())
 
             /** The interface type to filter on. */
             fun type(type: String?) = apply { this.type = type }
@@ -374,6 +378,164 @@ private constructor(
              * Further updates to this [Builder] will not mutate the returned instance.
              */
             fun build(): Filter = Filter(name, status, type, additionalProperties.build())
+        }
+
+        /** The interface status to filter on. */
+        class Status @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val CREATED = of("created")
+
+                @JvmField val PROVISIONING = of("provisioning")
+
+                @JvmField val PROVISIONED = of("provisioned")
+
+                @JvmField val DELETING = of("deleting")
+
+                @JvmField val FAILED = of("failed")
+
+                @JvmStatic fun of(value: String) = Status(JsonField.of(value))
+            }
+
+            /** An enum containing [Status]'s known values. */
+            enum class Known {
+                CREATED,
+                PROVISIONING,
+                PROVISIONED,
+                DELETING,
+                FAILED,
+            }
+
+            /**
+             * An enum containing [Status]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Status] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                CREATED,
+                PROVISIONING,
+                PROVISIONED,
+                DELETING,
+                FAILED,
+                /**
+                 * An enum member indicating that [Status] was instantiated with an unknown value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    CREATED -> Value.CREATED
+                    PROVISIONING -> Value.PROVISIONING
+                    PROVISIONED -> Value.PROVISIONED
+                    DELETING -> Value.DELETING
+                    FAILED -> Value.FAILED
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    CREATED -> Known.CREATED
+                    PROVISIONING -> Known.PROVISIONING
+                    PROVISIONED -> Known.PROVISIONED
+                    DELETING -> Known.DELETING
+                    FAILED -> Known.FAILED
+                    else -> throw TelnyxInvalidDataException("Unknown Status: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    TelnyxInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Status = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Status && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
         }
 
         override fun equals(other: Any?): Boolean {

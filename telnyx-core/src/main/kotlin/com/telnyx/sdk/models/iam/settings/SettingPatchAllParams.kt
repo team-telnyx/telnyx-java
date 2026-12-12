@@ -16,24 +16,28 @@ import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 /**
- * Enables or disables IAM for the organization.
+ * Updates IAM enablement and the organization's API-key and service account token rules.
  *
- * Once IAM is enabled, the roles granted to each user and service account decide what it may do,
- * and a user or a service account without a grant is refused every action. A user signed in with a
- * session or an OAuth token always keeps seven actions that no role can remove:
+ * Once IAM is enabled, the roles granted to each user, group, and service account decide what it
+ * may do, and a user or a service account without a grant is refused every action. A user signed in
+ * with a session or an OAuth token always keeps seven actions that no role can remove:
  * `account_levels.read`, `in_app_notification.read`, `organization.read`, `self.read`,
  * `self.update`, `whoami.read`, and `workspace.read`. The organization owner holds no roles and is
  * never refused for a missing grant. Once IAM is on, a scope on one of the owner's own API keys
  * still narrows that key.
  *
- * While IAM is disabled, grants and API key scopes change nothing, and users and service accounts
- * keep their existing permissions. Roles, grants, and scopes stay as they are, so IAM can be
- * enabled again without rewriting them. A change applies to new requests within five seconds.
+ * While IAM is disabled, grants, API key scopes, and credential rules change nothing, and users and
+ * service accounts keep their existing permissions. Roles, grants, scopes, and rules stay as they
+ * are, so IAM can be enabled again without rewriting them. Omitted fields keep their current
+ * values; setting a lifetime cap to `null` clears it. Existing credentials are not rewritten. A
+ * change applies to new requests within five seconds.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_settings.update`. Other
- * users and service account tokens get `403`.
+ * Its action is `iam_settings.update`. The organization owner can always call this endpoint. Once
+ * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+ * tokens get `403`.
  */
 class SettingPatchAllParams
 private constructor(
@@ -51,11 +55,40 @@ private constructor(
     fun enabled(): Optional<Boolean> = body.enabled()
 
     /**
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun serviceAccountTokenRules(): Optional<IamServiceAccountTokenRules> =
+        body.serviceAccountTokenRules()
+
+    /**
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun v2ApiKeyRules(): Optional<IamV2ApiKeyRules> = body.v2ApiKeyRules()
+
+    /**
      * Returns the raw JSON value of [enabled].
      *
      * Unlike [enabled], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _enabled(): JsonField<Boolean> = body._enabled()
+
+    /**
+     * Returns the raw JSON value of [serviceAccountTokenRules].
+     *
+     * Unlike [serviceAccountTokenRules], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    fun _serviceAccountTokenRules(): JsonField<IamServiceAccountTokenRules> =
+        body._serviceAccountTokenRules()
+
+    /**
+     * Returns the raw JSON value of [v2ApiKeyRules].
+     *
+     * Unlike [v2ApiKeyRules], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _v2ApiKeyRules(): JsonField<IamV2ApiKeyRules> = body._v2ApiKeyRules()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -96,6 +129,8 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [enabled]
+         * - [serviceAccountTokenRules]
+         * - [v2ApiKeyRules]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -109,6 +144,37 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun enabled(enabled: JsonField<Boolean>) = apply { body.enabled(enabled) }
+
+        fun serviceAccountTokenRules(serviceAccountTokenRules: IamServiceAccountTokenRules) =
+            apply {
+                body.serviceAccountTokenRules(serviceAccountTokenRules)
+            }
+
+        /**
+         * Sets [Builder.serviceAccountTokenRules] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.serviceAccountTokenRules] with a well-typed
+         * [IamServiceAccountTokenRules] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun serviceAccountTokenRules(
+            serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules>
+        ) = apply { body.serviceAccountTokenRules(serviceAccountTokenRules) }
+
+        fun v2ApiKeyRules(v2ApiKeyRules: IamV2ApiKeyRules) = apply {
+            body.v2ApiKeyRules(v2ApiKeyRules)
+        }
+
+        /**
+         * Sets [Builder.v2ApiKeyRules] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.v2ApiKeyRules] with a well-typed [IamV2ApiKeyRules]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun v2ApiKeyRules(v2ApiKeyRules: JsonField<IamV2ApiKeyRules>) = apply {
+            body.v2ApiKeyRules(v2ApiKeyRules)
+        }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -251,13 +317,21 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val enabled: JsonField<Boolean>,
+        private val serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules>,
+        private val v2ApiKeyRules: JsonField<IamV2ApiKeyRules>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
-            @JsonProperty("enabled") @ExcludeMissing enabled: JsonField<Boolean> = JsonMissing.of()
-        ) : this(enabled, mutableMapOf())
+            @JsonProperty("enabled") @ExcludeMissing enabled: JsonField<Boolean> = JsonMissing.of(),
+            @JsonProperty("service_account_token_rules")
+            @ExcludeMissing
+            serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules> = JsonMissing.of(),
+            @JsonProperty("v2_api_key_rules")
+            @ExcludeMissing
+            v2ApiKeyRules: JsonField<IamV2ApiKeyRules> = JsonMissing.of(),
+        ) : this(enabled, serviceAccountTokenRules, v2ApiKeyRules, mutableMapOf())
 
         /**
          * `true` enables IAM for the organization, and `false` disables it.
@@ -268,11 +342,46 @@ private constructor(
         fun enabled(): Optional<Boolean> = enabled.getOptional("enabled")
 
         /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun serviceAccountTokenRules(): Optional<IamServiceAccountTokenRules> =
+            serviceAccountTokenRules.getOptional("service_account_token_rules")
+
+        /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun v2ApiKeyRules(): Optional<IamV2ApiKeyRules> =
+            v2ApiKeyRules.getOptional("v2_api_key_rules")
+
+        /**
          * Returns the raw JSON value of [enabled].
          *
          * Unlike [enabled], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("enabled") @ExcludeMissing fun _enabled(): JsonField<Boolean> = enabled
+
+        /**
+         * Returns the raw JSON value of [serviceAccountTokenRules].
+         *
+         * Unlike [serviceAccountTokenRules], this method doesn't throw if the JSON field has an
+         * unexpected type.
+         */
+        @JsonProperty("service_account_token_rules")
+        @ExcludeMissing
+        fun _serviceAccountTokenRules(): JsonField<IamServiceAccountTokenRules> =
+            serviceAccountTokenRules
+
+        /**
+         * Returns the raw JSON value of [v2ApiKeyRules].
+         *
+         * Unlike [v2ApiKeyRules], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("v2_api_key_rules")
+        @ExcludeMissing
+        fun _v2ApiKeyRules(): JsonField<IamV2ApiKeyRules> = v2ApiKeyRules
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -296,11 +405,16 @@ private constructor(
         class Builder internal constructor() {
 
             private var enabled: JsonField<Boolean> = JsonMissing.of()
+            private var serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules> =
+                JsonMissing.of()
+            private var v2ApiKeyRules: JsonField<IamV2ApiKeyRules> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 enabled = body.enabled
+                serviceAccountTokenRules = body.serviceAccountTokenRules
+                v2ApiKeyRules = body.v2ApiKeyRules
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -315,6 +429,34 @@ private constructor(
              * supported value.
              */
             fun enabled(enabled: JsonField<Boolean>) = apply { this.enabled = enabled }
+
+            fun serviceAccountTokenRules(serviceAccountTokenRules: IamServiceAccountTokenRules) =
+                serviceAccountTokenRules(JsonField.of(serviceAccountTokenRules))
+
+            /**
+             * Sets [Builder.serviceAccountTokenRules] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.serviceAccountTokenRules] with a well-typed
+             * [IamServiceAccountTokenRules] value instead. This method is primarily for setting the
+             * field to an undocumented or not yet supported value.
+             */
+            fun serviceAccountTokenRules(
+                serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules>
+            ) = apply { this.serviceAccountTokenRules = serviceAccountTokenRules }
+
+            fun v2ApiKeyRules(v2ApiKeyRules: IamV2ApiKeyRules) =
+                v2ApiKeyRules(JsonField.of(v2ApiKeyRules))
+
+            /**
+             * Sets [Builder.v2ApiKeyRules] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.v2ApiKeyRules] with a well-typed [IamV2ApiKeyRules]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun v2ApiKeyRules(v2ApiKeyRules: JsonField<IamV2ApiKeyRules>) = apply {
+                this.v2ApiKeyRules = v2ApiKeyRules
+            }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -340,7 +482,13 @@ private constructor(
              *
              * Further updates to this [Builder] will not mutate the returned instance.
              */
-            fun build(): Body = Body(enabled, additionalProperties.toMutableMap())
+            fun build(): Body =
+                Body(
+                    enabled,
+                    serviceAccountTokenRules,
+                    v2ApiKeyRules,
+                    additionalProperties.toMutableMap(),
+                )
         }
 
         private var validated: Boolean = false
@@ -360,6 +508,8 @@ private constructor(
             }
 
             enabled()
+            serviceAccountTokenRules().ifPresent { it.validate() }
+            v2ApiKeyRules().ifPresent { it.validate() }
             validated = true
         }
 
@@ -377,7 +527,11 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        @JvmSynthetic internal fun validity(): Int = (if (enabled.asKnown().isPresent) 1 else 0)
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (enabled.asKnown().isPresent) 1 else 0) +
+                (serviceAccountTokenRules.asKnown().getOrNull()?.validity() ?: 0) +
+                (v2ApiKeyRules.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -386,15 +540,19 @@ private constructor(
 
             return other is Body &&
                 enabled == other.enabled &&
+                serviceAccountTokenRules == other.serviceAccountTokenRules &&
+                v2ApiKeyRules == other.v2ApiKeyRules &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(enabled, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(enabled, serviceAccountTokenRules, v2ApiKeyRules, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{enabled=$enabled, additionalProperties=$additionalProperties}"
+            "Body{enabled=$enabled, serviceAccountTokenRules=$serviceAccountTokenRules, v2ApiKeyRules=$v2ApiKeyRules, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {
