@@ -73,8 +73,9 @@ interface IamServiceAsync {
      * always keeps, it answers `allow` whether or not IAM is enabled. Explain does not check that
      * the principal exists, so an unknown ID is decided like a principal without grants.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam.explain`. Other users
-     * and service account tokens get `403`.
+     * Its action is `iam.explain`. The organization owner can always call this endpoint. Once the
+     * organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun explain(params: IamExplainParams): CompletableFuture<IamExplainResponse> =
         explain(params, RequestOptions.none())
@@ -101,8 +102,9 @@ interface IamServiceAsync {
      * defaults to now, and `start_time` to 14 days before `end_time`. Pages hold up to 500 entries,
      * 249 by default. Pass `metadata.cursors.after` as `page[after]` to get the next page.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_access_logs.read`.
-     * Other users and service account tokens get `403`.
+     * Its action is `iam_access_logs.read`. The organization owner can always call this endpoint.
+     * Once the organization has enabled IAM, so can a user whose roles allow the action. Service
+     * account tokens get `403`.
      */
     fun retrieveAccessLogs(): CompletableFuture<IamRetrieveAccessLogsResponse> =
         retrieveAccessLogs(IamRetrieveAccessLogsParams.none())
@@ -138,8 +140,9 @@ interface IamServiceAsync {
      * enabled, to the owner too. The organization owner holds no roles, so the given roles do not
      * change the owner's decisions.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam.simulate`. Other users
-     * and service account tokens get `403`.
+     * Its action is `iam.simulate`. The organization owner can always call this endpoint. Once the
+     * organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun simulate(params: IamSimulateParams): CompletableFuture<IamSimulateResponse> =
         simulate(params, RequestOptions.none())

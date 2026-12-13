@@ -25,7 +25,9 @@ private constructor(
     private val enabled: JsonField<Boolean>,
     private val organizationId: JsonField<String>,
     private val recordType: JsonField<RecordType>,
+    private val serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules>,
     private val updatedAt: JsonField<OffsetDateTime>,
+    private val v2ApiKeyRules: JsonField<IamV2ApiKeyRules>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -38,10 +40,24 @@ private constructor(
         @JsonProperty("record_type")
         @ExcludeMissing
         recordType: JsonField<RecordType> = JsonMissing.of(),
+        @JsonProperty("service_account_token_rules")
+        @ExcludeMissing
+        serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules> = JsonMissing.of(),
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-    ) : this(enabled, organizationId, recordType, updatedAt, mutableMapOf())
+        @JsonProperty("v2_api_key_rules")
+        @ExcludeMissing
+        v2ApiKeyRules: JsonField<IamV2ApiKeyRules> = JsonMissing.of(),
+    ) : this(
+        enabled,
+        organizationId,
+        recordType,
+        serviceAccountTokenRules,
+        updatedAt,
+        v2ApiKeyRules,
+        mutableMapOf(),
+    )
 
     /**
      * Whether IAM is enabled, so that granted roles decide what the organization's users and
@@ -69,12 +85,25 @@ private constructor(
     fun recordType(): RecordType = recordType.getRequired("record_type")
 
     /**
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun serviceAccountTokenRules(): IamServiceAccountTokenRules =
+        serviceAccountTokenRules.getRequired("service_account_token_rules")
+
+    /**
      * When the settings were last changed. `null` until they are first changed.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
+
+    /**
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun v2ApiKeyRules(): IamV2ApiKeyRules = v2ApiKeyRules.getRequired("v2_api_key_rules")
 
     /**
      * Returns the raw JSON value of [enabled].
@@ -102,6 +131,17 @@ private constructor(
     fun _recordType(): JsonField<RecordType> = recordType
 
     /**
+     * Returns the raw JSON value of [serviceAccountTokenRules].
+     *
+     * Unlike [serviceAccountTokenRules], this method doesn't throw if the JSON field has an
+     * unexpected type.
+     */
+    @JsonProperty("service_account_token_rules")
+    @ExcludeMissing
+    fun _serviceAccountTokenRules(): JsonField<IamServiceAccountTokenRules> =
+        serviceAccountTokenRules
+
+    /**
      * Returns the raw JSON value of [updatedAt].
      *
      * Unlike [updatedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -109,6 +149,15 @@ private constructor(
     @JsonProperty("updated_at")
     @ExcludeMissing
     fun _updatedAt(): JsonField<OffsetDateTime> = updatedAt
+
+    /**
+     * Returns the raw JSON value of [v2ApiKeyRules].
+     *
+     * Unlike [v2ApiKeyRules], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("v2_api_key_rules")
+    @ExcludeMissing
+    fun _v2ApiKeyRules(): JsonField<IamV2ApiKeyRules> = v2ApiKeyRules
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -132,7 +181,9 @@ private constructor(
          * .enabled()
          * .organizationId()
          * .recordType()
+         * .serviceAccountTokenRules()
          * .updatedAt()
+         * .v2ApiKeyRules()
          * ```
          */
         @JvmStatic fun builder() = Builder()
@@ -144,7 +195,9 @@ private constructor(
         private var enabled: JsonField<Boolean>? = null
         private var organizationId: JsonField<String>? = null
         private var recordType: JsonField<RecordType>? = null
+        private var serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules>? = null
         private var updatedAt: JsonField<OffsetDateTime>? = null
+        private var v2ApiKeyRules: JsonField<IamV2ApiKeyRules>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -152,7 +205,9 @@ private constructor(
             enabled = iamSettings.enabled
             organizationId = iamSettings.organizationId
             recordType = iamSettings.recordType
+            serviceAccountTokenRules = iamSettings.serviceAccountTokenRules
             updatedAt = iamSettings.updatedAt
+            v2ApiKeyRules = iamSettings.v2ApiKeyRules
             additionalProperties = iamSettings.additionalProperties.toMutableMap()
         }
 
@@ -196,6 +251,20 @@ private constructor(
          */
         fun recordType(recordType: JsonField<RecordType>) = apply { this.recordType = recordType }
 
+        fun serviceAccountTokenRules(serviceAccountTokenRules: IamServiceAccountTokenRules) =
+            serviceAccountTokenRules(JsonField.of(serviceAccountTokenRules))
+
+        /**
+         * Sets [Builder.serviceAccountTokenRules] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.serviceAccountTokenRules] with a well-typed
+         * [IamServiceAccountTokenRules] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun serviceAccountTokenRules(
+            serviceAccountTokenRules: JsonField<IamServiceAccountTokenRules>
+        ) = apply { this.serviceAccountTokenRules = serviceAccountTokenRules }
+
         /** When the settings were last changed. `null` until they are first changed. */
         fun updatedAt(updatedAt: OffsetDateTime?) = updatedAt(JsonField.ofNullable(updatedAt))
 
@@ -210,6 +279,20 @@ private constructor(
          * supported value.
          */
         fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
+
+        fun v2ApiKeyRules(v2ApiKeyRules: IamV2ApiKeyRules) =
+            v2ApiKeyRules(JsonField.of(v2ApiKeyRules))
+
+        /**
+         * Sets [Builder.v2ApiKeyRules] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.v2ApiKeyRules] with a well-typed [IamV2ApiKeyRules]
+         * value instead. This method is primarily for setting the field to an undocumented or not
+         * yet supported value.
+         */
+        fun v2ApiKeyRules(v2ApiKeyRules: JsonField<IamV2ApiKeyRules>) = apply {
+            this.v2ApiKeyRules = v2ApiKeyRules
+        }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -240,7 +323,9 @@ private constructor(
          * .enabled()
          * .organizationId()
          * .recordType()
+         * .serviceAccountTokenRules()
          * .updatedAt()
+         * .v2ApiKeyRules()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -250,7 +335,9 @@ private constructor(
                 checkRequired("enabled", enabled),
                 checkRequired("organizationId", organizationId),
                 checkRequired("recordType", recordType),
+                checkRequired("serviceAccountTokenRules", serviceAccountTokenRules),
                 checkRequired("updatedAt", updatedAt),
+                checkRequired("v2ApiKeyRules", v2ApiKeyRules),
                 additionalProperties.toMutableMap(),
             )
     }
@@ -273,7 +360,9 @@ private constructor(
         enabled()
         organizationId()
         recordType().validate()
+        serviceAccountTokenRules().validate()
         updatedAt()
+        v2ApiKeyRules().validate()
         validated = true
     }
 
@@ -295,7 +384,9 @@ private constructor(
         (if (enabled.asKnown().isPresent) 1 else 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
             (recordType.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (updatedAt.asKnown().isPresent) 1 else 0)
+            (serviceAccountTokenRules.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (updatedAt.asKnown().isPresent) 1 else 0) +
+            (v2ApiKeyRules.asKnown().getOrNull()?.validity() ?: 0)
 
     /** Identifies the type of the resource. */
     class RecordType @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -437,16 +528,26 @@ private constructor(
             enabled == other.enabled &&
             organizationId == other.organizationId &&
             recordType == other.recordType &&
+            serviceAccountTokenRules == other.serviceAccountTokenRules &&
             updatedAt == other.updatedAt &&
+            v2ApiKeyRules == other.v2ApiKeyRules &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(enabled, organizationId, recordType, updatedAt, additionalProperties)
+        Objects.hash(
+            enabled,
+            organizationId,
+            recordType,
+            serviceAccountTokenRules,
+            updatedAt,
+            v2ApiKeyRules,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "IamSettings{enabled=$enabled, organizationId=$organizationId, recordType=$recordType, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "IamSettings{enabled=$enabled, organizationId=$organizationId, recordType=$recordType, serviceAccountTokenRules=$serviceAccountTokenRules, updatedAt=$updatedAt, v2ApiKeyRules=$v2ApiKeyRules, additionalProperties=$additionalProperties}"
 }

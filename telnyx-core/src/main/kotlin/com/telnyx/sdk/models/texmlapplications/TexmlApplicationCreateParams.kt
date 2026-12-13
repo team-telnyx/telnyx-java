@@ -116,7 +116,9 @@ private constructor(
     fun outbound(): Optional<Outbound> = body.outbound()
 
     /**
-     * URL for Telnyx to send requests to containing information about call progress events.
+     * URL for Telnyx to send requests to containing information about call progress events. This
+     * URL has no dedicated fallback parameter. If delivery fails, Telnyx uses `voice_fallback_url`,
+     * the fallback URL shared with TeXML instruction requests.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -140,8 +142,12 @@ private constructor(
     fun tags(): Optional<List<String>> = body.tags()
 
     /**
-     * URL to which Telnyx will deliver your XML Translator webhooks if we get an error response
-     * from your voice_url.
+     * Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks to this URL
+     * when `voice_url` returns an error response. Call progress event callbacks share this
+     * fallback: Telnyx also uses this URL when delivery to `status_callback` fails.
+     * `status_callback` has no separate fallback parameter, so independent failover destinations
+     * for TeXML instructions and call progress callbacks are not available. The endpoint at this
+     * URL must handle both request types.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -464,7 +470,11 @@ private constructor(
          */
         fun outbound(outbound: JsonField<Outbound>) = apply { body.outbound(outbound) }
 
-        /** URL for Telnyx to send requests to containing information about call progress events. */
+        /**
+         * URL for Telnyx to send requests to containing information about call progress events.
+         * This URL has no dedicated fallback parameter. If delivery fails, Telnyx uses
+         * `voice_fallback_url`, the fallback URL shared with TeXML instruction requests.
+         */
         fun statusCallback(statusCallback: String) = apply { body.statusCallback(statusCallback) }
 
         /**
@@ -514,8 +524,12 @@ private constructor(
         fun addTag(tag: String) = apply { body.addTag(tag) }
 
         /**
-         * URL to which Telnyx will deliver your XML Translator webhooks if we get an error response
-         * from your voice_url.
+         * Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks to this
+         * URL when `voice_url` returns an error response. Call progress event callbacks share this
+         * fallback: Telnyx also uses this URL when delivery to `status_callback` fails.
+         * `status_callback` has no separate fallback parameter, so independent failover
+         * destinations for TeXML instructions and call progress callbacks are not available. The
+         * endpoint at this URL must handle both request types.
          */
         fun voiceFallbackUrl(voiceFallbackUrl: String) = apply {
             body.voiceFallbackUrl(voiceFallbackUrl)
@@ -861,6 +875,8 @@ private constructor(
 
         /**
          * URL for Telnyx to send requests to containing information about call progress events.
+         * This URL has no dedicated fallback parameter. If delivery fails, Telnyx uses
+         * `voice_fallback_url`, the fallback URL shared with TeXML instruction requests.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -885,8 +901,12 @@ private constructor(
         fun tags(): Optional<List<String>> = tags.getOptional("tags")
 
         /**
-         * URL to which Telnyx will deliver your XML Translator webhooks if we get an error response
-         * from your voice_url.
+         * Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks to this
+         * URL when `voice_url` returns an error response. Call progress event callbacks share this
+         * fallback: Telnyx also uses this URL when delivery to `status_callback` fails.
+         * `status_callback` has no separate fallback parameter, so independent failover
+         * destinations for TeXML instructions and call progress callbacks are not available. The
+         * endpoint at this URL must handle both request types.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1244,6 +1264,8 @@ private constructor(
 
             /**
              * URL for Telnyx to send requests to containing information about call progress events.
+             * This URL has no dedicated fallback parameter. If delivery fails, Telnyx uses
+             * `voice_fallback_url`, the fallback URL shared with TeXML instruction requests.
              */
             fun statusCallback(statusCallback: String) =
                 statusCallback(JsonField.of(statusCallback))
@@ -1300,8 +1322,12 @@ private constructor(
             }
 
             /**
-             * URL to which Telnyx will deliver your XML Translator webhooks if we get an error
-             * response from your voice_url.
+             * Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks to
+             * this URL when `voice_url` returns an error response. Call progress event callbacks
+             * share this fallback: Telnyx also uses this URL when delivery to `status_callback`
+             * fails. `status_callback` has no separate fallback parameter, so independent failover
+             * destinations for TeXML instructions and call progress callbacks are not available.
+             * The endpoint at this URL must handle both request types.
              */
             fun voiceFallbackUrl(voiceFallbackUrl: String) =
                 voiceFallbackUrl(JsonField.of(voiceFallbackUrl))

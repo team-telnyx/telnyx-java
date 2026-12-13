@@ -30,8 +30,9 @@ import kotlin.jvm.optionals.getOrNull
  * also carry `conditions.ip`, a list of IPv4 or IPv6 addresses or CIDR ranges, and then applies
  * only to requests from those addresses. A change applies to new requests within five seconds.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other users
- * and service account tokens get `403`.
+ * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class StatementCreateParams
 private constructor(

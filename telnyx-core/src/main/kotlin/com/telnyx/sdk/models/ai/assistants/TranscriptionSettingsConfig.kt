@@ -159,7 +159,10 @@ private constructor(
 
     /**
      * Available only for deepgram/flux. Maximum milliseconds of silence before forcing an end of
-     * turn, regardless of confidence.
+     * turn, regardless of confidence. Telnyx passes this value to Deepgram Flux, which applies it
+     * only after it has detected the start of a turn: it caps the silence that follows speech
+     * inside that turn. It does not bound silence when no turn was detected, for example when the
+     * caller has not spoken.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -579,7 +582,10 @@ private constructor(
 
         /**
          * Available only for deepgram/flux. Maximum milliseconds of silence before forcing an end
-         * of turn, regardless of confidence.
+         * of turn, regardless of confidence. Telnyx passes this value to Deepgram Flux, which
+         * applies it only after it has detected the start of a turn: it caps the silence that
+         * follows speech inside that turn. It does not bound silence when no turn was detected, for
+         * example when the caller has not spoken.
          */
         fun eotTimeoutMs(eotTimeoutMs: Long) = eotTimeoutMs(JsonField.of(eotTimeoutMs))
 

@@ -15,7 +15,7 @@ internal class NetworkListInterfacesParamsTest {
             .filter(
                 NetworkListInterfacesParams.Filter.builder()
                     .name("test interface")
-                    .status(InterfaceStatus.PROVISIONED)
+                    .status(NetworkListInterfacesParams.Filter.Status.PROVISIONED)
                     .type("wireguard_interface")
                     .build()
             )
@@ -42,7 +42,7 @@ internal class NetworkListInterfacesParamsTest {
                 .filter(
                     NetworkListInterfacesParams.Filter.builder()
                         .name("test interface")
-                        .status(InterfaceStatus.PROVISIONED)
+                        .status(NetworkListInterfacesParams.Filter.Status.PROVISIONED)
                         .type("wireguard_interface")
                         .build()
                 )

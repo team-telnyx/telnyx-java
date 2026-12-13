@@ -18,6 +18,8 @@ import com.telnyx.sdk.core.prepare
 import com.telnyx.sdk.models.iam.settings.IamSettingsResponse
 import com.telnyx.sdk.models.iam.settings.SettingListParams
 import com.telnyx.sdk.models.iam.settings.SettingPatchAllParams
+import com.telnyx.sdk.services.blocking.iam.settings.ActionService
+import com.telnyx.sdk.services.blocking.iam.settings.ActionServiceImpl
 import java.util.function.Consumer
 
 /** Whether the organization has enabled IAM. */
@@ -28,10 +30,15 @@ class SettingServiceImpl internal constructor(private val clientOptions: ClientO
         WithRawResponseImpl(clientOptions)
     }
 
+    private val actions: ActionService by lazy { ActionServiceImpl(clientOptions) }
+
     override fun withRawResponse(): SettingService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SettingService =
         SettingServiceImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    /** Whether the organization has enabled IAM. */
+    override fun actions(): ActionService = actions
 
     override fun list(
         params: SettingListParams,
@@ -53,12 +60,19 @@ class SettingServiceImpl internal constructor(private val clientOptions: ClientO
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val actions: ActionService.WithRawResponse by lazy {
+            ActionServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): SettingService.WithRawResponse =
             SettingServiceImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        /** Whether the organization has enabled IAM. */
+        override fun actions(): ActionService.WithRawResponse = actions
 
         private val listHandler: Handler<IamSettingsResponse> =
             jsonHandler<IamSettingsResponse>(clientOptions.jsonMapper)

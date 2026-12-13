@@ -42,8 +42,9 @@ interface RoleServiceAsync {
      * statements with `POST /v2/iam/roles/{role_id}/statements`, and give the role to users and
      * service accounts with `POST /v2/iam/grants`.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.create`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.create`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun create(params: RoleCreateParams): CompletableFuture<IamRoleResponse> =
         create(params, RequestOptions.none())
@@ -57,8 +58,9 @@ interface RoleServiceAsync {
     /**
      * Returns one of the organization's roles. A role of another organization answers `404`.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.read`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.read`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun retrieve(id: String): CompletableFuture<IamRoleResponse> =
         retrieve(id, RoleRetrieveParams.none())
@@ -95,8 +97,9 @@ interface RoleServiceAsync {
      * Changes a role's name, its description, or both. A field left out keeps its value. What a
      * role allows is changed through its statements.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun update(id: String): CompletableFuture<IamRoleResponse> = update(id, RoleUpdateParams.none())
 
@@ -131,8 +134,9 @@ interface RoleServiceAsync {
     /**
      * Lists the organization's roles, newest first.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.read`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.read`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun list(): CompletableFuture<RoleListPageAsync> = list(RoleListParams.none())
 
@@ -154,8 +158,9 @@ interface RoleServiceAsync {
      * Deletes a role and its statements. A role that is still granted to a user or a service
      * account cannot be deleted and answers `409`, so revoke its grants first.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.delete`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.delete`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun delete(id: String): CompletableFuture<IamRoleResponse> = delete(id, RoleDeleteParams.none())
 

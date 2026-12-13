@@ -59,6 +59,12 @@ private constructor(
     fun actions(): List<String> = body.actions()
 
     /**
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun conditions(): Optional<IamGuardrailStatementConditions> = body.conditions()
+
+    /**
      * Whether the statement allows or denies its actions.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -72,6 +78,13 @@ private constructor(
      * Unlike [actions], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _actions(): JsonField<List<String>> = body._actions()
+
+    /**
+     * Returns the raw JSON value of [conditions].
+     *
+     * Unlike [conditions], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _conditions(): JsonField<IamGuardrailStatementConditions> = body._conditions()
 
     /**
      * Returns the raw JSON value of [effect].
@@ -124,6 +137,7 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [actions]
+         * - [conditions]
          * - [effect]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -150,6 +164,21 @@ private constructor(
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
         fun addAction(action: String) = apply { body.addAction(action) }
+
+        fun conditions(conditions: IamGuardrailStatementConditions) = apply {
+            body.conditions(conditions)
+        }
+
+        /**
+         * Sets [Builder.conditions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.conditions] with a well-typed
+         * [IamGuardrailStatementConditions] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun conditions(conditions: JsonField<IamGuardrailStatementConditions>) = apply {
+            body.conditions(conditions)
+        }
 
         /** Whether the statement allows or denies its actions. */
         fun effect(effect: Effect) = apply { body.effect(effect) }
@@ -310,6 +339,7 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val actions: JsonField<List<String>>,
+        private val conditions: JsonField<IamGuardrailStatementConditions>,
         private val effect: JsonField<Effect>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
@@ -319,8 +349,11 @@ private constructor(
             @JsonProperty("actions")
             @ExcludeMissing
             actions: JsonField<List<String>> = JsonMissing.of(),
+            @JsonProperty("conditions")
+            @ExcludeMissing
+            conditions: JsonField<IamGuardrailStatementConditions> = JsonMissing.of(),
             @JsonProperty("effect") @ExcludeMissing effect: JsonField<Effect> = JsonMissing.of(),
-        ) : this(actions, effect, mutableMapOf())
+        ) : this(actions, conditions, effect, mutableMapOf())
 
         /**
          * Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number.*`, which covers
@@ -331,6 +364,13 @@ private constructor(
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
          */
         fun actions(): List<String> = actions.getRequired("actions")
+
+        /**
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun conditions(): Optional<IamGuardrailStatementConditions> =
+            conditions.getOptional("conditions")
 
         /**
          * Whether the statement allows or denies its actions.
@@ -346,6 +386,15 @@ private constructor(
          * Unlike [actions], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("actions") @ExcludeMissing fun _actions(): JsonField<List<String>> = actions
+
+        /**
+         * Returns the raw JSON value of [conditions].
+         *
+         * Unlike [conditions], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("conditions")
+        @ExcludeMissing
+        fun _conditions(): JsonField<IamGuardrailStatementConditions> = conditions
 
         /**
          * Returns the raw JSON value of [effect].
@@ -383,12 +432,14 @@ private constructor(
         class Builder internal constructor() {
 
             private var actions: JsonField<MutableList<String>>? = null
+            private var conditions: JsonField<IamGuardrailStatementConditions> = JsonMissing.of()
             private var effect: JsonField<Effect> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 actions = body.actions.map { it.toMutableList() }
+                conditions = body.conditions
                 effect = body.effect
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
@@ -421,6 +472,20 @@ private constructor(
                     (actions ?: JsonField.of(mutableListOf())).also {
                         checkKnown("actions", it).add(action)
                     }
+            }
+
+            fun conditions(conditions: IamGuardrailStatementConditions) =
+                conditions(JsonField.of(conditions))
+
+            /**
+             * Sets [Builder.conditions] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.conditions] with a well-typed
+             * [IamGuardrailStatementConditions] value instead. This method is primarily for setting
+             * the field to an undocumented or not yet supported value.
+             */
+            fun conditions(conditions: JsonField<IamGuardrailStatementConditions>) = apply {
+                this.conditions = conditions
             }
 
             /** Whether the statement allows or denies its actions. */
@@ -469,6 +534,7 @@ private constructor(
             fun build(): Body =
                 Body(
                     checkRequired("actions", actions).map { it.toImmutable() },
+                    conditions,
                     effect,
                     additionalProperties.toMutableMap(),
                 )
@@ -491,6 +557,7 @@ private constructor(
             }
 
             actions()
+            conditions().ifPresent { it.validate() }
             effect().ifPresent { it.validate() }
             validated = true
         }
@@ -512,6 +579,7 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (actions.asKnown().getOrNull()?.size ?: 0) +
+                (conditions.asKnown().getOrNull()?.validity() ?: 0) +
                 (effect.asKnown().getOrNull()?.validity() ?: 0)
 
         override fun equals(other: Any?): Boolean {
@@ -521,16 +589,19 @@ private constructor(
 
             return other is Body &&
                 actions == other.actions &&
+                conditions == other.conditions &&
                 effect == other.effect &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(actions, effect, additionalProperties) }
+        private val hashCode: Int by lazy {
+            Objects.hash(actions, conditions, effect, additionalProperties)
+        }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{actions=$actions, effect=$effect, additionalProperties=$additionalProperties}"
+            "Body{actions=$actions, conditions=$conditions, effect=$effect, additionalProperties=$additionalProperties}"
     }
 
     /** Whether the statement allows or denies its actions. */

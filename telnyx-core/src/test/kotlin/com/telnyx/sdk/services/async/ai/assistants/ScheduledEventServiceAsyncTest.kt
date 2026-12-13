@@ -9,6 +9,7 @@ import com.telnyx.sdk.models.ai.assistants.scheduledevents.ScheduledCallSettings
 import com.telnyx.sdk.models.ai.assistants.scheduledevents.ScheduledEventCreateParams
 import com.telnyx.sdk.models.ai.assistants.scheduledevents.ScheduledEventDeleteParams
 import com.telnyx.sdk.models.ai.assistants.scheduledevents.ScheduledEventRetrieveParams
+import com.telnyx.sdk.models.ai.assistants.scheduledevents.SipRegion
 import java.time.OffsetDateTime
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -30,11 +31,7 @@ internal class ScheduledEventServiceAsyncTest {
                     .telnyxAgentTarget("telnyx_agent_target")
                     .telnyxConversationChannel(ConversationChannelType.PHONE_CALL)
                     .telnyxEndUserTarget("telnyx_end_user_target")
-                    .callSettings(
-                        ScheduledCallSettings.builder()
-                            .sipRegion(ScheduledCallSettings.SipRegion.US)
-                            .build()
-                    )
+                    .callSettings(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
                     .conversationMetadata(
                         ScheduledEventCreateParams.ConversationMetadata.builder()
                             .putAdditionalProperty("foo", JsonValue.from("string"))

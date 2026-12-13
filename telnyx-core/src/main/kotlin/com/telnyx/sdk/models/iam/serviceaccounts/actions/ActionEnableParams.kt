@@ -15,8 +15,9 @@ import kotlin.jvm.optionals.getOrNull
  * deactivated, including by `POST /v2/iam/service_accounts/{id}/actions/disable`, stays `inactive`
  * until it is activated.
  *
- * Only the organization owner can call this endpoint. Its action is `service_accounts.enable`.
- * Other users and service account tokens get `403`.
+ * Its action is `service_accounts.enable`. The organization owner can always call this endpoint.
+ * Once the organization has enabled IAM, so can a user whose roles allow the action. Service
+ * account tokens get `403`.
  */
 class ActionEnableParams
 private constructor(

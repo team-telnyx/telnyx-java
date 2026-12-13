@@ -26,6 +26,7 @@ import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.core.getOrThrow
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
+import com.telnyx.sdk.models.ai.assistants.scheduledevents.SipRegion
 import com.telnyx.sdk.models.ai.openai.chat.FunctionDefinition
 import com.telnyx.sdk.models.ai.tools.PayToolParams
 import com.telnyx.sdk.models.ai.tools.UpdateDynamicVariablesToolParams
@@ -3407,7 +3408,9 @@ private constructor(
             private val bridgeBeep: JsonField<BridgeBeep>,
             private val customHeaders: JsonField<List<CustomHeader>>,
             private val description: JsonField<String>,
+            private val dialTimeoutSecs: JsonField<Long>,
             private val diversion: JsonField<String>,
+            private val sipRegion: JsonField<SipRegion>,
             private val voicemailDetection: JsonField<VoicemailDetection>,
             private val warmMessageDelayMs: JsonField<Long>,
             private val warmTransferAcceptance: JsonField<WarmTransferAcceptance>,
@@ -3430,9 +3433,15 @@ private constructor(
                 @JsonProperty("description")
                 @ExcludeMissing
                 description: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("dial_timeout_secs")
+                @ExcludeMissing
+                dialTimeoutSecs: JsonField<Long> = JsonMissing.of(),
                 @JsonProperty("diversion")
                 @ExcludeMissing
                 diversion: JsonField<String> = JsonMissing.of(),
+                @JsonProperty("sip_region")
+                @ExcludeMissing
+                sipRegion: JsonField<SipRegion> = JsonMissing.of(),
                 @JsonProperty("voicemail_detection")
                 @ExcludeMissing
                 voicemailDetection: JsonField<VoicemailDetection> = JsonMissing.of(),
@@ -3451,7 +3460,9 @@ private constructor(
                 bridgeBeep,
                 customHeaders,
                 description,
+                dialTimeoutSecs,
                 diversion,
+                sipRegion,
                 voicemailDetection,
                 warmMessageDelayMs,
                 warmTransferAcceptance,
@@ -3512,6 +3523,17 @@ private constructor(
             fun description(): Optional<String> = description.getOptional("description")
 
             /**
+             * How long, in seconds, the dialled destination may keep ringing before the transfer
+             * leg is hung up. Mirrors the Call Control dial command's `timeout_secs` (minimum 5,
+             * maximum 600); when omitted, the transfer default of 30 seconds applies. The
+             * warm-transfer acceptance `timeout_secs` is the separate post-answer consult timer.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun dialTimeoutSecs(): Optional<Long> = dialTimeoutSecs.getOptional("dial_timeout_secs")
+
+            /**
              * The number the inbound call was received on, forwarded so an unverified non-Telnyx
              * `from` can be used as the caller id -- typically to transfer out as the original
              * caller by pairing `from: "{{telnyx_end_user_target}}"` with `diversion:
@@ -3523,6 +3545,16 @@ private constructor(
              *   the server responded with an unexpected value).
              */
             fun diversion(): Optional<String> = diversion.getOptional("diversion")
+
+            /**
+             * SIP edge region the transfer leg egresses from (the Call Control dial command's
+             * `sip_region`). When omitted, the default `US` region is used; the platform validates
+             * the value.
+             *
+             * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
+             *   the server responded with an unexpected value).
+             */
+            fun sipRegion(): Optional<SipRegion> = sipRegion.getOptional("sip_region")
 
             /**
              * Configuration for voicemail detection (AMD - Answering Machine Detection) on the
@@ -3620,6 +3652,16 @@ private constructor(
             fun _description(): JsonField<String> = description
 
             /**
+             * Returns the raw JSON value of [dialTimeoutSecs].
+             *
+             * Unlike [dialTimeoutSecs], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("dial_timeout_secs")
+            @ExcludeMissing
+            fun _dialTimeoutSecs(): JsonField<Long> = dialTimeoutSecs
+
+            /**
              * Returns the raw JSON value of [diversion].
              *
              * Unlike [diversion], this method doesn't throw if the JSON field has an unexpected
@@ -3628,6 +3670,16 @@ private constructor(
             @JsonProperty("diversion")
             @ExcludeMissing
             fun _diversion(): JsonField<String> = diversion
+
+            /**
+             * Returns the raw JSON value of [sipRegion].
+             *
+             * Unlike [sipRegion], this method doesn't throw if the JSON field has an unexpected
+             * type.
+             */
+            @JsonProperty("sip_region")
+            @ExcludeMissing
+            fun _sipRegion(): JsonField<SipRegion> = sipRegion
 
             /**
              * Returns the raw JSON value of [voicemailDetection].
@@ -3704,7 +3756,9 @@ private constructor(
                 private var bridgeBeep: JsonField<BridgeBeep> = JsonMissing.of()
                 private var customHeaders: JsonField<MutableList<CustomHeader>>? = null
                 private var description: JsonField<String> = JsonMissing.of()
+                private var dialTimeoutSecs: JsonField<Long> = JsonMissing.of()
                 private var diversion: JsonField<String> = JsonMissing.of()
+                private var sipRegion: JsonField<SipRegion> = JsonMissing.of()
                 private var voicemailDetection: JsonField<VoicemailDetection> = JsonMissing.of()
                 private var warmMessageDelayMs: JsonField<Long> = JsonMissing.of()
                 private var warmTransferAcceptance: JsonField<WarmTransferAcceptance> =
@@ -3719,7 +3773,9 @@ private constructor(
                     bridgeBeep = transferConfig.bridgeBeep
                     customHeaders = transferConfig.customHeaders.map { it.toMutableList() }
                     description = transferConfig.description
+                    dialTimeoutSecs = transferConfig.dialTimeoutSecs
                     diversion = transferConfig.diversion
+                    sipRegion = transferConfig.sipRegion
                     voicemailDetection = transferConfig.voicemailDetection
                     warmMessageDelayMs = transferConfig.warmMessageDelayMs
                     warmTransferAcceptance = transferConfig.warmTransferAcceptance
@@ -3829,6 +3885,27 @@ private constructor(
                 }
 
                 /**
+                 * How long, in seconds, the dialled destination may keep ringing before the
+                 * transfer leg is hung up. Mirrors the Call Control dial command's `timeout_secs`
+                 * (minimum 5, maximum 600); when omitted, the transfer default of 30 seconds
+                 * applies. The warm-transfer acceptance `timeout_secs` is the separate post-answer
+                 * consult timer.
+                 */
+                fun dialTimeoutSecs(dialTimeoutSecs: Long) =
+                    dialTimeoutSecs(JsonField.of(dialTimeoutSecs))
+
+                /**
+                 * Sets [Builder.dialTimeoutSecs] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.dialTimeoutSecs] with a well-typed [Long] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun dialTimeoutSecs(dialTimeoutSecs: JsonField<Long>) = apply {
+                    this.dialTimeoutSecs = dialTimeoutSecs
+                }
+
+                /**
                  * The number the inbound call was received on, forwarded so an unverified
                  * non-Telnyx `from` can be used as the caller id -- typically to transfer out as
                  * the original caller by pairing `from: "{{telnyx_end_user_target}}"` with
@@ -3846,6 +3923,24 @@ private constructor(
                  * yet supported value.
                  */
                 fun diversion(diversion: JsonField<String>) = apply { this.diversion = diversion }
+
+                /**
+                 * SIP edge region the transfer leg egresses from (the Call Control dial command's
+                 * `sip_region`). When omitted, the default `US` region is used; the platform
+                 * validates the value.
+                 */
+                fun sipRegion(sipRegion: SipRegion) = sipRegion(JsonField.of(sipRegion))
+
+                /**
+                 * Sets [Builder.sipRegion] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.sipRegion] with a well-typed [SipRegion] value
+                 * instead. This method is primarily for setting the field to an undocumented or not
+                 * yet supported value.
+                 */
+                fun sipRegion(sipRegion: JsonField<SipRegion>) = apply {
+                    this.sipRegion = sipRegion
+                }
 
                 /**
                  * Configuration for voicemail detection (AMD - Answering Machine Detection) on the
@@ -3988,7 +4083,9 @@ private constructor(
                         bridgeBeep,
                         (customHeaders ?: JsonMissing.of()).map { it.toImmutable() },
                         description,
+                        dialTimeoutSecs,
                         diversion,
+                        sipRegion,
                         voicemailDetection,
                         warmMessageDelayMs,
                         warmTransferAcceptance,
@@ -4019,7 +4116,9 @@ private constructor(
                 bridgeBeep().ifPresent { it.validate() }
                 customHeaders().ifPresent { it.forEach { it.validate() } }
                 description()
+                dialTimeoutSecs()
                 diversion()
+                sipRegion().ifPresent { it.validate() }
                 voicemailDetection().ifPresent { it.validate() }
                 warmMessageDelayMs()
                 warmTransferAcceptance().ifPresent { it.validate() }
@@ -4048,7 +4147,9 @@ private constructor(
                     (bridgeBeep.asKnown().getOrNull()?.validity() ?: 0) +
                     (customHeaders.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
                     (if (description.asKnown().isPresent) 1 else 0) +
+                    (if (dialTimeoutSecs.asKnown().isPresent) 1 else 0) +
                     (if (diversion.asKnown().isPresent) 1 else 0) +
+                    (sipRegion.asKnown().getOrNull()?.validity() ?: 0) +
                     (voicemailDetection.asKnown().getOrNull()?.validity() ?: 0) +
                     (if (warmMessageDelayMs.asKnown().isPresent) 1 else 0) +
                     (warmTransferAcceptance.asKnown().getOrNull()?.validity() ?: 0) +
@@ -8128,7 +8229,9 @@ private constructor(
                     bridgeBeep == other.bridgeBeep &&
                     customHeaders == other.customHeaders &&
                     description == other.description &&
+                    dialTimeoutSecs == other.dialTimeoutSecs &&
                     diversion == other.diversion &&
+                    sipRegion == other.sipRegion &&
                     voicemailDetection == other.voicemailDetection &&
                     warmMessageDelayMs == other.warmMessageDelayMs &&
                     warmTransferAcceptance == other.warmTransferAcceptance &&
@@ -8143,7 +8246,9 @@ private constructor(
                     bridgeBeep,
                     customHeaders,
                     description,
+                    dialTimeoutSecs,
                     diversion,
+                    sipRegion,
                     voicemailDetection,
                     warmMessageDelayMs,
                     warmTransferAcceptance,
@@ -8155,7 +8260,7 @@ private constructor(
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "TransferConfig{from=$from, targets=$targets, bridgeBeep=$bridgeBeep, customHeaders=$customHeaders, description=$description, diversion=$diversion, voicemailDetection=$voicemailDetection, warmMessageDelayMs=$warmMessageDelayMs, warmTransferAcceptance=$warmTransferAcceptance, warmTransferInstructions=$warmTransferInstructions, additionalProperties=$additionalProperties}"
+                "TransferConfig{from=$from, targets=$targets, bridgeBeep=$bridgeBeep, customHeaders=$customHeaders, description=$description, dialTimeoutSecs=$dialTimeoutSecs, diversion=$diversion, sipRegion=$sipRegion, voicemailDetection=$voicemailDetection, warmMessageDelayMs=$warmMessageDelayMs, warmTransferAcceptance=$warmTransferAcceptance, warmTransferInstructions=$warmTransferInstructions, additionalProperties=$additionalProperties}"
         }
 
         override fun equals(other: Any?): Boolean {

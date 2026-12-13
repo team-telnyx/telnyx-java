@@ -18,6 +18,13 @@ internal class IamGuardrailStatementResponseTest {
                     IamGuardrailStatement.builder()
                         .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .addAction("string")
+                        .conditions(
+                            IamGuardrailStatementConditions.builder()
+                                .addAuthMethod(
+                                    IamGuardrailStatementConditions.AuthMethod.V2_API_KEY
+                                )
+                                .build()
+                        )
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .effect(IamGuardrailStatement.Effect.ALLOW)
                         .organizationId("organization_id")
@@ -32,6 +39,11 @@ internal class IamGuardrailStatementResponseTest {
                 IamGuardrailStatement.builder()
                     .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                     .addAction("string")
+                    .conditions(
+                        IamGuardrailStatementConditions.builder()
+                            .addAuthMethod(IamGuardrailStatementConditions.AuthMethod.V2_API_KEY)
+                            .build()
+                    )
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .effect(IamGuardrailStatement.Effect.ALLOW)
                     .organizationId("organization_id")
@@ -50,6 +62,13 @@ internal class IamGuardrailStatementResponseTest {
                     IamGuardrailStatement.builder()
                         .id("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                         .addAction("string")
+                        .conditions(
+                            IamGuardrailStatementConditions.builder()
+                                .addAuthMethod(
+                                    IamGuardrailStatementConditions.AuthMethod.V2_API_KEY
+                                )
+                                .build()
+                        )
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .effect(IamGuardrailStatement.Effect.ALLOW)
                         .organizationId("organization_id")

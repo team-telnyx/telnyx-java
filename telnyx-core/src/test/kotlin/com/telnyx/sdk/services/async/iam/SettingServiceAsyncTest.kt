@@ -3,6 +3,8 @@
 package com.telnyx.sdk.services.async.iam
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
+import com.telnyx.sdk.models.iam.settings.IamServiceAccountTokenRules
+import com.telnyx.sdk.models.iam.settings.IamV2ApiKeyRules
 import com.telnyx.sdk.models.iam.settings.SettingPatchAllParams
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -28,7 +30,17 @@ internal class SettingServiceAsyncTest {
         val settingServiceAsync = client.iam().settings()
 
         val iamSettingsResponseFuture =
-            settingServiceAsync.patchAll(SettingPatchAllParams.builder().enabled(true).build())
+            settingServiceAsync.patchAll(
+                SettingPatchAllParams.builder()
+                    .enabled(true)
+                    .serviceAccountTokenRules(
+                        IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+                    )
+                    .v2ApiKeyRules(
+                        IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build()
+                    )
+                    .build()
+            )
 
         val iamSettingsResponse = iamSettingsResponseFuture.get()
         iamSettingsResponse.validate()

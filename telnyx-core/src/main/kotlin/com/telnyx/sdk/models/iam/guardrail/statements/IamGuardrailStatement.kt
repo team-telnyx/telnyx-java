@@ -25,6 +25,7 @@ class IamGuardrailStatement
 private constructor(
     private val id: JsonField<String>,
     private val actions: JsonField<List<String>>,
+    private val conditions: JsonField<IamGuardrailStatementConditions>,
     private val createdAt: JsonField<OffsetDateTime>,
     private val effect: JsonField<Effect>,
     private val organizationId: JsonField<String>,
@@ -39,6 +40,9 @@ private constructor(
         @JsonProperty("actions")
         @ExcludeMissing
         actions: JsonField<List<String>> = JsonMissing.of(),
+        @JsonProperty("conditions")
+        @ExcludeMissing
+        conditions: JsonField<IamGuardrailStatementConditions> = JsonMissing.of(),
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -52,7 +56,17 @@ private constructor(
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-    ) : this(id, actions, createdAt, effect, organizationId, recordType, updatedAt, mutableMapOf())
+    ) : this(
+        id,
+        actions,
+        conditions,
+        createdAt,
+        effect,
+        organizationId,
+        recordType,
+        updatedAt,
+        mutableMapOf(),
+    )
 
     /**
      * The guardrail statement's ID.
@@ -69,6 +83,12 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun actions(): List<String> = actions.getRequired("actions")
+
+    /**
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun conditions(): IamGuardrailStatementConditions = conditions.getRequired("conditions")
 
     /**
      * When the statement was created.
@@ -123,6 +143,15 @@ private constructor(
      * Unlike [actions], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("actions") @ExcludeMissing fun _actions(): JsonField<List<String>> = actions
+
+    /**
+     * Returns the raw JSON value of [conditions].
+     *
+     * Unlike [conditions], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("conditions")
+    @ExcludeMissing
+    fun _conditions(): JsonField<IamGuardrailStatementConditions> = conditions
 
     /**
      * Returns the raw JSON value of [createdAt].
@@ -188,6 +217,7 @@ private constructor(
          * ```java
          * .id()
          * .actions()
+         * .conditions()
          * .createdAt()
          * .effect()
          * .organizationId()
@@ -203,6 +233,7 @@ private constructor(
 
         private var id: JsonField<String>? = null
         private var actions: JsonField<MutableList<String>>? = null
+        private var conditions: JsonField<IamGuardrailStatementConditions>? = null
         private var createdAt: JsonField<OffsetDateTime>? = null
         private var effect: JsonField<Effect>? = null
         private var organizationId: JsonField<String>? = null
@@ -214,6 +245,7 @@ private constructor(
         internal fun from(iamGuardrailStatement: IamGuardrailStatement) = apply {
             id = iamGuardrailStatement.id
             actions = iamGuardrailStatement.actions.map { it.toMutableList() }
+            conditions = iamGuardrailStatement.conditions
             createdAt = iamGuardrailStatement.createdAt
             effect = iamGuardrailStatement.effect
             organizationId = iamGuardrailStatement.organizationId
@@ -257,6 +289,20 @@ private constructor(
                 (actions ?: JsonField.of(mutableListOf())).also {
                     checkKnown("actions", it).add(action)
                 }
+        }
+
+        fun conditions(conditions: IamGuardrailStatementConditions) =
+            conditions(JsonField.of(conditions))
+
+        /**
+         * Sets [Builder.conditions] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.conditions] with a well-typed
+         * [IamGuardrailStatementConditions] value instead. This method is primarily for setting the
+         * field to an undocumented or not yet supported value.
+         */
+        fun conditions(conditions: JsonField<IamGuardrailStatementConditions>) = apply {
+            this.conditions = conditions
         }
 
         /** When the statement was created. */
@@ -348,6 +394,7 @@ private constructor(
          * ```java
          * .id()
          * .actions()
+         * .conditions()
          * .createdAt()
          * .effect()
          * .organizationId()
@@ -361,6 +408,7 @@ private constructor(
             IamGuardrailStatement(
                 checkRequired("id", id),
                 checkRequired("actions", actions).map { it.toImmutable() },
+                checkRequired("conditions", conditions),
                 checkRequired("createdAt", createdAt),
                 checkRequired("effect", effect),
                 checkRequired("organizationId", organizationId),
@@ -387,6 +435,7 @@ private constructor(
 
         id()
         actions()
+        conditions().validate()
         createdAt()
         effect().validate()
         organizationId()
@@ -412,6 +461,7 @@ private constructor(
     internal fun validity(): Int =
         (if (id.asKnown().isPresent) 1 else 0) +
             (actions.asKnown().getOrNull()?.size ?: 0) +
+            (conditions.asKnown().getOrNull()?.validity() ?: 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (effect.asKnown().getOrNull()?.validity() ?: 0) +
             (if (organizationId.asKnown().isPresent) 1 else 0) +
@@ -692,6 +742,7 @@ private constructor(
         return other is IamGuardrailStatement &&
             id == other.id &&
             actions == other.actions &&
+            conditions == other.conditions &&
             createdAt == other.createdAt &&
             effect == other.effect &&
             organizationId == other.organizationId &&
@@ -704,6 +755,7 @@ private constructor(
         Objects.hash(
             id,
             actions,
+            conditions,
             createdAt,
             effect,
             organizationId,
@@ -716,5 +768,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "IamGuardrailStatement{id=$id, actions=$actions, createdAt=$createdAt, effect=$effect, organizationId=$organizationId, recordType=$recordType, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "IamGuardrailStatement{id=$id, actions=$actions, conditions=$conditions, createdAt=$createdAt, effect=$effect, organizationId=$organizationId, recordType=$recordType, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

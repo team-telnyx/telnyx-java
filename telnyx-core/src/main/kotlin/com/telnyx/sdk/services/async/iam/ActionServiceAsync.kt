@@ -30,8 +30,9 @@ interface ActionServiceAsync {
     /**
      * Returns one action of the catalog and the operations it covers.
      *
-     * Only the organization owner can call this endpoint. Its action is `actions.read`. Other users
-     * and service account tokens get `403`.
+     * Its action is `actions.read`. The organization owner can always call this endpoint. Once the
+     * organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun retrieve(id: String): CompletableFuture<ActionRetrieveResponse> =
         retrieve(id, ActionRetrieveParams.none())
@@ -72,8 +73,9 @@ interface ActionServiceAsync {
      * action covers. The catalog is the same for every organization. Search it by action ID,
      * description, or path, or filter it by product or by the path of an operation.
      *
-     * Only the organization owner can call this endpoint. Its action is `actions.read`. Other users
-     * and service account tokens get `403`.
+     * Its action is `actions.read`. The organization owner can always call this endpoint. Once the
+     * organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun list(): CompletableFuture<ActionListPageAsync> = list(ActionListParams.none())
 

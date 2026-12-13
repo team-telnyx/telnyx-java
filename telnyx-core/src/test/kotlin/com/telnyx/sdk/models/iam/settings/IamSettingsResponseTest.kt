@@ -19,7 +19,16 @@ internal class IamSettingsResponseTest {
                         .enabled(true)
                         .organizationId("organization_id")
                         .recordType(IamSettings.RecordType.IAM_SETTINGS)
+                        .serviceAccountTokenRules(
+                            IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+                        )
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .v2ApiKeyRules(
+                            IamV2ApiKeyRules.builder()
+                                .maxLifetimeDays(1L)
+                                .requireScope(true)
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -30,7 +39,13 @@ internal class IamSettingsResponseTest {
                     .enabled(true)
                     .organizationId("organization_id")
                     .recordType(IamSettings.RecordType.IAM_SETTINGS)
+                    .serviceAccountTokenRules(
+                        IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+                    )
                     .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                    .v2ApiKeyRules(
+                        IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build()
+                    )
                     .build()
             )
     }
@@ -45,7 +60,16 @@ internal class IamSettingsResponseTest {
                         .enabled(true)
                         .organizationId("organization_id")
                         .recordType(IamSettings.RecordType.IAM_SETTINGS)
+                        .serviceAccountTokenRules(
+                            IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+                        )
                         .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                        .v2ApiKeyRules(
+                            IamV2ApiKeyRules.builder()
+                                .maxLifetimeDays(1L)
+                                .requireScope(true)
+                                .build()
+                        )
                         .build()
                 )
                 .build()

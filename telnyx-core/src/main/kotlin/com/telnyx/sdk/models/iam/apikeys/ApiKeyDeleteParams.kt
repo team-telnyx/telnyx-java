@@ -14,8 +14,9 @@ import kotlin.jvm.optionals.getOrNull
  * Deletes an API key of any user of the organization, which revokes it for good. The response shows
  * the key as it was just before the deletion.
  *
- * Only the organization owner can call this endpoint. Its action is `organization_api_keys.delete`.
- * Other users and service account tokens get `403`.
+ * Its action is `organization_api_keys.delete`. The organization owner can always call this
+ * endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action.
+ * Service account tokens get `403`.
  */
 class ApiKeyDeleteParams
 private constructor(

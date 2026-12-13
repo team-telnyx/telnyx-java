@@ -11,17 +11,15 @@ internal class ScheduledCallSettingsTest {
 
     @Test
     fun create() {
-        val scheduledCallSettings =
-            ScheduledCallSettings.builder().sipRegion(ScheduledCallSettings.SipRegion.US).build()
+        val scheduledCallSettings = ScheduledCallSettings.builder().sipRegion(SipRegion.US).build()
 
-        assertThat(scheduledCallSettings.sipRegion()).contains(ScheduledCallSettings.SipRegion.US)
+        assertThat(scheduledCallSettings.sipRegion()).contains(SipRegion.US)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val scheduledCallSettings =
-            ScheduledCallSettings.builder().sipRegion(ScheduledCallSettings.SipRegion.US).build()
+        val scheduledCallSettings = ScheduledCallSettings.builder().sipRegion(SipRegion.US).build()
 
         val roundtrippedScheduledCallSettings =
             jsonMapper.readValue(
