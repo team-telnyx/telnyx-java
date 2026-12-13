@@ -29,6 +29,15 @@ class JavaReleasePRGateTests(unittest.TestCase):
         self.assertIn("-Pkotlin.compiler.execution.strategy=in-process", ci)
         self.assertNotIn("-Dorg.gradle.jvmargs=\"-Xmx8g", ci)
 
+    def test_all_shards_use_build_jvm_profile(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        shard = ci.split("  test-shard:\n", 1)[1].split("\n  test:\n", 1)[0]
+        for task in ("test -x :telnyx-proguard-test:test", ":telnyx-proguard-test:testProGuard", ":telnyx-proguard-test:testR8"):
+            self.assertIn("tasks: " + task + "\n", shard)
+        self.assertIn("./gradlew ${{ matrix.tasks }}", shard)
+        self.assertIn('-Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"', shard)
+        self.assertIn("-Pkotlin.compiler.execution.strategy=in-process", shard)
+
     def test_next_readiness_is_lightweight_and_fail_closed(self):
         workflow = (ROOT / ".github/workflows/next-readiness.yml").read_text(encoding="utf-8")
         self.assertIn("branches: [next]", workflow)
