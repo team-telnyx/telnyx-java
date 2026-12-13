@@ -18,14 +18,14 @@ private constructor(
     private val service: WireguardPeerService,
     private val params: WireguardPeerListParams,
     private val response: WireguardPeerListPageResponse,
-) : Page<WireguardPeer> {
+) : Page<NetappsWireguardPeer> {
 
     /**
      * Delegates to [WireguardPeerListPageResponse], but gracefully handles missing data.
      *
      * @see WireguardPeerListPageResponse.data
      */
-    fun data(): List<WireguardPeer> =
+    fun data(): List<NetappsWireguardPeer> =
         response._data().getOptional("data").getOrNull() ?: emptyList()
 
     /**
@@ -35,7 +35,7 @@ private constructor(
      */
     fun meta(): Optional<PaginationMeta> = response._meta().getOptional("meta")
 
-    override fun items(): List<WireguardPeer> = data()
+    override fun items(): List<NetappsWireguardPeer> = data()
 
     override fun hasNextPage(): Boolean {
         if (items().isEmpty()) {
@@ -64,7 +64,7 @@ private constructor(
 
     override fun nextPage(): WireguardPeerListPage = service.list(nextPageParams())
 
-    fun autoPager(): AutoPager<WireguardPeer> = AutoPager.from(this)
+    fun autoPager(): AutoPager<NetappsWireguardPeer> = AutoPager.from(this)
 
     /** The parameters that were used to request this page. */
     fun params(): WireguardPeerListParams = params

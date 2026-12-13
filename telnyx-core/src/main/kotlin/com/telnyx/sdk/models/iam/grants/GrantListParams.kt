@@ -16,8 +16,9 @@ import kotlin.jvm.optionals.getOrNull
  * Lists the organization's grants, newest first. Filter by role to see who holds it, or by
  * principal to see the roles a user or a service account holds.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_grants.read`. Other users
- * and service account tokens get `403`.
+ * Its action is `iam_grants.read`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class GrantListParams
 private constructor(
@@ -33,7 +34,7 @@ private constructor(
     /** Keeps the grants to this user or service account. */
     fun filterPrincipalId(): Optional<String> = Optional.ofNullable(filterPrincipalId)
 
-    /** Keeps the grants to users or to service accounts. */
+    /** Keep grants for this principal type: `user`, `service_account`, or `group`. */
     fun filterPrincipalType(): Optional<FilterPrincipalType> =
         Optional.ofNullable(filterPrincipalType)
 
@@ -94,7 +95,7 @@ private constructor(
         fun filterPrincipalId(filterPrincipalId: Optional<String>) =
             filterPrincipalId(filterPrincipalId.getOrNull())
 
-        /** Keeps the grants to users or to service accounts. */
+        /** Keep grants for this principal type: `user`, `service_account`, or `group`. */
         fun filterPrincipalType(filterPrincipalType: FilterPrincipalType?) = apply {
             this.filterPrincipalType = filterPrincipalType
         }
@@ -267,7 +268,7 @@ private constructor(
             }
             .build()
 
-    /** Keeps the grants to users or to service accounts. */
+    /** Keep grants for this principal type: `user`, `service_account`, or `group`. */
     class FilterPrincipalType
     @JsonCreator
     private constructor(private val value: JsonField<String>) : Enum {
@@ -288,6 +289,8 @@ private constructor(
 
             @JvmField val SERVICE_ACCOUNT = of("service_account")
 
+            @JvmField val GROUP = of("group")
+
             @JvmStatic fun of(value: String) = FilterPrincipalType(JsonField.of(value))
         }
 
@@ -295,6 +298,7 @@ private constructor(
         enum class Known {
             USER,
             SERVICE_ACCOUNT,
+            GROUP,
         }
 
         /**
@@ -309,6 +313,7 @@ private constructor(
         enum class Value {
             USER,
             SERVICE_ACCOUNT,
+            GROUP,
             /**
              * An enum member indicating that [FilterPrincipalType] was instantiated with an unknown
              * value.
@@ -327,6 +332,7 @@ private constructor(
             when (this) {
                 USER -> Value.USER
                 SERVICE_ACCOUNT -> Value.SERVICE_ACCOUNT
+                GROUP -> Value.GROUP
                 else -> Value._UNKNOWN
             }
 
@@ -343,6 +349,7 @@ private constructor(
             when (this) {
                 USER -> Known.USER
                 SERVICE_ACCOUNT -> Known.SERVICE_ACCOUNT
+                GROUP -> Known.GROUP
                 else -> throw TelnyxInvalidDataException("Unknown FilterPrincipalType: $value")
             }
 

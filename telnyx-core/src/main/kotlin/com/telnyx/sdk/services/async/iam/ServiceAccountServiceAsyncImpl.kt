@@ -29,6 +29,8 @@ import com.telnyx.sdk.models.iam.serviceaccounts.ServiceAccountRetrieveParams
 import com.telnyx.sdk.models.iam.serviceaccounts.ServiceAccountUpdateParams
 import com.telnyx.sdk.services.async.iam.serviceaccounts.ActionServiceAsync
 import com.telnyx.sdk.services.async.iam.serviceaccounts.ActionServiceAsyncImpl
+import com.telnyx.sdk.services.async.iam.serviceaccounts.FederatedCredentialServiceAsync
+import com.telnyx.sdk.services.async.iam.serviceaccounts.FederatedCredentialServiceAsyncImpl
 import com.telnyx.sdk.services.async.iam.serviceaccounts.TokenServiceAsync
 import com.telnyx.sdk.services.async.iam.serviceaccounts.TokenServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
@@ -47,6 +49,10 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
 
     private val tokens: TokenServiceAsync by lazy { TokenServiceAsyncImpl(clientOptions) }
 
+    private val federatedCredentials: FederatedCredentialServiceAsync by lazy {
+        FederatedCredentialServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): ServiceAccountServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(
@@ -59,6 +65,12 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
 
     /** The credentials a service account authenticates with. */
     override fun tokens(): TokenServiceAsync = tokens
+
+    /**
+     * Which workloads outside Telnyx, such as a GitHub Actions workflow, act as a service account
+     * with the token their own platform signs.
+     */
+    override fun federatedCredentials(): FederatedCredentialServiceAsync = federatedCredentials
 
     override fun create(
         params: ServiceAccountCreateParams,
@@ -109,6 +121,10 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
             TokenServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val federatedCredentials: FederatedCredentialServiceAsync.WithRawResponse by lazy {
+            FederatedCredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ServiceAccountServiceAsync.WithRawResponse =
@@ -121,6 +137,13 @@ internal constructor(private val clientOptions: ClientOptions) : ServiceAccountS
 
         /** The credentials a service account authenticates with. */
         override fun tokens(): TokenServiceAsync.WithRawResponse = tokens
+
+        /**
+         * Which workloads outside Telnyx, such as a GitHub Actions workflow, act as a service
+         * account with the token their own platform signs.
+         */
+        override fun federatedCredentials(): FederatedCredentialServiceAsync.WithRawResponse =
+            federatedCredentials
 
         private val createHandler: Handler<IamServiceAccountResponse> =
             jsonHandler<IamServiceAccountResponse>(clientOptions.jsonMapper)

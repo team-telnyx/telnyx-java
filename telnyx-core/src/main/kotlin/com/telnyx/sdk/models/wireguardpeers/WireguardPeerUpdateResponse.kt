@@ -19,27 +19,29 @@ import kotlin.jvm.optionals.getOrNull
 class WireguardPeerUpdateResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val data: JsonField<WireguardPeer>,
+    private val data: JsonField<NetappsWireguardPeer>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("data") @ExcludeMissing data: JsonField<WireguardPeer> = JsonMissing.of()
+        @JsonProperty("data")
+        @ExcludeMissing
+        data: JsonField<NetappsWireguardPeer> = JsonMissing.of()
     ) : this(data, mutableMapOf())
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun data(): Optional<WireguardPeer> = data.getOptional("data")
+    fun data(): Optional<NetappsWireguardPeer> = data.getOptional("data")
 
     /**
      * Returns the raw JSON value of [data].
      *
      * Unlike [data], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<WireguardPeer> = data
+    @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<NetappsWireguardPeer> = data
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -64,7 +66,7 @@ private constructor(
     /** A builder for [WireguardPeerUpdateResponse]. */
     class Builder internal constructor() {
 
-        private var data: JsonField<WireguardPeer> = JsonMissing.of()
+        private var data: JsonField<NetappsWireguardPeer> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -73,16 +75,16 @@ private constructor(
             additionalProperties = wireguardPeerUpdateResponse.additionalProperties.toMutableMap()
         }
 
-        fun data(data: WireguardPeer) = data(JsonField.of(data))
+        fun data(data: NetappsWireguardPeer) = data(JsonField.of(data))
 
         /**
          * Sets [Builder.data] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.data] with a well-typed [WireguardPeer] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
+         * You should usually call [Builder.data] with a well-typed [NetappsWireguardPeer] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun data(data: JsonField<WireguardPeer>) = apply { this.data = data }
+        fun data(data: JsonField<NetappsWireguardPeer>) = apply { this.data = data }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()

@@ -6,6 +6,7 @@ import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
+import com.telnyx.sdk.models.ai.assistants.scheduledevents.SipRegion
 import com.telnyx.sdk.models.ai.chat.BucketIds
 import com.telnyx.sdk.models.ai.openai.chat.FunctionDefinition
 import com.telnyx.sdk.models.ai.tools.PayToolParams
@@ -636,7 +637,9 @@ internal class AssistantToolTest {
                                 .build()
                         )
                         .description("Transfer the call to a human agent.")
+                        .dialTimeoutSecs(5L)
                         .diversion("{{telnyx_agent_target}}")
+                        .sipRegion(SipRegion.US)
                         .voicemailDetection(
                             AssistantTool.Transfer.TransferConfig.VoicemailDetection.builder()
                                 .detectionConfig(
@@ -757,7 +760,9 @@ internal class AssistantToolTest {
                                     .build()
                             )
                             .description("Transfer the call to a human agent.")
+                            .dialTimeoutSecs(5L)
                             .diversion("{{telnyx_agent_target}}")
+                            .sipRegion(SipRegion.US)
                             .voicemailDetection(
                                 AssistantTool.Transfer.TransferConfig.VoicemailDetection.builder()
                                     .detectionConfig(

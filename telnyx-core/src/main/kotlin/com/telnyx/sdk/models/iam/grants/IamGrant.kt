@@ -91,7 +91,8 @@ private constructor(
     fun organizationId(): String = organizationId.getRequired("organization_id")
 
     /**
-     * The ID of the user or service account that holds the role.
+     * The ID of the user, service account, or Mission Control organization group (UUID from `GET
+     * /v2/organizations/groups`), in lower case as the API returns it.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -99,7 +100,7 @@ private constructor(
     fun principalId(): String = principalId.getRequired("principal_id")
 
     /**
-     * Whether the principal is a user or a service account.
+     * Whether the principal is a user, a service account, or a group.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -293,7 +294,10 @@ private constructor(
             this.organizationId = organizationId
         }
 
-        /** The ID of the user or service account that holds the role. */
+        /**
+         * The ID of the user, service account, or Mission Control organization group (UUID from
+         * `GET /v2/organizations/groups`), in lower case as the API returns it.
+         */
         fun principalId(principalId: String) = principalId(JsonField.of(principalId))
 
         /**
@@ -305,7 +309,7 @@ private constructor(
          */
         fun principalId(principalId: JsonField<String>) = apply { this.principalId = principalId }
 
-        /** Whether the principal is a user or a service account. */
+        /** Whether the principal is a user, a service account, or a group. */
         fun principalType(principalType: PrincipalType) = principalType(JsonField.of(principalType))
 
         /**
@@ -456,7 +460,7 @@ private constructor(
             (if (roleId.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
 
-    /** Whether the principal is a user or a service account. */
+    /** Whether the principal is a user, a service account, or a group. */
     class PrincipalType @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
 
@@ -476,6 +480,8 @@ private constructor(
 
             @JvmField val SERVICE_ACCOUNT = of("service_account")
 
+            @JvmField val GROUP = of("group")
+
             @JvmStatic fun of(value: String) = PrincipalType(JsonField.of(value))
         }
 
@@ -483,6 +489,7 @@ private constructor(
         enum class Known {
             USER,
             SERVICE_ACCOUNT,
+            GROUP,
         }
 
         /**
@@ -497,6 +504,7 @@ private constructor(
         enum class Value {
             USER,
             SERVICE_ACCOUNT,
+            GROUP,
             /**
              * An enum member indicating that [PrincipalType] was instantiated with an unknown
              * value.
@@ -515,6 +523,7 @@ private constructor(
             when (this) {
                 USER -> Value.USER
                 SERVICE_ACCOUNT -> Value.SERVICE_ACCOUNT
+                GROUP -> Value.GROUP
                 else -> Value._UNKNOWN
             }
 
@@ -531,6 +540,7 @@ private constructor(
             when (this) {
                 USER -> Known.USER
                 SERVICE_ACCOUNT -> Known.SERVICE_ACCOUNT
+                GROUP -> Known.GROUP
                 else -> throw TelnyxInvalidDataException("Unknown PrincipalType: $value")
             }
 

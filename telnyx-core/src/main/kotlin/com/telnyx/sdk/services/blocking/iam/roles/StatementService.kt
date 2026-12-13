@@ -38,8 +38,9 @@ interface StatementService {
      * and then applies only to requests from those addresses. A change applies to new requests
      * within five seconds.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun create(roleId: String, params: StatementCreateParams): IamRoleStatementResponse =
         create(roleId, params, RequestOptions.none())
@@ -66,8 +67,9 @@ interface StatementService {
      * and leaving out `conditions` clears them. A change applies to new requests within five
      * seconds.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun update(statementId: String, params: StatementUpdateParams): IamRoleStatementResponse =
         update(statementId, params, RequestOptions.none())
@@ -93,8 +95,9 @@ interface StatementService {
     /**
      * Lists a role's statements, oldest first.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.read`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.read`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun list(roleId: String): StatementListPage = list(roleId, StatementListParams.none())
 
@@ -127,8 +130,9 @@ interface StatementService {
     /**
      * Deletes one statement from a role. A role without statements allows nothing.
      *
-     * Only the organization owner can call this endpoint. Its action is `iam_roles.update`. Other
-     * users and service account tokens get `403`.
+     * Its action is `iam_roles.update`. The organization owner can always call this endpoint. Once
+     * the organization has enabled IAM, so can a user whose roles allow the action. Service account
+     * tokens get `403`.
      */
     fun delete(statementId: String, params: StatementDeleteParams): IamRoleStatementResponse =
         delete(statementId, params, RequestOptions.none())

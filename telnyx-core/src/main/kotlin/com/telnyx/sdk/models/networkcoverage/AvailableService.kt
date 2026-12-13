@@ -23,11 +23,19 @@ class AvailableService @JsonCreator private constructor(private val value: JsonF
 
         @JvmField val CLOUD_VPN = of("cloud_vpn")
 
+        @JvmField val DNS_SERVER = of("dns_server")
+
+        @JvmField val NG_PRIVATE_WIRELESS_GATEWAY = of("ng_private_wireless_gateway")
+
         @JvmField val PRIVATE_WIRELESS_GATEWAY = of("private_wireless_gateway")
+
+        @JvmField val PUBLIC_INTERNET_GATEWAY = of("public_internet_gateway")
 
         @JvmField val TAILSCALE_SUBNET_ROUTER = of("tailscale_subnet_router")
 
         @JvmField val VIRTUAL_CROSS_CONNECT = of("virtual_cross_connect")
+
+        @JvmField val WIRELESS_PCEF = of("wireless_pcef")
 
         @JvmStatic fun of(value: String) = AvailableService(JsonField.of(value))
     }
@@ -35,9 +43,13 @@ class AvailableService @JsonCreator private constructor(private val value: JsonF
     /** An enum containing [AvailableService]'s known values. */
     enum class Known {
         CLOUD_VPN,
+        DNS_SERVER,
+        NG_PRIVATE_WIRELESS_GATEWAY,
         PRIVATE_WIRELESS_GATEWAY,
+        PUBLIC_INTERNET_GATEWAY,
         TAILSCALE_SUBNET_ROUTER,
         VIRTUAL_CROSS_CONNECT,
+        WIRELESS_PCEF,
     }
 
     /**
@@ -51,9 +63,13 @@ class AvailableService @JsonCreator private constructor(private val value: JsonF
      */
     enum class Value {
         CLOUD_VPN,
+        DNS_SERVER,
+        NG_PRIVATE_WIRELESS_GATEWAY,
         PRIVATE_WIRELESS_GATEWAY,
+        PUBLIC_INTERNET_GATEWAY,
         TAILSCALE_SUBNET_ROUTER,
         VIRTUAL_CROSS_CONNECT,
+        WIRELESS_PCEF,
         /**
          * An enum member indicating that [AvailableService] was instantiated with an unknown value.
          */
@@ -70,9 +86,13 @@ class AvailableService @JsonCreator private constructor(private val value: JsonF
     fun value(): Value =
         when (this) {
             CLOUD_VPN -> Value.CLOUD_VPN
+            DNS_SERVER -> Value.DNS_SERVER
+            NG_PRIVATE_WIRELESS_GATEWAY -> Value.NG_PRIVATE_WIRELESS_GATEWAY
             PRIVATE_WIRELESS_GATEWAY -> Value.PRIVATE_WIRELESS_GATEWAY
+            PUBLIC_INTERNET_GATEWAY -> Value.PUBLIC_INTERNET_GATEWAY
             TAILSCALE_SUBNET_ROUTER -> Value.TAILSCALE_SUBNET_ROUTER
             VIRTUAL_CROSS_CONNECT -> Value.VIRTUAL_CROSS_CONNECT
+            WIRELESS_PCEF -> Value.WIRELESS_PCEF
             else -> Value._UNKNOWN
         }
 
@@ -87,9 +107,13 @@ class AvailableService @JsonCreator private constructor(private val value: JsonF
     fun known(): Known =
         when (this) {
             CLOUD_VPN -> Known.CLOUD_VPN
+            DNS_SERVER -> Known.DNS_SERVER
+            NG_PRIVATE_WIRELESS_GATEWAY -> Known.NG_PRIVATE_WIRELESS_GATEWAY
             PRIVATE_WIRELESS_GATEWAY -> Known.PRIVATE_WIRELESS_GATEWAY
+            PUBLIC_INTERNET_GATEWAY -> Known.PUBLIC_INTERNET_GATEWAY
             TAILSCALE_SUBNET_ROUTER -> Known.TAILSCALE_SUBNET_ROUTER
             VIRTUAL_CROSS_CONNECT -> Known.VIRTUAL_CROSS_CONNECT
+            WIRELESS_PCEF -> Known.WIRELESS_PCEF
             else -> throw TelnyxInvalidDataException("Unknown AvailableService: $value")
         }
 
