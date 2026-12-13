@@ -151,11 +151,10 @@ jobs:
 
       - name: Run ${{ matrix.name }} tests
         run: |
-          kotlin_args=()
-          if ! grep -q -- '-Xmx8g' gradle.properties; then
-            kotlin_args+=("-Pkotlin.compiler.execution.strategy=in-process")
-          fi
-          ./gradlew ${{ matrix.tasks }} "${kotlin_args[@]}"
+          # Match Build SDK: allow full JIT optimization during long Kotlin compiles.
+          ./gradlew ${{ matrix.tasks }} \
+            -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=in-process
 
   test:
     timeout-minutes: 5
