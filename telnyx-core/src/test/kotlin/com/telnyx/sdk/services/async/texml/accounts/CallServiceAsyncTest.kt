@@ -116,7 +116,7 @@ internal class CallServiceAsyncTest {
                             .machineDetectionBeepSpectralMinPurity(0.8)
                             .machineDetectionBeepSpectralRejectFaxCng(true)
                             .machineDetectionBeepSpectralWindow(100)
-                            .machineDetectionPromptEndTimeout(5000L)
+                            .machineDetectionPromptEndTimeout(30000L)
                             .machineDetectionSilenceTimeout(2000L)
                             .machineDetectionSpeechEndThreshold(2000L)
                             .machineDetectionSpeechThreshold(2000L)

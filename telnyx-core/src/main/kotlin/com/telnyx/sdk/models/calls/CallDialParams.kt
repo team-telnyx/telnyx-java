@@ -6835,7 +6835,7 @@ private constructor(
         /**
          * Maximum time Telnyx waits, in milliseconds, for the iOS call-screening prompt to end
          * after Premium AMD initially detects a `machine`. Used when `answering_machine_detection`
-         * is `premium_ios_call_screening_detection`. Defaults to 5000 milliseconds.
+         * is `premium_ios_call_screening_detection`. Defaults to 30000 milliseconds.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -7418,7 +7418,7 @@ private constructor(
              * Maximum time Telnyx waits, in milliseconds, for the iOS call-screening prompt to end
              * after Premium AMD initially detects a `machine`. Used when
              * `answering_machine_detection` is `premium_ios_call_screening_detection`. Defaults to
-             * 5000 milliseconds.
+             * 30000 milliseconds.
              */
             fun promptEndTimeoutMillis(promptEndTimeoutMillis: Int) =
                 promptEndTimeoutMillis(JsonField.of(promptEndTimeoutMillis))
