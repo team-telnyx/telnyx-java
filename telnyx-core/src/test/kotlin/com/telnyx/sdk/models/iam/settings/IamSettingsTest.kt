@@ -17,14 +17,24 @@ internal class IamSettingsTest {
                 .enabled(true)
                 .organizationId("organization_id")
                 .recordType(IamSettings.RecordType.IAM_SETTINGS)
+                .serviceAccountTokenRules(
+                    IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+                )
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .v2ApiKeyRules(
+                    IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build()
+                )
                 .build()
 
         assertThat(iamSettings.enabled()).isEqualTo(true)
         assertThat(iamSettings.organizationId()).isEqualTo("organization_id")
         assertThat(iamSettings.recordType()).isEqualTo(IamSettings.RecordType.IAM_SETTINGS)
+        assertThat(iamSettings.serviceAccountTokenRules())
+            .isEqualTo(IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build())
         assertThat(iamSettings.updatedAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(iamSettings.v2ApiKeyRules())
+            .isEqualTo(IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build())
     }
 
     @Test
@@ -35,7 +45,13 @@ internal class IamSettingsTest {
                 .enabled(true)
                 .organizationId("organization_id")
                 .recordType(IamSettings.RecordType.IAM_SETTINGS)
+                .serviceAccountTokenRules(
+                    IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+                )
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .v2ApiKeyRules(
+                    IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build()
+                )
                 .build()
 
         val roundtrippedIamSettings =

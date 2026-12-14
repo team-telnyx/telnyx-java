@@ -18,11 +18,7 @@ internal class ScheduledEventCreateParamsTest {
             .telnyxAgentTarget("telnyx_agent_target")
             .telnyxConversationChannel(ConversationChannelType.PHONE_CALL)
             .telnyxEndUserTarget("telnyx_end_user_target")
-            .callSettings(
-                ScheduledCallSettings.builder()
-                    .sipRegion(ScheduledCallSettings.SipRegion.US)
-                    .build()
-            )
+            .callSettings(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
             .conversationMetadata(
                 ScheduledEventCreateParams.ConversationMetadata.builder()
                     .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -65,11 +61,7 @@ internal class ScheduledEventCreateParamsTest {
                 .telnyxAgentTarget("telnyx_agent_target")
                 .telnyxConversationChannel(ConversationChannelType.PHONE_CALL)
                 .telnyxEndUserTarget("telnyx_end_user_target")
-                .callSettings(
-                    ScheduledCallSettings.builder()
-                        .sipRegion(ScheduledCallSettings.SipRegion.US)
-                        .build()
-                )
+                .callSettings(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
                 .conversationMetadata(
                     ScheduledEventCreateParams.ConversationMetadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -121,11 +113,7 @@ internal class ScheduledEventCreateParamsTest {
                 .telnyxAgentTarget("telnyx_agent_target")
                 .telnyxConversationChannel(ConversationChannelType.PHONE_CALL)
                 .telnyxEndUserTarget("telnyx_end_user_target")
-                .callSettings(
-                    ScheduledCallSettings.builder()
-                        .sipRegion(ScheduledCallSettings.SipRegion.US)
-                        .build()
-                )
+                .callSettings(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
                 .conversationMetadata(
                     ScheduledEventCreateParams.ConversationMetadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -149,11 +137,7 @@ internal class ScheduledEventCreateParamsTest {
         assertThat(body.telnyxConversationChannel()).isEqualTo(ConversationChannelType.PHONE_CALL)
         assertThat(body.telnyxEndUserTarget()).isEqualTo("telnyx_end_user_target")
         assertThat(body.callSettings())
-            .contains(
-                ScheduledCallSettings.builder()
-                    .sipRegion(ScheduledCallSettings.SipRegion.US)
-                    .build()
-            )
+            .contains(ScheduledCallSettings.builder().sipRegion(SipRegion.US).build())
         assertThat(body.conversationMetadata())
             .contains(
                 ScheduledEventCreateParams.ConversationMetadata.builder()

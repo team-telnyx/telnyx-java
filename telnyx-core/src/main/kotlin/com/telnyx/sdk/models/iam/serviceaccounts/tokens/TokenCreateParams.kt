@@ -30,8 +30,9 @@ import kotlin.jvm.optionals.getOrNull
  *
  * This endpoint takes an API key or a Mission Control Portal session, not an OAuth access token.
  *
- * Only the organization owner can call this endpoint. Its action is
- * `service_account_tokens.create`. Other users and service account tokens get `403`.
+ * Its action is `service_account_tokens.create`. The organization owner can always call this
+ * endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action.
+ * Service account tokens get `403`.
  */
 class TokenCreateParams
 private constructor(
@@ -52,7 +53,10 @@ private constructor(
     fun name(): String = body.name()
 
     /**
-     * When the token expires, in the future. Leave it out for a token that never expires.
+     * When the token expires, in the future. Leave it out for a token that never expires. When IAM
+     * lifetime enforcement applies, creation requires an explicit expiry within
+     * service_account_token_rules.max_lifetime_days from creation. Existing tokens are not
+     * rewritten.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -155,7 +159,12 @@ private constructor(
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
 
-        /** When the token expires, in the future. Leave it out for a token that never expires. */
+        /**
+         * When the token expires, in the future. Leave it out for a token that never expires. When
+         * IAM lifetime enforcement applies, creation requires an explicit expiry within
+         * service_account_token_rules.max_lifetime_days from creation. Existing tokens are not
+         * rewritten.
+         */
         fun expiresAt(expiresAt: OffsetDateTime?) = apply { body.expiresAt(expiresAt) }
 
         /** Alias for calling [Builder.expiresAt] with `expiresAt.orElse(null)`. */
@@ -367,7 +376,10 @@ private constructor(
         fun name(): String = name.getRequired("name")
 
         /**
-         * When the token expires, in the future. Leave it out for a token that never expires.
+         * When the token expires, in the future. Leave it out for a token that never expires. When
+         * IAM lifetime enforcement applies, creation requires an explicit expiry within
+         * service_account_token_rules.max_lifetime_days from creation. Existing tokens are not
+         * rewritten.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -460,6 +472,9 @@ private constructor(
 
             /**
              * When the token expires, in the future. Leave it out for a token that never expires.
+             * When IAM lifetime enforcement applies, creation requires an explicit expiry within
+             * service_account_token_rules.max_lifetime_days from creation. Existing tokens are not
+             * rewritten.
              */
             fun expiresAt(expiresAt: OffsetDateTime?) = expiresAt(JsonField.ofNullable(expiresAt))
 

@@ -3,6 +3,7 @@
 package com.telnyx.sdk.services.async.iam.guardrail
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
+import com.telnyx.sdk.models.iam.guardrail.statements.IamGuardrailStatementConditions
 import com.telnyx.sdk.models.iam.guardrail.statements.StatementCreateParams
 import com.telnyx.sdk.models.iam.guardrail.statements.StatementUpdateParams
 import org.junit.jupiter.api.Disabled
@@ -20,6 +21,11 @@ internal class StatementServiceAsyncTest {
             statementServiceAsync.create(
                 StatementCreateParams.builder()
                     .addAction("*")
+                    .conditions(
+                        IamGuardrailStatementConditions.builder()
+                            .addAuthMethod(IamGuardrailStatementConditions.AuthMethod.V2_API_KEY)
+                            .build()
+                    )
                     .effect(StatementCreateParams.Effect.ALLOW)
                     .build()
             )
@@ -40,6 +46,11 @@ internal class StatementServiceAsyncTest {
                     .statementId("b7e2d9f4-1a3c-4f6e-8d20-5c9a0e3f7b61")
                     .addAction("number.delete")
                     .effect(StatementUpdateParams.Effect.DENY)
+                    .conditions(
+                        IamGuardrailStatementConditions.builder()
+                            .addAuthMethod(IamGuardrailStatementConditions.AuthMethod.V2_API_KEY)
+                            .build()
+                    )
                     .build()
             )
 

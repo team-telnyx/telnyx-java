@@ -3780,12 +3780,26 @@ Methods:
 - <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/activate">client.iam().serviceAccounts().tokens().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/tokens/ActionService.kt">activate</a>(params)</code>
 - <code title="post /iam/service_accounts/{id}/tokens/{token_id}/actions/deactivate">client.iam().serviceAccounts().tokens().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/tokens/ActionService.kt">deactivate</a>(params)</code>
 
+### FederatedCredentials
+
+Methods:
+
+- <code title="post /iam/service_accounts/{id}/federated_credentials">client.iam().serviceAccounts().federatedCredentials().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/FederatedCredentialService.kt">create</a>(params)</code>
+- <code title="get /iam/service_accounts/{id}/federated_credentials">client.iam().serviceAccounts().federatedCredentials().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/FederatedCredentialService.kt">list</a>(params)</code>
+- <code title="delete /iam/service_accounts/{id}/federated_credentials/{credential_id}">client.iam().serviceAccounts().federatedCredentials().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/serviceaccounts/FederatedCredentialService.kt">delete</a>(params)</code>
+
 ## Settings
 
 Methods:
 
 - <code title="get /iam/settings">client.iam().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/SettingService.kt">list</a>()</code>
 - <code title="patch /iam/settings">client.iam().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/SettingService.kt">patchAll</a>(params)</code>
+
+### Actions
+
+Methods:
+
+- <code title="post /iam/settings/actions/apply_template">client.iam().settings().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/iam/settings/ActionService.kt">applyTemplate</a>(params)</code>
 
 ## Guardrail
 

@@ -21,6 +21,8 @@ import com.telnyx.sdk.core.prepareAsync
 import com.telnyx.sdk.models.iam.settings.IamSettingsResponse
 import com.telnyx.sdk.models.iam.settings.SettingListParams
 import com.telnyx.sdk.models.iam.settings.SettingPatchAllParams
+import com.telnyx.sdk.services.async.iam.settings.ActionServiceAsync
+import com.telnyx.sdk.services.async.iam.settings.ActionServiceAsyncImpl
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -32,10 +34,15 @@ class SettingServiceAsyncImpl internal constructor(private val clientOptions: Cl
         WithRawResponseImpl(clientOptions)
     }
 
+    private val actions: ActionServiceAsync by lazy { ActionServiceAsyncImpl(clientOptions) }
+
     override fun withRawResponse(): SettingServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): SettingServiceAsync =
         SettingServiceAsyncImpl(clientOptions.toBuilder().apply(modifier::accept).build())
+
+    /** Whether the organization has enabled IAM. */
+    override fun actions(): ActionServiceAsync = actions
 
     override fun list(
         params: SettingListParams,
@@ -57,12 +64,19 @@ class SettingServiceAsyncImpl internal constructor(private val clientOptions: Cl
         private val errorHandler: Handler<HttpResponse> =
             errorHandler(errorBodyHandler(clientOptions.jsonMapper))
 
+        private val actions: ActionServiceAsync.WithRawResponse by lazy {
+            ActionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): SettingServiceAsync.WithRawResponse =
             SettingServiceAsyncImpl.WithRawResponseImpl(
                 clientOptions.toBuilder().apply(modifier::accept).build()
             )
+
+        /** Whether the organization has enabled IAM. */
+        override fun actions(): ActionServiceAsync.WithRawResponse = actions
 
         private val listHandler: Handler<IamSettingsResponse> =
             jsonHandler<IamSettingsResponse>(clientOptions.jsonMapper)

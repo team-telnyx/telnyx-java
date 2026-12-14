@@ -34,9 +34,7 @@ internal class ScheduledEventListPageResponseTest {
                         )
                         .callDuration(0L)
                         .callSettings(
-                            ScheduledCallSettings.builder()
-                                .sipRegion(ScheduledCallSettings.SipRegion.US)
-                                .build()
+                            ScheduledCallSettings.builder().sipRegion(SipRegion.US).build()
                         )
                         .callStatus("call_status")
                         .conversationId("conversation_id")
@@ -91,9 +89,7 @@ internal class ScheduledEventListPageResponseTest {
                         )
                         .callDuration(0L)
                         .callSettings(
-                            ScheduledCallSettings.builder()
-                                .sipRegion(ScheduledCallSettings.SipRegion.US)
-                                .build()
+                            ScheduledCallSettings.builder().sipRegion(SipRegion.US).build()
                         )
                         .callStatus("call_status")
                         .conversationId("conversation_id")
@@ -148,9 +144,7 @@ internal class ScheduledEventListPageResponseTest {
                         )
                         .callDuration(0L)
                         .callSettings(
-                            ScheduledCallSettings.builder()
-                                .sipRegion(ScheduledCallSettings.SipRegion.US)
-                                .build()
+                            ScheduledCallSettings.builder().sipRegion(SipRegion.US).build()
                         )
                         .callStatus("call_status")
                         .conversationId("conversation_id")

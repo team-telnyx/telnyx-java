@@ -11,8 +11,9 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Returns one action of the catalog and the operations it covers.
  *
- * Only the organization owner can call this endpoint. Its action is `actions.read`. Other users and
- * service account tokens get `403`.
+ * Its action is `actions.read`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class ActionRetrieveParams
 private constructor(

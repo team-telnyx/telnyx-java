@@ -10,10 +10,7 @@ import com.telnyx.sdk.core.ExcludeMissing
 import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
-import com.telnyx.sdk.core.checkKnown
-import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
-import com.telnyx.sdk.models.authenticationproviders.PaginationMeta
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -22,44 +19,27 @@ import kotlin.jvm.optionals.getOrNull
 class DefaultGatewayCreateResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val data: JsonField<List<DefaultGateway>>,
-    private val meta: JsonField<PaginationMeta>,
+    private val data: JsonField<DefaultGateway>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("data")
-        @ExcludeMissing
-        data: JsonField<List<DefaultGateway>> = JsonMissing.of(),
-        @JsonProperty("meta") @ExcludeMissing meta: JsonField<PaginationMeta> = JsonMissing.of(),
-    ) : this(data, meta, mutableMapOf())
+        @JsonProperty("data") @ExcludeMissing data: JsonField<DefaultGateway> = JsonMissing.of()
+    ) : this(data, mutableMapOf())
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun data(): Optional<List<DefaultGateway>> = data.getOptional("data")
-
-    /**
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
-     *   server responded with an unexpected value).
-     */
-    fun meta(): Optional<PaginationMeta> = meta.getOptional("meta")
+    fun data(): Optional<DefaultGateway> = data.getOptional("data")
 
     /**
      * Returns the raw JSON value of [data].
      *
      * Unlike [data], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<List<DefaultGateway>> = data
-
-    /**
-     * Returns the raw JSON value of [meta].
-     *
-     * Unlike [meta], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("meta") @ExcludeMissing fun _meta(): JsonField<PaginationMeta> = meta
+    @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<DefaultGateway> = data
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -84,52 +64,25 @@ private constructor(
     /** A builder for [DefaultGatewayCreateResponse]. */
     class Builder internal constructor() {
 
-        private var data: JsonField<MutableList<DefaultGateway>>? = null
-        private var meta: JsonField<PaginationMeta> = JsonMissing.of()
+        private var data: JsonField<DefaultGateway> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(defaultGatewayCreateResponse: DefaultGatewayCreateResponse) = apply {
-            data = defaultGatewayCreateResponse.data.map { it.toMutableList() }
-            meta = defaultGatewayCreateResponse.meta
+            data = defaultGatewayCreateResponse.data
             additionalProperties = defaultGatewayCreateResponse.additionalProperties.toMutableMap()
         }
 
-        fun data(data: List<DefaultGateway>) = data(JsonField.of(data))
+        fun data(data: DefaultGateway) = data(JsonField.of(data))
 
         /**
          * Sets [Builder.data] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.data] with a well-typed `List<DefaultGateway>` value
-         * instead. This method is primarily for setting the field to an undocumented or not yet
-         * supported value.
-         */
-        fun data(data: JsonField<List<DefaultGateway>>) = apply {
-            this.data = data.map { it.toMutableList() }
-        }
-
-        /**
-         * Adds a single [DefaultGateway] to [Builder.data].
-         *
-         * @throws IllegalStateException if the field was previously set to a non-list.
-         */
-        fun addData(data: DefaultGateway) = apply {
-            this.data =
-                (this.data ?: JsonField.of(mutableListOf())).also {
-                    checkKnown("data", it).add(data)
-                }
-        }
-
-        fun meta(meta: PaginationMeta) = meta(JsonField.of(meta))
-
-        /**
-         * Sets [Builder.meta] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.meta] with a well-typed [PaginationMeta] value instead.
+         * You should usually call [Builder.data] with a well-typed [DefaultGateway] value instead.
          * This method is primarily for setting the field to an undocumented or not yet supported
          * value.
          */
-        fun meta(meta: JsonField<PaginationMeta>) = apply { this.meta = meta }
+        fun data(data: JsonField<DefaultGateway>) = apply { this.data = data }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -156,11 +109,7 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): DefaultGatewayCreateResponse =
-            DefaultGatewayCreateResponse(
-                (data ?: JsonMissing.of()).map { it.toImmutable() },
-                meta,
-                additionalProperties.toMutableMap(),
-            )
+            DefaultGatewayCreateResponse(data, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -178,8 +127,7 @@ private constructor(
             return@apply
         }
 
-        data().ifPresent { it.forEach { it.validate() } }
-        meta().ifPresent { it.validate() }
+        data().ifPresent { it.validate() }
         validated = true
     }
 
@@ -196,10 +144,7 @@ private constructor(
      *
      * Used for best match union deserialization.
      */
-    @JvmSynthetic
-    internal fun validity(): Int =
-        (data.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
-            (meta.asKnown().getOrNull()?.validity() ?: 0)
+    @JvmSynthetic internal fun validity(): Int = (data.asKnown().getOrNull()?.validity() ?: 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -208,14 +153,13 @@ private constructor(
 
         return other is DefaultGatewayCreateResponse &&
             data == other.data &&
-            meta == other.meta &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(data, meta, additionalProperties) }
+    private val hashCode: Int by lazy { Objects.hash(data, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "DefaultGatewayCreateResponse{data=$data, meta=$meta, additionalProperties=$additionalProperties}"
+        "DefaultGatewayCreateResponse{data=$data, additionalProperties=$additionalProperties}"
 }

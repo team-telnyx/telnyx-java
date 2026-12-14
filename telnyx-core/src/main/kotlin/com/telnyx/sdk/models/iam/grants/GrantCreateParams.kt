@@ -20,14 +20,14 @@ import java.util.Objects
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Gives one of the organization's roles to a user or a service account of the organization. A grant
- * cannot name the organization owner, who holds no roles. A principal holds at most 10 grants, and
- * a role it already holds cannot be granted again. Once the organization has enabled IAM, the
- * granted roles decide what the principal may do. A change applies to new requests within five
- * seconds.
+ * Grants a role to a user, a service account, or a Mission Control organization group of the
+ * organization. A principal can hold at most 10 roles, and the organization owner cannot hold
+ * grants. Groups and their active members sync from Mission Control every five minutes, keeping
+ * their Mission Control UUIDs.
  *
- * Only the organization owner can call this endpoint. Its action is `iam_grants.create`. Other
- * users and service account tokens get `403`.
+ * Its action is `iam_grants.create`. The organization owner can always call this endpoint. Once the
+ * organization has enabled IAM, so can a user whose roles allow the action. Service account tokens
+ * get `403`.
  */
 class GrantCreateParams
 private constructor(
@@ -37,9 +37,8 @@ private constructor(
 ) : Params {
 
     /**
-     * The ID of a user of the organization other than the owner, as the Organization Users API
-     * returns it, or the ID of a service account of the organization. Send it in lower case, as the
-     * API returns it.
+     * The ID of the user, service account, or Mission Control organization group (UUID from `GET
+     * /v2/organizations/groups`), in lower case as the API returns it.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -47,7 +46,7 @@ private constructor(
     fun principalId(): String = body.principalId()
 
     /**
-     * Whether the principal is a user or a service account.
+     * Whether the principal is a user, a service account, or a group.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -135,9 +134,8 @@ private constructor(
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
         /**
-         * The ID of a user of the organization other than the owner, as the Organization Users API
-         * returns it, or the ID of a service account of the organization. Send it in lower case, as
-         * the API returns it.
+         * The ID of the user, service account, or Mission Control organization group (UUID from
+         * `GET /v2/organizations/groups`), in lower case as the API returns it.
          */
         fun principalId(principalId: String) = apply { body.principalId(principalId) }
 
@@ -150,7 +148,7 @@ private constructor(
          */
         fun principalId(principalId: JsonField<String>) = apply { body.principalId(principalId) }
 
-        /** Whether the principal is a user or a service account. */
+        /** Whether the principal is a user, a service account, or a group. */
         fun principalType(principalType: PrincipalType) = apply {
             body.principalType(principalType)
         }
@@ -344,9 +342,8 @@ private constructor(
         ) : this(principalId, principalType, roleId, mutableMapOf())
 
         /**
-         * The ID of a user of the organization other than the owner, as the Organization Users API
-         * returns it, or the ID of a service account of the organization. Send it in lower case, as
-         * the API returns it.
+         * The ID of the user, service account, or Mission Control organization group (UUID from
+         * `GET /v2/organizations/groups`), in lower case as the API returns it.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -354,7 +351,7 @@ private constructor(
         fun principalId(): String = principalId.getRequired("principal_id")
 
         /**
-         * Whether the principal is a user or a service account.
+         * Whether the principal is a user, a service account, or a group.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -439,9 +436,8 @@ private constructor(
             }
 
             /**
-             * The ID of a user of the organization other than the owner, as the Organization Users
-             * API returns it, or the ID of a service account of the organization. Send it in lower
-             * case, as the API returns it.
+             * The ID of the user, service account, or Mission Control organization group (UUID from
+             * `GET /v2/organizations/groups`), in lower case as the API returns it.
              */
             fun principalId(principalId: String) = principalId(JsonField.of(principalId))
 
@@ -456,7 +452,7 @@ private constructor(
                 this.principalId = principalId
             }
 
-            /** Whether the principal is a user or a service account. */
+            /** Whether the principal is a user, a service account, or a group. */
             fun principalType(principalType: PrincipalType) =
                 principalType(JsonField.of(principalType))
 
@@ -589,7 +585,7 @@ private constructor(
             "Body{principalId=$principalId, principalType=$principalType, roleId=$roleId, additionalProperties=$additionalProperties}"
     }
 
-    /** Whether the principal is a user or a service account. */
+    /** Whether the principal is a user, a service account, or a group. */
     class PrincipalType @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
 
@@ -609,6 +605,8 @@ private constructor(
 
             @JvmField val SERVICE_ACCOUNT = of("service_account")
 
+            @JvmField val GROUP = of("group")
+
             @JvmStatic fun of(value: String) = PrincipalType(JsonField.of(value))
         }
 
@@ -616,6 +614,7 @@ private constructor(
         enum class Known {
             USER,
             SERVICE_ACCOUNT,
+            GROUP,
         }
 
         /**
@@ -630,6 +629,7 @@ private constructor(
         enum class Value {
             USER,
             SERVICE_ACCOUNT,
+            GROUP,
             /**
              * An enum member indicating that [PrincipalType] was instantiated with an unknown
              * value.
@@ -648,6 +648,7 @@ private constructor(
             when (this) {
                 USER -> Value.USER
                 SERVICE_ACCOUNT -> Value.SERVICE_ACCOUNT
+                GROUP -> Value.GROUP
                 else -> Value._UNKNOWN
             }
 
@@ -664,6 +665,7 @@ private constructor(
             when (this) {
                 USER -> Known.USER
                 SERVICE_ACCOUNT -> Known.SERVICE_ACCOUNT
+                GROUP -> Known.GROUP
                 else -> throw TelnyxInvalidDataException("Unknown PrincipalType: $value")
             }
 

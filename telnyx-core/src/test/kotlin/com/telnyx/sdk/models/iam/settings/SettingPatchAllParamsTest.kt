@@ -9,16 +9,37 @@ internal class SettingPatchAllParamsTest {
 
     @Test
     fun create() {
-        SettingPatchAllParams.builder().enabled(true).build()
+        SettingPatchAllParams.builder()
+            .enabled(true)
+            .serviceAccountTokenRules(
+                IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+            )
+            .v2ApiKeyRules(
+                IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build()
+            )
+            .build()
     }
 
     @Test
     fun body() {
-        val params = SettingPatchAllParams.builder().enabled(true).build()
+        val params =
+            SettingPatchAllParams.builder()
+                .enabled(true)
+                .serviceAccountTokenRules(
+                    IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build()
+                )
+                .v2ApiKeyRules(
+                    IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build()
+                )
+                .build()
 
         val body = params._body()
 
         assertThat(body.enabled()).contains(true)
+        assertThat(body.serviceAccountTokenRules())
+            .contains(IamServiceAccountTokenRules.builder().maxLifetimeDays(1L).build())
+        assertThat(body.v2ApiKeyRules())
+            .contains(IamV2ApiKeyRules.builder().maxLifetimeDays(1L).requireScope(true).build())
     }
 
     @Test

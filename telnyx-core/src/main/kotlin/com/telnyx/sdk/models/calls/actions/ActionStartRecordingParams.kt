@@ -148,8 +148,9 @@ private constructor(
 
     /**
      * Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`, `deepgram/nova-3` -
-     * `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only `en` and `en-{Region}` languages.
-     * When `redaction` is set, leave this out or set a Deepgram engine.
+     * `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`. Note: `deepgram/nova-3` supports
+     * only `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set a
+     * Deepgram engine.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -166,7 +167,8 @@ private constructor(
     fun transcriptionLanguage(): Optional<TranscriptionLanguage> = body.transcriptionLanguage()
 
     /**
-     * Defines maximum number of speakers in the conversation. Applies to `google` engine only.
+     * Defines maximum number of speakers in the conversation. Applies to `google` and
+     * `nvidia/parakeet-v3` engines only. With `nvidia/parakeet-v3`, it must be from 1 to 8.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -190,7 +192,7 @@ private constructor(
     fun transcriptionProfanityFilter(): Optional<Boolean> = body.transcriptionProfanityFilter()
 
     /**
-     * Enables speaker diarization. Applies to `google` engine only.
+     * Enables speaker diarization. Applies to `google` and `nvidia/parakeet-v3` engines only.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -582,8 +584,9 @@ private constructor(
 
         /**
          * Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`, `deepgram/nova-3` -
-         * `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only `en` and `en-{Region}`
-         * languages. When `redaction` is set, leave this out or set a Deepgram engine.
+         * `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`. Note: `deepgram/nova-3`
+         * supports only `en` and `en-{Region}` languages. When `redaction` is set, leave this out
+         * or set a Deepgram engine.
          */
         fun transcriptionEngine(transcriptionEngine: TranscriptionEngine) = apply {
             body.transcriptionEngine(transcriptionEngine)
@@ -621,7 +624,8 @@ private constructor(
         }
 
         /**
-         * Defines maximum number of speakers in the conversation. Applies to `google` engine only.
+         * Defines maximum number of speakers in the conversation. Applies to `google` and
+         * `nvidia/parakeet-v3` engines only. With `nvidia/parakeet-v3`, it must be from 1 to 8.
          */
         fun transcriptionMaxSpeakerCount(transcriptionMaxSpeakerCount: Int) = apply {
             body.transcriptionMaxSpeakerCount(transcriptionMaxSpeakerCount)
@@ -672,7 +676,9 @@ private constructor(
             body.transcriptionProfanityFilter(transcriptionProfanityFilter)
         }
 
-        /** Enables speaker diarization. Applies to `google` engine only. */
+        /**
+         * Enables speaker diarization. Applies to `google` and `nvidia/parakeet-v3` engines only.
+         */
         fun transcriptionSpeakerDiarization(transcriptionSpeakerDiarization: Boolean) = apply {
             body.transcriptionSpeakerDiarization(transcriptionSpeakerDiarization)
         }
@@ -1061,8 +1067,9 @@ private constructor(
 
         /**
          * Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`, `deepgram/nova-3` -
-         * `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only `en` and `en-{Region}`
-         * languages. When `redaction` is set, leave this out or set a Deepgram engine.
+         * `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`. Note: `deepgram/nova-3`
+         * supports only `en` and `en-{Region}` languages. When `redaction` is set, leave this out
+         * or set a Deepgram engine.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1082,7 +1089,8 @@ private constructor(
             transcriptionLanguage.getOptional("transcription_language")
 
         /**
-         * Defines maximum number of speakers in the conversation. Applies to `google` engine only.
+         * Defines maximum number of speakers in the conversation. Applies to `google` and
+         * `nvidia/parakeet-v3` engines only. With `nvidia/parakeet-v3`, it must be from 1 to 8.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1109,7 +1117,7 @@ private constructor(
             transcriptionProfanityFilter.getOptional("transcription_profanity_filter")
 
         /**
-         * Enables speaker diarization. Applies to `google` engine only.
+         * Enables speaker diarization. Applies to `google` and `nvidia/parakeet-v3` engines only.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -1551,9 +1559,9 @@ private constructor(
 
             /**
              * Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`,
-             * `deepgram/nova-3` - `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only `en` and
-             * `en-{Region}` languages. When `redaction` is set, leave this out or set a Deepgram
-             * engine.
+             * `deepgram/nova-3` - `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`.
+             * Note: `deepgram/nova-3` supports only `en` and `en-{Region}` languages. When
+             * `redaction` is set, leave this out or set a Deepgram engine.
              */
             fun transcriptionEngine(transcriptionEngine: TranscriptionEngine) =
                 transcriptionEngine(JsonField.of(transcriptionEngine))
@@ -1590,8 +1598,8 @@ private constructor(
                 }
 
             /**
-             * Defines maximum number of speakers in the conversation. Applies to `google` engine
-             * only.
+             * Defines maximum number of speakers in the conversation. Applies to `google` and
+             * `nvidia/parakeet-v3` engines only. With `nvidia/parakeet-v3`, it must be from 1 to 8.
              */
             fun transcriptionMaxSpeakerCount(transcriptionMaxSpeakerCount: Int) =
                 transcriptionMaxSpeakerCount(JsonField.of(transcriptionMaxSpeakerCount))
@@ -1641,7 +1649,10 @@ private constructor(
                     this.transcriptionProfanityFilter = transcriptionProfanityFilter
                 }
 
-            /** Enables speaker diarization. Applies to `google` engine only. */
+            /**
+             * Enables speaker diarization. Applies to `google` and `nvidia/parakeet-v3` engines
+             * only.
+             */
             fun transcriptionSpeakerDiarization(transcriptionSpeakerDiarization: Boolean) =
                 transcriptionSpeakerDiarization(JsonField.of(transcriptionSpeakerDiarization))
 
@@ -2422,8 +2433,9 @@ private constructor(
 
     /**
      * Engine to use for speech recognition. `A` - `Google`, `B` - `Telnyx`, `deepgram/nova-3` -
-     * `Deepgram Nova-3`. Note: `deepgram/nova-3` supports only `en` and `en-{Region}` languages.
-     * When `redaction` is set, leave this out or set a Deepgram engine.
+     * `Deepgram Nova-3`, `nvidia/parakeet-v3` - `NVIDIA Parakeet`. Note: `deepgram/nova-3` supports
+     * only `en` and `en-{Region}` languages. When `redaction` is set, leave this out or set a
+     * Deepgram engine.
      */
     class TranscriptionEngine
     @JsonCreator
@@ -2455,6 +2467,8 @@ private constructor(
 
             @JvmField val SPEECHMATICS_STANDARD = of("speechmatics/standard")
 
+            @JvmField val NVIDIA_PARAKEET_V3 = of("nvidia/parakeet-v3")
+
             @JvmStatic fun of(value: String) = TranscriptionEngine(JsonField.of(value))
         }
 
@@ -2467,6 +2481,7 @@ private constructor(
             DEEPGRAM_NOVA_2,
             DEEPGRAM_NOVA_3,
             SPEECHMATICS_STANDARD,
+            NVIDIA_PARAKEET_V3,
         }
 
         /**
@@ -2486,6 +2501,7 @@ private constructor(
             DEEPGRAM_NOVA_2,
             DEEPGRAM_NOVA_3,
             SPEECHMATICS_STANDARD,
+            NVIDIA_PARAKEET_V3,
             /**
              * An enum member indicating that [TranscriptionEngine] was instantiated with an unknown
              * value.
@@ -2509,6 +2525,7 @@ private constructor(
                 DEEPGRAM_NOVA_2 -> Value.DEEPGRAM_NOVA_2
                 DEEPGRAM_NOVA_3 -> Value.DEEPGRAM_NOVA_3
                 SPEECHMATICS_STANDARD -> Value.SPEECHMATICS_STANDARD
+                NVIDIA_PARAKEET_V3 -> Value.NVIDIA_PARAKEET_V3
                 else -> Value._UNKNOWN
             }
 
@@ -2530,6 +2547,7 @@ private constructor(
                 DEEPGRAM_NOVA_2 -> Known.DEEPGRAM_NOVA_2
                 DEEPGRAM_NOVA_3 -> Known.DEEPGRAM_NOVA_3
                 SPEECHMATICS_STANDARD -> Known.SPEECHMATICS_STANDARD
+                NVIDIA_PARAKEET_V3 -> Known.NVIDIA_PARAKEET_V3
                 else -> throw TelnyxInvalidDataException("Unknown TranscriptionEngine: $value")
             }
 

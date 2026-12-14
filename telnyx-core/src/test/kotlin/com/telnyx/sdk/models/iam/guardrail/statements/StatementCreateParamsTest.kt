@@ -11,6 +11,11 @@ internal class StatementCreateParamsTest {
     fun create() {
         StatementCreateParams.builder()
             .addAction("*")
+            .conditions(
+                IamGuardrailStatementConditions.builder()
+                    .addAuthMethod(IamGuardrailStatementConditions.AuthMethod.V2_API_KEY)
+                    .build()
+            )
             .effect(StatementCreateParams.Effect.ALLOW)
             .build()
     }
@@ -20,12 +25,23 @@ internal class StatementCreateParamsTest {
         val params =
             StatementCreateParams.builder()
                 .addAction("*")
+                .conditions(
+                    IamGuardrailStatementConditions.builder()
+                        .addAuthMethod(IamGuardrailStatementConditions.AuthMethod.V2_API_KEY)
+                        .build()
+                )
                 .effect(StatementCreateParams.Effect.ALLOW)
                 .build()
 
         val body = params._body()
 
         assertThat(body.actions()).containsExactly("*")
+        assertThat(body.conditions())
+            .contains(
+                IamGuardrailStatementConditions.builder()
+                    .addAuthMethod(IamGuardrailStatementConditions.AuthMethod.V2_API_KEY)
+                    .build()
+            )
         assertThat(body.effect()).contains(StatementCreateParams.Effect.ALLOW)
     }
 

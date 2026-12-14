@@ -21,8 +21,9 @@ import kotlin.jvm.optionals.getOrNull
 /**
  * Changes a service account's name, its description, or both. A field left out keeps its value.
  *
- * Only the organization owner can call this endpoint. Its action is `service_accounts.update`.
- * Other users and service account tokens get `403`.
+ * Its action is `service_accounts.update`. The organization owner can always call this endpoint.
+ * Once the organization has enabled IAM, so can a user whose roles allow the action. Service
+ * account tokens get `403`.
  */
 class ServiceAccountUpdateParams
 private constructor(

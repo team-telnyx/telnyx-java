@@ -176,7 +176,8 @@ private constructor(
     fun recordType(): Optional<String> = recordType.getOptional("record_type")
 
     /**
-     * Unique location reference string to be used in SIP INVITE from / p-asserted headers.
+     * Unique location reference for the dynamic emergency address. Include this value in the
+     * `Geolocation` header of the SIP INVITE.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -563,7 +564,10 @@ private constructor(
          */
         fun recordType(recordType: JsonField<String>) = apply { this.recordType = recordType }
 
-        /** Unique location reference string to be used in SIP INVITE from / p-asserted headers. */
+        /**
+         * Unique location reference for the dynamic emergency address. Include this value in the
+         * `Geolocation` header of the SIP INVITE.
+         */
         fun sipGeolocationId(sipGeolocationId: String) =
             sipGeolocationId(JsonField.of(sipGeolocationId))
 

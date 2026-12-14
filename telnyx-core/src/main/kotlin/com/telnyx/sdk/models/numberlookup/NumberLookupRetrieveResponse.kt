@@ -292,6 +292,15 @@ private constructor(
         fun phoneNumber(): Optional<String> = phoneNumber.getOptional("phone_number")
 
         /**
+         * Number portability data for North American (NANP) numbers. Full portability data (the
+         * complete LRN, ported status and date, and SPID and alternate SPID details) comes from
+         * NPAC and is licensed. It is returned only to accounts approved as Permitted NPAC Users,
+         * such as verified PTRS providers. For other accounts, `lrn` is masked after the first six
+         * digits (for example, `224570XXXX`), `ported_status`, `ported_date`, `spid`,
+         * `spid_carrier_type`, and the `altspid` fields are empty strings, and `line_type` and
+         * `spid_carrier_name` are derived from LERG data for the number block rather than from
+         * NPAC. Contact support to request Permitted NPAC User access.
+         *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
          */
@@ -618,6 +627,16 @@ private constructor(
                 this.phoneNumber = phoneNumber
             }
 
+            /**
+             * Number portability data for North American (NANP) numbers. Full portability data (the
+             * complete LRN, ported status and date, and SPID and alternate SPID details) comes from
+             * NPAC and is licensed. It is returned only to accounts approved as Permitted NPAC
+             * Users, such as verified PTRS providers. For other accounts, `lrn` is masked after the
+             * first six digits (for example, `224570XXXX`), `ported_status`, `ported_date`, `spid`,
+             * `spid_carrier_type`, and the `altspid` fields are empty strings, and `line_type` and
+             * `spid_carrier_name` are derived from LERG data for the number block rather than from
+             * NPAC. Contact support to request Permitted NPAC User access.
+             */
             fun portability(portability: Portability) = portability(JsonField.of(portability))
 
             /**
@@ -4649,6 +4668,16 @@ private constructor(
                 "NnidOverride{name=$name, nnid=$nnid, type=$type, additionalProperties=$additionalProperties}"
         }
 
+        /**
+         * Number portability data for North American (NANP) numbers. Full portability data (the
+         * complete LRN, ported status and date, and SPID and alternate SPID details) comes from
+         * NPAC and is licensed. It is returned only to accounts approved as Permitted NPAC Users,
+         * such as verified PTRS providers. For other accounts, `lrn` is masked after the first six
+         * digits (for example, `224570XXXX`), `ported_status`, `ported_date`, `spid`,
+         * `spid_carrier_type`, and the `altspid` fields are empty strings, and `line_type` and
+         * `spid_carrier_name` are derived from LERG data for the number block rather than from
+         * NPAC. Contact support to request Permitted NPAC User access.
+         */
         class Portability
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
@@ -4718,7 +4747,7 @@ private constructor(
 
             /**
              * Alternative SPID (Service Provider ID). Often used when a carrier is using a number
-             * from another carrier
+             * from another carrier. Empty string unless the account is a Permitted NPAC User.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4726,7 +4755,8 @@ private constructor(
             fun altspid(): Optional<String> = altspid.getOptional("altspid")
 
             /**
-             * Alternative service provider name
+             * Alternative service provider name. Empty string unless the account is a Permitted
+             * NPAC User.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4735,7 +4765,8 @@ private constructor(
                 altspidCarrierName.getOptional("altspid_carrier_name")
 
             /**
-             * Alternative service provider type
+             * Alternative service provider type. Empty string unless the account is a Permitted
+             * NPAC User.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4754,7 +4785,10 @@ private constructor(
 
             /**
              * The line type of the phone number. Uses the same value set as carrier.type; see the
-             * API reference for the full list.
+             * API reference for the full list. For Permitted NPAC Users this reflects the number's
+             * current service type in NPAC, including ports between wireless and wireline; for
+             * other accounts it is derived from the LERG type of the number block and does not
+             * reflect ports.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4762,7 +4796,9 @@ private constructor(
             fun lineType(): Optional<LineType> = lineType.getOptional("line_type")
 
             /**
-             * Local Routing Number, if assigned to the requested phone number
+             * Local Routing Number, if assigned to the requested phone number. The full 10-digit
+             * LRN is returned only to Permitted NPAC Users; for other accounts it is masked after
+             * the first six digits (for example, `224570XXXX`).
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4778,7 +4814,8 @@ private constructor(
             fun ocn(): Optional<String> = ocn.getOptional("ocn")
 
             /**
-             * ISO-formatted date when the requested phone number has been ported
+             * ISO-formatted date when the requested phone number has been ported. Empty string
+             * unless the account is a Permitted NPAC User.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4786,7 +4823,8 @@ private constructor(
             fun portedDate(): Optional<String> = portedDate.getOptional("ported_date")
 
             /**
-             * Indicates whether or not the requested phone number has been ported
+             * Indicates whether or not the requested phone number has been ported. Empty string
+             * unless the account is a Permitted NPAC User.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4794,7 +4832,7 @@ private constructor(
             fun portedStatus(): Optional<PortedStatus> = portedStatus.getOptional("ported_status")
 
             /**
-             * SPID (Service Provider ID)
+             * SPID (Service Provider ID). Empty string unless the account is a Permitted NPAC User.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4802,7 +4840,8 @@ private constructor(
             fun spid(): Optional<String> = spid.getOptional("spid")
 
             /**
-             * Service provider name
+             * Service provider name. For Permitted NPAC Users this is the current service provider
+             * from NPAC; for other accounts it is derived from LERG data.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4811,7 +4850,7 @@ private constructor(
                 spidCarrierName.getOptional("spid_carrier_name")
 
             /**
-             * Service provider type
+             * Service provider type. Empty string unless the account is a Permitted NPAC User.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if
              *   the server responded with an unexpected value).
@@ -4993,7 +5032,8 @@ private constructor(
 
                 /**
                  * Alternative SPID (Service Provider ID). Often used when a carrier is using a
-                 * number from another carrier
+                 * number from another carrier. Empty string unless the account is a Permitted NPAC
+                 * User.
                  */
                 fun altspid(altspid: String) = altspid(JsonField.of(altspid))
 
@@ -5006,7 +5046,10 @@ private constructor(
                  */
                 fun altspid(altspid: JsonField<String>) = apply { this.altspid = altspid }
 
-                /** Alternative service provider name */
+                /**
+                 * Alternative service provider name. Empty string unless the account is a Permitted
+                 * NPAC User.
+                 */
                 fun altspidCarrierName(altspidCarrierName: String) =
                     altspidCarrierName(JsonField.of(altspidCarrierName))
 
@@ -5021,7 +5064,10 @@ private constructor(
                     this.altspidCarrierName = altspidCarrierName
                 }
 
-                /** Alternative service provider type */
+                /**
+                 * Alternative service provider type. Empty string unless the account is a Permitted
+                 * NPAC User.
+                 */
                 fun altspidCarrierType(altspidCarrierType: String) =
                     altspidCarrierType(JsonField.of(altspidCarrierType))
 
@@ -5053,7 +5099,10 @@ private constructor(
 
                 /**
                  * The line type of the phone number. Uses the same value set as carrier.type; see
-                 * the API reference for the full list.
+                 * the API reference for the full list. For Permitted NPAC Users this reflects the
+                 * number's current service type in NPAC, including ports between wireless and
+                 * wireline; for other accounts it is derived from the LERG type of the number block
+                 * and does not reflect ports.
                  */
                 fun lineType(lineType: LineType) = lineType(JsonField.of(lineType))
 
@@ -5066,7 +5115,11 @@ private constructor(
                  */
                 fun lineType(lineType: JsonField<LineType>) = apply { this.lineType = lineType }
 
-                /** Local Routing Number, if assigned to the requested phone number */
+                /**
+                 * Local Routing Number, if assigned to the requested phone number. The full
+                 * 10-digit LRN is returned only to Permitted NPAC Users; for other accounts it is
+                 * masked after the first six digits (for example, `224570XXXX`).
+                 */
                 fun lrn(lrn: String) = lrn(JsonField.of(lrn))
 
                 /**
@@ -5093,7 +5146,10 @@ private constructor(
                  */
                 fun ocn(ocn: JsonField<String>) = apply { this.ocn = ocn }
 
-                /** ISO-formatted date when the requested phone number has been ported */
+                /**
+                 * ISO-formatted date when the requested phone number has been ported. Empty string
+                 * unless the account is a Permitted NPAC User.
+                 */
                 fun portedDate(portedDate: String) = portedDate(JsonField.of(portedDate))
 
                 /**
@@ -5107,7 +5163,10 @@ private constructor(
                     this.portedDate = portedDate
                 }
 
-                /** Indicates whether or not the requested phone number has been ported */
+                /**
+                 * Indicates whether or not the requested phone number has been ported. Empty string
+                 * unless the account is a Permitted NPAC User.
+                 */
                 fun portedStatus(portedStatus: PortedStatus) =
                     portedStatus(JsonField.of(portedStatus))
 
@@ -5122,7 +5181,10 @@ private constructor(
                     this.portedStatus = portedStatus
                 }
 
-                /** SPID (Service Provider ID) */
+                /**
+                 * SPID (Service Provider ID). Empty string unless the account is a Permitted NPAC
+                 * User.
+                 */
                 fun spid(spid: String) = spid(JsonField.of(spid))
 
                 /**
@@ -5134,7 +5196,10 @@ private constructor(
                  */
                 fun spid(spid: JsonField<String>) = apply { this.spid = spid }
 
-                /** Service provider name */
+                /**
+                 * Service provider name. For Permitted NPAC Users this is the current service
+                 * provider from NPAC; for other accounts it is derived from LERG data.
+                 */
                 fun spidCarrierName(spidCarrierName: String) =
                     spidCarrierName(JsonField.of(spidCarrierName))
 
@@ -5149,7 +5214,9 @@ private constructor(
                     this.spidCarrierName = spidCarrierName
                 }
 
-                /** Service provider type */
+                /**
+                 * Service provider type. Empty string unless the account is a Permitted NPAC User.
+                 */
                 fun spidCarrierType(spidCarrierType: String) =
                     spidCarrierType(JsonField.of(spidCarrierType))
 
@@ -5286,7 +5353,10 @@ private constructor(
 
             /**
              * The line type of the phone number. Uses the same value set as carrier.type; see the
-             * API reference for the full list.
+             * API reference for the full list. For Permitted NPAC Users this reflects the number's
+             * current service type in NPAC, including ports between wireless and wireline; for
+             * other accounts it is derived from the LERG type of the number block and does not
+             * reflect ports.
              */
             class LineType @JsonCreator private constructor(private val value: JsonField<String>) :
                 Enum {
@@ -5489,7 +5559,10 @@ private constructor(
                 override fun toString() = value.toString()
             }
 
-            /** Indicates whether or not the requested phone number has been ported */
+            /**
+             * Indicates whether or not the requested phone number has been ported. Empty string
+             * unless the account is a Permitted NPAC User.
+             */
             class PortedStatus
             @JsonCreator
             private constructor(private val value: JsonField<String>) : Enum {

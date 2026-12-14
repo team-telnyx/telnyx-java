@@ -329,7 +329,8 @@ private constructor(
 
         /**
          * The kind of credential the request used: `apikey`, `tmptok` for a Mission Control Portal
-         * session, `oauth2`, or `sat` for a service account token.
+         * session, `oauth2`, `sat` for a service account token, or `wit` for the token of a
+         * workload a service account trusts.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -346,8 +347,8 @@ private constructor(
 
         /**
          * Why, as a code, such as `action_allowed`, `action_denied`, `action_not_granted`,
-         * `credential_scope_denied`, `credential_scope_not_allowed`, `guardrail_denied`, or
-         * `guardrail_not_allowed`.
+         * `credential_scope_required`, `credential_scope_denied`, `credential_scope_not_allowed`,
+         * `guardrail_denied`, or `guardrail_not_allowed`.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -706,7 +707,8 @@ private constructor(
 
             /**
              * The kind of credential the request used: `apikey`, `tmptok` for a Mission Control
-             * Portal session, `oauth2`, or `sat` for a service account token.
+             * Portal session, `oauth2`, `sat` for a service account token, or `wit` for the token
+             * of a workload a service account trusts.
              */
             fun credType(credType: String) = credType(JsonField.of(credType))
 
@@ -733,8 +735,8 @@ private constructor(
 
             /**
              * Why, as a code, such as `action_allowed`, `action_denied`, `action_not_granted`,
-             * `credential_scope_denied`, `credential_scope_not_allowed`, `guardrail_denied`, or
-             * `guardrail_not_allowed`.
+             * `credential_scope_required`, `credential_scope_denied`,
+             * `credential_scope_not_allowed`, `guardrail_denied`, or `guardrail_not_allowed`.
              */
             fun decisionReason(decisionReason: String) =
                 decisionReason(JsonField.of(decisionReason))
