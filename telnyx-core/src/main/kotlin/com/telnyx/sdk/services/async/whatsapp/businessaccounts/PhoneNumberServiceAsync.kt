@@ -105,8 +105,8 @@ interface PhoneNumberServiceAsync {
         ): PhoneNumberServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}/phone_numbers`,
-         * but is otherwise the same as [PhoneNumberServiceAsync.list].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}/phone_numbers`, but
+         * is otherwise the same as [PhoneNumberServiceAsync.list].
          */
         fun list(id: String): CompletableFuture<HttpResponseFor<PhoneNumberListPageAsync>> =
             list(id, PhoneNumberListParams.none())
@@ -146,7 +146,7 @@ interface PhoneNumberServiceAsync {
             list(id, PhoneNumberListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/business_accounts/{id}/phone_numbers`,
+         * Returns a raw HTTP response for `post /whatsapp/business_accounts/{id}/phone_numbers`,
          * but is otherwise the same as [PhoneNumberServiceAsync.initializeVerification].
          */
         fun initializeVerification(

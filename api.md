@@ -2743,71 +2743,71 @@ Methods:
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">retrieve</a>(params)</code>
-- <code title="get /v2/whatsapp/business_accounts">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">list</a>(params)</code>
-- <code title="delete /v2/whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">delete</a>(params)</code>
+- <code title="get /whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">retrieve</a>(params)</code>
+- <code title="get /whatsapp/business_accounts">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">list</a>(params)</code>
+- <code title="delete /whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">delete</a>(params)</code>
 
 ### PhoneNumbers
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">list</a>(params)</code>
-- <code title="post /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">initializeVerification</a>(params)</code>
+- <code title="get /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">list</a>(params)</code>
+- <code title="post /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">initializeVerification</a>(params)</code>
 
 ### Settings
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">update</a>(params)</code>
 
 ## Templates
 
 Methods:
 
-- <code title="post /v2/whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">create</a>(params)</code>
-- <code title="get /v2/whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">list</a>(params)</code>
+- <code title="post /whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">create</a>(params)</code>
+- <code title="get /whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">list</a>(params)</code>
 
 ## PhoneNumbers
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">list</a>(params)</code>
-- <code title="delete /v2/whatsapp/phone_numbers/{phone_number}">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">delete</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">list</a>(params)</code>
+- <code title="delete /whatsapp/phone_numbers/{phone_number}">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">delete</a>(params)</code>
 - <code title="get /whatsapp/phone_numbers">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">get</a>(params)</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/resend_verification">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">resendVerification</a>(params)</code>
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/conversation_window">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">retrieveConversationWindow</a>(params)</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/resend_verification">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">resendVerification</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/conversation_window">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">retrieveConversationWindow</a>(params)</code>
 - <code title="get /whatsapp/phone_numbers/{phone_number}">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">retrievePhoneNumber</a>(params)</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/verify">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">verify</a>(params)</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/verify">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">verify</a>(params)</code>
 
 ### CallingSettings
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">update</a>(params)</code>
 
 ### Profile
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">update</a>(params)</code>
 
 #### Photo
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">retrieve</a>(params)</code>
-- <code title="delete /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">delete</a>(params)</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">upload</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">retrieve</a>(params)</code>
+- <code title="delete /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">delete</a>(params)</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">upload</a>(params)</code>
 
 ### ConversationalComponents
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">list</a>(params)</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">patchAll</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">list</a>(params)</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">patchAll</a>(params)</code>
 
 ### CallingRouting
 
@@ -2820,8 +2820,8 @@ Methods:
 
 Methods:
 
-- <code title="get /v2/whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">retrieve</a>()</code>
-- <code title="patch /v2/whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">retrieve</a>()</code>
+- <code title="patch /whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">update</a>(params)</code>
 
 ## Signup
 

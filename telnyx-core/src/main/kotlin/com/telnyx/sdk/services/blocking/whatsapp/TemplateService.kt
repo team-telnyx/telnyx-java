@@ -68,8 +68,8 @@ interface TemplateService {
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): TemplateService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/message_templates`, but is otherwise
-         * the same as [TemplateService.create].
+         * Returns a raw HTTP response for `post /whatsapp/message_templates`, but is otherwise the
+         * same as [TemplateService.create].
          */
         @MustBeClosed
         fun create(params: TemplateCreateParams): HttpResponseFor<TemplateCreateResponse> =
@@ -83,8 +83,8 @@ interface TemplateService {
         ): HttpResponseFor<TemplateCreateResponse>
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/message_templates`, but is otherwise
-         * the same as [TemplateService.list].
+         * Returns a raw HTTP response for `get /whatsapp/message_templates`, but is otherwise the
+         * same as [TemplateService.list].
          */
         @MustBeClosed
         fun list(): HttpResponseFor<TemplateListPage> = list(TemplateListParams.none())

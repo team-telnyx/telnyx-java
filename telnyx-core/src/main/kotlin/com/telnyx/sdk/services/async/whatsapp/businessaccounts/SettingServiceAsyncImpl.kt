@@ -44,14 +44,14 @@ class SettingServiceAsyncImpl internal constructor(private val clientOptions: Cl
         params: SettingRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SettingRetrieveResponse> =
-        // get /v2/whatsapp/business_accounts/{id}/settings
+        // get /whatsapp/business_accounts/{id}/settings
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
 
     override fun update(
         params: SettingUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<SettingUpdateResponse> =
-        // patch /v2/whatsapp/business_accounts/{id}/settings
+        // patch /whatsapp/business_accounts/{id}/settings
         withRawResponse().update(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -82,7 +82,6 @@ class SettingServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),
@@ -123,7 +122,6 @@ class SettingServiceAsyncImpl internal constructor(private val clientOptions: Cl
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),

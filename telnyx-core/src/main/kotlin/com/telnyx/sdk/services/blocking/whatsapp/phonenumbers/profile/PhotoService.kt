@@ -119,7 +119,7 @@ interface PhotoService {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
          * [PhotoService.retrieve].
          */
         @MustBeClosed
@@ -165,7 +165,7 @@ interface PhotoService {
 
         /**
          * Returns a raw HTTP response for `delete
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
          * [PhotoService.delete].
          */
         @MustBeClosed
@@ -206,7 +206,7 @@ interface PhotoService {
 
         /**
          * Returns a raw HTTP response for `post
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
          * [PhotoService.upload].
          */
         @MustBeClosed

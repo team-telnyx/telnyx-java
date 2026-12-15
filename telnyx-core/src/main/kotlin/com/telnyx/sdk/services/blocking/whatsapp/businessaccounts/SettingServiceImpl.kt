@@ -40,14 +40,14 @@ class SettingServiceImpl internal constructor(private val clientOptions: ClientO
         params: SettingRetrieveParams,
         requestOptions: RequestOptions,
     ): SettingRetrieveResponse =
-        // get /v2/whatsapp/business_accounts/{id}/settings
+        // get /whatsapp/business_accounts/{id}/settings
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun update(
         params: SettingUpdateParams,
         requestOptions: RequestOptions,
     ): SettingUpdateResponse =
-        // patch /v2/whatsapp/business_accounts/{id}/settings
+        // patch /whatsapp/business_accounts/{id}/settings
         withRawResponse().update(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -78,7 +78,6 @@ class SettingServiceImpl internal constructor(private val clientOptions: ClientO
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),
@@ -114,7 +113,6 @@ class SettingServiceImpl internal constructor(private val clientOptions: ClientO
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),

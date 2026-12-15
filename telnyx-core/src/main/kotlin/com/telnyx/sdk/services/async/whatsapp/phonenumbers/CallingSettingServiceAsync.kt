@@ -107,7 +107,7 @@ interface CallingSettingServiceAsync {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
          * [CallingSettingServiceAsync.retrieve].
          */
         fun retrieve(
@@ -151,7 +151,7 @@ interface CallingSettingServiceAsync {
 
         /**
          * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
          * [CallingSettingServiceAsync.update].
          */
         fun update(

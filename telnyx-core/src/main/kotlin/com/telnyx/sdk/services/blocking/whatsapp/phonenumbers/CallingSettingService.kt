@@ -102,7 +102,7 @@ interface CallingSettingService {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
          * [CallingSettingService.retrieve].
          */
         @MustBeClosed
@@ -149,7 +149,7 @@ interface CallingSettingService {
 
         /**
          * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
          * [CallingSettingService.update].
          */
         @MustBeClosed

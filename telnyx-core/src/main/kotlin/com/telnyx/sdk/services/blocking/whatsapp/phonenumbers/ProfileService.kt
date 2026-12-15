@@ -109,8 +109,8 @@ interface ProfileService {
         fun photo(): PhotoService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/phone_numbers/{phone_number}/profile`,
-         * but is otherwise the same as [ProfileService.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/phone_numbers/{phone_number}/profile`, but
+         * is otherwise the same as [ProfileService.retrieve].
          */
         @MustBeClosed
         fun retrieve(phoneNumber: String): HttpResponseFor<ProfileRetrieveResponse> =
@@ -154,9 +154,8 @@ interface ProfileService {
             retrieve(phoneNumber, ProfileRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile`, but is otherwise the same as
-         * [ProfileService.update].
+         * Returns a raw HTTP response for `patch /whatsapp/phone_numbers/{phone_number}/profile`,
+         * but is otherwise the same as [ProfileService.update].
          */
         @MustBeClosed
         fun update(phoneNumber: String): HttpResponseFor<ProfileUpdateResponse> =

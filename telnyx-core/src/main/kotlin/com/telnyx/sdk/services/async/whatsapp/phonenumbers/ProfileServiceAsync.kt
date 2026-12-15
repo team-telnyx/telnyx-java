@@ -120,8 +120,8 @@ interface ProfileServiceAsync {
         fun photo(): PhotoServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/phone_numbers/{phone_number}/profile`,
-         * but is otherwise the same as [ProfileServiceAsync.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/phone_numbers/{phone_number}/profile`, but
+         * is otherwise the same as [ProfileServiceAsync.retrieve].
          */
         fun retrieve(
             phoneNumber: String
@@ -163,9 +163,8 @@ interface ProfileServiceAsync {
             retrieve(phoneNumber, ProfileRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile`, but is otherwise the same as
-         * [ProfileServiceAsync.update].
+         * Returns a raw HTTP response for `patch /whatsapp/phone_numbers/{phone_number}/profile`,
+         * but is otherwise the same as [ProfileServiceAsync.update].
          */
         fun update(phoneNumber: String): CompletableFuture<HttpResponseFor<ProfileUpdateResponse>> =
             update(phoneNumber, ProfileUpdateParams.none())

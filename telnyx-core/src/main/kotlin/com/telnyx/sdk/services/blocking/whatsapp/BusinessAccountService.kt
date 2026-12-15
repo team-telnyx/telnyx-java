@@ -135,8 +135,8 @@ interface BusinessAccountService {
         fun settings(): SettingService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}`, but is
-         * otherwise the same as [BusinessAccountService.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}`, but is otherwise
+         * the same as [BusinessAccountService.retrieve].
          */
         @MustBeClosed
         fun retrieve(id: String): HttpResponseFor<BusinessAccountRetrieveResponse> =
@@ -182,8 +182,8 @@ interface BusinessAccountService {
             retrieve(id, BusinessAccountRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts`, but is otherwise
-         * the same as [BusinessAccountService.list].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts`, but is otherwise the
+         * same as [BusinessAccountService.list].
          */
         @MustBeClosed
         fun list(): HttpResponseFor<BusinessAccountListPage> =
@@ -208,7 +208,7 @@ interface BusinessAccountService {
             list(BusinessAccountListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `delete /v2/whatsapp/business_accounts/{id}`, but is
+         * Returns a raw HTTP response for `delete /whatsapp/business_accounts/{id}`, but is
          * otherwise the same as [BusinessAccountService.delete].
          */
         @MustBeClosed

@@ -43,11 +43,11 @@ class PhotoServiceImpl internal constructor(private val clientOptions: ClientOpt
         params: PhotoRetrieveParams,
         requestOptions: RequestOptions,
     ): PhotoRetrieveResponse =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/profile/photo
+        // get /whatsapp/phone_numbers/{phone_number}/profile/photo
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun delete(params: PhotoDeleteParams, requestOptions: RequestOptions) {
-        // delete /v2/whatsapp/phone_numbers/{phone_number}/profile/photo
+        // delete /whatsapp/phone_numbers/{phone_number}/profile/photo
         withRawResponse().delete(params, requestOptions)
     }
 
@@ -55,7 +55,7 @@ class PhotoServiceImpl internal constructor(private val clientOptions: ClientOpt
         params: PhotoUploadParams,
         requestOptions: RequestOptions,
     ): PhotoUploadResponse =
-        // post /v2/whatsapp/phone_numbers/{phone_number}/profile/photo
+        // post /whatsapp/phone_numbers/{phone_number}/profile/photo
         withRawResponse().upload(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -86,7 +86,6 @@ class PhotoServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -122,7 +121,6 @@ class PhotoServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -154,7 +152,6 @@ class PhotoServiceImpl internal constructor(private val clientOptions: ClientOpt
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),

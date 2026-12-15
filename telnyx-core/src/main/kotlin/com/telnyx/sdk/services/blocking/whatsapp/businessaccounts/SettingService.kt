@@ -98,8 +98,8 @@ interface SettingService {
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): SettingService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}/settings`, but
-         * is otherwise the same as [SettingService.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}/settings`, but is
+         * otherwise the same as [SettingService.retrieve].
          */
         @MustBeClosed
         fun retrieve(id: String): HttpResponseFor<SettingRetrieveResponse> =
@@ -142,8 +142,8 @@ interface SettingService {
             retrieve(id, SettingRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch /v2/whatsapp/business_accounts/{id}/settings`, but
-         * is otherwise the same as [SettingService.update].
+         * Returns a raw HTTP response for `patch /whatsapp/business_accounts/{id}/settings`, but is
+         * otherwise the same as [SettingService.update].
          */
         @MustBeClosed
         fun update(id: String): HttpResponseFor<SettingUpdateResponse> =

@@ -51,7 +51,7 @@ interface PhoneNumberService {
     /** Manage Whatsapp phone numbers */
     fun callingRouting(): CallingRoutingService
 
-    /** Returns WhatsApp phone numbers linked to the authenticated Telnyx account. */
+    /** Retrieve a list of the phone numbers registered for WhatsApp on your account. */
     fun list(): PhoneNumberListPage = list(PhoneNumberListParams.none())
 
     /** @see list */
@@ -269,8 +269,8 @@ interface PhoneNumberService {
         fun callingRouting(): CallingRoutingService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/phone_numbers`, but is otherwise the
-         * same as [PhoneNumberService.list].
+         * Returns a raw HTTP response for `get /whatsapp/phone_numbers`, but is otherwise the same
+         * as [PhoneNumberService.list].
          */
         @MustBeClosed
         fun list(): HttpResponseFor<PhoneNumberListPage> = list(PhoneNumberListParams.none())
@@ -294,8 +294,8 @@ interface PhoneNumberService {
             list(PhoneNumberListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `delete /v2/whatsapp/phone_numbers/{phone_number}`, but
-         * is otherwise the same as [PhoneNumberService.delete].
+         * Returns a raw HTTP response for `delete /whatsapp/phone_numbers/{phone_number}`, but is
+         * otherwise the same as [PhoneNumberService.delete].
          */
         @MustBeClosed
         fun delete(phoneNumber: String): HttpResponse =
@@ -361,8 +361,8 @@ interface PhoneNumberService {
 
         /**
          * Returns a raw HTTP response for `post
-         * /v2/whatsapp/phone_numbers/{phone_number}/resend_verification`, but is otherwise the same
-         * as [PhoneNumberService.resendVerification].
+         * /whatsapp/phone_numbers/{phone_number}/resend_verification`, but is otherwise the same as
+         * [PhoneNumberService.resendVerification].
          */
         @MustBeClosed
         fun resendVerification(phoneNumber: String): HttpResponse =
@@ -408,8 +408,8 @@ interface PhoneNumberService {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/conversation_window`, but is otherwise the same
-         * as [PhoneNumberService.retrieveConversationWindow].
+         * /whatsapp/phone_numbers/{phone_number}/conversation_window`, but is otherwise the same as
+         * [PhoneNumberService.retrieveConversationWindow].
          */
         @MustBeClosed
         fun retrieveConversationWindow(
@@ -500,8 +500,8 @@ interface PhoneNumberService {
             )
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/phone_numbers/{phone_number}/verify`,
-         * but is otherwise the same as [PhoneNumberService.verify].
+         * Returns a raw HTTP response for `post /whatsapp/phone_numbers/{phone_number}/verify`, but
+         * is otherwise the same as [PhoneNumberService.verify].
          */
         @MustBeClosed
         fun verify(phoneNumber: String, params: PhoneNumberVerifyParams): HttpResponse =

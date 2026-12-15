@@ -73,8 +73,8 @@ interface TemplateServiceAsync {
         ): TemplateServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/message_templates`, but is otherwise
-         * the same as [TemplateServiceAsync.create].
+         * Returns a raw HTTP response for `post /whatsapp/message_templates`, but is otherwise the
+         * same as [TemplateServiceAsync.create].
          */
         fun create(
             params: TemplateCreateParams
@@ -88,8 +88,8 @@ interface TemplateServiceAsync {
         ): CompletableFuture<HttpResponseFor<TemplateCreateResponse>>
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/message_templates`, but is otherwise
-         * the same as [TemplateServiceAsync.list].
+         * Returns a raw HTTP response for `get /whatsapp/message_templates`, but is otherwise the
+         * same as [TemplateServiceAsync.list].
          */
         fun list(): CompletableFuture<HttpResponseFor<TemplateListPageAsync>> =
             list(TemplateListParams.none())

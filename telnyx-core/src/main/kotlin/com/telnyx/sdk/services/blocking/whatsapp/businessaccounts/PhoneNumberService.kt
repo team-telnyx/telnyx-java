@@ -95,8 +95,8 @@ interface PhoneNumberService {
         ): PhoneNumberService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}/phone_numbers`,
-         * but is otherwise the same as [PhoneNumberService.list].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}/phone_numbers`, but
+         * is otherwise the same as [PhoneNumberService.list].
          */
         @MustBeClosed
         fun list(id: String): HttpResponseFor<PhoneNumberListPage> =
@@ -136,7 +136,7 @@ interface PhoneNumberService {
             list(id, PhoneNumberListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/business_accounts/{id}/phone_numbers`,
+         * Returns a raw HTTP response for `post /whatsapp/business_accounts/{id}/phone_numbers`,
          * but is otherwise the same as [PhoneNumberService.initializeVerification].
          */
         @MustBeClosed

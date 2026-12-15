@@ -112,8 +112,8 @@ interface SettingServiceAsync {
         ): SettingServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}/settings`, but
-         * is otherwise the same as [SettingServiceAsync.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}/settings`, but is
+         * otherwise the same as [SettingServiceAsync.retrieve].
          */
         fun retrieve(id: String): CompletableFuture<HttpResponseFor<SettingRetrieveResponse>> =
             retrieve(id, SettingRetrieveParams.none())
@@ -153,8 +153,8 @@ interface SettingServiceAsync {
             retrieve(id, SettingRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch /v2/whatsapp/business_accounts/{id}/settings`, but
-         * is otherwise the same as [SettingServiceAsync.update].
+         * Returns a raw HTTP response for `patch /whatsapp/business_accounts/{id}/settings`, but is
+         * otherwise the same as [SettingServiceAsync.update].
          */
         fun update(id: String): CompletableFuture<HttpResponseFor<SettingUpdateResponse>> =
             update(id, SettingUpdateParams.none())

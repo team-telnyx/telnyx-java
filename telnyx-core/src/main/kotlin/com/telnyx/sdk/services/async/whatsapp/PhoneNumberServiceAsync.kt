@@ -51,7 +51,7 @@ interface PhoneNumberServiceAsync {
     /** Manage Whatsapp phone numbers */
     fun callingRouting(): CallingRoutingServiceAsync
 
-    /** Returns WhatsApp phone numbers linked to the authenticated Telnyx account. */
+    /** Retrieve a list of the phone numbers registered for WhatsApp on your account. */
     fun list(): CompletableFuture<PhoneNumberListPageAsync> = list(PhoneNumberListParams.none())
 
     /** @see list */
@@ -284,8 +284,8 @@ interface PhoneNumberServiceAsync {
         fun callingRouting(): CallingRoutingServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/phone_numbers`, but is otherwise the
-         * same as [PhoneNumberServiceAsync.list].
+         * Returns a raw HTTP response for `get /whatsapp/phone_numbers`, but is otherwise the same
+         * as [PhoneNumberServiceAsync.list].
          */
         fun list(): CompletableFuture<HttpResponseFor<PhoneNumberListPageAsync>> =
             list(PhoneNumberListParams.none())
@@ -309,8 +309,8 @@ interface PhoneNumberServiceAsync {
             list(PhoneNumberListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `delete /v2/whatsapp/phone_numbers/{phone_number}`, but
-         * is otherwise the same as [PhoneNumberServiceAsync.delete].
+         * Returns a raw HTTP response for `delete /whatsapp/phone_numbers/{phone_number}`, but is
+         * otherwise the same as [PhoneNumberServiceAsync.delete].
          */
         fun delete(phoneNumber: String): CompletableFuture<HttpResponse> =
             delete(phoneNumber, PhoneNumberDeleteParams.none())
@@ -373,8 +373,8 @@ interface PhoneNumberServiceAsync {
 
         /**
          * Returns a raw HTTP response for `post
-         * /v2/whatsapp/phone_numbers/{phone_number}/resend_verification`, but is otherwise the same
-         * as [PhoneNumberServiceAsync.resendVerification].
+         * /whatsapp/phone_numbers/{phone_number}/resend_verification`, but is otherwise the same as
+         * [PhoneNumberServiceAsync.resendVerification].
          */
         fun resendVerification(phoneNumber: String): CompletableFuture<HttpResponse> =
             resendVerification(phoneNumber, PhoneNumberResendVerificationParams.none())
@@ -419,8 +419,8 @@ interface PhoneNumberServiceAsync {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/conversation_window`, but is otherwise the same
-         * as [PhoneNumberServiceAsync.retrieveConversationWindow].
+         * /whatsapp/phone_numbers/{phone_number}/conversation_window`, but is otherwise the same as
+         * [PhoneNumberServiceAsync.retrieveConversationWindow].
          */
         fun retrieveConversationWindow(
             phoneNumber: String,
@@ -501,8 +501,8 @@ interface PhoneNumberServiceAsync {
             )
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/phone_numbers/{phone_number}/verify`,
-         * but is otherwise the same as [PhoneNumberServiceAsync.verify].
+         * Returns a raw HTTP response for `post /whatsapp/phone_numbers/{phone_number}/verify`, but
+         * is otherwise the same as [PhoneNumberServiceAsync.verify].
          */
         fun verify(
             phoneNumber: String,
