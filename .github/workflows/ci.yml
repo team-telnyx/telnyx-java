@@ -69,6 +69,9 @@ jobs:
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
       - name: Run lints
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: ./scripts/lint
 
   build:
@@ -77,6 +80,7 @@ jobs:
     name: build
     permissions:
       contents: read
+      pull-requests: read
       id-token: write
     runs-on: ${{ github.repository == 'stainless-sdks/telnyx-java' && 'depot-ubuntu-24.04-4' || 'ubuntu-latest' }}
     if: ${{ !cancelled() && (needs.classify-production-ci.result != 'success' || needs.classify-production-ci.outputs.run_full == 'true') }}
@@ -100,6 +104,9 @@ jobs:
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
       - name: Build SDK
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: |-
           ./scripts/build \
             -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
@@ -159,6 +166,9 @@ jobs:
         uses: gradle/gradle-build-action@a8f75513eafdebd8141bd1cd4e30fcd194af8dfa # v2.12.0
 
       - name: Run ${{ matrix.name }} tests
+        shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
+        env:
+          CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: |
           # Match Build SDK: allow full JIT optimization during long Kotlin compiles.
           ./gradlew ${{ matrix.tasks }} \
