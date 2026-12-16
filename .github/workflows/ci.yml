@@ -170,8 +170,17 @@ jobs:
         env:
           CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
         run: |
+          diagnostics=()
+          if [[ "${{ matrix.name }}" == r8 ]]; then
+            # Correlate Gradle task markers with runner CPU and memory before timeout.
+            diagnostics+=(--console=plain)
+            vmstat -w -t -y 30 &
+            sampler=$!
+            trap 'kill "$sampler" 2>/dev/null || :; wait "$sampler" || :' EXIT
+          fi
           # Match Build SDK: allow full JIT optimization during long Kotlin compiles.
           ./gradlew ${{ matrix.tasks }} \
+            "${diagnostics[@]}" \
             -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
             -Pkotlin.compiler.execution.strategy=in-process
 

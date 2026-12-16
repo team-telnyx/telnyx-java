@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Static contracts for DOT-2061 Java phase 2."""
+import os
+import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -37,6 +40,37 @@ class JavaReleasePRGateTests(unittest.TestCase):
         self.assertIn("./gradlew ${{ matrix.tasks }}", shard)
         self.assertIn('-Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"', shard)
         self.assertIn("-Pkotlin.compiler.execution.strategy=in-process", shard)
+
+    def test_only_r8_samples_resources_and_preserves_gradle_status(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        shard = ci.split("  test-shard:\n", 1)[1].split("\n  test:\n", 1)[0]
+        self.assertIn("timeout-minutes: 60\n", shard)
+        script = shard.split("Run ${{ matrix.name }} tests", 1)[1].split("run: |\n", 1)[1]
+        for name, status in (("r8", 19), ("r8", 0), ("sdk", 0), ("proguard", 0)):
+            with self.subTest(name=name, status=status), tempfile.TemporaryDirectory() as tmp:
+                task = shard.split(f"- name: {name}\n", 1)[1].split("tasks: ", 1)[1].splitlines()[0]
+                shell = script.replace("${{ matrix.name }}", name).replace("${{ matrix.tasks }}", task)
+                sampler = Path(tmp, "vmstat")
+                sampler.write_text('#!/bin/sh\necho "sample $*"\nexec sleep 8\n')
+                sampler.chmod(0o755)
+                gradle = Path(tmp, "gradlew")
+                gradle.write_text(
+                    '#!/bin/bash\necho "gradle $*"\n'
+                    'if [[ $1 == *testR8 ]]; then\n'
+                    '  sleep 0.3\n'
+                    'fi\n'
+                    f'exit {status}\n'
+                )
+                gradle.chmod(0o755)
+                # A leaked sampler holds the output pipe beyond this deadline.
+                result = subprocess.run(
+                    ["bash", "-e", "-c", shell], cwd=tmp, capture_output=True, text=True,
+                    env={"PATH": tmp + os.pathsep + os.defpath}, timeout=5,
+                )
+                self.assertEqual(result.returncode, status, result.stderr)
+                self.assertIn("gradle " + task, result.stdout)
+                self.assertEqual("sample -w -t -y 30" in result.stdout, name == "r8")
+                self.assertEqual("--console=plain" in result.stdout, name == "r8")
 
     def test_next_readiness_is_lightweight_and_fail_closed(self):
         workflow = (ROOT / ".github/workflows/next-readiness.yml").read_text(encoding="utf-8")
