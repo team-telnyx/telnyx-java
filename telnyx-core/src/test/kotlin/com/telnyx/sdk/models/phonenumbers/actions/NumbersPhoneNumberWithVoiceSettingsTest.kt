@@ -47,10 +47,13 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
                 .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                 .customerReference("customer-reference")
                 .emergency(
-                    EmergencySettings.builder()
+                    NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                         .emergencyAddressId("1315261609962112019")
                         .emergencyEnabled(true)
-                        .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
+                        .emergencyStatus(
+                            NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
+                        )
+                        .pidfloMimeEnabled(true)
                         .build()
                 )
                 .inboundCallScreening(
@@ -105,10 +108,13 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
             .contains("customer-reference")
         assertThat(numbersPhoneNumberWithVoiceSettings.emergency())
             .contains(
-                EmergencySettings.builder()
+                NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                     .emergencyAddressId("1315261609962112019")
                     .emergencyEnabled(true)
-                    .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
+                    .emergencyStatus(
+                        NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
+                    )
+                    .pidfloMimeEnabled(true)
                     .build()
             )
         assertThat(numbersPhoneNumberWithVoiceSettings.inboundCallScreening())
@@ -164,10 +170,13 @@ internal class NumbersPhoneNumberWithVoiceSettingsTest {
                 .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                 .customerReference("customer-reference")
                 .emergency(
-                    EmergencySettings.builder()
+                    NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                         .emergencyAddressId("1315261609962112019")
                         .emergencyEnabled(true)
-                        .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
+                        .emergencyStatus(
+                            NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
+                        )
+                        .pidfloMimeEnabled(true)
                         .build()
                 )
                 .inboundCallScreening(

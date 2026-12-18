@@ -16,6 +16,8 @@ import com.telnyx.sdk.services.async.AdvancedOrderServiceAsync
 import com.telnyx.sdk.services.async.AdvancedOrderServiceAsyncImpl
 import com.telnyx.sdk.services.async.AgentGatewayServiceAsync
 import com.telnyx.sdk.services.async.AgentGatewayServiceAsyncImpl
+import com.telnyx.sdk.services.async.AgentRepoServiceAsync
+import com.telnyx.sdk.services.async.AgentRepoServiceAsyncImpl
 import com.telnyx.sdk.services.async.AiServiceAsync
 import com.telnyx.sdk.services.async.AiServiceAsyncImpl
 import com.telnyx.sdk.services.async.AlphanumericSenderIdServiceAsync
@@ -180,6 +182,8 @@ import com.telnyx.sdk.services.async.ManagedAccountServiceAsync
 import com.telnyx.sdk.services.async.ManagedAccountServiceAsyncImpl
 import com.telnyx.sdk.services.async.MediaServiceAsync
 import com.telnyx.sdk.services.async.MediaServiceAsyncImpl
+import com.telnyx.sdk.services.async.MeetingBotLoginGroupServiceAsync
+import com.telnyx.sdk.services.async.MeetingBotLoginGroupServiceAsyncImpl
 import com.telnyx.sdk.services.async.MeetingBotServiceAsync
 import com.telnyx.sdk.services.async.MeetingBotServiceAsyncImpl
 import com.telnyx.sdk.services.async.MeetingSessionServiceAsync
@@ -388,6 +392,8 @@ import com.telnyx.sdk.services.async.VoiceCloneServiceAsync
 import com.telnyx.sdk.services.async.VoiceCloneServiceAsyncImpl
 import com.telnyx.sdk.services.async.VoiceDesignServiceAsync
 import com.telnyx.sdk.services.async.VoiceDesignServiceAsyncImpl
+import com.telnyx.sdk.services.async.VoiceSampleServiceAsync
+import com.telnyx.sdk.services.async.VoiceSampleServiceAsyncImpl
 import com.telnyx.sdk.services.async.VoiceSdkCallReportServiceAsync
 import com.telnyx.sdk.services.async.VoiceSdkCallReportServiceAsyncImpl
 import com.telnyx.sdk.services.async.WebSearchServiceAsync
@@ -1230,6 +1236,18 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
         AudioWatermarkDetectionServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val agentRepos: AgentRepoServiceAsync by lazy {
+        AgentRepoServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
+    private val meetingBotLoginGroups: MeetingBotLoginGroupServiceAsync by lazy {
+        MeetingBotLoginGroupServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
+    private val voiceSamples: VoiceSampleServiceAsync by lazy {
+        VoiceSampleServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
     override fun sync(): TelnyxClient = sync
 
     override fun withRawResponse(): TelnyxClientAsync.WithRawResponse = withRawResponse
@@ -1919,6 +1937,17 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
     /** Detect the Telnyx text-to-speech watermark in audio. */
     override fun audioWatermarkDetections(): AudioWatermarkDetectionServiceAsync =
         audioWatermarkDetections
+
+    /** Push and import events, and their signed webhook delivery. */
+    override fun agentRepos(): AgentRepoServiceAsync = agentRepos
+
+    /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+    override fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync = meetingBotLoginGroups
+
+    /**
+     * Store reusable reference recordings and clone them with any voice clone provider and model.
+     */
+    override fun voiceSamples(): VoiceSampleServiceAsync = voiceSamples
 
     override fun close() = clientOptions.close()
 
@@ -2786,6 +2815,19 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
             AudioWatermarkDetectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val agentRepos: AgentRepoServiceAsync.WithRawResponse by lazy {
+            AgentRepoServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val meetingBotLoginGroups:
+            MeetingBotLoginGroupServiceAsync.WithRawResponse by lazy {
+            MeetingBotLoginGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val voiceSamples: VoiceSampleServiceAsync.WithRawResponse by lazy {
+            VoiceSampleServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): TelnyxClientAsync.WithRawResponse =
@@ -3539,5 +3581,18 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
         /** Detect the Telnyx text-to-speech watermark in audio. */
         override fun audioWatermarkDetections():
             AudioWatermarkDetectionServiceAsync.WithRawResponse = audioWatermarkDetections
+
+        /** Push and import events, and their signed webhook delivery. */
+        override fun agentRepos(): AgentRepoServiceAsync.WithRawResponse = agentRepos
+
+        /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+        override fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync.WithRawResponse =
+            meetingBotLoginGroups
+
+        /**
+         * Store reusable reference recordings and clone them with any voice clone provider and
+         * model.
+         */
+        override fun voiceSamples(): VoiceSampleServiceAsync.WithRawResponse = voiceSamples
     }
 }

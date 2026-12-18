@@ -8,7 +8,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Returns WhatsApp Business Accounts linked to the authenticated Telnyx account. */
+/** Retrieve a list of the WhatsApp Business Accounts (WABAs) connected to your Telnyx account. */
 class BusinessAccountListParams
 private constructor(
     private val pageNumber: Long?,

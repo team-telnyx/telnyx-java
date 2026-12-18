@@ -84,11 +84,11 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
         params: PhoneNumberListParams,
         requestOptions: RequestOptions,
     ): PhoneNumberListPage =
-        // get /v2/whatsapp/phone_numbers
+        // get /whatsapp/phone_numbers
         withRawResponse().list(params, requestOptions).parse()
 
     override fun delete(params: PhoneNumberDeleteParams, requestOptions: RequestOptions) {
-        // delete /v2/whatsapp/phone_numbers/{phone_number}
+        // delete /whatsapp/phone_numbers/{phone_number}
         withRawResponse().delete(params, requestOptions)
     }
 
@@ -103,7 +103,7 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
         params: PhoneNumberResendVerificationParams,
         requestOptions: RequestOptions,
     ) {
-        // post /v2/whatsapp/phone_numbers/{phone_number}/resend_verification
+        // post /whatsapp/phone_numbers/{phone_number}/resend_verification
         withRawResponse().resendVerification(params, requestOptions)
     }
 
@@ -111,7 +111,7 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
         params: PhoneNumberRetrieveConversationWindowParams,
         requestOptions: RequestOptions,
     ): PhoneNumberRetrieveConversationWindowResponse =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/conversation_window
+        // get /whatsapp/phone_numbers/{phone_number}/conversation_window
         withRawResponse().retrieveConversationWindow(params, requestOptions).parse()
 
     override fun retrievePhoneNumber(
@@ -122,7 +122,7 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
         withRawResponse().retrievePhoneNumber(params, requestOptions).parse()
 
     override fun verify(params: PhoneNumberVerifyParams, requestOptions: RequestOptions) {
-        // post /v2/whatsapp/phone_numbers/{phone_number}/verify
+        // post /whatsapp/phone_numbers/{phone_number}/verify
         withRawResponse().verify(params, requestOptions)
     }
 
@@ -180,7 +180,7 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "phone_numbers")
+                    .addPathSegments("whatsapp", "phone_numbers")
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -216,7 +216,7 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "phone_numbers", params._pathParam(0))
+                    .addPathSegments("whatsapp", "phone_numbers", params._pathParam(0))
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)
@@ -268,7 +268,6 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -300,7 +299,6 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -364,13 +362,7 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments(
-                        "v2",
-                        "whatsapp",
-                        "phone_numbers",
-                        params._pathParam(0),
-                        "verify",
-                    )
+                    .addPathSegments("whatsapp", "phone_numbers", params._pathParam(0), "verify")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)

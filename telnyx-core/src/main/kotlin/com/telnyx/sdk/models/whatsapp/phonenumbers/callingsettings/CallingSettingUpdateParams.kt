@@ -19,7 +19,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Enables or disables WhatsApp calling for the specified phone number. */
+/** Enable or disable WhatsApp calling for a phone number and manage its calling configuration. */
 class CallingSettingUpdateParams
 private constructor(
     private val phoneNumber: String?,

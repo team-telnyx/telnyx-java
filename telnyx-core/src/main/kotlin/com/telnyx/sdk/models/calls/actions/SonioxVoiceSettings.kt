@@ -22,6 +22,7 @@ class SonioxVoiceSettings
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val type: JsonField<Type>,
+    private val backgroundAudio: JsonField<ConversationRelayBackgroundAudio>,
     private val reduceSilence: JsonField<Boolean>,
     private val speed: JsonField<Float>,
     private val additionalProperties: MutableMap<String, JsonValue>,
@@ -30,11 +31,14 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+        @JsonProperty("background_audio")
+        @ExcludeMissing
+        backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of(),
         @JsonProperty("reduce_silence")
         @ExcludeMissing
         reduceSilence: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("speed") @ExcludeMissing speed: JsonField<Float> = JsonMissing.of(),
-    ) : this(type, reduceSilence, speed, mutableMapOf())
+    ) : this(type, backgroundAudio, reduceSilence, speed, mutableMapOf())
 
     /**
      * Voice settings provider type
@@ -43,6 +47,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun type(): Type = type.getRequired("type")
+
+    /**
+     * Only applicable to Conversation Relay.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun backgroundAudio(): Optional<ConversationRelayBackgroundAudio> =
+        backgroundAudio.getOptional("background_audio")
 
     /**
      * Shortens the pauses between words.
@@ -66,6 +79,15 @@ private constructor(
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+    /**
+     * Returns the raw JSON value of [backgroundAudio].
+     *
+     * Unlike [backgroundAudio], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("background_audio")
+    @ExcludeMissing
+    fun _backgroundAudio(): JsonField<ConversationRelayBackgroundAudio> = backgroundAudio
 
     /**
      * Returns the raw JSON value of [reduceSilence].
@@ -112,6 +134,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var type: JsonField<Type>? = null
+        private var backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of()
         private var reduceSilence: JsonField<Boolean> = JsonMissing.of()
         private var speed: JsonField<Float> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
@@ -119,6 +142,7 @@ private constructor(
         @JvmSynthetic
         internal fun from(sonioxVoiceSettings: SonioxVoiceSettings) = apply {
             type = sonioxVoiceSettings.type
+            backgroundAudio = sonioxVoiceSettings.backgroundAudio
             reduceSilence = sonioxVoiceSettings.reduceSilence
             speed = sonioxVoiceSettings.speed
             additionalProperties = sonioxVoiceSettings.additionalProperties.toMutableMap()
@@ -134,6 +158,42 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun type(type: JsonField<Type>) = apply { this.type = type }
+
+        /** Only applicable to Conversation Relay. */
+        fun backgroundAudio(backgroundAudio: ConversationRelayBackgroundAudio) =
+            backgroundAudio(JsonField.of(backgroundAudio))
+
+        /**
+         * Sets [Builder.backgroundAudio] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.backgroundAudio] with a well-typed
+         * [ConversationRelayBackgroundAudio] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun backgroundAudio(backgroundAudio: JsonField<ConversationRelayBackgroundAudio>) = apply {
+            this.backgroundAudio = backgroundAudio
+        }
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia)`.
+         */
+        fun backgroundAudio(predefinedMedia: ConversationRelayBackgroundAudio.PredefinedMedia) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl)`.
+         */
+        fun backgroundAudio(mediaUrl: ConversationRelayBackgroundAudio.MediaUrl) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaName(mediaName)`.
+         */
+        fun backgroundAudio(mediaName: ConversationRelayBackgroundAudio.MediaName) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaName(mediaName))
 
         /** Shortens the pauses between words. */
         fun reduceSilence(reduceSilence: Boolean) = reduceSilence(JsonField.of(reduceSilence))
@@ -194,6 +254,7 @@ private constructor(
         fun build(): SonioxVoiceSettings =
             SonioxVoiceSettings(
                 checkRequired("type", type),
+                backgroundAudio,
                 reduceSilence,
                 speed,
                 additionalProperties.toMutableMap(),
@@ -216,6 +277,7 @@ private constructor(
         }
 
         type().validate()
+        backgroundAudio().ifPresent { it.validate() }
         reduceSilence()
         speed()
         validated = true
@@ -237,6 +299,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (type.asKnown().getOrNull()?.validity() ?: 0) +
+            (backgroundAudio.asKnown().getOrNull()?.validity() ?: 0) +
             (if (reduceSilence.asKnown().isPresent) 1 else 0) +
             (if (speed.asKnown().isPresent) 1 else 0)
 
@@ -376,17 +439,18 @@ private constructor(
 
         return other is SonioxVoiceSettings &&
             type == other.type &&
+            backgroundAudio == other.backgroundAudio &&
             reduceSilence == other.reduceSilence &&
             speed == other.speed &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(type, reduceSilence, speed, additionalProperties)
+        Objects.hash(type, backgroundAudio, reduceSilence, speed, additionalProperties)
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SonioxVoiceSettings{type=$type, reduceSilence=$reduceSilence, speed=$speed, additionalProperties=$additionalProperties}"
+        "SonioxVoiceSettings{type=$type, backgroundAudio=$backgroundAudio, reduceSilence=$reduceSilence, speed=$speed, additionalProperties=$additionalProperties}"
 }

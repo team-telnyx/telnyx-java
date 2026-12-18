@@ -16,6 +16,7 @@ import com.telnyx.sdk.core.http.QueryParams
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 
 /**
  * Creates a new SQL database. Provisioning is asynchronous: the database is returned with status
@@ -38,11 +39,28 @@ private constructor(
     fun name(): String = body.name()
 
     /**
+     * Region to host the database in, for example `us-east-2` or `eu-west-1`. The region is fixed
+     * at creation and cannot be changed later. Omitted values place the database in the platform's
+     * default region; regional responses expose the value as `region`.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun region(): Optional<String> = body.region()
+
+    /**
      * Returns the raw JSON value of [name].
      *
      * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _name(): JsonField<String> = body._name()
+
+    /**
+     * Returns the raw JSON value of [region].
+     *
+     * Unlike [region], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _region(): JsonField<String> = body._region()
 
     fun _additionalBodyProperties(): Map<String, JsonValue> = body._additionalProperties()
 
@@ -88,6 +106,7 @@ private constructor(
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [name]
+         * - [region]
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
 
@@ -104,6 +123,21 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun name(name: JsonField<String>) = apply { body.name(name) }
+
+        /**
+         * Region to host the database in, for example `us-east-2` or `eu-west-1`. The region is
+         * fixed at creation and cannot be changed later. Omitted values place the database in the
+         * platform's default region; regional responses expose the value as `region`.
+         */
+        fun region(region: String) = apply { body.region(region) }
+
+        /**
+         * Sets [Builder.region] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.region] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun region(region: JsonField<String>) = apply { body.region(region) }
 
         fun additionalBodyProperties(additionalBodyProperties: Map<String, JsonValue>) = apply {
             body.additionalProperties(additionalBodyProperties)
@@ -253,13 +287,15 @@ private constructor(
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
         private val name: JsonField<String>,
+        private val region: JsonField<String>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
         @JsonCreator
         private constructor(
-            @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of()
-        ) : this(name, mutableMapOf())
+            @JsonProperty("name") @ExcludeMissing name: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("region") @ExcludeMissing region: JsonField<String> = JsonMissing.of(),
+        ) : this(name, region, mutableMapOf())
 
         /**
          * Database name. Lowercase letters, numbers, and hyphens only; must start and end with a
@@ -271,11 +307,28 @@ private constructor(
         fun name(): String = name.getRequired("name")
 
         /**
+         * Region to host the database in, for example `us-east-2` or `eu-west-1`. The region is
+         * fixed at creation and cannot be changed later. Omitted values place the database in the
+         * platform's default region; regional responses expose the value as `region`.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun region(): Optional<String> = region.getOptional("region")
+
+        /**
          * Returns the raw JSON value of [name].
          *
          * Unlike [name], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+        /**
+         * Returns the raw JSON value of [region].
+         *
+         * Unlike [region], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("region") @ExcludeMissing fun _region(): JsonField<String> = region
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -306,11 +359,13 @@ private constructor(
         class Builder internal constructor() {
 
             private var name: JsonField<String>? = null
+            private var region: JsonField<String> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
                 name = body.name
+                region = body.region
                 additionalProperties = body.additionalProperties.toMutableMap()
             }
 
@@ -328,6 +383,22 @@ private constructor(
              * value.
              */
             fun name(name: JsonField<String>) = apply { this.name = name }
+
+            /**
+             * Region to host the database in, for example `us-east-2` or `eu-west-1`. The region is
+             * fixed at creation and cannot be changed later. Omitted values place the database in
+             * the platform's default region; regional responses expose the value as `region`.
+             */
+            fun region(region: String) = region(JsonField.of(region))
+
+            /**
+             * Sets [Builder.region] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.region] with a well-typed [String] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun region(region: JsonField<String>) = apply { this.region = region }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -361,7 +432,7 @@ private constructor(
              * @throws IllegalStateException if any required field is unset.
              */
             fun build(): Body =
-                Body(checkRequired("name", name), additionalProperties.toMutableMap())
+                Body(checkRequired("name", name), region, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
@@ -381,6 +452,7 @@ private constructor(
             }
 
             name()
+            region()
             validated = true
         }
 
@@ -398,7 +470,9 @@ private constructor(
          *
          * Used for best match union deserialization.
          */
-        @JvmSynthetic internal fun validity(): Int = (if (name.asKnown().isPresent) 1 else 0)
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (name.asKnown().isPresent) 1 else 0) + (if (region.asKnown().isPresent) 1 else 0)
 
         override fun equals(other: Any?): Boolean {
             if (this === other) {
@@ -407,14 +481,16 @@ private constructor(
 
             return other is Body &&
                 name == other.name &&
+                region == other.region &&
                 additionalProperties == other.additionalProperties
         }
 
-        private val hashCode: Int by lazy { Objects.hash(name, additionalProperties) }
+        private val hashCode: Int by lazy { Objects.hash(name, region, additionalProperties) }
 
         override fun hashCode(): Int = hashCode
 
-        override fun toString() = "Body{name=$name, additionalProperties=$additionalProperties}"
+        override fun toString() =
+            "Body{name=$name, region=$region, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

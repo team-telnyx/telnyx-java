@@ -47,21 +47,21 @@ class PhotoServiceAsyncImpl internal constructor(private val clientOptions: Clie
         params: PhotoRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PhotoRetrieveResponse> =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/profile/photo
+        // get /whatsapp/phone_numbers/{phone_number}/profile/photo
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
 
     override fun delete(
         params: PhotoDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
-        // delete /v2/whatsapp/phone_numbers/{phone_number}/profile/photo
+        // delete /whatsapp/phone_numbers/{phone_number}/profile/photo
         withRawResponse().delete(params, requestOptions).mapCancellable { null }
 
     override fun upload(
         params: PhotoUploadParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PhotoUploadResponse> =
-        // post /v2/whatsapp/phone_numbers/{phone_number}/profile/photo
+        // post /whatsapp/phone_numbers/{phone_number}/profile/photo
         withRawResponse().upload(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -92,7 +92,6 @@ class PhotoServiceAsyncImpl internal constructor(private val clientOptions: Clie
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -133,7 +132,6 @@ class PhotoServiceAsyncImpl internal constructor(private val clientOptions: Clie
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -170,7 +168,6 @@ class PhotoServiceAsyncImpl internal constructor(private val clientOptions: Clie
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),

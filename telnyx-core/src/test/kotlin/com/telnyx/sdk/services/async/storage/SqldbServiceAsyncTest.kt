@@ -17,7 +17,9 @@ internal class SqldbServiceAsyncTest {
         val sqldbServiceAsync = client.storage().sqldbs()
 
         val sqlDatabaseResponseWrapperFuture =
-            sqldbServiceAsync.create(SqldbCreateParams.builder().name("my-database").build())
+            sqldbServiceAsync.create(
+                SqldbCreateParams.builder().name("my-database").region("us-east-2").build()
+            )
 
         val sqlDatabaseResponseWrapper = sqlDatabaseResponseWrapperFuture.get()
         sqlDatabaseResponseWrapper.validate()

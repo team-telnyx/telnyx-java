@@ -5,7 +5,7 @@ package com.telnyx.sdk.models.ai.conversations.insightgroups
 import com.telnyx.sdk.core.AutoPagerAsync
 import com.telnyx.sdk.core.PageAsync
 import com.telnyx.sdk.core.checkRequired
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import com.telnyx.sdk.services.async.ai.conversations.InsightGroupServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -38,7 +38,7 @@ private constructor(
      *
      * @see InsightGroupRetrieveInsightGroupsPageResponse.meta
      */
-    fun meta(): Optional<Meta> = response._meta().getOptional("meta")
+    fun meta(): Optional<InferenceEmbeddingMeta> = response._meta().getOptional("meta")
 
     override fun items(): List<InsightTemplateGroup> = data()
 
