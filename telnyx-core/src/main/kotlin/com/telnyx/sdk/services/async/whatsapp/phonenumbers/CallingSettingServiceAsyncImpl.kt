@@ -46,14 +46,14 @@ internal constructor(private val clientOptions: ClientOptions) : CallingSettingS
         params: CallingSettingRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CallingSettingRetrieveResponse> =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/calling_settings
+        // get /whatsapp/phone_numbers/{phone_number}/calling_settings
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
 
     override fun update(
         params: CallingSettingUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<CallingSettingUpdateResponse> =
-        // patch /v2/whatsapp/phone_numbers/{phone_number}/calling_settings
+        // patch /whatsapp/phone_numbers/{phone_number}/calling_settings
         withRawResponse().update(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -84,7 +84,6 @@ internal constructor(private val clientOptions: ClientOptions) : CallingSettingS
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -125,7 +124,6 @@ internal constructor(private val clientOptions: ClientOptions) : CallingSettingS
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),

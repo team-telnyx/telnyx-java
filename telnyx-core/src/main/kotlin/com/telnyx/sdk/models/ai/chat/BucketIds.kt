@@ -40,7 +40,10 @@ private constructor(
     /**
      * List of
      * [embedded storage buckets](https://developers.telnyx.com/api-reference/embeddings/embed-documents)
-     * to use for retrieval-augmented generation.
+     * to use for retrieval-augmented generation. Multiple buckets can be searched through a single
+     * retrieval tool: list them all here. An assistant allows only one tool of type `retrieval`
+     * (HTTP 400 with error code 10015 otherwise), so a per-language or per-topic knowledge base is
+     * added by appending its bucket id to this array, not by attaching a second retrieval tool.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -115,7 +118,11 @@ private constructor(
         /**
          * List of
          * [embedded storage buckets](https://developers.telnyx.com/api-reference/embeddings/embed-documents)
-         * to use for retrieval-augmented generation.
+         * to use for retrieval-augmented generation. Multiple buckets can be searched through a
+         * single retrieval tool: list them all here. An assistant allows only one tool of type
+         * `retrieval` (HTTP 400 with error code 10015 otherwise), so a per-language or per-topic
+         * knowledge base is added by appending its bucket id to this array, not by attaching a
+         * second retrieval tool.
          */
         fun bucketIds(bucketIds: List<String>) = bucketIds(JsonField.of(bucketIds))
 

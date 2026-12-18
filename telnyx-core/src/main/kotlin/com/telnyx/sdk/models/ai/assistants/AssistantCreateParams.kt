@@ -289,7 +289,9 @@ private constructor(
 
     /**
      * IDs of shared tools to attach to the assistant. New integrations should prefer `tool_ids`
-     * over inline `tools`.
+     * over inline `tools`. Single-instance tool types are counted across inline `tools` and
+     * `tool_ids` combined, so attaching a shared tool of such a type when an instance already
+     * exists returns HTTP 400 with error code 10015.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -298,7 +300,10 @@ private constructor(
 
     /**
      * Deprecated for new integrations. Inline tool definitions available to the assistant. Prefer
-     * `tool_ids` to attach shared tools created with the AI Tools endpoints.
+     * `tool_ids` to attach shared tools created with the AI Tools endpoints. Each tool type except
+     * `function`, `webhook`, and `client_side_tool` allows at most one instance per assistant,
+     * counted across inline `tools` and shared `tool_ids` combined — sending a duplicate of such a
+     * type returns HTTP 400 with error code 10015.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -1146,7 +1151,9 @@ private constructor(
 
         /**
          * IDs of shared tools to attach to the assistant. New integrations should prefer `tool_ids`
-         * over inline `tools`.
+         * over inline `tools`. Single-instance tool types are counted across inline `tools` and
+         * `tool_ids` combined, so attaching a shared tool of such a type when an instance already
+         * exists returns HTTP 400 with error code 10015.
          */
         fun toolIds(toolIds: List<String>) = apply { body.toolIds(toolIds) }
 
@@ -1168,7 +1175,10 @@ private constructor(
 
         /**
          * Deprecated for new integrations. Inline tool definitions available to the assistant.
-         * Prefer `tool_ids` to attach shared tools created with the AI Tools endpoints.
+         * Prefer `tool_ids` to attach shared tools created with the AI Tools endpoints. Each tool
+         * type except `function`, `webhook`, and `client_side_tool` allows at most one instance per
+         * assistant, counted across inline `tools` and shared `tool_ids` combined — sending a
+         * duplicate of such a type returns HTTP 400 with error code 10015.
          */
         fun tools(tools: List<AssistantTool>) = apply { body.tools(tools) }
 
@@ -2054,7 +2064,9 @@ private constructor(
 
         /**
          * IDs of shared tools to attach to the assistant. New integrations should prefer `tool_ids`
-         * over inline `tools`.
+         * over inline `tools`. Single-instance tool types are counted across inline `tools` and
+         * `tool_ids` combined, so attaching a shared tool of such a type when an instance already
+         * exists returns HTTP 400 with error code 10015.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -2063,7 +2075,10 @@ private constructor(
 
         /**
          * Deprecated for new integrations. Inline tool definitions available to the assistant.
-         * Prefer `tool_ids` to attach shared tools created with the AI Tools endpoints.
+         * Prefer `tool_ids` to attach shared tools created with the AI Tools endpoints. Each tool
+         * type except `function`, `webhook`, and `client_side_tool` allows at most one instance per
+         * assistant, counted across inline `tools` and shared `tool_ids` combined — sending a
+         * duplicate of such a type returns HTTP 400 with error code 10015.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -3030,7 +3045,9 @@ private constructor(
 
             /**
              * IDs of shared tools to attach to the assistant. New integrations should prefer
-             * `tool_ids` over inline `tools`.
+             * `tool_ids` over inline `tools`. Single-instance tool types are counted across inline
+             * `tools` and `tool_ids` combined, so attaching a shared tool of such a type when an
+             * instance already exists returns HTTP 400 with error code 10015.
              */
             fun toolIds(toolIds: List<String>) = toolIds(JsonField.of(toolIds))
 
@@ -3059,7 +3076,10 @@ private constructor(
 
             /**
              * Deprecated for new integrations. Inline tool definitions available to the assistant.
-             * Prefer `tool_ids` to attach shared tools created with the AI Tools endpoints.
+             * Prefer `tool_ids` to attach shared tools created with the AI Tools endpoints. Each
+             * tool type except `function`, `webhook`, and `client_side_tool` allows at most one
+             * instance per assistant, counted across inline `tools` and shared `tool_ids` combined
+             * — sending a duplicate of such a type returns HTTP 400 with error code 10015.
              */
             fun tools(tools: List<AssistantTool>) = tools(JsonField.of(tools))
 

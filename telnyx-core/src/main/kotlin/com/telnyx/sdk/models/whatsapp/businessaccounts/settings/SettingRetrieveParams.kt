@@ -8,7 +8,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Returns account-level settings for the specified WhatsApp Business Account. */
+/** Retrieve the settings of a WhatsApp Business Account. */
 class SettingRetrieveParams
 private constructor(
     private val id: String?,

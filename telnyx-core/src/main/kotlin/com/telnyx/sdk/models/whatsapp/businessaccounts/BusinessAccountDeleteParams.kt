@@ -10,7 +10,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Unlinks and deletes the specified WhatsApp Business Account resource from Telnyx. */
+/** Delete a WhatsApp Business Account connection from your Telnyx account. */
 class BusinessAccountDeleteParams
 private constructor(
     private val id: String?,

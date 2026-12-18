@@ -1,5 +1,17 @@
 # Changelog
 
+## [6.103.0](https://github.com/team-telnyx/telnyx-java/compare/v6.102.0...v6.103.0) (2026-12-18)
+
+
+### Features
+
+* promote from staging e343490 ([b80d35b](https://github.com/team-telnyx/telnyx-java/commit/b80d35b43ae8df26050805bc83a98261e68745ec))
+
+
+### Bug Fixes
+
+* **ci:** verify staging-only receipt removal during reconciliation ([#261](https://github.com/team-telnyx/telnyx-java/issues/261)) ([1430283](https://github.com/team-telnyx/telnyx-java/commit/1430283f0764d41fff712c0d56d9cc1eeab52adc))
+
 ## [6.102.0](https://github.com/team-telnyx/telnyx-java/compare/v6.101.0...v6.102.0) (2026-12-13)
 
 

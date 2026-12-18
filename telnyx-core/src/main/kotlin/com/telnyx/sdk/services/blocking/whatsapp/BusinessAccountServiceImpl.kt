@@ -56,18 +56,18 @@ class BusinessAccountServiceImpl internal constructor(private val clientOptions:
         params: BusinessAccountRetrieveParams,
         requestOptions: RequestOptions,
     ): BusinessAccountRetrieveResponse =
-        // get /v2/whatsapp/business_accounts/{id}
+        // get /whatsapp/business_accounts/{id}
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun list(
         params: BusinessAccountListParams,
         requestOptions: RequestOptions,
     ): BusinessAccountListPage =
-        // get /v2/whatsapp/business_accounts
+        // get /whatsapp/business_accounts
         withRawResponse().list(params, requestOptions).parse()
 
     override fun delete(params: BusinessAccountDeleteParams, requestOptions: RequestOptions) {
-        // delete /v2/whatsapp/business_accounts/{id}
+        // delete /whatsapp/business_accounts/{id}
         withRawResponse().delete(params, requestOptions)
     }
 
@@ -111,7 +111,7 @@ class BusinessAccountServiceImpl internal constructor(private val clientOptions:
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "business_accounts", params._pathParam(0))
+                    .addPathSegments("whatsapp", "business_accounts", params._pathParam(0))
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -138,7 +138,7 @@ class BusinessAccountServiceImpl internal constructor(private val clientOptions:
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "business_accounts")
+                    .addPathSegments("whatsapp", "business_accounts")
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -174,7 +174,7 @@ class BusinessAccountServiceImpl internal constructor(private val clientOptions:
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "business_accounts", params._pathParam(0))
+                    .addPathSegments("whatsapp", "business_accounts", params._pathParam(0))
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepare(clientOptions, params)

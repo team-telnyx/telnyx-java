@@ -27,7 +27,7 @@ interface CallingSettingService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): CallingSettingService
 
-    /** Returns the WhatsApp calling configuration for the specified phone number. */
+    /** Retrieve the WhatsApp calling settings for a phone number. */
     fun retrieve(phoneNumber: String): CallingSettingRetrieveResponse =
         retrieve(phoneNumber, CallingSettingRetrieveParams.none())
 
@@ -62,7 +62,9 @@ interface CallingSettingService {
     ): CallingSettingRetrieveResponse =
         retrieve(phoneNumber, CallingSettingRetrieveParams.none(), requestOptions)
 
-    /** Enables or disables WhatsApp calling for the specified phone number. */
+    /**
+     * Enable or disable WhatsApp calling for a phone number and manage its calling configuration.
+     */
     fun update(
         phoneNumber: String,
         params: CallingSettingUpdateParams,
@@ -102,7 +104,7 @@ interface CallingSettingService {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
          * [CallingSettingService.retrieve].
          */
         @MustBeClosed
@@ -149,7 +151,7 @@ interface CallingSettingService {
 
         /**
          * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/calling_settings`, but is otherwise the same as
          * [CallingSettingService.update].
          */
         @MustBeClosed

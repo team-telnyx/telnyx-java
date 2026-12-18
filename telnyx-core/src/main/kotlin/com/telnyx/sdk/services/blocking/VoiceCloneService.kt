@@ -11,6 +11,7 @@ import com.telnyx.sdk.models.voiceclones.VoiceCloneCreateFromUploadParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneCreateParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneDeleteParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneDownloadSampleParams
+import com.telnyx.sdk.models.voiceclones.VoiceCloneFromSampleParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneListPage
 import com.telnyx.sdk.models.voiceclones.VoiceCloneListParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneResponse
@@ -308,6 +309,24 @@ interface VoiceCloneService {
     @MustBeClosed
     fun downloadSample(id: String, requestOptions: RequestOptions): HttpResponse =
         downloadSample(id, VoiceCloneDownloadSampleParams.none(), requestOptions)
+
+    /**
+     * Clones a stored voice sample with any provider and model. The sample is cut per model: 10
+     * seconds, cut at a pause for Qwen3TTS, Bayan, and Resemble; up to 60 seconds for Ultra; as is
+     * for Minimax. For models that use a transcript (Qwen3TTS, Bayan), `ref_text` is transcribed
+     * from that exact cut unless given. Automatic transcription is available only in US data
+     * locality; elsewhere, Bayan clones require `ref_text`. Preview the cut and its transcript with
+     * `GET /voice_samples/{id}/reference`. Ultra clones return `202` with status `pending`; all
+     * other models return `201` with status `active`.
+     */
+    fun fromSample(params: VoiceCloneFromSampleParams): VoiceCloneResponse =
+        fromSample(params, RequestOptions.none())
+
+    /** @see fromSample */
+    fun fromSample(
+        params: VoiceCloneFromSampleParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): VoiceCloneResponse
 
     /** A view of [VoiceCloneService] that provides access to raw HTTP responses for each method. */
     interface WithRawResponse {
@@ -663,5 +682,20 @@ interface VoiceCloneService {
         @MustBeClosed
         fun downloadSample(id: String, requestOptions: RequestOptions): HttpResponse =
             downloadSample(id, VoiceCloneDownloadSampleParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `post /voice_clones/from_sample`, but is otherwise the
+         * same as [VoiceCloneService.fromSample].
+         */
+        @MustBeClosed
+        fun fromSample(params: VoiceCloneFromSampleParams): HttpResponseFor<VoiceCloneResponse> =
+            fromSample(params, RequestOptions.none())
+
+        /** @see fromSample */
+        @MustBeClosed
+        fun fromSample(
+            params: VoiceCloneFromSampleParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): HttpResponseFor<VoiceCloneResponse>
     }
 }

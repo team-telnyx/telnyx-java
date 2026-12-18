@@ -31,10 +31,22 @@ internal class LoaServiceTest {
                 LoaUpdateParams.builder()
                     .enterpriseId("4a6192a4-573d-446d-b3ce-aff9117272a6")
                     .loaDocumentId("2a7e8337-e803-4057-a4ae-26c40eb0bc6c")
+                    .loaTemplateVersion("reputation_loa_v2")
                     .build()
             )
 
         enterpriseReputationPublicWrapped.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun list() {
+        val client = TelnyxOkHttpClient.builder().apiKey("My API Key").build()
+        val loaService = client.enterprises().reputation().loa()
+
+        val loas = loaService.list("4a6192a4-573d-446d-b3ce-aff9117272a6")
+
+        loas.validate()
     }
 
     @Test

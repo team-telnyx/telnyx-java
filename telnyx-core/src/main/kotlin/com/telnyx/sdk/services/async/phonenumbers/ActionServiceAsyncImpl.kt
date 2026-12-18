@@ -23,6 +23,10 @@ import com.telnyx.sdk.models.phonenumbers.actions.ActionChangeBundleStatusParams
 import com.telnyx.sdk.models.phonenumbers.actions.ActionChangeBundleStatusResponse
 import com.telnyx.sdk.models.phonenumbers.actions.ActionEnableEmergencyParams
 import com.telnyx.sdk.models.phonenumbers.actions.ActionEnableEmergencyResponse
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateDisablePidfloMimeParams
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateDisablePidfloMimeResponse
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateEnablePidfloMimeParams
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateEnablePidfloMimeResponse
 import com.telnyx.sdk.models.phonenumbers.actions.ActionVerifyOwnershipParams
 import com.telnyx.sdk.models.phonenumbers.actions.ActionVerifyOwnershipResponse
 import java.util.concurrent.CompletableFuture
@@ -55,6 +59,24 @@ class ActionServiceAsyncImpl internal constructor(private val clientOptions: Cli
     ): CompletableFuture<ActionEnableEmergencyResponse> =
         // post /phone_numbers/{id}/actions/enable_emergency
         withRawResponse().enableEmergency(params, requestOptions).mapCancellable { it.parse() }
+
+    override fun updateDisablePidfloMime(
+        params: ActionUpdateDisablePidfloMimeParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ActionUpdateDisablePidfloMimeResponse> =
+        // patch /phone_numbers/{id}/actions/disable_pidflo_mime
+        withRawResponse().updateDisablePidfloMime(params, requestOptions).mapCancellable {
+            it.parse()
+        }
+
+    override fun updateEnablePidfloMime(
+        params: ActionUpdateEnablePidfloMimeParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ActionUpdateEnablePidfloMimeResponse> =
+        // patch /phone_numbers/{id}/actions/enable_pidflo_mime
+        withRawResponse().updateEnablePidfloMime(params, requestOptions).mapCancellable {
+            it.parse()
+        }
 
     override fun verifyOwnership(
         params: ActionVerifyOwnershipParams,
@@ -149,6 +171,88 @@ class ActionServiceAsyncImpl internal constructor(private val clientOptions: Cli
                     errorHandler.handle(response).parseable {
                         response
                             .use { enableEmergencyHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val updateDisablePidfloMimeHandler: Handler<ActionUpdateDisablePidfloMimeResponse> =
+            jsonHandler<ActionUpdateDisablePidfloMimeResponse>(clientOptions.jsonMapper)
+
+        override fun updateDisablePidfloMime(
+            params: ActionUpdateDisablePidfloMimeParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ActionUpdateDisablePidfloMimeResponse>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.PATCH)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "phone_numbers",
+                        params._pathParam(0),
+                        "actions",
+                        "disable_pidflo_mime",
+                    )
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { updateDisablePidfloMimeHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
+        }
+
+        private val updateEnablePidfloMimeHandler: Handler<ActionUpdateEnablePidfloMimeResponse> =
+            jsonHandler<ActionUpdateEnablePidfloMimeResponse>(clientOptions.jsonMapper)
+
+        override fun updateEnablePidfloMime(
+            params: ActionUpdateEnablePidfloMimeParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ActionUpdateEnablePidfloMimeResponse>> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("id", params.id().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.PATCH)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments(
+                        "phone_numbers",
+                        params._pathParam(0),
+                        "actions",
+                        "enable_pidflo_mime",
+                    )
+                    .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { updateEnablePidfloMimeHandler.handle(it) }
                             .also {
                                 if (requestOptions.responseValidation!!) {
                                     it.validate()

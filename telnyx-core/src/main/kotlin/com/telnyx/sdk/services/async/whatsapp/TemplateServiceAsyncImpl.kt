@@ -43,14 +43,14 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
         params: TemplateCreateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<TemplateCreateResponse> =
-        // post /v2/whatsapp/message_templates
+        // post /whatsapp/message_templates
         withRawResponse().create(params, requestOptions).mapCancellable { it.parse() }
 
     override fun list(
         params: TemplateListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<TemplateListPageAsync> =
-        // get /v2/whatsapp/message_templates
+        // get /whatsapp/message_templates
         withRawResponse().list(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -77,7 +77,7 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "message_templates")
+                    .addPathSegments("whatsapp", "message_templates")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -110,7 +110,7 @@ class TemplateServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "message_templates")
+                    .addPathSegments("whatsapp", "message_templates")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
