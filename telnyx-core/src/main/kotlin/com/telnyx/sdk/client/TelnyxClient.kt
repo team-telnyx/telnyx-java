@@ -9,6 +9,7 @@ import com.telnyx.sdk.services.blocking.ActionService
 import com.telnyx.sdk.services.blocking.AddressService
 import com.telnyx.sdk.services.blocking.AdvancedOrderService
 import com.telnyx.sdk.services.blocking.AgentGatewayService
+import com.telnyx.sdk.services.blocking.AgentRepoService
 import com.telnyx.sdk.services.blocking.AiService
 import com.telnyx.sdk.services.blocking.AlphanumericSenderIdService
 import com.telnyx.sdk.services.blocking.ArtifactDownloadService
@@ -91,6 +92,7 @@ import com.telnyx.sdk.services.blocking.LlmTokenGatewayService
 import com.telnyx.sdk.services.blocking.MachinePaymentService
 import com.telnyx.sdk.services.blocking.ManagedAccountService
 import com.telnyx.sdk.services.blocking.MediaService
+import com.telnyx.sdk.services.blocking.MeetingBotLoginGroupService
 import com.telnyx.sdk.services.blocking.MeetingBotService
 import com.telnyx.sdk.services.blocking.MeetingSessionService
 import com.telnyx.sdk.services.blocking.MessageService
@@ -897,6 +899,12 @@ interface TelnyxClient {
     /** Detect the Telnyx text-to-speech watermark in audio. */
     fun audioWatermarkDetections(): AudioWatermarkDetectionService
 
+    /** Push and import events, and their signed webhook delivery. */
+    fun agentRepos(): AgentRepoService
+
+    /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+    fun meetingBotLoginGroups(): MeetingBotLoginGroupService
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -1576,5 +1584,11 @@ interface TelnyxClient {
 
         /** Detect the Telnyx text-to-speech watermark in audio. */
         fun audioWatermarkDetections(): AudioWatermarkDetectionService.WithRawResponse
+
+        /** Push and import events, and their signed webhook delivery. */
+        fun agentRepos(): AgentRepoService.WithRawResponse
+
+        /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+        fun meetingBotLoginGroups(): MeetingBotLoginGroupService.WithRawResponse
     }
 }

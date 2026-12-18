@@ -3,6 +3,7 @@
 package com.telnyx.sdk.services.blocking.conferences
 
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClient
+import com.telnyx.sdk.models.calls.actions.ConversationRelayBackgroundAudio
 import com.telnyx.sdk.models.calls.actions.ElevenLabsVoiceSettings
 import com.telnyx.sdk.models.conferences.actions.ActionEndConferenceParams
 import com.telnyx.sdk.models.conferences.actions.ActionGatherDtmfAudioParams
@@ -347,6 +348,21 @@ internal class ActionServiceTest {
                         ElevenLabsVoiceSettings.builder()
                             .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                             .apiKeyRef("my_elevenlabs_api_key")
+                            .backgroundAudio(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                    .type(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                            .PREDEFINED_MEDIA
+                                    )
+                                    .value(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                            .OFFICE
+                                    )
+                                    .volume(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()

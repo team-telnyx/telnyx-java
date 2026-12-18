@@ -5,11 +5,11 @@ package com.telnyx.sdk.models.calls
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.models.BookAppointmentToolParams
 import com.telnyx.sdk.models.ai.assistants.VoiceSettings
+import com.telnyx.sdk.models.calls.actions.ConversationRelayBackgroundAudio
 import com.telnyx.sdk.models.calls.actions.ConversationRelayInterruptible
 import com.telnyx.sdk.models.calls.actions.ConversationRelayTranscriptionEngineConfig
 import com.telnyx.sdk.models.calls.actions.ElevenLabsVoiceSettings
 import com.telnyx.sdk.models.calls.actions.GoogleTranscriptionLanguage
-import com.telnyx.sdk.models.calls.actions.TelnyxVoiceSettings
 import com.telnyx.sdk.models.calls.actions.TranscriptionConfig
 import com.telnyx.sdk.models.calls.actions.TranscriptionEngineGoogleConfig
 import com.telnyx.sdk.models.calls.actions.TranscriptionStartRequest
@@ -225,6 +225,25 @@ internal class CallDialParamsTest {
                                 ElevenLabsVoiceSettings.builder()
                                     .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                                     .apiKeyRef("my_elevenlabs_api_key")
+                                    .backgroundAudio(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                            .type(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Type
+                                                    .PREDEFINED_MEDIA
+                                            )
+                                            .value(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Value_
+                                                    .OFFICE
+                                            )
+                                            .volume(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Volume
+                                                    ._0_5
+                                            )
+                                            .build()
+                                    )
                                     .build()
                             )
                             .build()
@@ -247,9 +266,24 @@ internal class CallDialParamsTest {
                     .ttsProvider("telnyx")
                     .voice("Telnyx.KokoroTTS.af")
                     .voiceSettings(
-                        TelnyxVoiceSettings.builder()
-                            .type(TelnyxVoiceSettings.Type.TELNYX)
-                            .voiceSpeed(1.0f)
+                        ElevenLabsVoiceSettings.builder()
+                            .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
+                            .apiKeyRef("my_elevenlabs_api_key")
+                            .backgroundAudio(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                    .type(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                            .PREDEFINED_MEDIA
+                                    )
+                                    .value(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                            .OFFICE
+                                    )
+                                    .volume(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -586,6 +620,26 @@ internal class CallDialParamsTest {
                                     ElevenLabsVoiceSettings.builder()
                                         .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                                         .apiKeyRef("my_elevenlabs_api_key")
+                                        .backgroundAudio(
+                                            ConversationRelayBackgroundAudio.PredefinedMedia
+                                                .builder()
+                                                .type(
+                                                    ConversationRelayBackgroundAudio.PredefinedMedia
+                                                        .Type
+                                                        .PREDEFINED_MEDIA
+                                                )
+                                                .value(
+                                                    ConversationRelayBackgroundAudio.PredefinedMedia
+                                                        .Value_
+                                                        .OFFICE
+                                                )
+                                                .volume(
+                                                    ConversationRelayBackgroundAudio.PredefinedMedia
+                                                        .Volume
+                                                        ._0_5
+                                                )
+                                                .build()
+                                        )
                                         .build()
                                 )
                                 .build()
@@ -610,9 +664,25 @@ internal class CallDialParamsTest {
                         .ttsProvider("telnyx")
                         .voice("Telnyx.KokoroTTS.af")
                         .voiceSettings(
-                            TelnyxVoiceSettings.builder()
-                                .type(TelnyxVoiceSettings.Type.TELNYX)
-                                .voiceSpeed(1.0f)
+                            ElevenLabsVoiceSettings.builder()
+                                .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
+                                .apiKeyRef("my_elevenlabs_api_key")
+                                .backgroundAudio(
+                                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                        .type(
+                                            ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                                .PREDEFINED_MEDIA
+                                        )
+                                        .value(
+                                            ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                                .OFFICE
+                                        )
+                                        .volume(
+                                            ConversationRelayBackgroundAudio.PredefinedMedia.Volume
+                                                ._0_5
+                                        )
+                                        .build()
+                                )
                                 .build()
                         )
                         .build()
@@ -956,6 +1026,25 @@ internal class CallDialParamsTest {
                                 ElevenLabsVoiceSettings.builder()
                                     .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                                     .apiKeyRef("my_elevenlabs_api_key")
+                                    .backgroundAudio(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                            .type(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Type
+                                                    .PREDEFINED_MEDIA
+                                            )
+                                            .value(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Value_
+                                                    .OFFICE
+                                            )
+                                            .volume(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Volume
+                                                    ._0_5
+                                            )
+                                            .build()
+                                    )
                                     .build()
                             )
                             .build()
@@ -978,9 +1067,24 @@ internal class CallDialParamsTest {
                     .ttsProvider("telnyx")
                     .voice("Telnyx.KokoroTTS.af")
                     .voiceSettings(
-                        TelnyxVoiceSettings.builder()
-                            .type(TelnyxVoiceSettings.Type.TELNYX)
-                            .voiceSpeed(1.0f)
+                        ElevenLabsVoiceSettings.builder()
+                            .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
+                            .apiKeyRef("my_elevenlabs_api_key")
+                            .backgroundAudio(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                    .type(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                            .PREDEFINED_MEDIA
+                                    )
+                                    .value(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                            .OFFICE
+                                    )
+                                    .volume(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()

@@ -29,7 +29,7 @@ interface PhotoService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): PhotoService
 
-    /** Returns the current business-profile photo for the specified WhatsApp phone number. */
+    /** Retrieve the profile photo of a WhatsApp phone number. */
     fun retrieve(phoneNumber: String): PhotoRetrieveResponse =
         retrieve(phoneNumber, PhotoRetrieveParams.none())
 
@@ -61,7 +61,7 @@ interface PhotoService {
     fun retrieve(phoneNumber: String, requestOptions: RequestOptions): PhotoRetrieveResponse =
         retrieve(phoneNumber, PhotoRetrieveParams.none(), requestOptions)
 
-    /** Removes the business-profile photo from the specified WhatsApp phone number. */
+    /** Delete the profile photo of a WhatsApp phone number. */
     fun delete(phoneNumber: String) = delete(phoneNumber, PhotoDeleteParams.none())
 
     /** @see delete */
@@ -85,7 +85,7 @@ interface PhotoService {
     fun delete(phoneNumber: String, requestOptions: RequestOptions) =
         delete(phoneNumber, PhotoDeleteParams.none(), requestOptions)
 
-    /** Uploads and assigns a business-profile photo to the specified WhatsApp phone number. */
+    /** Upload a new profile photo for a WhatsApp phone number. */
     fun upload(phoneNumber: String, params: PhotoUploadParams): PhotoUploadResponse =
         upload(phoneNumber, params, RequestOptions.none())
 

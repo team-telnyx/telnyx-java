@@ -68,7 +68,7 @@ interface PhoneNumberService {
     fun list(requestOptions: RequestOptions): PhoneNumberListPage =
         list(PhoneNumberListParams.none(), requestOptions)
 
-    /** Removes the specified phone number from Telnyx WhatsApp management. */
+    /** Delete a phone number's WhatsApp registration from your account. */
     fun delete(phoneNumber: String) = delete(phoneNumber, PhoneNumberDeleteParams.none())
 
     /** @see delete */
@@ -114,7 +114,7 @@ interface PhoneNumberService {
     fun get(requestOptions: RequestOptions): PhoneNumberGetResponse =
         get(PhoneNumberGetParams.none(), requestOptions)
 
-    /** Requests a new verification code for the specified WhatsApp phone number. */
+    /** Resend the verification code for a phone number that is being registered with WhatsApp. */
     fun resendVerification(phoneNumber: String) =
         resendVerification(phoneNumber, PhoneNumberResendVerificationParams.none())
 
@@ -222,7 +222,7 @@ interface PhoneNumberService {
             requestOptions,
         )
 
-    /** Submits the verification code received for the specified WhatsApp phone number. */
+    /** Submit the verification code to complete WhatsApp registration of a phone number. */
     fun verify(phoneNumber: String, params: PhoneNumberVerifyParams) =
         verify(phoneNumber, params, RequestOptions.none())
 

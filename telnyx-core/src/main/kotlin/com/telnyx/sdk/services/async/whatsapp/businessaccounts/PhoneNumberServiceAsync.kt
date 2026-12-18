@@ -26,7 +26,7 @@ interface PhoneNumberServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): PhoneNumberServiceAsync
 
-    /** Returns phone numbers registered under the specified WhatsApp Business Account. */
+    /** List the phone numbers associated with a WhatsApp Business Account. */
     fun list(id: String): CompletableFuture<PhoneNumberListPageAsync> =
         list(id, PhoneNumberListParams.none())
 
@@ -62,8 +62,7 @@ interface PhoneNumberServiceAsync {
         list(id, PhoneNumberListParams.none(), requestOptions)
 
     /**
-     * Starts verification of a phone number for the specified WhatsApp Business Account using the
-     * requested verification method.
+     * Start the verification process to register a phone number with a WhatsApp Business Account.
      */
     fun initializeVerification(
         id: String,

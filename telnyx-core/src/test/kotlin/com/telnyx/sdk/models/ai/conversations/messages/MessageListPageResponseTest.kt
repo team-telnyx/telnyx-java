@@ -5,7 +5,7 @@ package com.telnyx.sdk.models.ai.conversations.messages
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -42,7 +42,7 @@ internal class MessageListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -79,7 +79,12 @@ internal class MessageListPageResponseTest {
             )
         assertThat(messageListPageResponse.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceEmbeddingMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -114,7 +119,7 @@ internal class MessageListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

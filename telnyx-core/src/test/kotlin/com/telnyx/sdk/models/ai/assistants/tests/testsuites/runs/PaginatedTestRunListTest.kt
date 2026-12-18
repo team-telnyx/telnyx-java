@@ -4,6 +4,7 @@ package com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import com.telnyx.sdk.models.ai.assistants.tests.runs.TestRunDetailResult
 import com.telnyx.sdk.models.ai.assistants.tests.runs.TestRunResponse
 import com.telnyx.sdk.models.ai.assistants.tests.runs.TestStatus
@@ -39,7 +40,7 @@ internal class PaginatedTestRunListTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -72,7 +73,12 @@ internal class PaginatedTestRunListTest {
             )
         assertThat(paginatedTestRunList.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceEmbeddingMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -103,7 +109,7 @@ internal class PaginatedTestRunListTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

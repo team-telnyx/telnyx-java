@@ -62,6 +62,7 @@ import com.telnyx.sdk.models.calls.actions.ActionSwitchSupervisorRoleParams
 import com.telnyx.sdk.models.calls.actions.ActionTransferParams
 import com.telnyx.sdk.models.calls.actions.ActionUpdateClientStateParams
 import com.telnyx.sdk.models.calls.actions.AiAssistantJoinParticipant
+import com.telnyx.sdk.models.calls.actions.ConversationRelayBackgroundAudio
 import com.telnyx.sdk.models.calls.actions.ConversationRelayInterruptible
 import com.telnyx.sdk.models.calls.actions.ConversationRelayTranscriptionEngineConfig
 import com.telnyx.sdk.models.calls.actions.ElevenLabsVoiceSettings
@@ -70,7 +71,6 @@ import com.telnyx.sdk.models.calls.actions.InterruptionSettings
 import com.telnyx.sdk.models.calls.actions.PayPromptValue
 import com.telnyx.sdk.models.calls.actions.StopRecordingRequest
 import com.telnyx.sdk.models.calls.actions.SystemMessage
-import com.telnyx.sdk.models.calls.actions.TelnyxVoiceSettings
 import com.telnyx.sdk.models.calls.actions.TranscriptionConfig
 import com.telnyx.sdk.models.calls.actions.TranscriptionEngineGoogleConfig
 import com.telnyx.sdk.models.calls.actions.TranscriptionStartRequest
@@ -273,6 +273,29 @@ internal class ActionServiceAsyncTest {
                                         ElevenLabsVoiceSettings.builder()
                                             .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                                             .apiKeyRef("my_elevenlabs_api_key")
+                                            .backgroundAudio(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .builder()
+                                                    .type(
+                                                        ConversationRelayBackgroundAudio
+                                                            .PredefinedMedia
+                                                            .Type
+                                                            .PREDEFINED_MEDIA
+                                                    )
+                                                    .value(
+                                                        ConversationRelayBackgroundAudio
+                                                            .PredefinedMedia
+                                                            .Value_
+                                                            .OFFICE
+                                                    )
+                                                    .volume(
+                                                        ConversationRelayBackgroundAudio
+                                                            .PredefinedMedia
+                                                            .Volume
+                                                            ._0_5
+                                                    )
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .build()
@@ -297,9 +320,28 @@ internal class ActionServiceAsyncTest {
                             .ttsProvider("telnyx")
                             .voice("Telnyx.KokoroTTS.af")
                             .voiceSettings(
-                                TelnyxVoiceSettings.builder()
-                                    .type(TelnyxVoiceSettings.Type.TELNYX)
-                                    .voiceSpeed(1.0f)
+                                ElevenLabsVoiceSettings.builder()
+                                    .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
+                                    .apiKeyRef("my_elevenlabs_api_key")
+                                    .backgroundAudio(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                            .type(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Type
+                                                    .PREDEFINED_MEDIA
+                                            )
+                                            .value(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Value_
+                                                    .OFFICE
+                                            )
+                                            .volume(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Volume
+                                                    ._0_5
+                                            )
+                                            .build()
+                                    )
                                     .build()
                             )
                             .build()
@@ -568,6 +610,21 @@ internal class ActionServiceAsyncTest {
                         ElevenLabsVoiceSettings.builder()
                             .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                             .apiKeyRef("my_elevenlabs_api_key")
+                            .backgroundAudio(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                    .type(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                            .PREDEFINED_MEDIA
+                                    )
+                                    .value(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                            .OFFICE
+                                    )
+                                    .volume(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -636,6 +693,21 @@ internal class ActionServiceAsyncTest {
                         ElevenLabsVoiceSettings.builder()
                             .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                             .apiKeyRef("my_elevenlabs_api_key")
+                            .backgroundAudio(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                    .type(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                            .PREDEFINED_MEDIA
+                                    )
+                                    .value(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                            .OFFICE
+                                    )
+                                    .volume(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -957,6 +1029,21 @@ internal class ActionServiceAsyncTest {
                         ElevenLabsVoiceSettings.builder()
                             .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                             .apiKeyRef("my_elevenlabs_api_key")
+                            .backgroundAudio(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                    .type(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                            .PREDEFINED_MEDIA
+                                    )
+                                    .value(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                            .OFFICE
+                                    )
+                                    .volume(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -1170,6 +1257,29 @@ internal class ActionServiceAsyncTest {
                                         ElevenLabsVoiceSettings.builder()
                                             .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                                             .apiKeyRef("my_elevenlabs_api_key")
+                                            .backgroundAudio(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .builder()
+                                                    .type(
+                                                        ConversationRelayBackgroundAudio
+                                                            .PredefinedMedia
+                                                            .Type
+                                                            .PREDEFINED_MEDIA
+                                                    )
+                                                    .value(
+                                                        ConversationRelayBackgroundAudio
+                                                            .PredefinedMedia
+                                                            .Value_
+                                                            .OFFICE
+                                                    )
+                                                    .volume(
+                                                        ConversationRelayBackgroundAudio
+                                                            .PredefinedMedia
+                                                            .Volume
+                                                            ._0_5
+                                                    )
+                                                    .build()
+                                            )
                                             .build()
                                     )
                                     .build()
@@ -1218,6 +1328,25 @@ internal class ActionServiceAsyncTest {
                                 ElevenLabsVoiceSettings.builder()
                                     .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                                     .apiKeyRef("my_elevenlabs_api_key")
+                                    .backgroundAudio(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                            .type(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Type
+                                                    .PREDEFINED_MEDIA
+                                            )
+                                            .value(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Value_
+                                                    .OFFICE
+                                            )
+                                            .volume(
+                                                ConversationRelayBackgroundAudio.PredefinedMedia
+                                                    .Volume
+                                                    ._0_5
+                                            )
+                                            .build()
+                                    )
                                     .build()
                             )
                             .build()
@@ -1248,9 +1377,24 @@ internal class ActionServiceAsyncTest {
                     .url("wss://example.com/conversation-relay")
                     .voice("Telnyx.KokoroTTS.af")
                     .voiceSettings(
-                        TelnyxVoiceSettings.builder()
-                            .type(TelnyxVoiceSettings.Type.TELNYX)
-                            .voiceSpeed(1.0f)
+                        ElevenLabsVoiceSettings.builder()
+                            .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
+                            .apiKeyRef("my_elevenlabs_api_key")
+                            .backgroundAudio(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                    .type(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                            .PREDEFINED_MEDIA
+                                    )
+                                    .value(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Value_
+                                            .OFFICE
+                                    )
+                                    .volume(
+                                        ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                    )
+                                    .build()
+                            )
                             .build()
                     )
                     .build()

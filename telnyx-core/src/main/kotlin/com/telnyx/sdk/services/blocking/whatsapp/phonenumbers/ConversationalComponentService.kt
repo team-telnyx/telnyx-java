@@ -27,7 +27,7 @@ interface ConversationalComponentService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationalComponentService
 
-    /** Returns the conversational components configured for the specified WhatsApp phone number. */
+    /** Retrieve the conversational components configuration for a WhatsApp phone number. */
     fun list(phoneNumber: String): ConversationalComponentListResponse =
         list(phoneNumber, ConversationalComponentListParams.none())
 
@@ -62,7 +62,10 @@ interface ConversationalComponentService {
     ): ConversationalComponentListResponse =
         list(phoneNumber, ConversationalComponentListParams.none(), requestOptions)
 
-    /** Updates the conversational components configured for the specified WhatsApp phone number. */
+    /**
+     * Update the conversational components configuration, such as welcome messages and commands,
+     * for a WhatsApp phone number.
+     */
     fun patchAll(phoneNumber: String): ConversationalComponentPatchAllResponse =
         patchAll(phoneNumber, ConversationalComponentPatchAllParams.none())
 

@@ -17,7 +17,9 @@ internal class SqldbServiceTest {
         val sqldbService = client.storage().sqldbs()
 
         val sqlDatabaseResponseWrapper =
-            sqldbService.create(SqldbCreateParams.builder().name("my-database").build())
+            sqldbService.create(
+                SqldbCreateParams.builder().name("my-database").region("us-east-2").build()
+            )
 
         sqlDatabaseResponseWrapper.validate()
     }

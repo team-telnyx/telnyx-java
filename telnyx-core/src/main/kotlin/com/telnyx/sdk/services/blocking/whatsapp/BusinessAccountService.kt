@@ -36,7 +36,7 @@ interface BusinessAccountService {
     /** Manage Whatsapp business accounts */
     fun settings(): SettingService
 
-    /** Returns the configuration and status of the specified WhatsApp Business Account. */
+    /** Retrieve the details of a specific WhatsApp Business Account. */
     fun retrieve(id: String): BusinessAccountRetrieveResponse =
         retrieve(id, BusinessAccountRetrieveParams.none())
 
@@ -67,7 +67,9 @@ interface BusinessAccountService {
     fun retrieve(id: String, requestOptions: RequestOptions): BusinessAccountRetrieveResponse =
         retrieve(id, BusinessAccountRetrieveParams.none(), requestOptions)
 
-    /** Returns WhatsApp Business Accounts linked to the authenticated Telnyx account. */
+    /**
+     * Retrieve a list of the WhatsApp Business Accounts (WABAs) connected to your Telnyx account.
+     */
     fun list(): BusinessAccountListPage = list(BusinessAccountListParams.none())
 
     /** @see list */
@@ -85,7 +87,7 @@ interface BusinessAccountService {
     fun list(requestOptions: RequestOptions): BusinessAccountListPage =
         list(BusinessAccountListParams.none(), requestOptions)
 
-    /** Unlinks and deletes the specified WhatsApp Business Account resource from Telnyx. */
+    /** Delete a WhatsApp Business Account connection from your Telnyx account. */
     fun delete(id: String) = delete(id, BusinessAccountDeleteParams.none())
 
     /** @see delete */

@@ -9,6 +9,7 @@ import com.telnyx.sdk.services.async.ActionServiceAsync
 import com.telnyx.sdk.services.async.AddressServiceAsync
 import com.telnyx.sdk.services.async.AdvancedOrderServiceAsync
 import com.telnyx.sdk.services.async.AgentGatewayServiceAsync
+import com.telnyx.sdk.services.async.AgentRepoServiceAsync
 import com.telnyx.sdk.services.async.AiServiceAsync
 import com.telnyx.sdk.services.async.AlphanumericSenderIdServiceAsync
 import com.telnyx.sdk.services.async.ArtifactDownloadServiceAsync
@@ -91,6 +92,7 @@ import com.telnyx.sdk.services.async.LlmTokenGatewayServiceAsync
 import com.telnyx.sdk.services.async.MachinePaymentServiceAsync
 import com.telnyx.sdk.services.async.ManagedAccountServiceAsync
 import com.telnyx.sdk.services.async.MediaServiceAsync
+import com.telnyx.sdk.services.async.MeetingBotLoginGroupServiceAsync
 import com.telnyx.sdk.services.async.MeetingBotServiceAsync
 import com.telnyx.sdk.services.async.MeetingSessionServiceAsync
 import com.telnyx.sdk.services.async.MessageServiceAsync
@@ -897,6 +899,12 @@ interface TelnyxClientAsync {
     /** Detect the Telnyx text-to-speech watermark in audio. */
     fun audioWatermarkDetections(): AudioWatermarkDetectionServiceAsync
 
+    /** Push and import events, and their signed webhook delivery. */
+    fun agentRepos(): AgentRepoServiceAsync
+
+    /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+    fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -1579,5 +1587,11 @@ interface TelnyxClientAsync {
 
         /** Detect the Telnyx text-to-speech watermark in audio. */
         fun audioWatermarkDetections(): AudioWatermarkDetectionServiceAsync.WithRawResponse
+
+        /** Push and import events, and their signed webhook delivery. */
+        fun agentRepos(): AgentRepoServiceAsync.WithRawResponse
+
+        /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+        fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync.WithRawResponse
     }
 }

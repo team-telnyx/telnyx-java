@@ -16,6 +16,8 @@ import com.telnyx.sdk.services.blocking.AdvancedOrderService
 import com.telnyx.sdk.services.blocking.AdvancedOrderServiceImpl
 import com.telnyx.sdk.services.blocking.AgentGatewayService
 import com.telnyx.sdk.services.blocking.AgentGatewayServiceImpl
+import com.telnyx.sdk.services.blocking.AgentRepoService
+import com.telnyx.sdk.services.blocking.AgentRepoServiceImpl
 import com.telnyx.sdk.services.blocking.AiService
 import com.telnyx.sdk.services.blocking.AiServiceImpl
 import com.telnyx.sdk.services.blocking.AlphanumericSenderIdService
@@ -180,6 +182,8 @@ import com.telnyx.sdk.services.blocking.ManagedAccountService
 import com.telnyx.sdk.services.blocking.ManagedAccountServiceImpl
 import com.telnyx.sdk.services.blocking.MediaService
 import com.telnyx.sdk.services.blocking.MediaServiceImpl
+import com.telnyx.sdk.services.blocking.MeetingBotLoginGroupService
+import com.telnyx.sdk.services.blocking.MeetingBotLoginGroupServiceImpl
 import com.telnyx.sdk.services.blocking.MeetingBotService
 import com.telnyx.sdk.services.blocking.MeetingBotServiceImpl
 import com.telnyx.sdk.services.blocking.MeetingSessionService
@@ -1180,6 +1184,14 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
         AudioWatermarkDetectionServiceImpl(clientOptionsWithUserAgent)
     }
 
+    private val agentRepos: AgentRepoService by lazy {
+        AgentRepoServiceImpl(clientOptionsWithUserAgent)
+    }
+
+    private val meetingBotLoginGroups: MeetingBotLoginGroupService by lazy {
+        MeetingBotLoginGroupServiceImpl(clientOptionsWithUserAgent)
+    }
+
     override fun async(): TelnyxClientAsync = async
 
     override fun withRawResponse(): TelnyxClient.WithRawResponse = withRawResponse
@@ -1852,6 +1864,12 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
     /** Detect the Telnyx text-to-speech watermark in audio. */
     override fun audioWatermarkDetections(): AudioWatermarkDetectionService =
         audioWatermarkDetections
+
+    /** Push and import events, and their signed webhook delivery. */
+    override fun agentRepos(): AgentRepoService = agentRepos
+
+    /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+    override fun meetingBotLoginGroups(): MeetingBotLoginGroupService = meetingBotLoginGroups
 
     override fun close() = clientOptions.close()
 
@@ -2693,6 +2711,14 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
             AudioWatermarkDetectionServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val agentRepos: AgentRepoService.WithRawResponse by lazy {
+            AgentRepoServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
+        private val meetingBotLoginGroups: MeetingBotLoginGroupService.WithRawResponse by lazy {
+            MeetingBotLoginGroupServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): TelnyxClient.WithRawResponse =
@@ -3431,5 +3457,12 @@ class TelnyxClientImpl(private val clientOptions: ClientOptions) : TelnyxClient 
         /** Detect the Telnyx text-to-speech watermark in audio. */
         override fun audioWatermarkDetections(): AudioWatermarkDetectionService.WithRawResponse =
             audioWatermarkDetections
+
+        /** Push and import events, and their signed webhook delivery. */
+        override fun agentRepos(): AgentRepoService.WithRawResponse = agentRepos
+
+        /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+        override fun meetingBotLoginGroups(): MeetingBotLoginGroupService.WithRawResponse =
+            meetingBotLoginGroups
     }
 }

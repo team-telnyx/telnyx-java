@@ -69,7 +69,7 @@ interface PhoneNumberServiceAsync {
     fun list(requestOptions: RequestOptions): CompletableFuture<PhoneNumberListPageAsync> =
         list(PhoneNumberListParams.none(), requestOptions)
 
-    /** Removes the specified phone number from Telnyx WhatsApp management. */
+    /** Delete a phone number's WhatsApp registration from your account. */
     fun delete(phoneNumber: String): CompletableFuture<Void?> =
         delete(phoneNumber, PhoneNumberDeleteParams.none())
 
@@ -119,7 +119,7 @@ interface PhoneNumberServiceAsync {
     fun get(requestOptions: RequestOptions): CompletableFuture<PhoneNumberGetResponse> =
         get(PhoneNumberGetParams.none(), requestOptions)
 
-    /** Requests a new verification code for the specified WhatsApp phone number. */
+    /** Resend the verification code for a phone number that is being registered with WhatsApp. */
     fun resendVerification(phoneNumber: String): CompletableFuture<Void?> =
         resendVerification(phoneNumber, PhoneNumberResendVerificationParams.none())
 
@@ -234,7 +234,7 @@ interface PhoneNumberServiceAsync {
             requestOptions,
         )
 
-    /** Submits the verification code received for the specified WhatsApp phone number. */
+    /** Submit the verification code to complete WhatsApp registration of a phone number. */
     fun verify(phoneNumber: String, params: PhoneNumberVerifyParams): CompletableFuture<Void?> =
         verify(phoneNumber, params, RequestOptions.none())
 

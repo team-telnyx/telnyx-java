@@ -49,6 +49,7 @@ internal class SandboxTest {
                         .workdir("workdir")
                         .build()
                 )
+                .addSecret("string")
                 .startedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .state(SandboxState.QUEUED)
                 .tags(
@@ -100,6 +101,7 @@ internal class SandboxTest {
                     .workdir("workdir")
                     .build()
             )
+        assertThat(sandbox.secrets()).containsExactly("string")
         assertThat(sandbox.startedAt()).contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
         assertThat(sandbox.state()).isEqualTo(SandboxState.QUEUED)
         assertThat(sandbox.tags())
@@ -154,6 +156,7 @@ internal class SandboxTest {
                         .workdir("workdir")
                         .build()
                 )
+                .addSecret("string")
                 .startedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .state(SandboxState.QUEUED)
                 .tags(

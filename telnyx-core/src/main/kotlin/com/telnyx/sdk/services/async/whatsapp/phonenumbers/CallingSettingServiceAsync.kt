@@ -27,7 +27,7 @@ interface CallingSettingServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): CallingSettingServiceAsync
 
-    /** Returns the WhatsApp calling configuration for the specified phone number. */
+    /** Retrieve the WhatsApp calling settings for a phone number. */
     fun retrieve(phoneNumber: String): CompletableFuture<CallingSettingRetrieveResponse> =
         retrieve(phoneNumber, CallingSettingRetrieveParams.none())
 
@@ -64,7 +64,9 @@ interface CallingSettingServiceAsync {
     ): CompletableFuture<CallingSettingRetrieveResponse> =
         retrieve(phoneNumber, CallingSettingRetrieveParams.none(), requestOptions)
 
-    /** Enables or disables WhatsApp calling for the specified phone number. */
+    /**
+     * Enable or disable WhatsApp calling for a phone number and manage its calling configuration.
+     */
     fun update(
         phoneNumber: String,
         params: CallingSettingUpdateParams,
