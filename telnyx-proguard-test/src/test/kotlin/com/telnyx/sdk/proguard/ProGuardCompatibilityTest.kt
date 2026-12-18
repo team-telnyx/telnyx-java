@@ -262,6 +262,7 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.audioWatermarkDetections()).isNotNull()
         assertThat(client.agentRepos()).isNotNull()
         assertThat(client.meetingBotLoginGroups()).isNotNull()
+        assertThat(client.voiceSamples()).isNotNull()
     }
 
     @Test

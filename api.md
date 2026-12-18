@@ -2874,6 +2874,7 @@ Methods:
 - <code title="delete /voice_clones/{id}">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">delete</a>(params)</code>
 - <code title="post /voice_clones/from_upload">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">createFromUpload</a>(params)</code>
 - <code title="get /voice_clones/{id}/sample">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">downloadSample</a>(params)</code>
+- <code title="post /voice_clones/from_sample">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">fromSample</a>(params)</code>
 
 # VoiceDesigns
 
@@ -3944,3 +3945,15 @@ Methods:
 
 - <code title="post /meeting_bot_login_groups/{id}/logins">client.meetingBotLoginGroups().logins().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/meetingbotlogingroups/LoginService.kt">create</a>(params)</code>
 - <code title="delete /meeting_bot_login_groups/{id}/logins/{login_id}">client.meetingBotLoginGroups().logins().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/meetingbotlogingroups/LoginService.kt">delete</a>(params)</code>
+
+# VoiceSamples
+
+Methods:
+
+- <code title="post /voice_samples">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">create</a>(params)</code>
+- <code title="get /voice_samples/{id}">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">retrieve</a>(params)</code>
+- <code title="get /voice_samples">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">list</a>(params)</code>
+- <code title="delete /voice_samples/{id}">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">delete</a>(params)</code>
+- <code title="post /voice_samples/from_clone">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">fromClone</a>(params)</code>
+- <code title="get /voice_samples/{id}/audio">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">retrieveAudio</a>(params)</code>
+- <code title="get /voice_samples/{id}/reference">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">retrieveReference</a>(params)</code>

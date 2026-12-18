@@ -197,6 +197,7 @@ import com.telnyx.sdk.services.blocking.VirtualCrossConnectService
 import com.telnyx.sdk.services.blocking.VirtualCrossConnectsCoverageService
 import com.telnyx.sdk.services.blocking.VoiceCloneService
 import com.telnyx.sdk.services.blocking.VoiceDesignService
+import com.telnyx.sdk.services.blocking.VoiceSampleService
 import com.telnyx.sdk.services.blocking.VoiceSdkCallReportService
 import com.telnyx.sdk.services.blocking.WebSearchService
 import com.telnyx.sdk.services.blocking.WebhookDeliveryService
@@ -906,6 +907,11 @@ interface TelnyxClient {
     fun meetingBotLoginGroups(): MeetingBotLoginGroupService
 
     /**
+     * Store reusable reference recordings and clone them with any voice clone provider and model.
+     */
+    fun voiceSamples(): VoiceSampleService
+
+    /**
      * Closes this client, relinquishing any underlying resources.
      *
      * This is purposefully not inherited from [AutoCloseable] because the client is long-lived and
@@ -1590,5 +1596,11 @@ interface TelnyxClient {
 
         /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
         fun meetingBotLoginGroups(): MeetingBotLoginGroupService.WithRawResponse
+
+        /**
+         * Store reusable reference recordings and clone them with any voice clone provider and
+         * model.
+         */
+        fun voiceSamples(): VoiceSampleService.WithRawResponse
     }
 }

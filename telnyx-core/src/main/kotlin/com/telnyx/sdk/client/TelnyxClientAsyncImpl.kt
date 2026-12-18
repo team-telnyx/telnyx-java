@@ -392,6 +392,8 @@ import com.telnyx.sdk.services.async.VoiceCloneServiceAsync
 import com.telnyx.sdk.services.async.VoiceCloneServiceAsyncImpl
 import com.telnyx.sdk.services.async.VoiceDesignServiceAsync
 import com.telnyx.sdk.services.async.VoiceDesignServiceAsyncImpl
+import com.telnyx.sdk.services.async.VoiceSampleServiceAsync
+import com.telnyx.sdk.services.async.VoiceSampleServiceAsyncImpl
 import com.telnyx.sdk.services.async.VoiceSdkCallReportServiceAsync
 import com.telnyx.sdk.services.async.VoiceSdkCallReportServiceAsyncImpl
 import com.telnyx.sdk.services.async.WebSearchServiceAsync
@@ -1242,6 +1244,10 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
         MeetingBotLoginGroupServiceAsyncImpl(clientOptionsWithUserAgent)
     }
 
+    private val voiceSamples: VoiceSampleServiceAsync by lazy {
+        VoiceSampleServiceAsyncImpl(clientOptionsWithUserAgent)
+    }
+
     override fun sync(): TelnyxClient = sync
 
     override fun withRawResponse(): TelnyxClientAsync.WithRawResponse = withRawResponse
@@ -1937,6 +1943,11 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
 
     /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
     override fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync = meetingBotLoginGroups
+
+    /**
+     * Store reusable reference recordings and clone them with any voice clone provider and model.
+     */
+    override fun voiceSamples(): VoiceSampleServiceAsync = voiceSamples
 
     override fun close() = clientOptions.close()
 
@@ -2813,6 +2824,10 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
             MeetingBotLoginGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val voiceSamples: VoiceSampleServiceAsync.WithRawResponse by lazy {
+            VoiceSampleServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): TelnyxClientAsync.WithRawResponse =
@@ -3573,5 +3588,11 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
         /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
         override fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync.WithRawResponse =
             meetingBotLoginGroups
+
+        /**
+         * Store reusable reference recordings and clone them with any voice clone provider and
+         * model.
+         */
+        override fun voiceSamples(): VoiceSampleServiceAsync.WithRawResponse = voiceSamples
     }
 }
