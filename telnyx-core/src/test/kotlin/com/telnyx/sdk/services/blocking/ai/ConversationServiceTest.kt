@@ -118,6 +118,7 @@ internal class ConversationServiceTest {
                 .idempotencyKey("8e03978e-40d5-43e8-bc93-6894a57f9326")
                 .role("Role")
                 .content("")
+                .endedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                 .metadata(
                     ConversationAddMessageParams.Metadata.builder()
                         .putAdditionalProperty("foo", JsonValue.from("string"))

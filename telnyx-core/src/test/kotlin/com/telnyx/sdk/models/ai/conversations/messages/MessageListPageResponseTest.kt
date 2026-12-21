@@ -21,6 +21,7 @@ internal class MessageListPageResponseTest {
                         .role(MessageListResponse.Role.USER)
                         .text("text")
                         .createdAt(OffsetDateTime.parse("2025-04-15T13:07:28.764Z"))
+                        .endedAt(OffsetDateTime.parse("2025-04-15T13:07:31.214Z"))
                         .metadata(
                             MessageListResponse.Metadata.builder()
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -57,6 +58,7 @@ internal class MessageListPageResponseTest {
                     .role(MessageListResponse.Role.USER)
                     .text("text")
                     .createdAt(OffsetDateTime.parse("2025-04-15T13:07:28.764Z"))
+                    .endedAt(OffsetDateTime.parse("2025-04-15T13:07:31.214Z"))
                     .metadata(
                         MessageListResponse.Metadata.builder()
                             .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -98,6 +100,7 @@ internal class MessageListPageResponseTest {
                         .role(MessageListResponse.Role.USER)
                         .text("text")
                         .createdAt(OffsetDateTime.parse("2025-04-15T13:07:28.764Z"))
+                        .endedAt(OffsetDateTime.parse("2025-04-15T13:07:31.214Z"))
                         .metadata(
                             MessageListResponse.Metadata.builder()
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
