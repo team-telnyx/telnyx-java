@@ -25,6 +25,7 @@ import com.telnyx.sdk.models.voiceclones.VoiceCloneCreateFromUploadParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneCreateParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneDeleteParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneDownloadSampleParams
+import com.telnyx.sdk.models.voiceclones.VoiceCloneFromSampleParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneListPageAsync
 import com.telnyx.sdk.models.voiceclones.VoiceCloneListPageResponse
 import com.telnyx.sdk.models.voiceclones.VoiceCloneListParams
@@ -88,6 +89,13 @@ class VoiceCloneServiceAsyncImpl internal constructor(private val clientOptions:
     ): CompletableFuture<HttpResponse> =
         // get /voice_clones/{id}/sample
         withRawResponse().downloadSample(params, requestOptions)
+
+    override fun fromSample(
+        params: VoiceCloneFromSampleParams,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<VoiceCloneResponse> =
+        // post /voice_clones/from_sample
+        withRawResponse().fromSample(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         VoiceCloneServiceAsync.WithRawResponse {
@@ -294,6 +302,39 @@ class VoiceCloneServiceAsyncImpl internal constructor(private val clientOptions:
                     clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
                 }
                 .mapCancellable { response -> errorHandler.handle(response) }
+        }
+
+        private val fromSampleHandler: Handler<VoiceCloneResponse> =
+            jsonHandler<VoiceCloneResponse>(clientOptions.jsonMapper)
+
+        override fun fromSample(
+            params: VoiceCloneFromSampleParams,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<VoiceCloneResponse>> {
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.POST)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("voice_clones", "from_sample")
+                    .body(json(clientOptions.jsonMapper, params._body()))
+                    .build()
+                    .prepareAsync(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            return request
+                .composeCancellableAsync {
+                    clientOptions.httpClient.executeAsync(it, requestOptions).ownResponse()
+                }
+                .mapCancellable { response ->
+                    errorHandler.handle(response).parseable {
+                        response
+                            .use { fromSampleHandler.handle(it) }
+                            .also {
+                                if (requestOptions.responseValidation!!) {
+                                    it.validate()
+                                }
+                            }
+                    }
+                }
         }
     }
 }

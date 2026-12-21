@@ -64,6 +64,16 @@ private constructor(
     fun content(): Optional<String> = body.content()
 
     /**
+     * When the message turn ended. On user messages, the time end-of-speech was detected; on
+     * assistant messages, the time the response finished. Optional on message create; null while
+     * the message has not ended.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun endedAt(): Optional<OffsetDateTime> = body.endedAt()
+
+    /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
@@ -112,6 +122,13 @@ private constructor(
      * Unlike [content], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _content(): JsonField<String> = body._content()
+
+    /**
+     * Returns the raw JSON value of [endedAt].
+     *
+     * Unlike [endedAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _endedAt(): JsonField<OffsetDateTime> = body._endedAt()
 
     /**
      * Returns the raw JSON value of [metadata].
@@ -217,9 +234,9 @@ private constructor(
          * Otherwise, it's more convenient to use the top-level setters instead:
          * - [role]
          * - [content]
+         * - [endedAt]
          * - [metadata]
          * - [name]
-         * - [sentAt]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -243,6 +260,25 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun content(content: JsonField<String>) = apply { body.content(content) }
+
+        /**
+         * When the message turn ended. On user messages, the time end-of-speech was detected; on
+         * assistant messages, the time the response finished. Optional on message create; null
+         * while the message has not ended.
+         */
+        fun endedAt(endedAt: OffsetDateTime?) = apply { body.endedAt(endedAt) }
+
+        /** Alias for calling [Builder.endedAt] with `endedAt.orElse(null)`. */
+        fun endedAt(endedAt: Optional<OffsetDateTime>) = endedAt(endedAt.getOrNull())
+
+        /**
+         * Sets [Builder.endedAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.endedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun endedAt(endedAt: JsonField<OffsetDateTime>) = apply { body.endedAt(endedAt) }
 
         fun metadata(metadata: Metadata) = apply { body.metadata(metadata) }
 
@@ -489,6 +525,7 @@ private constructor(
     private constructor(
         private val role: JsonField<String>,
         private val content: JsonField<String>,
+        private val endedAt: JsonField<OffsetDateTime>,
         private val metadata: JsonField<Metadata>,
         private val name: JsonField<String>,
         private val sentAt: JsonField<OffsetDateTime>,
@@ -502,6 +539,9 @@ private constructor(
         private constructor(
             @JsonProperty("role") @ExcludeMissing role: JsonField<String> = JsonMissing.of(),
             @JsonProperty("content") @ExcludeMissing content: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("ended_at")
+            @ExcludeMissing
+            endedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
             @JsonProperty("metadata")
             @ExcludeMissing
             metadata: JsonField<Metadata> = JsonMissing.of(),
@@ -521,6 +561,7 @@ private constructor(
         ) : this(
             role,
             content,
+            endedAt,
             metadata,
             name,
             sentAt,
@@ -541,6 +582,16 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun content(): Optional<String> = content.getOptional("content")
+
+        /**
+         * When the message turn ended. On user messages, the time end-of-speech was detected; on
+         * assistant messages, the time the response finished. Optional on message create; null
+         * while the message has not ended.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun endedAt(): Optional<OffsetDateTime> = endedAt.getOptional("ended_at")
 
         /**
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -591,6 +642,15 @@ private constructor(
          * Unlike [content], this method doesn't throw if the JSON field has an unexpected type.
          */
         @JsonProperty("content") @ExcludeMissing fun _content(): JsonField<String> = content
+
+        /**
+         * Returns the raw JSON value of [endedAt].
+         *
+         * Unlike [endedAt], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("ended_at")
+        @ExcludeMissing
+        fun _endedAt(): JsonField<OffsetDateTime> = endedAt
 
         /**
          * Returns the raw JSON value of [metadata].
@@ -670,6 +730,7 @@ private constructor(
 
             private var role: JsonField<String>? = null
             private var content: JsonField<String> = JsonMissing.of()
+            private var endedAt: JsonField<OffsetDateTime> = JsonMissing.of()
             private var metadata: JsonField<Metadata> = JsonMissing.of()
             private var name: JsonField<String> = JsonMissing.of()
             private var sentAt: JsonField<OffsetDateTime> = JsonMissing.of()
@@ -682,6 +743,7 @@ private constructor(
             internal fun from(body: Body) = apply {
                 role = body.role
                 content = body.content
+                endedAt = body.endedAt
                 metadata = body.metadata
                 name = body.name
                 sentAt = body.sentAt
@@ -712,6 +774,25 @@ private constructor(
              * supported value.
              */
             fun content(content: JsonField<String>) = apply { this.content = content }
+
+            /**
+             * When the message turn ended. On user messages, the time end-of-speech was detected;
+             * on assistant messages, the time the response finished. Optional on message create;
+             * null while the message has not ended.
+             */
+            fun endedAt(endedAt: OffsetDateTime?) = endedAt(JsonField.ofNullable(endedAt))
+
+            /** Alias for calling [Builder.endedAt] with `endedAt.orElse(null)`. */
+            fun endedAt(endedAt: Optional<OffsetDateTime>) = endedAt(endedAt.getOrNull())
+
+            /**
+             * Sets [Builder.endedAt] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.endedAt] with a well-typed [OffsetDateTime] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun endedAt(endedAt: JsonField<OffsetDateTime>) = apply { this.endedAt = endedAt }
 
             fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
 
@@ -840,6 +921,7 @@ private constructor(
                 Body(
                     checkRequired("role", role),
                     content,
+                    endedAt,
                     metadata,
                     name,
                     sentAt,
@@ -868,6 +950,7 @@ private constructor(
 
             role()
             content()
+            endedAt()
             metadata().ifPresent { it.validate() }
             name()
             sentAt()
@@ -895,6 +978,7 @@ private constructor(
         internal fun validity(): Int =
             (if (role.asKnown().isPresent) 1 else 0) +
                 (if (content.asKnown().isPresent) 1 else 0) +
+                (if (endedAt.asKnown().isPresent) 1 else 0) +
                 (metadata.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (name.asKnown().isPresent) 1 else 0) +
                 (if (sentAt.asKnown().isPresent) 1 else 0) +
@@ -910,6 +994,7 @@ private constructor(
             return other is Body &&
                 role == other.role &&
                 content == other.content &&
+                endedAt == other.endedAt &&
                 metadata == other.metadata &&
                 name == other.name &&
                 sentAt == other.sentAt &&
@@ -923,6 +1008,7 @@ private constructor(
             Objects.hash(
                 role,
                 content,
+                endedAt,
                 metadata,
                 name,
                 sentAt,
@@ -936,7 +1022,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{role=$role, content=$content, metadata=$metadata, name=$name, sentAt=$sentAt, toolCallId=$toolCallId, toolCalls=$toolCalls, toolChoice=$toolChoice, additionalProperties=$additionalProperties}"
+            "Body{role=$role, content=$content, endedAt=$endedAt, metadata=$metadata, name=$name, sentAt=$sentAt, toolCallId=$toolCallId, toolCalls=$toolCalls, toolChoice=$toolChoice, additionalProperties=$additionalProperties}"
     }
 
     class Metadata

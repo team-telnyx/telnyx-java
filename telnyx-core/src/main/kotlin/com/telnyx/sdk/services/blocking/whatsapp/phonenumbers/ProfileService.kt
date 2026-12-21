@@ -31,7 +31,7 @@ interface ProfileService {
     /** Manage Whatsapp phone numbers */
     fun photo(): PhotoService
 
-    /** Returns the business profile displayed for the specified WhatsApp phone number. */
+    /** Retrieve the WhatsApp business profile associated with a phone number. */
     fun retrieve(phoneNumber: String): ProfileRetrieveResponse =
         retrieve(phoneNumber, ProfileRetrieveParams.none())
 
@@ -63,7 +63,7 @@ interface ProfileService {
     fun retrieve(phoneNumber: String, requestOptions: RequestOptions): ProfileRetrieveResponse =
         retrieve(phoneNumber, ProfileRetrieveParams.none(), requestOptions)
 
-    /** Updates the supplied business-profile fields for the specified WhatsApp phone number. */
+    /** Update the WhatsApp business profile associated with a phone number. */
     fun update(phoneNumber: String): ProfileUpdateResponse =
         update(phoneNumber, ProfileUpdateParams.none())
 
@@ -109,8 +109,8 @@ interface ProfileService {
         fun photo(): PhotoService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/phone_numbers/{phone_number}/profile`,
-         * but is otherwise the same as [ProfileService.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/phone_numbers/{phone_number}/profile`, but
+         * is otherwise the same as [ProfileService.retrieve].
          */
         @MustBeClosed
         fun retrieve(phoneNumber: String): HttpResponseFor<ProfileRetrieveResponse> =
@@ -154,9 +154,8 @@ interface ProfileService {
             retrieve(phoneNumber, ProfileRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile`, but is otherwise the same as
-         * [ProfileService.update].
+         * Returns a raw HTTP response for `patch /whatsapp/phone_numbers/{phone_number}/profile`,
+         * but is otherwise the same as [ProfileService.update].
          */
         @MustBeClosed
         fun update(phoneNumber: String): HttpResponseFor<ProfileUpdateResponse> =

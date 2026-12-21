@@ -11,6 +11,7 @@ import com.github.tomakehurst.wiremock.junit5.WireMockTest
 import com.telnyx.sdk.client.okhttp.TelnyxOkHttpClientAsync
 import com.telnyx.sdk.models.voiceclones.VoiceCloneCreateFromUploadParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneCreateParams
+import com.telnyx.sdk.models.voiceclones.VoiceCloneFromSampleParams
 import com.telnyx.sdk.models.voiceclones.VoiceCloneUpdateParams
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Disabled
@@ -139,5 +140,29 @@ internal class VoiceCloneServiceAsyncTest {
 
         val response = responseFuture.get()
         assertThat(response.body()).hasContent("abc")
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun fromSample() {
+        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val voiceCloneServiceAsync = client.voiceClones()
+
+        val voiceCloneResponseFuture =
+            voiceCloneServiceAsync.fromSample(
+                VoiceCloneFromSampleParams.builder()
+                    .name("Narrator (Qwen3TTS)")
+                    .voiceSampleId("7a1c2e4b-5d6f-4a8b-9c0d-1e2f3a4b5c6d")
+                    .gender(VoiceCloneFromSampleParams.Gender.FEMALE)
+                    .label("label")
+                    .language("language")
+                    .modelId(VoiceCloneFromSampleParams.ModelId.QWEN3_TTS)
+                    .provider(VoiceCloneFromSampleParams.Provider.TELNYX)
+                    .refText("ref_text")
+                    .build()
+            )
+
+        val voiceCloneResponse = voiceCloneResponseFuture.get()
+        voiceCloneResponse.validate()
     }
 }

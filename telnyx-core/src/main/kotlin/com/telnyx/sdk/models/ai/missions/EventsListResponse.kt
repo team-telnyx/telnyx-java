@@ -14,7 +14,6 @@ import com.telnyx.sdk.core.checkKnown
 import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
 import com.telnyx.sdk.models.ai.missions.runs.events.EventData
 import java.util.Collections
 import java.util.Objects
@@ -24,14 +23,16 @@ class EventsListResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val data: JsonField<List<EventData>>,
-    private val meta: JsonField<Meta>,
+    private val meta: JsonField<InferenceMissionsMeta>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("data") @ExcludeMissing data: JsonField<List<EventData>> = JsonMissing.of(),
-        @JsonProperty("meta") @ExcludeMissing meta: JsonField<Meta> = JsonMissing.of(),
+        @JsonProperty("meta")
+        @ExcludeMissing
+        meta: JsonField<InferenceMissionsMeta> = JsonMissing.of(),
     ) : this(data, meta, mutableMapOf())
 
     /**
@@ -44,7 +45,7 @@ private constructor(
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
-    fun meta(): Meta = meta.getRequired("meta")
+    fun meta(): InferenceMissionsMeta = meta.getRequired("meta")
 
     /**
      * Returns the raw JSON value of [data].
@@ -58,7 +59,7 @@ private constructor(
      *
      * Unlike [meta], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("meta") @ExcludeMissing fun _meta(): JsonField<Meta> = meta
+    @JsonProperty("meta") @ExcludeMissing fun _meta(): JsonField<InferenceMissionsMeta> = meta
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -90,7 +91,7 @@ private constructor(
     class Builder internal constructor() {
 
         private var data: JsonField<MutableList<EventData>>? = null
-        private var meta: JsonField<Meta>? = null
+        private var meta: JsonField<InferenceMissionsMeta>? = null
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -125,15 +126,16 @@ private constructor(
                 }
         }
 
-        fun meta(meta: Meta) = meta(JsonField.of(meta))
+        fun meta(meta: InferenceMissionsMeta) = meta(JsonField.of(meta))
 
         /**
          * Sets [Builder.meta] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.meta] with a well-typed [Meta] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.meta] with a well-typed [InferenceMissionsMeta] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun meta(meta: JsonField<Meta>) = apply { this.meta = meta }
+        fun meta(meta: JsonField<InferenceMissionsMeta>) = apply { this.meta = meta }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()

@@ -10,7 +10,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Removes the specified phone number from Telnyx WhatsApp management. */
+/** Delete a phone number's WhatsApp registration from your account. */
 class PhoneNumberDeleteParams
 private constructor(
     private val phoneNumber: String?,

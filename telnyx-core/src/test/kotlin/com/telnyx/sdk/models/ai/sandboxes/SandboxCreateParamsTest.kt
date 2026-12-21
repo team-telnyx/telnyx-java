@@ -29,6 +29,7 @@ internal class SandboxCreateParamsTest {
             .name("train-run-42")
             .queueTimeout(1800L)
             .readinessProbe(ReadinessProbe.TcpPortProbe.builder().tcpPort(1L).exec(null).build())
+            .addSecret("_1k__0")
             .tags(
                 SandboxCreateParams.Tags.builder()
                     .putAdditionalProperty("project", JsonValue.from("llm-ft"))
@@ -62,6 +63,7 @@ internal class SandboxCreateParamsTest {
                 .readinessProbe(
                     ReadinessProbe.TcpPortProbe.builder().tcpPort(1L).exec(null).build()
                 )
+                .addSecret("_1k__0")
                 .tags(
                     SandboxCreateParams.Tags.builder()
                         .putAdditionalProperty("project", JsonValue.from("llm-ft"))
@@ -115,6 +117,7 @@ internal class SandboxCreateParamsTest {
                 .readinessProbe(
                     ReadinessProbe.TcpPortProbe.builder().tcpPort(1L).exec(null).build()
                 )
+                .addSecret("_1k__0")
                 .tags(
                     SandboxCreateParams.Tags.builder()
                         .putAdditionalProperty("project", JsonValue.from("llm-ft"))
@@ -148,6 +151,7 @@ internal class SandboxCreateParamsTest {
                     ReadinessProbe.TcpPortProbe.builder().tcpPort(1L).exec(null).build()
                 )
             )
+        assertThat(body.secrets().getOrNull()).containsExactly("_1k__0")
         assertThat(body.tags())
             .contains(
                 SandboxCreateParams.Tags.builder()

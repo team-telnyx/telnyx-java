@@ -79,8 +79,8 @@ interface UserDataServiceAsync {
         ): UserDataServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/user_data`, but is otherwise the same
-         * as [UserDataServiceAsync.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/user_data`, but is otherwise the same as
+         * [UserDataServiceAsync.retrieve].
          */
         fun retrieve(): CompletableFuture<HttpResponseFor<UserDataRetrieveResponse>> =
             retrieve(UserDataRetrieveParams.none())
@@ -104,8 +104,8 @@ interface UserDataServiceAsync {
             retrieve(UserDataRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch /v2/whatsapp/user_data`, but is otherwise the same
-         * as [UserDataServiceAsync.update].
+         * Returns a raw HTTP response for `patch /whatsapp/user_data`, but is otherwise the same as
+         * [UserDataServiceAsync.update].
          */
         fun update(): CompletableFuture<HttpResponseFor<UserDataUpdateResponse>> =
             update(UserDataUpdateParams.none())

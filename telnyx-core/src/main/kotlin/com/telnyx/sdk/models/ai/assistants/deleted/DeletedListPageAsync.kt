@@ -5,7 +5,6 @@ package com.telnyx.sdk.models.ai.assistants.deleted
 import com.telnyx.sdk.core.AutoPagerAsync
 import com.telnyx.sdk.core.PageAsync
 import com.telnyx.sdk.core.checkRequired
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
 import com.telnyx.sdk.services.async.ai.assistants.DeletedServiceAsync
 import java.util.Objects
 import java.util.Optional
@@ -36,7 +35,7 @@ private constructor(
      *
      * @see DeletedListPageResponse.meta
      */
-    fun meta(): Optional<Meta> = response._meta().getOptional("meta")
+    fun meta(): Optional<InferenceEmbeddingMeta> = response._meta().getOptional("meta")
 
     override fun items(): List<DeletedAssistant> = data()
 

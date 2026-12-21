@@ -1613,6 +1613,8 @@ Methods:
 
 - <code title="patch /phone_numbers/{id}/actions/bundle_status_change">client.phoneNumbers().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/phonenumbers/ActionService.kt">changeBundleStatus</a>(params)</code>
 - <code title="post /phone_numbers/{id}/actions/enable_emergency">client.phoneNumbers().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/phonenumbers/ActionService.kt">enableEmergency</a>(params)</code>
+- <code title="patch /phone_numbers/{id}/actions/disable_pidflo_mime">client.phoneNumbers().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/phonenumbers/ActionService.kt">updateDisablePidfloMime</a>(params)</code>
+- <code title="patch /phone_numbers/{id}/actions/enable_pidflo_mime">client.phoneNumbers().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/phonenumbers/ActionService.kt">updateEnablePidfloMime</a>(params)</code>
 - <code title="post /phone_numbers/actions/verify_ownership">client.phoneNumbers().actions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/phonenumbers/ActionService.kt">verifyOwnership</a>(params)</code>
 
 ## CsvDownloads
@@ -2743,71 +2745,71 @@ Methods:
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">retrieve</a>(params)</code>
-- <code title="get /v2/whatsapp/business_accounts">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">list</a>(params)</code>
-- <code title="delete /v2/whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">delete</a>(params)</code>
+- <code title="get /whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">retrieve</a>(params)</code>
+- <code title="get /whatsapp/business_accounts">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">list</a>(params)</code>
+- <code title="delete /whatsapp/business_accounts/{id}">client.whatsapp().businessAccounts().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/BusinessAccountService.kt">delete</a>(params)</code>
 
 ### PhoneNumbers
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">list</a>(params)</code>
-- <code title="post /v2/whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">initializeVerification</a>(params)</code>
+- <code title="get /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">list</a>(params)</code>
+- <code title="post /whatsapp/business_accounts/{id}/phone_numbers">client.whatsapp().businessAccounts().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/PhoneNumberService.kt">initializeVerification</a>(params)</code>
 
 ### Settings
 
 Methods:
 
-- <code title="get /v2/whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/business_accounts/{id}/settings">client.whatsapp().businessAccounts().settings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/businessaccounts/SettingService.kt">update</a>(params)</code>
 
 ## Templates
 
 Methods:
 
-- <code title="post /v2/whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">create</a>(params)</code>
-- <code title="get /v2/whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">list</a>(params)</code>
+- <code title="post /whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">create</a>(params)</code>
+- <code title="get /whatsapp/message_templates">client.whatsapp().templates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/TemplateService.kt">list</a>(params)</code>
 
 ## PhoneNumbers
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">list</a>(params)</code>
-- <code title="delete /v2/whatsapp/phone_numbers/{phone_number}">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">delete</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">list</a>(params)</code>
+- <code title="delete /whatsapp/phone_numbers/{phone_number}">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">delete</a>(params)</code>
 - <code title="get /whatsapp/phone_numbers">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">get</a>(params)</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/resend_verification">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">resendVerification</a>(params)</code>
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/conversation_window">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">retrieveConversationWindow</a>(params)</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/resend_verification">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">resendVerification</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/conversation_window">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">retrieveConversationWindow</a>(params)</code>
 - <code title="get /whatsapp/phone_numbers/{phone_number}">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">retrievePhoneNumber</a>(params)</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/verify">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">verify</a>(params)</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/verify">client.whatsapp().phoneNumbers().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/PhoneNumberService.kt">verify</a>(params)</code>
 
 ### CallingSettings
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/calling_settings">client.whatsapp().phoneNumbers().callingSettings().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/CallingSettingService.kt">update</a>(params)</code>
 
 ### Profile
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">retrieve</a>(params)</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">retrieve</a>(params)</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/profile">client.whatsapp().phoneNumbers().profile().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ProfileService.kt">update</a>(params)</code>
 
 #### Photo
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">retrieve</a>(params)</code>
-- <code title="delete /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">delete</a>(params)</code>
-- <code title="post /v2/whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">upload</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">retrieve</a>(params)</code>
+- <code title="delete /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">delete</a>(params)</code>
+- <code title="post /whatsapp/phone_numbers/{phone_number}/profile/photo">client.whatsapp().phoneNumbers().profile().photo().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/profile/PhotoService.kt">upload</a>(params)</code>
 
 ### ConversationalComponents
 
 Methods:
 
-- <code title="get /v2/whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">list</a>(params)</code>
-- <code title="patch /v2/whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">patchAll</a>(params)</code>
+- <code title="get /whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">list</a>(params)</code>
+- <code title="patch /whatsapp/phone_numbers/{phone_number}/conversational_components">client.whatsapp().phoneNumbers().conversationalComponents().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/phonenumbers/ConversationalComponentService.kt">patchAll</a>(params)</code>
 
 ### CallingRouting
 
@@ -2820,8 +2822,8 @@ Methods:
 
 Methods:
 
-- <code title="get /v2/whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">retrieve</a>()</code>
-- <code title="patch /v2/whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">update</a>(params)</code>
+- <code title="get /whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">retrieve</a>()</code>
+- <code title="patch /whatsapp/user_data">client.whatsapp().userData().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/whatsapp/UserDataService.kt">update</a>(params)</code>
 
 ## Signup
 
@@ -2872,6 +2874,7 @@ Methods:
 - <code title="delete /voice_clones/{id}">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">delete</a>(params)</code>
 - <code title="post /voice_clones/from_upload">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">createFromUpload</a>(params)</code>
 - <code title="get /voice_clones/{id}/sample">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">downloadSample</a>(params)</code>
+- <code title="post /voice_clones/from_sample">client.voiceClones().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceCloneService.kt">fromSample</a>(params)</code>
 
 # VoiceDesigns
 
@@ -2934,6 +2937,7 @@ Methods:
 Methods:
 
 - <code title="patch /enterprises/{enterprise_id}/reputation/loa">client.enterprises().reputation().loa().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/enterprises/reputation/LoaService.kt">update</a>(params)</code>
+- <code title="get /enterprises/{enterprise_id}/reputation/loa">client.enterprises().reputation().loa().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/enterprises/reputation/LoaService.kt">list</a>(params)</code>
 - <code title="post /enterprises/{enterprise_id}/reputation/loa">client.enterprises().reputation().loa().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/enterprises/reputation/LoaService.kt">render</a>(params)</code>
 
 ### Remediation
@@ -3646,6 +3650,15 @@ Methods:
 - <code title="put /agent_gateways/{instance_id}/teams/{team_id}/tool_permissions">client.agentGateways().teams().toolPermissions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentgateways/teams/ToolPermissionService.kt">create</a>(params)</code>
 - <code title="get /agent_gateways/{instance_id}/teams/{team_id}/tool_permissions">client.agentGateways().teams().toolPermissions().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentgateways/teams/ToolPermissionService.kt">list</a>(params)</code>
 
+## CaCertificates
+
+Methods:
+
+- <code title="post /agent_gateways/{instance_id}/ca_certificates">client.agentGateways().caCertificates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentgateways/CaCertificateService.kt">create</a>(params)</code>
+- <code title="get /agent_gateways/{instance_id}/ca_certificates/{certificate_id}">client.agentGateways().caCertificates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentgateways/CaCertificateService.kt">retrieve</a>(params)</code>
+- <code title="get /agent_gateways/{instance_id}/ca_certificates">client.agentGateways().caCertificates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentgateways/CaCertificateService.kt">list</a>(params)</code>
+- <code title="delete /agent_gateways/{instance_id}/ca_certificates/{certificate_id}">client.agentGateways().caCertificates().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentgateways/CaCertificateService.kt">delete</a>(params)</code>
+
 # CalendarConnections
 
 Methods:
@@ -3835,3 +3848,112 @@ Methods:
 Methods:
 
 - <code title="post /audio_watermark_detections">client.audioWatermarkDetections().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AudioWatermarkDetectionService.kt">create</a>(params)</code>
+
+# AgentRepos
+
+Methods:
+
+- <code title="get /agent_repos/events">client.agentRepos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/AgentRepoService.kt">retrieveEvents</a>(params)</code>
+
+## Maintenance
+
+Methods:
+
+- <code title="post /agent_repos/maintenance/sweep">client.agentRepos().maintenance().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/MaintenanceService.kt">sweep</a>()</code>
+
+## Namespaces
+
+Methods:
+
+- <code title="post /agent_repos/namespaces">client.agentRepos().namespaces().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/NamespaceService.kt">create</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}">client.agentRepos().namespaces().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/NamespaceService.kt">retrieve</a>(params)</code>
+- <code title="get /agent_repos/namespaces">client.agentRepos().namespaces().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/NamespaceService.kt">list</a>(params)</code>
+- <code title="delete /agent_repos/namespaces/{namespace}">client.agentRepos().namespaces().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/NamespaceService.kt">delete</a>(params)</code>
+
+### Repos
+
+Methods:
+
+- <code title="post /agent_repos/namespaces/{namespace}/repos">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">create</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieve</a>(params)</code>
+- <code title="patch /agent_repos/namespaces/{namespace}/repos/{name}">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">update</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">list</a>(params)</code>
+- <code title="delete /agent_repos/namespaces/{namespace}/repos/{name}">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">delete</a>(params)</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/commits">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">commits</a>(params)</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/compact">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">compact</a>(params)</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/fork">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">fork</a>(params)</code>
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/import">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">import\_</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/blob/{hash}">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveBlob</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/file">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveFile</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/commit/{hash}">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveGet</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/tree/{hash}">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveGet3</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/log">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveLog</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/raw/{ref}/{path}">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveRaw</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/refs">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveRefs</a>(params)</code>
+- <code title="get /agent_repos/namespaces/{namespace}/repos/{name}/tokens">client.agentRepos().namespaces().repos().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/RepoService.kt">retrieveTokens</a>(params)</code>
+
+#### Branches
+
+Methods:
+
+- <code title="post /agent_repos/namespaces/{namespace}/repos/{name}/branches">client.agentRepos().namespaces().repos().branches().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/repos/BranchService.kt">create</a>(params)</code>
+- <code title="delete /agent_repos/namespaces/{namespace}/repos/{name}/branches/{branch}">client.agentRepos().namespaces().repos().branches().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/repos/BranchService.kt">delete</a>(params)</code>
+
+### Tokens
+
+Methods:
+
+- <code title="post /agent_repos/namespaces/{namespace}/tokens">client.agentRepos().namespaces().tokens().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/TokenService.kt">create</a>(params)</code>
+- <code title="delete /agent_repos/namespaces/{namespace}/tokens/{id}">client.agentRepos().namespaces().tokens().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/namespaces/TokenService.kt">delete</a>(params)</code>
+
+## Storage
+
+Methods:
+
+- <code title="put /agent_repos/storage">client.agentRepos().storage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/StorageService.kt">create</a>(params)</code>
+- <code title="get /agent_repos/storage">client.agentRepos().storage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/StorageService.kt">list</a>()</code>
+- <code title="delete /agent_repos/storage">client.agentRepos().storage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/StorageService.kt">deleteAll</a>()</code>
+
+## Usage
+
+Methods:
+
+- <code title="get /agent_repos/usage">client.agentRepos().usage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/UsageService.kt">list</a>()</code>
+- <code title="get /agent_repos/usage/operations">client.agentRepos().usage().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/UsageService.kt">retrieveOperations</a>(params)</code>
+
+## Webhook
+
+Methods:
+
+- <code title="put /agent_repos/webhook">client.agentRepos().webhook().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/WebhookService.kt">create</a>(params)</code>
+- <code title="get /agent_repos/webhook">client.agentRepos().webhook().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/WebhookService.kt">list</a>()</code>
+- <code title="delete /agent_repos/webhook">client.agentRepos().webhook().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/WebhookService.kt">deleteAll</a>()</code>
+- <code title="post /agent_repos/webhook/deliver">client.agentRepos().webhook().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/agentrepos/WebhookService.kt">deliver</a>()</code>
+
+# MeetingBotLoginGroups
+
+Methods:
+
+- <code title="post /meeting_bot_login_groups">client.meetingBotLoginGroups().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingBotLoginGroupService.kt">create</a>(params)</code>
+- <code title="get /meeting_bot_login_groups/{id}">client.meetingBotLoginGroups().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingBotLoginGroupService.kt">retrieve</a>(params)</code>
+- <code title="get /meeting_bot_login_groups">client.meetingBotLoginGroups().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingBotLoginGroupService.kt">list</a>()</code>
+- <code title="delete /meeting_bot_login_groups/{id}">client.meetingBotLoginGroups().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/MeetingBotLoginGroupService.kt">delete</a>(params)</code>
+
+## Logins
+
+Methods:
+
+- <code title="post /meeting_bot_login_groups/{id}/logins">client.meetingBotLoginGroups().logins().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/meetingbotlogingroups/LoginService.kt">create</a>(params)</code>
+- <code title="delete /meeting_bot_login_groups/{id}/logins/{login_id}">client.meetingBotLoginGroups().logins().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/meetingbotlogingroups/LoginService.kt">delete</a>(params)</code>
+
+# VoiceSamples
+
+Methods:
+
+- <code title="post /voice_samples">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">create</a>(params)</code>
+- <code title="get /voice_samples/{id}">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">retrieve</a>(params)</code>
+- <code title="get /voice_samples">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">list</a>(params)</code>
+- <code title="delete /voice_samples/{id}">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">delete</a>(params)</code>
+- <code title="post /voice_samples/from_clone">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">fromClone</a>(params)</code>
+- <code title="get /voice_samples/{id}/audio">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">retrieveAudio</a>(params)</code>
+- <code title="get /voice_samples/{id}/reference">client.voiceSamples().<a href="./telnyx-core/src/main/kotlin/com/telnyx/sdk/services/blocking/VoiceSampleService.kt">retrieveReference</a>(params)</code>

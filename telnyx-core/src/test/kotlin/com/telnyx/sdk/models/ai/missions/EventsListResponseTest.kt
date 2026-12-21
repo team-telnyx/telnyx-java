@@ -5,7 +5,6 @@ package com.telnyx.sdk.models.ai.missions
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
 import com.telnyx.sdk.models.ai.missions.runs.events.EventData
 import com.telnyx.sdk.models.ai.missions.runs.events.EventType
 import java.time.OffsetDateTime
@@ -36,7 +35,7 @@ internal class EventsListResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceMissionsMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -65,7 +64,12 @@ internal class EventsListResponseTest {
             )
         assertThat(eventsListResponse.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceMissionsMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -92,7 +96,7 @@ internal class EventsListResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceMissionsMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

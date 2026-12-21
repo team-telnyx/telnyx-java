@@ -40,14 +40,14 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
         params: PhoneNumberListParams,
         requestOptions: RequestOptions,
     ): PhoneNumberListPage =
-        // get /v2/whatsapp/business_accounts/{id}/phone_numbers
+        // get /whatsapp/business_accounts/{id}/phone_numbers
         withRawResponse().list(params, requestOptions).parse()
 
     override fun initializeVerification(
         params: PhoneNumberInitializeVerificationParams,
         requestOptions: RequestOptions,
     ) {
-        // post /v2/whatsapp/business_accounts/{id}/phone_numbers
+        // post /whatsapp/business_accounts/{id}/phone_numbers
         withRawResponse().initializeVerification(params, requestOptions)
     }
 
@@ -79,7 +79,6 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),
@@ -121,7 +120,6 @@ class PhoneNumberServiceImpl internal constructor(private val clientOptions: Cli
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),

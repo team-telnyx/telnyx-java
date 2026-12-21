@@ -32,6 +32,8 @@ import com.telnyx.sdk.models.agentgateways.AgentGatewayRetrieveSpendLogsParams
 import com.telnyx.sdk.models.agentgateways.AgentGatewayRetrieveSpendLogsResponse
 import com.telnyx.sdk.services.async.agentgateways.ApiServiceAsync
 import com.telnyx.sdk.services.async.agentgateways.ApiServiceAsyncImpl
+import com.telnyx.sdk.services.async.agentgateways.CaCertificateServiceAsync
+import com.telnyx.sdk.services.async.agentgateways.CaCertificateServiceAsyncImpl
 import com.telnyx.sdk.services.async.agentgateways.GuardrailServiceAsync
 import com.telnyx.sdk.services.async.agentgateways.GuardrailServiceAsyncImpl
 import com.telnyx.sdk.services.async.agentgateways.KeyServiceAsync
@@ -75,6 +77,10 @@ class AgentGatewayServiceAsyncImpl internal constructor(private val clientOption
 
     private val teams: TeamServiceAsync by lazy { TeamServiceAsyncImpl(clientOptions) }
 
+    private val caCertificates: CaCertificateServiceAsync by lazy {
+        CaCertificateServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): AgentGatewayServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): AgentGatewayServiceAsync =
@@ -100,6 +106,9 @@ class AgentGatewayServiceAsyncImpl internal constructor(private val clientOption
 
     /** Teams on an instance: shared model lists, budgets, and rate limits. */
     override fun teams(): TeamServiceAsync = teams
+
+    /** Custom CA certificates an instance trusts for outbound HTTPS calls. */
+    override fun caCertificates(): CaCertificateServiceAsync = caCertificates
 
     override fun create(
         params: AgentGatewayCreateParams,
@@ -177,6 +186,10 @@ class AgentGatewayServiceAsyncImpl internal constructor(private val clientOption
             TeamServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val caCertificates: CaCertificateServiceAsync.WithRawResponse by lazy {
+            CaCertificateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): AgentGatewayServiceAsync.WithRawResponse =
@@ -205,6 +218,9 @@ class AgentGatewayServiceAsyncImpl internal constructor(private val clientOption
 
         /** Teams on an instance: shared model lists, budgets, and rate limits. */
         override fun teams(): TeamServiceAsync.WithRawResponse = teams
+
+        /** Custom CA certificates an instance trusts for outbound HTTPS calls. */
+        override fun caCertificates(): CaCertificateServiceAsync.WithRawResponse = caCertificates
 
         private val createHandler: Handler<AgentGatewayResponse> =
             jsonHandler<AgentGatewayResponse>(clientOptions.jsonMapper)

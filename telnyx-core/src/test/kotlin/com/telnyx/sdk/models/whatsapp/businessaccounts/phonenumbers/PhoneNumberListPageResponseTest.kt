@@ -4,7 +4,8 @@ package com.telnyx.sdk.models.whatsapp.businessaccounts.phonenumbers
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.alphanumericsenderids.MessagingPaginationMeta0b38e7044b
+import com.telnyx.sdk.models.MessagingPaginationMeta
+import com.telnyx.sdk.models.whatsapp.phonenumbers.WhatsappPhoneResponse
 import java.time.OffsetDateTime
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -17,17 +18,13 @@ internal class PhoneNumberListPageResponseTest {
         val phoneNumberListPageResponse =
             PhoneNumberListPageResponse.builder()
                 .addData(
-                    PhoneNumberListResponse.builder()
+                    WhatsappPhoneResponse.builder()
                         .callingEnabled(true)
-                        .coexistenceState(
-                            PhoneNumberListResponse.CoexistenceState.PENDING_ONBOARDING
-                        )
+                        .coexistenceState(WhatsappPhoneResponse.CoexistenceState.PENDING_ONBOARDING)
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .displayName("display_name")
                         .enabled(true)
                         .isOnBizApp(true)
-                        .messagingLimitTier("messaging_limit_tier")
-                        .nameStatus("name_status")
                         .phoneNumber("phone_number")
                         .phoneNumberId("phone_number_id")
                         .qualityRating("quality_rating")
@@ -35,7 +32,7 @@ internal class PhoneNumberListPageResponseTest {
                         .status("status")
                         .syncDeadline(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .syncProgress(
-                            PhoneNumberListResponse.SyncProgress.builder()
+                            WhatsappPhoneResponse.SyncProgress.builder()
                                 .contactsStatus("contacts_status")
                                 .historyChunkOrder(0L)
                                 .historyPhase(0L)
@@ -44,12 +41,11 @@ internal class PhoneNumberListPageResponseTest {
                                 .build()
                         )
                         .userId("user_id")
-                        .verifiedName("verified_name")
                         .wabaId("waba_id")
                         .build()
                 )
                 .meta(
-                    MessagingPaginationMeta0b38e7044b.builder()
+                    MessagingPaginationMeta.builder()
                         .pageNumber(2L)
                         .pageSize(25L)
                         .totalPages(3L)
@@ -60,15 +56,13 @@ internal class PhoneNumberListPageResponseTest {
 
         assertThat(phoneNumberListPageResponse.data().getOrNull())
             .containsExactly(
-                PhoneNumberListResponse.builder()
+                WhatsappPhoneResponse.builder()
                     .callingEnabled(true)
-                    .coexistenceState(PhoneNumberListResponse.CoexistenceState.PENDING_ONBOARDING)
+                    .coexistenceState(WhatsappPhoneResponse.CoexistenceState.PENDING_ONBOARDING)
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .displayName("display_name")
                     .enabled(true)
                     .isOnBizApp(true)
-                    .messagingLimitTier("messaging_limit_tier")
-                    .nameStatus("name_status")
                     .phoneNumber("phone_number")
                     .phoneNumberId("phone_number_id")
                     .qualityRating("quality_rating")
@@ -76,7 +70,7 @@ internal class PhoneNumberListPageResponseTest {
                     .status("status")
                     .syncDeadline(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .syncProgress(
-                        PhoneNumberListResponse.SyncProgress.builder()
+                        WhatsappPhoneResponse.SyncProgress.builder()
                             .contactsStatus("contacts_status")
                             .historyChunkOrder(0L)
                             .historyPhase(0L)
@@ -85,13 +79,12 @@ internal class PhoneNumberListPageResponseTest {
                             .build()
                     )
                     .userId("user_id")
-                    .verifiedName("verified_name")
                     .wabaId("waba_id")
                     .build()
             )
         assertThat(phoneNumberListPageResponse.meta())
             .contains(
-                MessagingPaginationMeta0b38e7044b.builder()
+                MessagingPaginationMeta.builder()
                     .pageNumber(2L)
                     .pageSize(25L)
                     .totalPages(3L)
@@ -106,17 +99,13 @@ internal class PhoneNumberListPageResponseTest {
         val phoneNumberListPageResponse =
             PhoneNumberListPageResponse.builder()
                 .addData(
-                    PhoneNumberListResponse.builder()
+                    WhatsappPhoneResponse.builder()
                         .callingEnabled(true)
-                        .coexistenceState(
-                            PhoneNumberListResponse.CoexistenceState.PENDING_ONBOARDING
-                        )
+                        .coexistenceState(WhatsappPhoneResponse.CoexistenceState.PENDING_ONBOARDING)
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .displayName("display_name")
                         .enabled(true)
                         .isOnBizApp(true)
-                        .messagingLimitTier("messaging_limit_tier")
-                        .nameStatus("name_status")
                         .phoneNumber("phone_number")
                         .phoneNumberId("phone_number_id")
                         .qualityRating("quality_rating")
@@ -124,7 +113,7 @@ internal class PhoneNumberListPageResponseTest {
                         .status("status")
                         .syncDeadline(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .syncProgress(
-                            PhoneNumberListResponse.SyncProgress.builder()
+                            WhatsappPhoneResponse.SyncProgress.builder()
                                 .contactsStatus("contacts_status")
                                 .historyChunkOrder(0L)
                                 .historyPhase(0L)
@@ -133,12 +122,11 @@ internal class PhoneNumberListPageResponseTest {
                                 .build()
                         )
                         .userId("user_id")
-                        .verifiedName("verified_name")
                         .wabaId("waba_id")
                         .build()
                 )
                 .meta(
-                    MessagingPaginationMeta0b38e7044b.builder()
+                    MessagingPaginationMeta.builder()
                         .pageNumber(2L)
                         .pageSize(25L)
                         .totalPages(3L)

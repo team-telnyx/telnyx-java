@@ -39,6 +39,7 @@ private constructor(
     private val sourceVoiceDesignVersion: JsonField<Long>,
     private val status: JsonField<Status>,
     private val updatedAt: JsonField<OffsetDateTime>,
+    private val voiceSampleId: JsonField<String>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -73,6 +74,9 @@ private constructor(
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("voice_sample_id")
+        @ExcludeMissing
+        voiceSampleId: JsonField<String> = JsonMissing.of(),
     ) : this(
         id,
         createdAt,
@@ -89,6 +93,7 @@ private constructor(
         sourceVoiceDesignVersion,
         status,
         updatedAt,
+        voiceSampleId,
         mutableMapOf(),
     )
 
@@ -184,7 +189,7 @@ private constructor(
     fun recordType(): Optional<RecordType> = recordType.getOptional("record_type")
 
     /**
-     * UUID of the source voice design. `null` for upload-based clones.
+     * UUID of the source voice design. `null` for clones created from an upload or a voice sample.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -193,7 +198,8 @@ private constructor(
         sourceVoiceDesignId.getOptional("source_voice_design_id")
 
     /**
-     * Version of the source voice design used. `null` for upload-based clones.
+     * Version of the source voice design used. `null` for clones created from an upload or a voice
+     * sample.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -217,6 +223,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun updatedAt(): Optional<OffsetDateTime> = updatedAt.getOptional("updated_at")
+
+    /**
+     * UUID of the voice sample this clone was created from or backs, if any. Becomes `null` when
+     * that voice sample is deleted.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun voiceSampleId(): Optional<String> = voiceSampleId.getOptional("voice_sample_id")
 
     /**
      * Returns the raw JSON value of [id].
@@ -340,6 +355,15 @@ private constructor(
     @ExcludeMissing
     fun _updatedAt(): JsonField<OffsetDateTime> = updatedAt
 
+    /**
+     * Returns the raw JSON value of [voiceSampleId].
+     *
+     * Unlike [voiceSampleId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("voice_sample_id")
+    @ExcludeMissing
+    fun _voiceSampleId(): JsonField<String> = voiceSampleId
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -376,6 +400,7 @@ private constructor(
         private var sourceVoiceDesignVersion: JsonField<Long> = JsonMissing.of()
         private var status: JsonField<Status> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var voiceSampleId: JsonField<String> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -396,6 +421,7 @@ private constructor(
             sourceVoiceDesignVersion = voiceCloneData.sourceVoiceDesignVersion
             status = voiceCloneData.status
             updatedAt = voiceCloneData.updatedAt
+            voiceSampleId = voiceCloneData.voiceSampleId
             additionalProperties = voiceCloneData.additionalProperties.toMutableMap()
         }
 
@@ -565,7 +591,10 @@ private constructor(
          */
         fun recordType(recordType: JsonField<RecordType>) = apply { this.recordType = recordType }
 
-        /** UUID of the source voice design. `null` for upload-based clones. */
+        /**
+         * UUID of the source voice design. `null` for clones created from an upload or a voice
+         * sample.
+         */
         fun sourceVoiceDesignId(sourceVoiceDesignId: String?) =
             sourceVoiceDesignId(JsonField.ofNullable(sourceVoiceDesignId))
 
@@ -586,7 +615,10 @@ private constructor(
             this.sourceVoiceDesignId = sourceVoiceDesignId
         }
 
-        /** Version of the source voice design used. `null` for upload-based clones. */
+        /**
+         * Version of the source voice design used. `null` for clones created from an upload or a
+         * voice sample.
+         */
         fun sourceVoiceDesignVersion(sourceVoiceDesignVersion: Long?) =
             sourceVoiceDesignVersion(JsonField.ofNullable(sourceVoiceDesignVersion))
 
@@ -642,6 +674,28 @@ private constructor(
          */
         fun updatedAt(updatedAt: JsonField<OffsetDateTime>) = apply { this.updatedAt = updatedAt }
 
+        /**
+         * UUID of the voice sample this clone was created from or backs, if any. Becomes `null`
+         * when that voice sample is deleted.
+         */
+        fun voiceSampleId(voiceSampleId: String?) =
+            voiceSampleId(JsonField.ofNullable(voiceSampleId))
+
+        /** Alias for calling [Builder.voiceSampleId] with `voiceSampleId.orElse(null)`. */
+        fun voiceSampleId(voiceSampleId: Optional<String>) =
+            voiceSampleId(voiceSampleId.getOrNull())
+
+        /**
+         * Sets [Builder.voiceSampleId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.voiceSampleId] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun voiceSampleId(voiceSampleId: JsonField<String>) = apply {
+            this.voiceSampleId = voiceSampleId
+        }
+
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
             putAllAdditionalProperties(additionalProperties)
@@ -683,6 +737,7 @@ private constructor(
                 sourceVoiceDesignVersion,
                 status,
                 updatedAt,
+                voiceSampleId,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -717,6 +772,7 @@ private constructor(
         sourceVoiceDesignVersion()
         status().ifPresent { it.validate() }
         updatedAt()
+        voiceSampleId()
         validated = true
     }
 
@@ -749,7 +805,8 @@ private constructor(
             (if (sourceVoiceDesignId.asKnown().isPresent) 1 else 0) +
             (if (sourceVoiceDesignVersion.asKnown().isPresent) 1 else 0) +
             (status.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (updatedAt.asKnown().isPresent) 1 else 0)
+            (if (updatedAt.asKnown().isPresent) 1 else 0) +
+            (if (voiceSampleId.asKnown().isPresent) 1 else 0)
 
     /** Gender of the voice clone. */
     class Gender @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -1500,6 +1557,7 @@ private constructor(
             sourceVoiceDesignVersion == other.sourceVoiceDesignVersion &&
             status == other.status &&
             updatedAt == other.updatedAt &&
+            voiceSampleId == other.voiceSampleId &&
             additionalProperties == other.additionalProperties
     }
 
@@ -1520,6 +1578,7 @@ private constructor(
             sourceVoiceDesignVersion,
             status,
             updatedAt,
+            voiceSampleId,
             additionalProperties,
         )
     }
@@ -1527,5 +1586,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "VoiceCloneData{id=$id, createdAt=$createdAt, gender=$gender, label=$label, language=$language, modelId=$modelId, name=$name, provider=$provider, providerSupportedModels=$providerSupportedModels, providerVoiceId=$providerVoiceId, recordType=$recordType, sourceVoiceDesignId=$sourceVoiceDesignId, sourceVoiceDesignVersion=$sourceVoiceDesignVersion, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "VoiceCloneData{id=$id, createdAt=$createdAt, gender=$gender, label=$label, language=$language, modelId=$modelId, name=$name, provider=$provider, providerSupportedModels=$providerSupportedModels, providerVoiceId=$providerVoiceId, recordType=$recordType, sourceVoiceDesignId=$sourceVoiceDesignId, sourceVoiceDesignVersion=$sourceVoiceDesignVersion, status=$status, updatedAt=$updatedAt, voiceSampleId=$voiceSampleId, additionalProperties=$additionalProperties}"
 }

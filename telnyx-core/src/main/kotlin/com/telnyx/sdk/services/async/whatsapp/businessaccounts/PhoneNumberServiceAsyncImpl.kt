@@ -44,14 +44,14 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
         params: PhoneNumberListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PhoneNumberListPageAsync> =
-        // get /v2/whatsapp/business_accounts/{id}/phone_numbers
+        // get /whatsapp/business_accounts/{id}/phone_numbers
         withRawResponse().list(params, requestOptions).mapCancellable { it.parse() }
 
     override fun initializeVerification(
         params: PhoneNumberInitializeVerificationParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
-        // post /v2/whatsapp/business_accounts/{id}/phone_numbers
+        // post /whatsapp/business_accounts/{id}/phone_numbers
         withRawResponse().initializeVerification(params, requestOptions).mapCancellable { null }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -82,7 +82,6 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),
@@ -130,7 +129,6 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "business_accounts",
                         params._pathParam(0),
