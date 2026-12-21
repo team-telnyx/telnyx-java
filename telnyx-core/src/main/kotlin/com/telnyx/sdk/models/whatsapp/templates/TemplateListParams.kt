@@ -12,10 +12,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Returns WhatsApp message templates owned by the authenticated account, including their current
- * review state.
- */
+/** Retrieve the WhatsApp message templates for your WhatsApp Business Accounts. */
 class TemplateListParams
 private constructor(
     private val filterCategory: FilterCategory?,

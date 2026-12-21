@@ -18,7 +18,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Updates the supplied business-profile fields for the specified WhatsApp phone number. */
+/** Update the WhatsApp business profile associated with a phone number. */
 class ProfileUpdateParams
 private constructor(
     private val phoneNumber: String?,

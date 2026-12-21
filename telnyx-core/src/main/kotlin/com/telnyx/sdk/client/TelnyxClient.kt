@@ -9,6 +9,7 @@ import com.telnyx.sdk.services.blocking.ActionService
 import com.telnyx.sdk.services.blocking.AddressService
 import com.telnyx.sdk.services.blocking.AdvancedOrderService
 import com.telnyx.sdk.services.blocking.AgentGatewayService
+import com.telnyx.sdk.services.blocking.AgentRepoService
 import com.telnyx.sdk.services.blocking.AiService
 import com.telnyx.sdk.services.blocking.AlphanumericSenderIdService
 import com.telnyx.sdk.services.blocking.ArtifactDownloadService
@@ -91,6 +92,7 @@ import com.telnyx.sdk.services.blocking.LlmTokenGatewayService
 import com.telnyx.sdk.services.blocking.MachinePaymentService
 import com.telnyx.sdk.services.blocking.ManagedAccountService
 import com.telnyx.sdk.services.blocking.MediaService
+import com.telnyx.sdk.services.blocking.MeetingBotLoginGroupService
 import com.telnyx.sdk.services.blocking.MeetingBotService
 import com.telnyx.sdk.services.blocking.MeetingSessionService
 import com.telnyx.sdk.services.blocking.MessageService
@@ -195,6 +197,7 @@ import com.telnyx.sdk.services.blocking.VirtualCrossConnectService
 import com.telnyx.sdk.services.blocking.VirtualCrossConnectsCoverageService
 import com.telnyx.sdk.services.blocking.VoiceCloneService
 import com.telnyx.sdk.services.blocking.VoiceDesignService
+import com.telnyx.sdk.services.blocking.VoiceSampleService
 import com.telnyx.sdk.services.blocking.VoiceSdkCallReportService
 import com.telnyx.sdk.services.blocking.WebSearchService
 import com.telnyx.sdk.services.blocking.WebhookDeliveryService
@@ -897,6 +900,17 @@ interface TelnyxClient {
     /** Detect the Telnyx text-to-speech watermark in audio. */
     fun audioWatermarkDetections(): AudioWatermarkDetectionService
 
+    /** Push and import events, and their signed webhook delivery. */
+    fun agentRepos(): AgentRepoService
+
+    /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+    fun meetingBotLoginGroups(): MeetingBotLoginGroupService
+
+    /**
+     * Store reusable reference recordings and clone them with any voice clone provider and model.
+     */
+    fun voiceSamples(): VoiceSampleService
+
     /**
      * Closes this client, relinquishing any underlying resources.
      *
@@ -1576,5 +1590,17 @@ interface TelnyxClient {
 
         /** Detect the Telnyx text-to-speech watermark in audio. */
         fun audioWatermarkDetections(): AudioWatermarkDetectionService.WithRawResponse
+
+        /** Push and import events, and their signed webhook delivery. */
+        fun agentRepos(): AgentRepoService.WithRawResponse
+
+        /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+        fun meetingBotLoginGroups(): MeetingBotLoginGroupService.WithRawResponse
+
+        /**
+         * Store reusable reference recordings and clone them with any voice clone provider and
+         * model.
+         */
+        fun voiceSamples(): VoiceSampleService.WithRawResponse
     }
 }

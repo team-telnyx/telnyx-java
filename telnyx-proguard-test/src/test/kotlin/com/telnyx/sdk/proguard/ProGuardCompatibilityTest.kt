@@ -260,6 +260,9 @@ internal class ProGuardCompatibilityTest {
         assertThat(client.iam()).isNotNull()
         assertThat(client.sttIntegrations()).isNotNull()
         assertThat(client.audioWatermarkDetections()).isNotNull()
+        assertThat(client.agentRepos()).isNotNull()
+        assertThat(client.meetingBotLoginGroups()).isNotNull()
+        assertThat(client.voiceSamples()).isNotNull()
     }
 
     @Test

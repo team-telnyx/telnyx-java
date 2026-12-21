@@ -216,6 +216,18 @@ private constructor(
     fun recordingView(): Optional<RecordingView> = body.recordingView()
 
     /**
+     * Join as one of the accounts in a login group owned by the authenticated account, instead of
+     * as an anonymous guest. Google Meet and Teams only. The bot uses the account's own display
+     * name and picture; `bot_name` is not shown. A signed-in bot never falls back to joining as a
+     * guest: when its sign-in fails, the session fails with `failure_reason` `join_failed`. See
+     * [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun signIn(): Optional<SignIn> = body.signIn()
+
+    /**
      * Text the bot speaks after joining. Available for sessions without a digital avatar. With an
      * AI Assistant, the greeting waits until the assistant is connected. Rejected with 400
      * invalid_request when assistant.avatar is true.
@@ -360,6 +372,13 @@ private constructor(
      * Unlike [recordingView], this method doesn't throw if the JSON field has an unexpected type.
      */
     fun _recordingView(): JsonField<RecordingView> = body._recordingView()
+
+    /**
+     * Returns the raw JSON value of [signIn].
+     *
+     * Unlike [signIn], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _signIn(): JsonField<SignIn> = body._signIn()
 
     /**
      * Returns the raw JSON value of [speakOnEnter].
@@ -748,6 +767,23 @@ private constructor(
         }
 
         /**
+         * Join as one of the accounts in a login group owned by the authenticated account, instead
+         * of as an anonymous guest. Google Meet and Teams only. The bot uses the account's own
+         * display name and picture; `bot_name` is not shown. A signed-in bot never falls back to
+         * joining as a guest: when its sign-in fails, the session fails with `failure_reason`
+         * `join_failed`. See [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+         */
+        fun signIn(signIn: SignIn) = apply { body.signIn(signIn) }
+
+        /**
+         * Sets [Builder.signIn] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.signIn] with a well-typed [SignIn] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun signIn(signIn: JsonField<SignIn>) = apply { body.signIn(signIn) }
+
+        /**
          * Text the bot speaks after joining. Available for sessions without a digital avatar. With
          * an AI Assistant, the greeting waits until the assistant is connected. Rejected with 400
          * invalid_request when assistant.avatar is true.
@@ -991,6 +1027,7 @@ private constructor(
         private val recordingRetention: JsonField<RecordingRetention>,
         private val recordingScreenshareParticipants: JsonField<RecordingScreenshareParticipants>,
         private val recordingView: JsonField<RecordingView>,
+        private val signIn: JsonField<SignIn>,
         private val speakOnEnter: JsonField<String>,
         private val summarizeOnEnd: JsonField<Boolean>,
         private val voice: JsonField<String>,
@@ -1044,6 +1081,7 @@ private constructor(
             @JsonProperty("recording_view")
             @ExcludeMissing
             recordingView: JsonField<RecordingView> = JsonMissing.of(),
+            @JsonProperty("sign_in") @ExcludeMissing signIn: JsonField<SignIn> = JsonMissing.of(),
             @JsonProperty("speak_on_enter")
             @ExcludeMissing
             speakOnEnter: JsonField<String> = JsonMissing.of(),
@@ -1070,6 +1108,7 @@ private constructor(
             recordingRetention,
             recordingScreenshareParticipants,
             recordingView,
+            signIn,
             speakOnEnter,
             summarizeOnEnd,
             voice,
@@ -1244,6 +1283,18 @@ private constructor(
         fun recordingView(): Optional<RecordingView> = recordingView.getOptional("recording_view")
 
         /**
+         * Join as one of the accounts in a login group owned by the authenticated account, instead
+         * of as an anonymous guest. Google Meet and Teams only. The bot uses the account's own
+         * display name and picture; `bot_name` is not shown. A signed-in bot never falls back to
+         * joining as a guest: when its sign-in fails, the session fails with `failure_reason`
+         * `join_failed`. See [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun signIn(): Optional<SignIn> = signIn.getOptional("sign_in")
+
+        /**
          * Text the bot speaks after joining. Available for sessions without a digital avatar. With
          * an AI Assistant, the greeting waits until the assistant is connected. Rejected with 400
          * invalid_request when assistant.avatar is true.
@@ -1413,6 +1464,13 @@ private constructor(
         fun _recordingView(): JsonField<RecordingView> = recordingView
 
         /**
+         * Returns the raw JSON value of [signIn].
+         *
+         * Unlike [signIn], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("sign_in") @ExcludeMissing fun _signIn(): JsonField<SignIn> = signIn
+
+        /**
          * Returns the raw JSON value of [speakOnEnter].
          *
          * Unlike [speakOnEnter], this method doesn't throw if the JSON field has an unexpected
@@ -1494,6 +1552,7 @@ private constructor(
                 JsonField<RecordingScreenshareParticipants> =
                 JsonMissing.of()
             private var recordingView: JsonField<RecordingView> = JsonMissing.of()
+            private var signIn: JsonField<SignIn> = JsonMissing.of()
             private var speakOnEnter: JsonField<String> = JsonMissing.of()
             private var summarizeOnEnd: JsonField<Boolean> = JsonMissing.of()
             private var voice: JsonField<String> = JsonMissing.of()
@@ -1517,6 +1576,7 @@ private constructor(
                 recordingRetention = body.recordingRetention
                 recordingScreenshareParticipants = body.recordingScreenshareParticipants
                 recordingView = body.recordingView
+                signIn = body.signIn
                 speakOnEnter = body.speakOnEnter
                 summarizeOnEnd = body.summarizeOnEnd
                 voice = body.voice
@@ -1844,6 +1904,25 @@ private constructor(
             }
 
             /**
+             * Join as one of the accounts in a login group owned by the authenticated account,
+             * instead of as an anonymous guest. Google Meet and Teams only. The bot uses the
+             * account's own display name and picture; `bot_name` is not shown. A signed-in bot
+             * never falls back to joining as a guest: when its sign-in fails, the session fails
+             * with `failure_reason` `join_failed`. See
+             * [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+             */
+            fun signIn(signIn: SignIn) = signIn(JsonField.of(signIn))
+
+            /**
+             * Sets [Builder.signIn] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.signIn] with a well-typed [SignIn] value instead.
+             * This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun signIn(signIn: JsonField<SignIn>) = apply { this.signIn = signIn }
+
+            /**
              * Text the bot speaks after joining. Available for sessions without a digital avatar.
              * With an AI Assistant, the greeting waits until the assistant is connected. Rejected
              * with 400 invalid_request when assistant.avatar is true.
@@ -1957,6 +2036,7 @@ private constructor(
                     recordingRetention,
                     recordingScreenshareParticipants,
                     recordingView,
+                    signIn,
                     speakOnEnter,
                     summarizeOnEnd,
                     voice,
@@ -1996,6 +2076,7 @@ private constructor(
             recordingRetention().ifPresent { it.validate() }
             recordingScreenshareParticipants().ifPresent { it.validate() }
             recordingView().ifPresent { it.validate() }
+            signIn().ifPresent { it.validate() }
             speakOnEnter()
             summarizeOnEnd()
             voice()
@@ -2034,6 +2115,7 @@ private constructor(
                 (recordingRetention.asKnown().getOrNull()?.validity() ?: 0) +
                 (recordingScreenshareParticipants.asKnown().getOrNull()?.validity() ?: 0) +
                 (recordingView.asKnown().getOrNull()?.validity() ?: 0) +
+                (signIn.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (speakOnEnter.asKnown().isPresent) 1 else 0) +
                 (if (summarizeOnEnd.asKnown().isPresent) 1 else 0) +
                 (if (voice.asKnown().isPresent) 1 else 0) +
@@ -2060,6 +2142,7 @@ private constructor(
                 recordingRetention == other.recordingRetention &&
                 recordingScreenshareParticipants == other.recordingScreenshareParticipants &&
                 recordingView == other.recordingView &&
+                signIn == other.signIn &&
                 speakOnEnter == other.speakOnEnter &&
                 summarizeOnEnd == other.summarizeOnEnd &&
                 voice == other.voice &&
@@ -2084,6 +2167,7 @@ private constructor(
                 recordingRetention,
                 recordingScreenshareParticipants,
                 recordingView,
+                signIn,
                 speakOnEnter,
                 summarizeOnEnd,
                 voice,
@@ -2095,7 +2179,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{meetingUrl=$meetingUrl, assistant=$assistant, bargeIn=$bargeIn, botName=$botName, cameraImage=$cameraImage, chatOnEnter=$chatOnEnter, idempotencyKey=$idempotencyKey, joinAt=$joinAt, leavePolicy=$leavePolicy, metadata=$metadata, recording=$recording, recordingExport=$recordingExport, recordingRetention=$recordingRetention, recordingScreenshareParticipants=$recordingScreenshareParticipants, recordingView=$recordingView, speakOnEnter=$speakOnEnter, summarizeOnEnd=$summarizeOnEnd, voice=$voice, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
+            "Body{meetingUrl=$meetingUrl, assistant=$assistant, bargeIn=$bargeIn, botName=$botName, cameraImage=$cameraImage, chatOnEnter=$chatOnEnter, idempotencyKey=$idempotencyKey, joinAt=$joinAt, leavePolicy=$leavePolicy, metadata=$metadata, recording=$recording, recordingExport=$recordingExport, recordingRetention=$recordingRetention, recordingScreenshareParticipants=$recordingScreenshareParticipants, recordingView=$recordingView, signIn=$signIn, speakOnEnter=$speakOnEnter, summarizeOnEnd=$summarizeOnEnd, voice=$voice, webhookUrl=$webhookUrl, additionalProperties=$additionalProperties}"
     }
 
     /**
@@ -4700,6 +4784,370 @@ private constructor(
         override fun hashCode() = value.hashCode()
 
         override fun toString() = value.toString()
+    }
+
+    /**
+     * Join as one of the accounts in a login group owned by the authenticated account, instead of
+     * as an anonymous guest. Google Meet and Teams only. The bot uses the account's own display
+     * name and picture; `bot_name` is not shown. A signed-in bot never falls back to joining as a
+     * guest: when its sign-in fails, the session fails with `failure_reason` `join_failed`. See
+     * [Signed-in bots](/docs/meeting/join-meeting/signed-in-bots).
+     */
+    class SignIn
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val loginGroupId: JsonField<String>,
+        private val mode: JsonField<Mode>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("login_group_id")
+            @ExcludeMissing
+            loginGroupId: JsonField<String> = JsonMissing.of(),
+            @JsonProperty("mode") @ExcludeMissing mode: JsonField<Mode> = JsonMissing.of(),
+        ) : this(loginGroupId, mode, mutableMapOf())
+
+        /**
+         * Login group ID: `blg_` followed by 16 letters or digits.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+         *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+         */
+        fun loginGroupId(): String = loginGroupId.getRequired("login_group_id")
+
+        /**
+         * `only_if_required` joins as a guest first and signs in only when the meeting requires an
+         * account. `always` signs in before the first join attempt, which adds join time.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun mode(): Optional<Mode> = mode.getOptional("mode")
+
+        /**
+         * Returns the raw JSON value of [loginGroupId].
+         *
+         * Unlike [loginGroupId], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("login_group_id")
+        @ExcludeMissing
+        fun _loginGroupId(): JsonField<String> = loginGroupId
+
+        /**
+         * Returns the raw JSON value of [mode].
+         *
+         * Unlike [mode], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("mode") @ExcludeMissing fun _mode(): JsonField<Mode> = mode
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /**
+             * Returns a mutable builder for constructing an instance of [SignIn].
+             *
+             * The following fields are required:
+             * ```java
+             * .loginGroupId()
+             * ```
+             */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [SignIn]. */
+        class Builder internal constructor() {
+
+            private var loginGroupId: JsonField<String>? = null
+            private var mode: JsonField<Mode> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(signIn: SignIn) = apply {
+                loginGroupId = signIn.loginGroupId
+                mode = signIn.mode
+                additionalProperties = signIn.additionalProperties.toMutableMap()
+            }
+
+            /** Login group ID: `blg_` followed by 16 letters or digits. */
+            fun loginGroupId(loginGroupId: String) = loginGroupId(JsonField.of(loginGroupId))
+
+            /**
+             * Sets [Builder.loginGroupId] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.loginGroupId] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun loginGroupId(loginGroupId: JsonField<String>) = apply {
+                this.loginGroupId = loginGroupId
+            }
+
+            /**
+             * `only_if_required` joins as a guest first and signs in only when the meeting requires
+             * an account. `always` signs in before the first join attempt, which adds join time.
+             */
+            fun mode(mode: Mode) = mode(JsonField.of(mode))
+
+            /**
+             * Sets [Builder.mode] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.mode] with a well-typed [Mode] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun mode(mode: JsonField<Mode>) = apply { this.mode = mode }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [SignIn].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             *
+             * The following fields are required:
+             * ```java
+             * .loginGroupId()
+             * ```
+             *
+             * @throws IllegalStateException if any required field is unset.
+             */
+            fun build(): SignIn =
+                SignIn(
+                    checkRequired("loginGroupId", loginGroupId),
+                    mode,
+                    additionalProperties.toMutableMap(),
+                )
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): SignIn = apply {
+            if (validated) {
+                return@apply
+            }
+
+            loginGroupId()
+            mode().ifPresent { it.validate() }
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: TelnyxInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic
+        internal fun validity(): Int =
+            (if (loginGroupId.asKnown().isPresent) 1 else 0) +
+                (mode.asKnown().getOrNull()?.validity() ?: 0)
+
+        /**
+         * `only_if_required` joins as a guest first and signs in only when the meeting requires an
+         * account. `always` signs in before the first join attempt, which adds join time.
+         */
+        class Mode @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val ONLY_IF_REQUIRED = of("only_if_required")
+
+                @JvmField val ALWAYS = of("always")
+
+                @JvmStatic fun of(value: String) = Mode(JsonField.of(value))
+            }
+
+            /** An enum containing [Mode]'s known values. */
+            enum class Known {
+                ONLY_IF_REQUIRED,
+                ALWAYS,
+            }
+
+            /**
+             * An enum containing [Mode]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Mode] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                ONLY_IF_REQUIRED,
+                ALWAYS,
+                /** An enum member indicating that [Mode] was instantiated with an unknown value. */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    ONLY_IF_REQUIRED -> Value.ONLY_IF_REQUIRED
+                    ALWAYS -> Value.ALWAYS
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    ONLY_IF_REQUIRED -> Known.ONLY_IF_REQUIRED
+                    ALWAYS -> Known.ALWAYS
+                    else -> throw TelnyxInvalidDataException("Unknown Mode: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws TelnyxInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    TelnyxInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws TelnyxInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Mode = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: TelnyxInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Mode && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is SignIn &&
+                loginGroupId == other.loginGroupId &&
+                mode == other.mode &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(loginGroupId, mode, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "SignIn{loginGroupId=$loginGroupId, mode=$mode, additionalProperties=$additionalProperties}"
     }
 
     override fun equals(other: Any?): Boolean {

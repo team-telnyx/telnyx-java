@@ -30,6 +30,7 @@ internal class VoiceCloneDataTest {
                 .sourceVoiceDesignVersion(0L)
                 .status(VoiceCloneData.Status.ACTIVE)
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .voiceSampleId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
 
         assertThat(voiceCloneData.id()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
@@ -50,6 +51,7 @@ internal class VoiceCloneDataTest {
         assertThat(voiceCloneData.status()).contains(VoiceCloneData.Status.ACTIVE)
         assertThat(voiceCloneData.updatedAt())
             .contains(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+        assertThat(voiceCloneData.voiceSampleId()).contains("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
     }
 
     @Test
@@ -72,6 +74,7 @@ internal class VoiceCloneDataTest {
                 .sourceVoiceDesignVersion(0L)
                 .status(VoiceCloneData.Status.ACTIVE)
                 .updatedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
+                .voiceSampleId("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e")
                 .build()
 
         val roundtrippedVoiceCloneData =

@@ -36,7 +36,7 @@ interface BusinessAccountServiceAsync {
     /** Manage Whatsapp business accounts */
     fun settings(): SettingServiceAsync
 
-    /** Returns the configuration and status of the specified WhatsApp Business Account. */
+    /** Retrieve the details of a specific WhatsApp Business Account. */
     fun retrieve(id: String): CompletableFuture<BusinessAccountRetrieveResponse> =
         retrieve(id, BusinessAccountRetrieveParams.none())
 
@@ -73,7 +73,9 @@ interface BusinessAccountServiceAsync {
     ): CompletableFuture<BusinessAccountRetrieveResponse> =
         retrieve(id, BusinessAccountRetrieveParams.none(), requestOptions)
 
-    /** Returns WhatsApp Business Accounts linked to the authenticated Telnyx account. */
+    /**
+     * Retrieve a list of the WhatsApp Business Accounts (WABAs) connected to your Telnyx account.
+     */
     fun list(): CompletableFuture<BusinessAccountListPageAsync> =
         list(BusinessAccountListParams.none())
 
@@ -92,7 +94,7 @@ interface BusinessAccountServiceAsync {
     fun list(requestOptions: RequestOptions): CompletableFuture<BusinessAccountListPageAsync> =
         list(BusinessAccountListParams.none(), requestOptions)
 
-    /** Unlinks and deletes the specified WhatsApp Business Account resource from Telnyx. */
+    /** Delete a WhatsApp Business Account connection from your Telnyx account. */
     fun delete(id: String): CompletableFuture<Void?> =
         delete(id, BusinessAccountDeleteParams.none())
 
@@ -144,8 +146,8 @@ interface BusinessAccountServiceAsync {
         fun settings(): SettingServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}`, but is
-         * otherwise the same as [BusinessAccountServiceAsync.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}`, but is otherwise
+         * the same as [BusinessAccountServiceAsync.retrieve].
          */
         fun retrieve(
             id: String
@@ -187,8 +189,8 @@ interface BusinessAccountServiceAsync {
             retrieve(id, BusinessAccountRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts`, but is otherwise
-         * the same as [BusinessAccountServiceAsync.list].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts`, but is otherwise the
+         * same as [BusinessAccountServiceAsync.list].
          */
         fun list(): CompletableFuture<HttpResponseFor<BusinessAccountListPageAsync>> =
             list(BusinessAccountListParams.none())
@@ -212,7 +214,7 @@ interface BusinessAccountServiceAsync {
             list(BusinessAccountListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `delete /v2/whatsapp/business_accounts/{id}`, but is
+         * Returns a raw HTTP response for `delete /whatsapp/business_accounts/{id}`, but is
          * otherwise the same as [BusinessAccountServiceAsync.delete].
          */
         fun delete(id: String): CompletableFuture<HttpResponse> =

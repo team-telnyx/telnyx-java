@@ -13,6 +13,7 @@ import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
+import com.telnyx.sdk.models.calls.actions.ConversationRelayBackgroundAudio
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -22,6 +23,7 @@ class InworldVoiceSettings
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val type: JsonField<Type>,
+    private val backgroundAudio: JsonField<ConversationRelayBackgroundAudio>,
     private val deliveryMode: JsonField<DeliveryMode>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -29,10 +31,13 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+        @JsonProperty("background_audio")
+        @ExcludeMissing
+        backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of(),
         @JsonProperty("delivery_mode")
         @ExcludeMissing
         deliveryMode: JsonField<DeliveryMode> = JsonMissing.of(),
-    ) : this(type, deliveryMode, mutableMapOf())
+    ) : this(type, backgroundAudio, deliveryMode, mutableMapOf())
 
     /**
      * Voice settings provider type
@@ -41,6 +46,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun type(): Type = type.getRequired("type")
+
+    /**
+     * Only applicable to Conversation Relay.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun backgroundAudio(): Optional<ConversationRelayBackgroundAudio> =
+        backgroundAudio.getOptional("background_audio")
 
     /**
      * Controls the expressiveness and consistency of the Inworld `TTS2` model's speech synthesis.
@@ -59,6 +73,15 @@ private constructor(
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+    /**
+     * Returns the raw JSON value of [backgroundAudio].
+     *
+     * Unlike [backgroundAudio], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("background_audio")
+    @ExcludeMissing
+    fun _backgroundAudio(): JsonField<ConversationRelayBackgroundAudio> = backgroundAudio
 
     /**
      * Returns the raw JSON value of [deliveryMode].
@@ -98,12 +121,14 @@ private constructor(
     class Builder internal constructor() {
 
         private var type: JsonField<Type>? = null
+        private var backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of()
         private var deliveryMode: JsonField<DeliveryMode> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(inworldVoiceSettings: InworldVoiceSettings) = apply {
             type = inworldVoiceSettings.type
+            backgroundAudio = inworldVoiceSettings.backgroundAudio
             deliveryMode = inworldVoiceSettings.deliveryMode
             additionalProperties = inworldVoiceSettings.additionalProperties.toMutableMap()
         }
@@ -118,6 +143,42 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun type(type: JsonField<Type>) = apply { this.type = type }
+
+        /** Only applicable to Conversation Relay. */
+        fun backgroundAudio(backgroundAudio: ConversationRelayBackgroundAudio) =
+            backgroundAudio(JsonField.of(backgroundAudio))
+
+        /**
+         * Sets [Builder.backgroundAudio] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.backgroundAudio] with a well-typed
+         * [ConversationRelayBackgroundAudio] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun backgroundAudio(backgroundAudio: JsonField<ConversationRelayBackgroundAudio>) = apply {
+            this.backgroundAudio = backgroundAudio
+        }
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia)`.
+         */
+        fun backgroundAudio(predefinedMedia: ConversationRelayBackgroundAudio.PredefinedMedia) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl)`.
+         */
+        fun backgroundAudio(mediaUrl: ConversationRelayBackgroundAudio.MediaUrl) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaName(mediaName)`.
+         */
+        fun backgroundAudio(mediaName: ConversationRelayBackgroundAudio.MediaName) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaName(mediaName))
 
         /**
          * Controls the expressiveness and consistency of the Inworld `TTS2` model's speech
@@ -172,6 +233,7 @@ private constructor(
         fun build(): InworldVoiceSettings =
             InworldVoiceSettings(
                 checkRequired("type", type),
+                backgroundAudio,
                 deliveryMode,
                 additionalProperties.toMutableMap(),
             )
@@ -193,6 +255,7 @@ private constructor(
         }
 
         type().validate()
+        backgroundAudio().ifPresent { it.validate() }
         deliveryMode().ifPresent { it.validate() }
         validated = true
     }
@@ -213,6 +276,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (type.asKnown().getOrNull()?.validity() ?: 0) +
+            (backgroundAudio.asKnown().getOrNull()?.validity() ?: 0) +
             (deliveryMode.asKnown().getOrNull()?.validity() ?: 0)
 
     /** Voice settings provider type */
@@ -500,14 +564,17 @@ private constructor(
 
         return other is InworldVoiceSettings &&
             type == other.type &&
+            backgroundAudio == other.backgroundAudio &&
             deliveryMode == other.deliveryMode &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(type, deliveryMode, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(type, backgroundAudio, deliveryMode, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "InworldVoiceSettings{type=$type, deliveryMode=$deliveryMode, additionalProperties=$additionalProperties}"
+        "InworldVoiceSettings{type=$type, backgroundAudio=$backgroundAudio, deliveryMode=$deliveryMode, additionalProperties=$additionalProperties}"
 }

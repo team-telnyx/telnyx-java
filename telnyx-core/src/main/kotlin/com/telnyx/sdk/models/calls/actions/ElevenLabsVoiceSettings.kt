@@ -23,14 +23,20 @@ class ElevenLabsVoiceSettings
 private constructor(
     private val type: JsonField<Type>,
     private val apiKeyRef: JsonField<String>,
+    private val backgroundAudio: JsonField<ConversationRelayBackgroundAudio>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
-        @JsonProperty("api_key_ref") @ExcludeMissing apiKeyRef: JsonField<String> = JsonMissing.of(),
-    ) : this(type, apiKeyRef, mutableMapOf())
+        @JsonProperty("api_key_ref")
+        @ExcludeMissing
+        apiKeyRef: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("background_audio")
+        @ExcludeMissing
+        backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of(),
+    ) : this(type, apiKeyRef, backgroundAudio, mutableMapOf())
 
     /**
      * Voice settings provider type
@@ -52,6 +58,15 @@ private constructor(
     fun apiKeyRef(): Optional<String> = apiKeyRef.getOptional("api_key_ref")
 
     /**
+     * Only applicable to Conversation Relay.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun backgroundAudio(): Optional<ConversationRelayBackgroundAudio> =
+        backgroundAudio.getOptional("background_audio")
+
+    /**
      * Returns the raw JSON value of [type].
      *
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
@@ -64,6 +79,15 @@ private constructor(
      * Unlike [apiKeyRef], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("api_key_ref") @ExcludeMissing fun _apiKeyRef(): JsonField<String> = apiKeyRef
+
+    /**
+     * Returns the raw JSON value of [backgroundAudio].
+     *
+     * Unlike [backgroundAudio], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("background_audio")
+    @ExcludeMissing
+    fun _backgroundAudio(): JsonField<ConversationRelayBackgroundAudio> = backgroundAudio
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -95,12 +119,14 @@ private constructor(
 
         private var type: JsonField<Type>? = null
         private var apiKeyRef: JsonField<String> = JsonMissing.of()
+        private var backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(elevenLabsVoiceSettings: ElevenLabsVoiceSettings) = apply {
             type = elevenLabsVoiceSettings.type
             apiKeyRef = elevenLabsVoiceSettings.apiKeyRef
+            backgroundAudio = elevenLabsVoiceSettings.backgroundAudio
             additionalProperties = elevenLabsVoiceSettings.additionalProperties.toMutableMap()
         }
 
@@ -131,6 +157,42 @@ private constructor(
          * value.
          */
         fun apiKeyRef(apiKeyRef: JsonField<String>) = apply { this.apiKeyRef = apiKeyRef }
+
+        /** Only applicable to Conversation Relay. */
+        fun backgroundAudio(backgroundAudio: ConversationRelayBackgroundAudio) =
+            backgroundAudio(JsonField.of(backgroundAudio))
+
+        /**
+         * Sets [Builder.backgroundAudio] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.backgroundAudio] with a well-typed
+         * [ConversationRelayBackgroundAudio] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun backgroundAudio(backgroundAudio: JsonField<ConversationRelayBackgroundAudio>) = apply {
+            this.backgroundAudio = backgroundAudio
+        }
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia)`.
+         */
+        fun backgroundAudio(predefinedMedia: ConversationRelayBackgroundAudio.PredefinedMedia) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl)`.
+         */
+        fun backgroundAudio(mediaUrl: ConversationRelayBackgroundAudio.MediaUrl) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaName(mediaName)`.
+         */
+        fun backgroundAudio(mediaName: ConversationRelayBackgroundAudio.MediaName) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaName(mediaName))
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -167,6 +229,7 @@ private constructor(
             ElevenLabsVoiceSettings(
                 checkRequired("type", type),
                 apiKeyRef,
+                backgroundAudio,
                 additionalProperties.toMutableMap(),
             )
     }
@@ -188,6 +251,7 @@ private constructor(
 
         type().validate()
         apiKeyRef()
+        backgroundAudio().ifPresent { it.validate() }
         validated = true
     }
 
@@ -207,7 +271,8 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (type.asKnown().getOrNull()?.validity() ?: 0) +
-            (if (apiKeyRef.asKnown().isPresent) 1 else 0)
+            (if (apiKeyRef.asKnown().isPresent) 1 else 0) +
+            (backgroundAudio.asKnown().getOrNull()?.validity() ?: 0)
 
     /** Voice settings provider type */
     class Type @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
@@ -346,13 +411,16 @@ private constructor(
         return other is ElevenLabsVoiceSettings &&
             type == other.type &&
             apiKeyRef == other.apiKeyRef &&
+            backgroundAudio == other.backgroundAudio &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(type, apiKeyRef, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(type, apiKeyRef, backgroundAudio, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ElevenLabsVoiceSettings{type=$type, apiKeyRef=$apiKeyRef, additionalProperties=$additionalProperties}"
+        "ElevenLabsVoiceSettings{type=$type, apiKeyRef=$apiKeyRef, backgroundAudio=$backgroundAudio, additionalProperties=$additionalProperties}"
 }
