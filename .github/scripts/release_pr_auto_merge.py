@@ -489,6 +489,10 @@ class ReleasePRAutoMergeGate:
                 and isinstance(check.get("app"), Mapping)
                 and check["app"].get("slug") == app
             ]
+            if name == "test" and self.config.repository == "team-telnyx/telnyx-java":
+                if not self.client.java_test_passed(snapshot["pr"], head_sha, candidates):
+                    waiting.append(name)
+                continue
             successes = [
                 check
                 for check in candidates
@@ -501,12 +505,6 @@ class ReleasePRAutoMergeGate:
                 or not candidates
                 or all(check.get("conclusion") == "skipped" for check in candidates)
             ):
-                waiting.append(name)
-                continue
-            if (name == "test" and self.config.repository == "team-telnyx/telnyx-java"
-                    and len(candidates) == 1 and candidates[0].get("conclusion") == "failure"
-                    and isinstance(candidates[0].get("id"), int)
-                    and self.client.original_r8_timeout(snapshot["pr"], head_sha, candidates[0]["id"])):
                 waiting.append(name)
                 continue
             raise GateError("required exact-head check failed: %s" % name)
@@ -580,31 +578,63 @@ class GitHubClient:
             raise GateError("ambiguous API response for %s" % endpoint)
         return payload
 
-    def original_r8_timeout(self, pr: Mapping[str, Any], sha: str, check_id: int) -> bool:
-        """Only defer the original failed aggregate, never a failed replacement.
-
-        Any wakeup can beat recover-r8 or see stale checks while GitHub queues
-        the rerun. This read-only decision cannot retry or approve anything.
-        """
+    def java_test_passed(
+        self, pr: Mapping[str, Any], sha: str, candidates: Sequence[Mapping[str, Any]]
+    ) -> bool:
+        """Return False while waiting; reject terminal failures before generic success handling."""
+        failed = "required exact-head check failed: test"
         repo = self.config.repository
         prefix = f"repos/{repo}"
         runs = self._api_json(
             f"{prefix}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1"
         )["workflow_runs"]
-        if len(runs) != 1:
+        if not runs:
             return False
+        if len(runs) != 1:
+            raise GateError("ambiguous Java CI run")
         run = runs[0]
         if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "pull_request"
                 or run["head_sha"] != sha or run["head_repository"]["full_name"] != repo
                 or run["head_branch"] != pr["head"]["ref"] or len(run["pull_requests"]) != 1
-                or run["run_attempt"] not in (1, 2)):
-            return False
+                or type(run["run_attempt"]) is not int or run["run_attempt"] < 1
+                or type(run["id"]) is not int or run["id"] < 1):
+            raise GateError("unexpected Java CI run")
         original = run["pull_requests"][0]
         if (original["number"] != pr["number"] or original["head"]["sha"] != sha
                 or original["base"]["ref"] != "master" or original["base"]["sha"] != pr["base"]["sha"]):
+            raise GateError("unexpected Java CI pull request")
+        run_id, attempt = run["id"], run["run_attempt"]
+        page = self._api_json(f"{prefix}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+        tests = [job for job in page["jobs"] if job["name"] == "test"]
+        if len(page["jobs"]) != page["total_count"] or len(tests) > 1:
+            raise GateError("ambiguous Java test jobs")
+        if not tests:
+            if run["status"] == "completed":
+                raise GateError(failed)
             return False
-        run_id = int(run["id"])
-        page = self._api_json(f"{prefix}/actions/runs/{run_id}/attempts/1/jobs?per_page=100")
+        job = tests[0]
+        if (job["head_sha"] != sha or job["run_id"] != run_id or job["run_attempt"] != attempt
+                or type(job["id"]) is not int or job["id"] < 1
+                or job["check_run_url"] != f"https://api.github.com/{prefix}/check-runs/{job['id']}"):
+            raise GateError("unexpected Java test job binding")
+        matches = [check for check in candidates if type(check.get("id")) is int and check["id"] == job["id"]]
+        if len(matches) > 1:
+            raise GateError("ambiguous Java test checks")
+        # Checks and jobs can become visible at different times. Never inherit
+        # another attempt's success or its exception for a verified R8 timeout.
+        results = [job, *matches]
+        if any(item.get("status") == "completed" and item.get("conclusion") not in ("success", "skipped")
+               for item in results):
+            if (attempt == 1 and all(item.get("status") == "completed" and item.get("conclusion") == "failure"
+                                     for item in results)
+                    and self._original_r8_timeout(page, sha, run_id, job["id"])):
+                return False
+            raise GateError(failed)
+        return bool(matches) and all(item.get("status") == "completed" and item.get("conclusion") == "success"
+                                     for item in results)
+
+    def _original_r8_timeout(self, page: Mapping[str, Any], sha: str, run_id: int, check_id: int) -> bool:
+        prefix = f"repos/{self.config.repository}"
         jobs = {job["name"]: job for job in page["jobs"]}
         expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
                                   "test-shard (proguard)"], "success")

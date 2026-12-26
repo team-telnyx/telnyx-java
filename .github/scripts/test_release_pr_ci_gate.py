@@ -144,6 +144,9 @@ class R8TimeoutTests(unittest.TestCase):
         with patch.object(client, "_api_json", side_effect=reads.__getitem__):
             with self.assertRaises(ChecksPending):
                 gate._attest_checks(snapshot, sha)  # schedule beats recovery
+            with patch.dict(aggregate, id=1, conclusion="success"):
+                with self.assertRaises(ChecksPending):
+                    gate._attest_checks(snapshot, sha)  # original check not visible yet
             checks["lint"]["conclusion"] = "failure"
             with self.assertRaisesRegex(GateError, "failed: lint"):
                 gate._attest_checks(snapshot, sha)
@@ -152,13 +155,37 @@ class R8TimeoutTests(unittest.TestCase):
                 with self.assertRaisesRegex(GateError, "failed: test"):
                     gate._attest_checks(snapshot, sha)
             self.assertEqual(len(self.replay()), 1)
+            stale = dict(aggregate, id=1, conclusion="success")
+            snapshot["checks"].append(stale)
             self.latest.update(run_attempt=2, status="in_progress", conclusion=None)
+            page = dict(total_count=0, jobs=[])
+            reads[f"repos/{repo}/actions/runs/10/attempts/2/jobs?per_page=100"] = page
+            with self.subTest(case="queued"), self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)  # replacement not yet scheduled
+            replacement = dict(self.jobs[-1], id=8, run_attempt=2,
+                               check_run_url=f"https://api.github.com/repos/{repo}/check-runs/8")
+            page.update(total_count=1, jobs=[replacement])
+            current = dict(aggregate, id=8)
+            snapshot["checks"].append(current)
+            for order in range(2):
+                snapshot["checks"].reverse()
+                with self.subTest(order=order), self.assertRaisesRegex(GateError, "failed: test"):
+                    gate._attest_checks(snapshot, sha)
+            replacement.update(conclusion="success", steps=[])
+            snapshot["checks"].remove(current)
             with self.assertRaises(ChecksPending):
-                gate._attest_checks(snapshot, sha)  # old check still visible
-            aggregate.update(id=8)
-            with self.assertRaisesRegex(GateError, "failed: test"):
                 gate._attest_checks(snapshot, sha)
-            aggregate.update(conclusion="success")
+            current.update(conclusion="success")
+            snapshot["checks"].append(current)
+            with patch.dict(replacement, status="in_progress", conclusion=None):
+                with self.assertRaises(ChecksPending):
+                    gate._attest_checks(snapshot, sha)
+            for change in (dict(run_attempt=1), dict(run_id=11), dict(head_sha="f" * 40),
+                           dict(check_run_url="https://api.github.com/repos/other/repo/check-runs/8")):
+                with self.subTest(change=change), patch.dict(replacement, change):
+                    with self.assertRaisesRegex(GateError, "binding"):
+                        gate._attest_checks(snapshot, sha)
+            stale.update(conclusion="skipped")
             gate._attest_checks(snapshot, sha)
 
     def test_privilege_isolation(self):
