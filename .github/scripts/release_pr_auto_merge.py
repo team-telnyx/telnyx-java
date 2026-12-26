@@ -17,6 +17,7 @@ import argparse
 import subprocess
 import dataclasses
 from datetime import datetime
+from enum import Enum
 from typing import (
     Any,
     Set,
@@ -38,6 +39,12 @@ PROMOTION_RE = re.compile(
     r"^(?:feat|fix|chore)(?:\([^)]*\))?!?: promote from staging ([0-9a-f]{7,40})$"
 )
 RELEASE_AS_RE = re.compile(r"(?m)^Release-As:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*$")
+
+
+class AggregateState(Enum):
+    PENDING = "pending"
+    FAILED = "failed"
+    PASSED = "passed"
 
 
 class GateError(RuntimeError):
@@ -490,8 +497,11 @@ class ReleasePRAutoMergeGate:
                 and check["app"].get("slug") == app
             ]
             if name == "test" and self.config.repository == "team-telnyx/telnyx-java":
-                if not self.client.java_test_passed(snapshot["pr"], head_sha, candidates):
+                state = self.client.java_test_state(snapshot["pr"], head_sha, candidates)
+                if state is AggregateState.PENDING:
                     waiting.append(name)
+                elif state is not AggregateState.PASSED:
+                    raise GateError("required exact-head check failed: test")
                 continue
             successes = [
                 check
@@ -578,18 +588,17 @@ class GitHubClient:
             raise GateError("ambiguous API response for %s" % endpoint)
         return payload
 
-    def java_test_passed(
+    def java_test_state(
         self, pr: Mapping[str, Any], sha: str, candidates: Sequence[Mapping[str, Any]]
-    ) -> bool:
-        """Return False while waiting; reject terminal failures before generic success handling."""
-        failed = "required exact-head check failed: test"
+    ) -> AggregateState:
+        """Reconcile only the current attempt; invalid identities fail closed."""
         repo = self.config.repository
         prefix = f"repos/{repo}"
         runs = self._api_json(
             f"{prefix}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1"
         )["workflow_runs"]
         if not runs:
-            return False
+            return AggregateState.PENDING
         if len(runs) != 1:
             raise GateError("ambiguous Java CI run")
         run = runs[0]
@@ -610,8 +619,8 @@ class GitHubClient:
             raise GateError("ambiguous Java test jobs")
         if not tests:
             if run["status"] == "completed":
-                raise GateError(failed)
-            return False
+                return AggregateState.FAILED
+            return AggregateState.PENDING
         job = tests[0]
         if (job["head_sha"] != sha or job["run_id"] != run_id or job["run_attempt"] != attempt
                 or type(job["id"]) is not int or job["id"] < 1
@@ -620,18 +629,26 @@ class GitHubClient:
         matches = [check for check in candidates if type(check.get("id")) is int and check["id"] == job["id"]]
         if len(matches) > 1:
             raise GateError("ambiguous Java test checks")
-        # Checks and jobs can become visible at different times. Never inherit
-        # another attempt's success or its exception for a verified R8 timeout.
-        results = [job, *matches]
-        if any(item.get("status") == "completed" and item.get("conclusion") not in ("success", "skipped")
-               for item in results):
-            if (attempt == 1 and all(item.get("status") == "completed" and item.get("conclusion") == "failure"
-                                     for item in results)
-                    and self._original_r8_timeout(page, sha, run_id, job["id"])):
-                return False
-            raise GateError(failed)
-        return bool(matches) and all(item.get("status") == "completed" and item.get("conclusion") == "success"
-                                     for item in results)
+        # Jobs and Checks propagate independently. Only Jobs carries the shard
+        # evidence needed to distinguish an original timeout from a real failure.
+        def outcome(record: Mapping[str, Any]) -> Optional[str]:
+            if record.get("status") != "completed":
+                return None
+            return record.get("conclusion") or "unknown"
+
+        job_result = outcome(job)
+        check_result = outcome(matches[0]) if matches else None
+        if job_result == check_result == "success":
+            return AggregateState.PASSED
+        if job_result and check_result and job_result != check_result:
+            return AggregateState.FAILED
+        result = job_result or check_result
+        if result in (None, "success", "skipped"):
+            return AggregateState.PENDING
+        if result == "failure" and attempt == 1:
+            if job_result is None or self._original_r8_timeout(page, sha, run_id, job["id"]):
+                return AggregateState.PENDING
+        return AggregateState.FAILED
 
     def _original_r8_timeout(self, page: Mapping[str, Any], sha: str, run_id: int, check_id: int) -> bool:
         prefix = f"repos/{self.config.repository}"

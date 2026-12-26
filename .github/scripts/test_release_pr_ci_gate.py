@@ -144,6 +144,20 @@ class R8TimeoutTests(unittest.TestCase):
         with patch.object(client, "_api_json", side_effect=reads.__getitem__):
             with self.assertRaises(ChecksPending):
                 gate._attest_checks(snapshot, sha)  # schedule beats recovery
+            for status in ("queued", "in_progress"):
+                for source, record in (("checks", aggregate), ("jobs", self.jobs[-1])):
+                    with self.subTest(lag=source, status=status), patch.dict(record, status=status, conclusion=None):
+                        with self.assertRaises(ChecksPending):
+                            gate._attest_checks(snapshot, sha)
+                with patch.dict(aggregate, status=status, conclusion=None), patch.dict(
+                    self.annotations[0], message="Cancelled by user"
+                ):
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
+            for conflict in ("success", "cancelled", "skipped"):
+                with self.subTest(conflict=conflict), patch.dict(aggregate, conclusion=conflict):
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
             with patch.dict(aggregate, id=1, conclusion="success"):
                 with self.assertRaises(ChecksPending):
                     gate._attest_checks(snapshot, sha)  # original check not visible yet
@@ -171,6 +185,10 @@ class R8TimeoutTests(unittest.TestCase):
                 snapshot["checks"].reverse()
                 with self.subTest(order=order), self.assertRaisesRegex(GateError, "failed: test"):
                     gate._attest_checks(snapshot, sha)
+            for source, record in (("checks", current), ("jobs", replacement)):
+                with self.subTest(retry_lag=source), patch.dict(record, status="in_progress", conclusion=None):
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
             replacement.update(conclusion="success", steps=[])
             snapshot["checks"].remove(current)
             with self.assertRaises(ChecksPending):
