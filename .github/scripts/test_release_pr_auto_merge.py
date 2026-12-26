@@ -12,6 +12,7 @@ import dataclasses
 from unittest import mock
 
 from release_pr_auto_merge import (
+    ChecksPending,
     GateError,
     GateConfig,
     GitHubClient,
@@ -346,6 +347,42 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
         )
         self.assert_blocked(client, "timed out")
 
+    def test_one_shot_requires_exact_dry_run_and_does_not_poll(self):
+        client = FixtureClient()
+        client.snapshot['checks'] = []
+        sleeps = []
+        gate = self.gate(client, attempts=2, sleeps=sleeps)
+        for head, dry in [(HEAD, False), (None, True)]:
+            with self.assertRaises(GateError):
+                gate.run(415, head, dry, once=True)
+        with self.assertRaises(ChecksPending):
+            gate.run(415, HEAD, True, once=True)
+        self.assertEqual(sleeps, [])
+
+    def test_once_cli_distinguishes_pending_from_failure(self):
+        from release_pr_auto_merge import main
+        client = FixtureClient()
+        client.snapshot['checks'] = []
+        args = ['--pr-number', '415', '--expected-head', HEAD, '--once', '--dry-run']
+        with mock.patch.dict('os.environ', GH_TOKEN='fake', GITHUB_REPOSITORY='team-telnyx/telnyx-python'), mock.patch('release_pr_auto_merge.GitHubClient', return_value=client):
+            self.assertEqual(main(args), 75)
+            self.assertEqual(main(args[:-1]), 1)
+
+    def test_completion_and_schedule_recheck(self):
+        workflow = Path('.github/workflows/release-pr-readiness.yml').read_text()
+        for required in ['workflow_run:', 'schedule:', '--dry-run --once', '75)', 'cancel-in-progress: false', 'release-please--', 'statuses/', 'pending', 'expired', "|| 'release'"]:
+            self.assertIn(required, workflow)
+
+    def test_failure_after_pending_is_terminal(self):
+        client = FixtureClient()
+        for check in client.snapshot['checks']:
+            if check['name'] == 'build':
+                check.update(status='in_progress', conclusion=None)
+            if check['name'] == 'test':
+                check.update(conclusion='failure')
+        with self.assertRaisesRegex(GateError, 'failed: test'):
+            self.gate(client).run(415, HEAD, True, once=True)
+
     def test_pending_check_can_become_successful_before_timeout(self):
         pending = FixtureClient.good_snapshot()
         next(c for c in pending["checks"] if c["name"] == "build").update(
@@ -456,6 +493,7 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
         self.assertIn(
             "  release-provenance:\n"
             "    if: >-\n"
+            "      github.event_name == 'schedule' || github.event_name == 'workflow_run' ||\n"
             "      github.event_name == 'workflow_dispatch' ||\n"
             "      github.event.pull_request.state == 'open'\n",
             workflow,

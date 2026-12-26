@@ -4,6 +4,12 @@ on:
   pull_request_target:
     branches: [master]
     types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [CI, CodeQL, Release Doctor, Release PR Guard]
+    types: [completed]
+    branches: ['release-please--**']
+  schedule:
+    - cron: '13,43 * * * *'
   workflow_dispatch:
     inputs:
       pr_number:
@@ -23,17 +29,19 @@ permissions:
   actions: read
 
 concurrency:
-  group: release-pr-readiness-${{ github.event.pull_request.number || inputs.pr_number }}
-  cancel-in-progress: true
+  group: release-pr-readiness-${{ github.event.pull_request.number && !startsWith(github.event.pull_request.head.ref, 'release-please--') && github.event.pull_request.number || 'release' }}
+  cancel-in-progress: false
 
 jobs:
   release-provenance:
     if: >-
+      github.event_name == 'schedule' || github.event_name == 'workflow_run' ||
       github.event_name == 'workflow_dispatch' ||
       github.event.pull_request.state == 'open'
     runs-on: ubuntu-latest
 
     env:
+      RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
       EVENT_NAME: ${{ github.event_name }}
       EVENT_PR_NUMBER: ${{ github.event.pull_request.number }}
       EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -49,7 +57,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+          if [[ "$EVENT_NAME" == schedule || "$EVENT_NAME" == workflow_run ]]; then
+            # Completion is a wakeup only, never evidence of a passing check.
+            release=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=master&per_page=100" |
+              jq -r --arg repo "$GITHUB_REPOSITORY" --arg sha "$RUN_HEAD" '
+                [ .[][] | select(.head.repo.full_name == $repo and
+                  (.head.ref | startswith("release-please--")) and
+                  (.title | startswith("release: ")) and
+                  ($sha == "" or .head.sha == $sha)) ] |
+                if length == 1 then .[0] | [.number,.head.sha] | @tsv else empty end')
+            [[ -n "$release" ]] || exit 0
+            read -r PR_NUMBER HEAD_SHA <<< "$release"
+            [[ "$PR_NUMBER" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            status=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+              jq -r '[.[] | select(.context == "release-provenance")][0] |
+                select(.state == "pending") | if (now - (.created_at | fromdateiso8601)) >= 21600 then "expired" else .state end')
+            [[ -n "$status" ]] || exit 0
+            echo "window=$status" >> "$GITHUB_OUTPUT"
+            CANDIDATE=true
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             PR_NUMBER="$INPUT_PR_NUMBER"
             HEAD_SHA="$INPUT_EXPECTED_HEAD"
             CANDIDATE=true
@@ -86,7 +112,7 @@ jobs:
             --raw-field description='Not a Release Please PR; provenance gate not applicable'
 
       - name: Mark release provenance pending
-        if: steps.candidate.outputs.candidate == 'true'
+        if: steps.candidate.outputs.candidate == 'true' && github.event_name != 'schedule' && github.event_name != 'workflow_run'
         env:
           HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
         run: |
@@ -115,19 +141,31 @@ jobs:
           PR_NUMBER: ${{ steps.candidate.outputs.pr_number }}
           HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
         run: |
+          rc=0
           python3 .github/scripts/release_pr_auto_merge.py \
             --pr-number "$PR_NUMBER" \
             --expected-head "$HEAD_SHA" \
-            --dry-run
+            --dry-run --once || rc=$?
+          case $rc in
+            0) echo 'state=ready' >> "$GITHUB_OUTPUT" ;;
+            75) echo 'state=waiting' >> "$GITHUB_OUTPUT" ;;
+            *) exit "$rc" ;;
+          esac
 
       - name: Publish exact-head release provenance result
         if: always() && steps.candidate.outputs.candidate == 'true'
         env:
           HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
+          WINDOW: ${{ steps.candidate.outputs.window }}
+          RESULT: ${{ steps.attest.outputs.state }}
           OUTCOME: ${{ steps.attest.outcome }}
         run: |
           set -euo pipefail
-          if [ "$OUTCOME" = "success" ]; then
+          if [[ "$OUTCOME" == success && "$WINDOW" != expired && "$RESULT" == waiting ]]; then
+            echo 'Still waiting for required checks; keep provenance pending.'
+            exit 0
+          fi
+          if [[ "$OUTCOME" == success && "$RESULT" == ready ]]; then
             STATE=success
             DESCRIPTION='Exact release head, lineage, metadata, and checks are ready'
           else
@@ -140,4 +178,3 @@ jobs:
             --raw-field context=release-provenance \
             --raw-field description="$DESCRIPTION"
           [ "$STATE" = success ]
-
