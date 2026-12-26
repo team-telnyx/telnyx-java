@@ -50,7 +50,7 @@ class R8TimeoutTests(unittest.TestCase):
         self.latest = self.run.copy()
         self.live = self.run.copy()
 
-    def replay(self):
+    def replay(self, annotation_pages=None):
         import json
         import textwrap
         from unittest.mock import patch
@@ -72,13 +72,24 @@ class R8TimeoutTests(unittest.TestCase):
             def get(args, **kwargs):
                 self.assertEqual(args[:2], ["gh", "api"])
                 self.assertTrue(args[2].startswith(prefix))
+                if annotation_pages is not None and "/annotations?" in args[2]:
+                    return json.dumps(next(annotation_pages))
                 return json.dumps(reads[args[2][len(prefix):]])
             script = textwrap.dedent(self.job.split("run: |\n")[1])
             with patch.dict(os.environ, env, clear=True), patch("subprocess.check_output", get), \
-                    patch("subprocess.run") as post:
+                    patch("time.sleep"), patch("subprocess.run") as post:
                 exec(script, {"__name__": "__main__"})
             self.report = summary.read_text() if summary.exists() else ""
             return [call.args[0] for call in post.call_args_list]
+
+    def test_annotation_propagation_is_bounded(self):
+        from unittest.mock import patch
+        with patch("time.sleep"):
+            self.assertEqual(len(self.replay(iter([[], self.annotations]))), 1)
+            self.assertEqual(self.replay(iter([[], [], []])), [])
+            self.assertEqual(self.replay(iter([[dict(message="Cancelled by user")]])), [])
+            self.pr["state"] = "closed"
+            self.assertEqual(self.replay(iter([[], self.annotations])), [])
 
     def test_timeout_without_logs_retries_only_the_worker(self):
         self.assertEqual(self.replay(), [["gh", "api", "--method", "POST",
@@ -142,6 +153,13 @@ class R8TimeoutTests(unittest.TestCase):
             f"repos/{repo}/check-runs/6/annotations?per_page=100": self.annotations,
         }
         with patch.object(client, "_api_json", side_effect=reads.__getitem__):
+            annotation_path = f"repos/{repo}/check-runs/6/annotations?per_page=100"
+            with patch.dict(reads, {annotation_path: []}):
+                with self.assertRaises(ChecksPending):
+                    gate._attest_checks(snapshot, sha)
+                with patch.dict(self.jobs[-2], conclusion="failure"):
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
             with self.assertRaises(ChecksPending):
                 gate._attest_checks(snapshot, sha)  # schedule beats recovery
             for status in ("queued", "in_progress"):

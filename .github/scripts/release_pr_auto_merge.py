@@ -646,11 +646,12 @@ class GitHubClient:
         if result in (None, "success", "skipped"):
             return AggregateState.PENDING
         if result == "failure" and attempt == 1:
-            if job_result is None or self._original_r8_timeout(page, sha, run_id, job["id"]):
+            if job_result is None:
                 return AggregateState.PENDING
+            return self._original_failure_state(page, sha, run_id, job["id"])
         return AggregateState.FAILED
 
-    def _original_r8_timeout(self, page: Mapping[str, Any], sha: str, run_id: int, check_id: int) -> bool:
+    def _original_failure_state(self, page: Mapping[str, Any], sha: str, run_id: int, check_id: int) -> AggregateState:
         prefix = f"repos/{self.config.repository}"
         jobs = {job["name"]: job for job in page["jobs"]}
         expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
@@ -663,7 +664,7 @@ class GitHubClient:
                 or jobs["test"]["check_run_url"] != f"https://api.github.com/{prefix}/check-runs/{check_id}"
                 or [s["name"] for s in jobs["test"]["steps"] if s["conclusion"] == "failure"]
                    != ["Verify all test shards passed"]):
-            return False
+            return AggregateState.FAILED
         worker = jobs["test-shard (r8)"]
         check = f"{prefix}/check-runs/{int(worker['id'])}"
         active = [s for s in worker["steps"] if s["status"] == "in_progress"]
@@ -672,11 +673,18 @@ class GitHubClient:
         if (worker["check_run_url"] != f"https://api.github.com/{check}" or (end - start).total_seconds() < 3600
                 or len(active) != 1 or active[0]["name"] != "Run r8 tests" or active[0]["conclusion"] is not None
                 or any(s["conclusion"] not in (None, "success", "skipped") for s in worker["steps"])):
-            return False
+            return AggregateState.FAILED
         annotations = self._api_json(f"{check}/annotations?per_page=100")
-        return (len(annotations) == 1 and annotations[0].get("annotation_level") == "failure"
+        # Empty evidence can lag an otherwise exact timeout candidate. It
+        # never authorizes recovery or success, or extends the pending window.
+        if annotations == []:
+            return AggregateState.PENDING
+        if (isinstance(annotations, list) and len(annotations) == 1 and isinstance(annotations[0], Mapping)
+                and annotations[0].get("annotation_level") == "failure"
                 and annotations[0].get("path") == ".github" and annotations[0].get("title") == ""
-                and annotations[0].get("message") == "The job has exceeded the maximum execution time of 1h0m0s")
+                and annotations[0].get("message") == "The job has exceeded the maximum execution time of 1h0m0s"):
+            return AggregateState.PENDING
+        return AggregateState.FAILED
 
     def _provenance_api_json(self, endpoint: str) -> Any:
         payload = json.loads(self._provenance_gh("api", endpoint))

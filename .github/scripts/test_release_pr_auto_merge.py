@@ -691,6 +691,18 @@ esac
         self.pr['head']['sha'] = 'b' * 40
         self.assertFalse(self.step(RESOLVE, **dispatch))
 
+    def test_automatic_initializer_preserves_terminal_failure(self):
+        seed = 'Mark release provenance pending'
+        self.status('pending', 21600)
+        self.step(PUBLISH, rc=1, OUTCOME='success', RESULT='waiting')
+        self.assertEqual(self.posts.read_text().splitlines(), ['failure'])
+        for state in ('failure', 'error'):
+            self.status(state)
+            self.step(seed, EVENT_NAME='pull_request_target')
+        self.assertEqual(self.posts.read_text().splitlines(), ['failure'])
+        self.step(seed, EVENT_NAME='workflow_dispatch')
+        self.assertEqual(self.posts.read_text().splitlines(), ['failure', 'pending'])
+
     def test_completion_cannot_replace_or_restart_initial_pending(self):
         self.status(None)
         initial = self.step(RESOLVE, EVENT_NAME='pull_request_target', EVENT_HEAD_SHA=EVENT_SHA,
