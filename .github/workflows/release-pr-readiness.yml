@@ -77,8 +77,8 @@ jobs:
             [[ -n "$release" ]] || exit 0
             read -r PR_NUMBER HEAD_SHA <<< "$release"
             [[ "$PR_NUMBER" =~ ^[0-9]+$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
-            status=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
-              jq -r '[.[] | select(.context == "release-provenance")][0].state')
+            status=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+              jq -r '[.[][] | select(.context == "release-provenance")][0].state')
             [[ "$status" == pending ]] || exit 0
             CANDIDATE=true
           elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
@@ -130,8 +130,8 @@ jobs:
           HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
         run: |
           set -euo pipefail
-          latest=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
-            jq -r '[.[] | select(.context == "release-provenance")][0].state // "none"')
+          latest=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+            jq -r '[.[][] | select(.context == "release-provenance")][0].state // "none"')
           [[ "$latest" != pending ]] || exit 0
           gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
             --method POST \
@@ -190,8 +190,8 @@ jobs:
             .number == $number and .state == "open" and .base.ref == "master" and .head.sha == $sha
           ' <<< "$pr" >/dev/null || exit 0
           # A queued wakeup may outlive the pending status or its deadline.
-          window=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
-            jq -r '[.[] | select(.context == "release-provenance")][0] |
+          window=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+            jq -r '[.[][] | select(.context == "release-provenance")][0] |
               select(.state == "pending") | (now - (.created_at | fromdateiso8601)) as $age |
               if $age >= 0 and $age < 21600 then "pending" else "expired" end')
           [[ -n "$window" ]] || exit 0

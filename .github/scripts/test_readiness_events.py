@@ -32,7 +32,11 @@ set -eu
 case "$*" in
   *'/pulls?'*) printf '[[%s]]' "$PR" ;;
   *'/pulls/42') printf '%s' "$PR" ;;
-  *"/commits/$HEAD_SHA/statuses?"*) cat statuses ;;
+  *"/commits/$HEAD_SHA/statuses?"*)
+    case "$*" in
+      *'--paginate --slurp'*) jq '[range(0; length; 100) as $i | .[$i:$i+100]]' statuses ;;
+      *) jq '.[:100]' statuses ;;
+    esac ;;
   *"/statuses/$HEAD_SHA --method POST"*)
     for arg in "$@"; do
       case "$arg" in state=*)
@@ -63,6 +67,18 @@ esac
                                 env={**settings, **env}, text=True, capture_output=True)
         self.assertEqual(result.returncode, rc, result.stderr)
         return dict(line.split('=', 1) for line in output.read_text().splitlines())
+
+    def test_pending_beyond_first_page_preserves_expiry(self):
+        self.status('pending', 21601)
+        path = self.dir / 'statuses'
+        rows = [dict(context='other', state='success')] * 101 + json.loads(path.read_text())
+        path.write_text(json.dumps(rows))
+        for event in ('workflow_run', 'schedule'):
+            self.assertTrue(self.step(RESOLVE, EVENT_NAME=event))
+        self.step('Mark release provenance pending')
+        self.assertEqual(self.posts.read_text(), '')
+        self.step(PUBLISH, OUTCOME='success', RESULT='ready', rc=1)
+        self.assertEqual(self.posts.read_text().splitlines(), ['failure'])
 
     def test_completion_requires_exact_live_head(self):
         self.assertEqual(self.step(RESOLVE)['pr_number'], '42')
