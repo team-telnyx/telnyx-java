@@ -657,11 +657,19 @@ class GitHubClient:
         expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
                                   "test-shard (proguard)"], "success")
         expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
-        if (not len(jobs) == len(page["jobs"]) == page["total_count"]
-                or {k: v["conclusion"] for k, v in jobs.items()} != expected
-                or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != 1
-                       or j["status"] != "completed" for j in jobs.values())
-                or jobs["test"]["check_run_url"] != f"https://api.github.com/{prefix}/check-runs/{check_id}"
+        if len(jobs) != len(page["jobs"]) or len(jobs) != page["total_count"] or jobs.keys() != expected.keys():
+            return AggregateState.FAILED
+        for name, job in jobs.items():
+            if job["head_sha"] != sha or job["run_id"] != run_id or job["run_attempt"] != 1:
+                return AggregateState.FAILED
+            # The aggregate depends on the shards, not lint or build. These
+            # parallel jobs can defer failure, never grant a retry or a pass.
+            if (name in ("lint", "build") and job["status"] in ("queued", "waiting", "pending", "requested", "in_progress")
+                    and job["conclusion"] is None):
+                continue
+            if job["status"] != "completed" or job["conclusion"] != expected[name]:
+                return AggregateState.FAILED
+        if (jobs["test"]["check_run_url"] != f"https://api.github.com/{prefix}/check-runs/{check_id}"
                 or [s["name"] for s in jobs["test"]["steps"] if s["conclusion"] == "failure"]
                    != ["Verify all test shards passed"]):
             return AggregateState.FAILED

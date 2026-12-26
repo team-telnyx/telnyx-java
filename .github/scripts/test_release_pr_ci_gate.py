@@ -98,6 +98,14 @@ class R8TimeoutTests(unittest.TestCase):
             self.assertIn(item, self.report)
 
 
+    def test_refuse_recovery_with_unfinished_sibling(self):
+        from unittest.mock import patch
+
+        for job in self.jobs:
+            if job["name"] in ("lint", "build"):
+                with patch.dict(job, status="in_progress", conclusion=None):
+                    self.assertEqual(self.replay(), [])
+
     def test_refuse_non_timeout_or_stale_recovery(self):
         for case in ("manual", "short", "failure", "other failure", "other step", "annotation conflict",
                      "attempt", "queued", "superseded", "closed", "moved", "fork", "duplicate", "missing"):
@@ -162,6 +170,16 @@ class R8TimeoutTests(unittest.TestCase):
                         gate._attest_checks(snapshot, sha)
             with self.assertRaises(ChecksPending):
                 gate._attest_checks(snapshot, sha)  # schedule beats recovery
+            jobs = {job["name"]: job for job in self.jobs}
+            for name, other in (("lint", "build"), ("build", "lint")):
+                for status in ("queued", "in_progress"):
+                    with self.subTest(sibling=name, status=status), patch.dict(jobs[name], status=status, conclusion=None):
+                        with patch.dict(self.latest, status="in_progress", conclusion=None), self.assertRaises(ChecksPending):
+                            gate._attest_checks(snapshot, sha)
+                        for failed in (other, "test-shard (r8)"):
+                            with patch.dict(jobs[failed], conclusion="failure"), self.assertRaisesRegex(GateError, "failed: test"):
+                                gate._attest_checks(snapshot, sha)
+
             for status in ("queued", "in_progress"):
                 for source, record in (("checks", aggregate), ("jobs", self.jobs[-1])):
                     with self.subTest(lag=source, status=status), patch.dict(record, status=status, conclusion=None):
