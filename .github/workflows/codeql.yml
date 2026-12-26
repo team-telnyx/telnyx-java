@@ -1,0 +1,73 @@
+name: Java extraction benchmark
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, converted_to_draft]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    if: >-
+      github.event.pull_request.draft == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'ci/java-codeql-benchmark'
+    runs-on: ubuntu-latest
+    name: Extraction (${{ matrix.mode }})
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [autobuild, manual]
+    outputs:
+      autobuild: ${{ steps.inventory.outputs.autobuild }}
+      manual: ${{ steps.inventory.outputs.manual }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Start benchmark clock
+        run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: java-kotlin
+          build-mode: ${{ matrix.mode }}
+          trap-caching: false
+          dependency-caching: false
+          db-location: ${{ runner.temp }}/benchmark-db
+      - if: matrix.mode == 'manual'
+        run: ./gradlew --no-daemon --no-build-cache --rerun-tasks classes testClasses
+      # In autobuild mode analyze invokes the automatic build.
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          category: /benchmark/${{ matrix.mode }}
+          upload: never
+          upload-database: false
+          add-snippets: false
+      - id: inventory
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          elapsed=$(( $(date +%s) - START ))
+          inventory=$(python3 .github/scripts/codeql_inventory.py "$RUNNER_TEMP/benchmark-db/java/src.zip")
+          echo "$MODE=$inventory" >> "$GITHUB_OUTPUT"
+          echo "$MODE $(git rev-parse HEAD): elapsed ${elapsed}s; count:path-sha256 $inventory" >> "$GITHUB_STEP_SUMMARY"
+
+  compare:
+    name: Compare extracted Java and Kotlin paths
+    needs: benchmark
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          AUTO: ${{ needs.benchmark.outputs.autobuild }}
+          MANUAL: ${{ needs.benchmark.outputs.manual }}
+        run: |
+          [[ -n "$AUTO" && "$AUTO" == "$MANUAL" ]]

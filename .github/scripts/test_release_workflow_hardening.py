@@ -342,5 +342,81 @@ fi
 
 
 
+class CodeQLBenchmarkTests(unittest.TestCase):
+    workflow = Path(__file__).resolve().parents[1] / "workflows/codeql.yml"
+
+    def test_isolated_draft_only(self):
+        self.assertTrue(self.workflow.is_file())
+        text = self.workflow.read_text()
+        self.assertIn("on:\n  pull_request:\n    branches: [master]", text)
+        self.assertIn("github.event.pull_request.draft == true &&", text)
+        self.assertIn("github.event.pull_request.head.repo.full_name == github.repository &&", text)
+        self.assertIn("github.head_ref == 'ci/java-codeql-benchmark'", text)
+        self.assertIn("permissions:\n  contents: read", text)
+        self.assertNotRegex(text, r"push:|schedule:|workflow_dispatch|pull_request_target|write|secrets\.|upload-artifact|self-hosted")
+
+
+    def test_cold_pair_without_uploads(self):
+        text = self.workflow.read_text()
+        for setting in ("mode: [autobuild, manual]", "fail-fast: false", "languages: java-kotlin",
+                        "build-mode: ${{ matrix.mode }}", "if: matrix.mode == 'manual'",
+                        "./gradlew --no-daemon --no-build-cache --rerun-tasks classes testClasses",
+                        "ref: ${{ github.event.pull_request.head.sha }}", "persist-credentials: false",
+                        "upload: never", "upload-database: false", "add-snippets: false",
+                        "trap-caching: false", "dependency-caching: false", "runs-on: ubuntu-latest"):
+            self.assertIn(setting, text)
+        self.assertNotRegex(text, r"actions/cache|setup-gradle|cache: gradle")
+        self.assertLess(text.index("codeql-action/init@"), text.index("./gradlew"))
+        self.assertLess(text.index("./gradlew"), text.index("codeql-action/analyze@"))
+
+
+    def test_inventory_uses_only_relative_source_names(self):
+        from tempfile import TemporaryDirectory
+        from zipfile import ZipFile
+        from codeql_inventory import inventory
+
+        with TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "src.zip"
+
+            def measure(names, body):
+                with ZipFile(archive, "w") as z:
+                    for name in names:
+                        z.writestr(name, body)
+                return inventory(archive, Path("/work/repo"))
+
+            paths = ["work/repo/src/main/A.kt", "work/repo/src/test/B.java"]
+            result = measure(paths, "private")
+            self.assertEqual(result, measure(list(reversed(paths)) + ["outside/X.kt", "work/repo/x.txt"], "changed"))
+            self.assertNotEqual(result, measure([paths[0], "work/repo/src/test/C.java"], "private"))
+            self.assertNotIn("private", str(result))
+
+
+    def test_empty_extraction_cannot_match(self):
+        from tempfile import TemporaryDirectory
+        from zipfile import ZipFile
+        from codeql_inventory import inventory
+
+        with TemporaryDirectory() as tmp:
+            archive = Path(tmp) / "src.zip"
+            with ZipFile(archive, "w") as z:
+                z.writestr("external/lib.java", "")
+            with self.assertRaises(ValueError):
+                inventory(archive, Path("/work/repo"))
+
+
+    def test_comparison_rejects_missing_or_different_inventories(self):
+        import subprocess
+        from textwrap import dedent
+
+        text = self.workflow.read_text()
+        for required in ("codeql_inventory.py", "needs: benchmark", "needs.benchmark.outputs.autobuild",
+                         "needs.benchmark.outputs.manual", "GITHUB_STEP_SUMMARY", "elapsed"):
+            self.assertIn(required, text)
+        script = dedent(text.rsplit("run: |", 1)[1])
+        for auto, manual, ok in [("", "", False), ("1:a", "1:b", False), ("1:a", "1:a", True)]:
+            result = subprocess.run(["bash", "-ec", script], env={"AUTO": auto, "MANUAL": manual})
+            self.assertEqual(result.returncode == 0, ok)
+
+
 if __name__ == "__main__":
     unittest.main()
