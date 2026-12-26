@@ -345,6 +345,37 @@ fi
 class CodeQLBenchmarkTests(unittest.TestCase):
     workflow = Path(__file__).resolve().parents[1] / "workflows/codeql.yml"
 
+    def test_incomplete_archives_fail_even_when_identical(self):
+        import subprocess
+        import sys
+        from tempfile import TemporaryDirectory
+        from zipfile import ZipFile
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            paths = ['module/src/main/java/A.java', 'module/src/test/kotlin/B.kt']
+            subprocess.run(['git', 'init', '-q'], cwd=root, check=True)
+            for path in paths:
+                (root / path).parent.mkdir(parents=True)
+                (root / path).touch()
+            subprocess.run(['git', 'add', '.'], cwd=root, check=True)
+            subprocess.run(['git', '-c', 'user.name=Test', '-c', 'user.email=test@example.com',
+                            'commit', '-qm', 'fixture'], cwd=root, check=True)
+            for subset, missing in [(paths[:1], 'test=1'), (paths[1:], 'main=1'), (paths, '')]:
+                with ZipFile(root / 'src.zip', 'w') as archive:
+                    for path in subset:
+                        archive.writestr(str(root / path), '')
+                result = subprocess.run([sys.executable, str(Path(__file__).resolve().with_name('codeql_inventory.py')), 'src.zip'],
+                                        cwd=root, capture_output=True, text=True)
+                self.assertEqual(result.returncode == 0, not missing, result.stderr)
+                self.assertIn(missing, result.stderr)
+
+    def test_both_legs_disable_gradle_caches(self):
+        setup = self.workflow.read_text().split('      - name: Start benchmark clock')[0]
+        for prop in ('org.gradle.caching=false', 'org.gradle.configuration-cache=false'):
+            self.assertIn(prop, setup)
+        self.assertIn('GRADLE_USER_HOME', setup)
+        self.assertNotIn('matrix.mode ==', setup)
+
     def test_isolated_draft_only(self):
         self.assertTrue(self.workflow.is_file())
         text = self.workflow.read_text()
