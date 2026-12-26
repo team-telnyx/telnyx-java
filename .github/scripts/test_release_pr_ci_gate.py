@@ -22,6 +22,100 @@ class CITriggerTests(unittest.TestCase):
                          ["      - 'stl-preview-head/**'", "      - 'stl-preview-base/**'"])
 
 
+class R8TimeoutTests(unittest.TestCase):
+    def setUp(self):
+        self.workflow = (ROOT / ".github/workflows/release-pr-readiness.yml").read_text()
+        self.assertIn("  recover-r8:", self.workflow.splitlines())
+        self.job = self.workflow.split("  recover-r8:\n")[1].split("\n  resolve:")[0]
+        repo = {"full_name": "team-telnyx/telnyx-java", "id": 9}
+        head = {"sha": "a" * 40, "ref": "ci/example", "repo": repo}
+        self.pr = dict(number=4, state="open", head=head, base=dict(ref="master", sha="b" * 40, repo=repo))
+        self.run = dict(id=10, run_attempt=1, status="completed", conclusion="cancelled",
+                        head_repository=repo, head_sha=head["sha"], head_branch=head["ref"],
+                        workflow_id=7, event="pull_request", path=".github/workflows/ci.yml",
+                        pull_requests=[self.pr])
+        self.jobs = [dict(id=i, run_id=10, run_attempt=1, head_sha=head["sha"], status="completed",
+                          name=name, conclusion="success", steps=[])
+                     for i, name in enumerate(("classify production CI", "lint", "build", "test-shard (sdk)",
+                                               "test-shard (proguard)", "test-shard (r8)", "test"), 1)]
+        self.r8 = self.jobs[-2]
+        self.r8.update(conclusion="cancelled", started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T11:05:00Z",
+                       steps=[dict(name="Run r8 tests", started_at="2026-01-01T10:00:16Z", completed_at=None,
+                                   status="in_progress", conclusion=None)])
+        self.jobs[-1].update(conclusion="failure", steps=[dict(name="Verify all test shards passed", conclusion="failure")])
+        self.annotations = [dict(path=".github", annotation_level="failure", title="",
+                                 message="The job has exceeded the maximum execution time of 1h0m0s")]
+        self.latest = self.run.copy()
+        self.live = self.run.copy()
+
+    def replay(self):
+        import json
+        import textwrap
+        from unittest.mock import patch
+
+        reads = {
+            "actions/runs/10/attempts/1/jobs?per_page=100": dict(total_count=7, jobs=self.jobs),
+            "check-runs/6/annotations?per_page=100": self.annotations,
+            "pulls/4": self.pr,
+            "actions/workflows/ci.yml/runs?event=pull_request&head_sha=" + "a" * 40 + "&per_page=1":
+                dict(workflow_runs=[self.latest]),
+            "actions/runs/10": self.live,
+        }
+        prefix = "repos/team-telnyx/telnyx-java/"
+        with tempfile.TemporaryDirectory() as tmp:
+            event, summary = Path(tmp, "event"), Path(tmp, "summary")
+            event.write_text(json.dumps(dict(workflow_run=self.run)))
+            env = dict(GITHUB_EVENT_PATH=str(event), GITHUB_STEP_SUMMARY=str(summary),
+                       GITHUB_REPOSITORY="team-telnyx/telnyx-java")
+            def get(args, **kwargs):
+                self.assertEqual(args[:2], ["gh", "api"])
+                self.assertTrue(args[2].startswith(prefix))
+                return json.dumps(reads[args[2][len(prefix):]])
+            script = textwrap.dedent(self.job.split("run: |\n")[1])
+            with patch.dict(os.environ, env, clear=True), patch("subprocess.check_output", get), \
+                    patch("subprocess.run") as post:
+                exec(script, {"__name__": "__main__"})
+            self.report = summary.read_text() if summary.exists() else ""
+            return [call.args[0] for call in post.call_args_list]
+
+    def test_timeout_without_logs_retries_only_the_worker(self):
+        self.assertEqual(self.replay(), [["gh", "api", "--method", "POST",
+                                          "repos/team-telnyx/telnyx-java/actions/jobs/6/rerun"]])
+        for item in ("3900", "Run r8 tests", "a" * 40, "1h0m0s"):
+            self.assertIn(item, self.report)
+
+
+    def test_refuse_non_timeout_or_stale_recovery(self):
+        for case in ("manual", "short", "failure", "other failure", "other step", "annotation conflict",
+                     "attempt", "queued", "superseded", "closed", "moved", "fork", "duplicate", "missing"):
+            with self.subTest(case=case):
+                self.setUp()
+                if case == "manual": self.annotations.clear()
+                if case == "short": self.r8.update(completed_at="2026-01-01T10:59:59Z")
+                if case == "failure": self.r8["steps"][0].update(conclusion="failure")
+                if case == "other failure": self.jobs[3].update(conclusion="failure")
+                if case == "other step": self.r8["steps"][0].update(name="Checkout")
+                if case == "annotation conflict": self.annotations.append(dict(message="test failed"))
+                if case == "attempt": self.live.update(run_attempt=2)
+                if case == "queued": self.live.update(status="queued")
+                if case == "superseded": self.latest.update(id=11)
+                if case == "closed": self.pr.update(state="closed")
+                if case == "moved": self.pr["head"].update(sha="c" * 40)
+                if case == "fork": self.run.update(head_repository=dict(full_name="outside/fork"))
+                if case == "duplicate": self.jobs.append(self.r8)
+                if case == "missing": self.jobs.pop(0)
+                self.assertEqual(self.replay(), [])
+
+    def test_privilege_isolation(self):
+        self.assertNotIn("uses:", self.job)
+        self.assertNotIn("statuses: write", self.job)
+        self.assertEqual(self.workflow.count("actions: write"), 1)
+        self.assertIn("github.event_name == 'workflow_run'", self.job)
+        self.assertIn("github.ref == 'refs/heads/master'", self.job)
+        self.assertIn("startsWith(github.event.workflow_run.head_branch, 'release-please--')",
+                      self.workflow.split("  resolve:")[1])
+
+
 class JavaReleasePRGateTests(unittest.TestCase):
     def test_classifier_owns_every_full_ci_job(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")

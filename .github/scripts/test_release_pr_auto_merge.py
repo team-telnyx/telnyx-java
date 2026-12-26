@@ -501,7 +501,8 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
             "  resolve:\n"
             "    if: >-\n"
             "      github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&\n"
-            "      (github.event_name == 'schedule' || github.event_name == 'workflow_run' ||\n"
+            "      (github.event_name == 'schedule' ||\n"
+            "       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--')) ||\n"
             "       github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')\n",
             workflow,
         )

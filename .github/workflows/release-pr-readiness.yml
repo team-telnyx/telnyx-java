@@ -7,7 +7,6 @@ on:
   workflow_run:
     workflows: [CI, CodeQL, Release Doctor, Release PR Guard]
     types: [completed]
-    branches: ['release-please--**']
   schedule:
     - cron: '13,43 * * * *'
   workflow_dispatch:
@@ -29,10 +28,119 @@ permissions:
   actions: read
 
 jobs:
+  # Separate runner: recover timing evidence even when the worker log is gone.
+  # Never check out PR code or consume artifacts with this token.
+  recover-r8:
+    if: >-
+      github.event_name == 'workflow_run' && github.ref == 'refs/heads/master' &&
+      github.repository == 'team-telnyx/telnyx-java' && github.event.repository.default_branch == 'master' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.name == 'CI' &&
+      github.event.workflow_run.conclusion == 'cancelled' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+      pull-requests: read
+    concurrency:
+      group: r8-timeout-${{ github.event.workflow_run.id }}
+      cancel-in-progress: false
+    steps:
+      - name: Record R8 cancellation and retry isolated job timeout once
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json
+          import os
+          import re
+          import subprocess
+          from datetime import datetime
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
+          sha = run["head_sha"]
+          run_id = int(run["id"])
+          attempt = int(run["run_attempt"])
+
+          def get(path):
+              return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/{path}"], text=True))
+
+          def report(message):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                  print(message, file=out)
+
+          def recover():
+              if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "pull_request"
+                      or run["head_repository"]["full_name"] != repo or run["conclusion"] != "cancelled"
+                      or not re.fullmatch("[0-9a-f]{40}", sha)):
+                  return "Not a same-repository CI cancellation."
+              page = get(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+              jobs = {j["name"]: j for j in page["jobs"]}
+              worker = jobs.get("test-shard (r8)")
+              if not worker or worker["conclusion"] != "cancelled":
+                  return "No cancelled R8 worker."
+              job_id = int(worker["id"])
+              start = datetime.fromisoformat(worker["started_at"].replace("Z", "+00:00"))
+              end = datetime.fromisoformat(worker["completed_at"].replace("Z", "+00:00"))
+              elapsed = (end - start).total_seconds()
+              report(f"### R8 cancellation: `{sha}`")
+              report(f"Run {run_id}, attempt {attempt}, job {job_id}: {start} to {end} ({elapsed:g}s).")
+              steps = worker["steps"]
+              active = [s for s in steps if s["status"] == "in_progress"]
+              if len(active) != 1 or active[0]["name"] != "Run r8 tests" or active[0]["conclusion"] is not None:
+                  return "Not interrupted during Run r8 tests."
+              step_start = datetime.fromisoformat(active[0]["started_at"].replace("Z", "+00:00"))
+              report(f"Run r8 tests started at {step_start}; no result. This includes Gradle prerequisites.")
+              annotations = get(f"check-runs/{job_id}/annotations?per_page=100")
+              timeout = "The job has exceeded the maximum execution time of 1h0m0s"
+              if (len(annotations) != 1 or annotations[0].get("message") != timeout
+                      or annotations[0].get("annotation_level") != "failure" or annotations[0].get("path") != ".github"
+                      or annotations[0].get("title") != "" or elapsed < 3600):
+                  return "Missing or ambiguous GitHub deadline evidence."
+              report(timeout)
+              if attempt != 1:
+                  return "Retry budget exhausted."
+              expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
+                                        "test-shard (proguard)"], "success")
+              expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
+              if (not len(jobs) == len(page["jobs"]) == page["total_count"]
+                      or {k: v["conclusion"] for k, v in jobs.items()} != expected
+                      or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != attempt
+                             or j["status"] != "completed" for j in jobs.values())
+                      or any(s["conclusion"] not in (None, "success", "skipped") for s in steps)
+                      or [s["name"] for s in jobs["test"]["steps"] if s["conclusion"] == "failure"]
+                         != ["Verify all test shards passed"]):
+                  return "Unexpected CI results."
+              if len(run["pull_requests"]) != 1:
+                  return "Ambiguous pull request."
+              original = run["pull_requests"][0]
+              number = int(original["number"])
+              latest = get(f"actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1")
+              if [r["id"] for r in latest["workflow_runs"]] != [run_id]:
+                  return "Superseded CI run."
+              pr = get(f"pulls/{number}")
+              if (pr["state"] != "open" or pr["head"]["repo"]["full_name"] != repo
+                      or pr["head"]["sha"] != sha or pr["head"]["ref"] != run["head_branch"]
+                      or pr["base"]["ref"] != "master" or original["base"]["ref"] != "master"
+                      or pr["base"]["sha"] != original["base"]["sha"] or original["head"]["sha"] != sha):
+                  return "PR moved or closed."
+              live = get(f"actions/runs/{run_id}")
+              if (live["status"] != "completed" or any(live[k] != run[k] for k in (
+                      "id", "workflow_id", "path", "event", "run_attempt", "head_sha", "conclusion"))):
+                  return "Run changed or already retried."
+              subprocess.run(["gh", "api", "--method", "POST", f"repos/{repo}/actions/jobs/{job_id}/rerun"], check=True)
+              return "Requested one R8 rerun with its dependent test gate; results pending."
+
+          report(recover())
+
   resolve:
     if: >-
       github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&
-      (github.event_name == 'schedule' || github.event_name == 'workflow_run' ||
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--')) ||
        github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')
     runs-on: ubuntu-latest
     # Commit statuses belong to a SHA, not a PR. Queue initializers with
