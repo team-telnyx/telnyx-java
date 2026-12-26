@@ -31,7 +31,7 @@ class R8TimeoutTests(unittest.TestCase):
         head = {"sha": "a" * 40, "ref": "ci/example", "repo": repo}
         self.pr = dict(number=4, state="open", head=head, base=dict(ref="master", sha="b" * 40, repo=repo))
         self.run = dict(id=10, run_attempt=1, status="completed", conclusion="cancelled",
-                        head_repository=repo, head_sha=head["sha"], head_branch=head["ref"],
+                        repository=repo, head_repository=repo, head_sha=head["sha"], head_branch=head["ref"],
                         workflow_id=7, event="pull_request", path=".github/workflows/ci.yml",
                         pull_requests=[self.pr])
         self.jobs = [dict(id=i, run_id=10, run_attempt=1, head_sha=head["sha"], status="completed",
@@ -137,9 +137,8 @@ class R8TimeoutTests(unittest.TestCase):
         self.r8["check_run_url"] = "https://api.github.com/repos/other/repo/check-runs/6"
         self.assertEqual(self.replay(), [])
 
-    def test_release_waits_across_recovery_until_fresh_aggregate(self):
-        from unittest.mock import patch
-        from release_pr_auto_merge import ChecksPending, GateConfig, GateError, GitHubClient, ReleasePRAutoMergeGate
+    def release_fixture(self):
+        from release_pr_auto_merge import GateConfig, GitHubClient, ReleasePRAutoMergeGate
 
         repo = self.run["head_repository"]["full_name"]
         sha = self.run["head_sha"]
@@ -151,8 +150,9 @@ class R8TimeoutTests(unittest.TestCase):
         gate = ReleasePRAutoMergeGate(config, client)
         checks = {name: dict(name=name, head_sha=sha, app=dict(slug=app), status="completed", conclusion="success")
                   for name, app in config.expected_checks.items()}
-        aggregate = checks["test"]
-        aggregate.update(id=7, conclusion="failure")
+        for job in self.jobs:
+            if job["name"] in checks:
+                checks[job["name"]].update(id=job["id"], conclusion=job["conclusion"])
         snapshot = dict(pr=self.pr, required_contexts=[], checks=list(checks.values()))
         reads = {
             f"repos/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1":
@@ -160,6 +160,119 @@ class R8TimeoutTests(unittest.TestCase):
             f"repos/{repo}/actions/runs/10/attempts/1/jobs?per_page=100": dict(total_count=7, jobs=self.jobs),
             f"repos/{repo}/check-runs/6/annotations?per_page=100": self.annotations,
         }
+        return gate, snapshot, checks, reads, repo, sha
+
+    def test_current_siblings_override_stale_green(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        self.latest.update(conclusion="success")
+        self.jobs[-1].update(conclusion="success", steps=[])
+        self.r8.update(conclusion="success", steps=[])
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__) as api:
+            gate._attest_checks(snapshot, sha)
+            self.assertEqual(api.call_count, 2)
+            for job in self.jobs[1:3]:
+                name = job["name"]
+                current = checks[name]
+                snapshot["checks"].append(dict(current, id=100 + job["id"]))
+                for order in range(2):
+                    snapshot["checks"].reverse()
+                    with self.subTest(name=name, order=order), patch.dict(job, conclusion="failure"), \
+                            patch.dict(current, conclusion="failure"), patch.dict(self.latest, conclusion="failure"):
+                        with self.assertRaisesRegex(GateError, "failed: " + name):
+                            gate._attest_checks(snapshot, sha)
+                        with patch.dict(checks["test"], status="queued", conclusion=None), \
+                                self.assertRaisesRegex(GateError, "failed: " + name):
+                            gate._attest_checks(snapshot, sha)
+                for record in (job, current):
+                    with self.subTest(lag=name), patch.dict(record, status="queued", conclusion=None):
+                        with self.assertRaises(ChecksPending):
+                            gate._attest_checks(snapshot, sha)
+                        other = job if record is current else current
+                        with patch.dict(other, conclusion="failure"), self.assertRaisesRegex(GateError, "failed: " + name):
+                            gate._attest_checks(snapshot, sha)
+                for change in (dict(id=99), dict(app=dict(slug="other")), dict(head_sha="f" * 40)):
+                    with self.subTest(change=change), patch.dict(current, change), self.assertRaises(ChecksPending):
+                        gate._attest_checks(snapshot, sha)
+                for change in (dict(run_attempt=True), dict(run_id=11), dict(head_sha="f" * 40), dict(check_run_url="")):
+                    with self.subTest(change=change), patch.dict(job, change), self.assertRaisesRegex(GateError, "binding"):
+                        gate._attest_checks(snapshot, sha)
+                with self.subTest(skipped=name), patch.dict(job, conclusion="skipped"), patch.dict(current, conclusion="skipped"), self.assertRaises(ChecksPending):
+                    gate._attest_checks(snapshot, sha)
+                with self.subTest(duplicate=name), patch.dict(snapshot, checks=snapshot["checks"] + [current]), self.assertRaisesRegex(GateError, "ambiguous"):
+                    gate._attest_checks(snapshot, sha)
+            with patch.dict(self.latest, repository=dict(full_name="other/repo")), self.assertRaises(GateError):
+                gate._attest_checks(snapshot, sha)
+
+    def test_selective_rerun_requires_latest_same_run_evidence(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        self.latest.update(run_attempt=3, conclusion="success")
+        prefix = f"repos/{repo}/actions/runs/10"
+
+        def rerun(job, attempt, number):
+            return dict(job, id=number, run_attempt=attempt, conclusion="success", steps=[],
+                        check_run_url=f"https://api.github.com/repos/{repo}/check-runs/{number}")
+
+        lint = rerun(self.jobs[1], 2, 8)
+        worker = rerun(self.r8, 3, 9)
+        aggregate = rerun(self.jobs[-1], 3, 10)
+        current = dict(jobs=[worker, aggregate], total_count=2)
+        rows = [lint, *self.jobs, worker.copy(), aggregate.copy()]
+        history = dict(jobs=rows, total_count=len(rows))
+        reads[prefix + "/attempts/3/jobs?per_page=100"] = current
+        reads[prefix + "/jobs?filter=all&per_page=100"] = history
+        latest = dict(checks["lint"], id=8)
+        snapshot["checks"].extend([latest, dict(checks["test"], id=10, conclusion="success")])
+        with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__) as api:
+            with self.subTest(case="retained siblings"):
+                gate._attest_checks(snapshot, sha)
+                self.assertEqual(api.call_count, 3)
+            with patch.dict(lint, conclusion="failure"), self.assertRaisesRegex(GateError, "failed: lint"):
+                gate._attest_checks(snapshot, sha)
+            with patch.dict(latest, conclusion="failure"), self.assertRaisesRegex(GateError, "failed: lint"):
+                gate._attest_checks(snapshot, sha)
+            with patch.dict(latest, id=99), self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)
+            for change in (dict(run_id=11), dict(run_attempt=4), dict(head_sha="f" * 40),
+                           dict(check_run_url=""), dict(run_attempt=3)):
+                with self.subTest(change=change), patch.dict(lint, change), self.assertRaises(GateError):
+                    gate._attest_checks(snapshot, sha)
+            for invalid in (rows[:-1], rows[:3] + rows[4:], rows + [lint],
+                            rows + [rerun(lint, 2, 11)], rows + [rerun(worker, 1, 8)]):
+                with self.subTest(ids=[j["id"] for j in invalid]), patch.dict(
+                    history, jobs=invalid, total_count=len(invalid)
+                ), self.assertRaises(GateError):
+                    gate._attest_checks(snapshot, sha)
+            with patch.dict(history, total_count=101), self.assertRaises(GateError):
+                gate._attest_checks(snapshot, sha)
+            for row in rows[-2:]:
+                with patch.dict(row, conclusion="failure"), self.assertRaises(GateError):
+                    gate._attest_checks(snapshot, sha)
+            with patch.dict(current, jobs=[worker], total_count=1), self.assertRaisesRegex(GateError, "failed: test"):
+                gate._attest_checks(snapshot, sha)
+            with patch.dict(self.latest, conclusion="failure"), self.assertRaises(GateError):
+                gate._attest_checks(snapshot, sha)
+            replacement = rerun(lint, 3, 11)
+            current.update(jobs=[worker, aggregate, replacement], total_count=3)
+            history.update(jobs=rows + [replacement], total_count=len(rows) + 1)
+            with self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)
+            snapshot["checks"].append(dict(latest, id=11))
+            with patch.dict(latest, conclusion="failure"), patch.dict(lint, conclusion="failure"):
+                gate._attest_checks(snapshot, sha)
+
+    def test_release_waits_across_recovery_until_fresh_aggregate(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        client = gate.client
+        aggregate = checks["test"]
         with patch.object(client, "_api_json", side_effect=reads.__getitem__):
             annotation_path = f"repos/{repo}/check-runs/6/annotations?per_page=100"
             with patch.dict(reads, {annotation_path: []}):
@@ -240,7 +353,8 @@ class R8TimeoutTests(unittest.TestCase):
                     with self.assertRaisesRegex(GateError, "binding"):
                         gate._attest_checks(snapshot, sha)
             stale.update(conclusion="skipped")
-            gate._attest_checks(snapshot, sha)
+            with self.assertRaises(ChecksPending):  # incomplete rerun cannot inherit siblings
+                gate._attest_checks(snapshot, sha)
 
     def test_privilege_isolation(self):
         self.assertNotIn("uses:", self.job)

@@ -486,6 +486,7 @@ class ReleasePRAutoMergeGate:
         checks = snapshot.get("checks")
         self._require(isinstance(checks, list), "ambiguous check-run result")
         waiting = []
+        java = {}
         for name, app in expected.items():
             candidates = [
                 check
@@ -496,12 +497,8 @@ class ReleasePRAutoMergeGate:
                 and isinstance(check.get("app"), Mapping)
                 and check["app"].get("slug") == app
             ]
-            if name == "test" and self.config.repository == "team-telnyx/telnyx-java":
-                state = self.client.java_test_state(snapshot["pr"], head_sha, candidates)
-                if state is AggregateState.PENDING:
-                    waiting.append(name)
-                elif state is not AggregateState.PASSED:
-                    raise GateError("required exact-head check failed: test")
+            if name in ("build", "lint", "test") and self.config.repository == "team-telnyx/telnyx-java":
+                java[name] = candidates
                 continue
             successes = [
                 check
@@ -518,6 +515,13 @@ class ReleasePRAutoMergeGate:
                 waiting.append(name)
                 continue
             raise GateError("required exact-head check failed: %s" % name)
+        if java:
+            states = self.client.java_ci_states(snapshot["pr"], head_sha, java)
+            for name, state in states.items():
+                if state is AggregateState.PENDING:
+                    waiting.append(name)
+                elif state is not AggregateState.PASSED:
+                    raise GateError("required exact-head check failed: %s" % name)
         if waiting:
             raise ChecksPending("required exact-head check pending, skipped, or missing: %s" % ", ".join(waiting))
 
@@ -588,47 +592,96 @@ class GitHubClient:
             raise GateError("ambiguous API response for %s" % endpoint)
         return payload
 
-    def java_test_state(
-        self, pr: Mapping[str, Any], sha: str, candidates: Sequence[Mapping[str, Any]]
-    ) -> AggregateState:
-        """Reconcile only the current attempt; invalid identities fail closed."""
+    def java_ci_states(
+        self, pr: Mapping[str, Any], sha: str, candidates: Mapping[str, Sequence[Mapping[str, Any]]]
+    ) -> Dict[str, AggregateState]:
+        """Bind every required Java CI context to one latest PR run."""
         repo = self.config.repository
         prefix = f"repos/{repo}"
         runs = self._api_json(
             f"{prefix}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1"
         )["workflow_runs"]
-        if not runs:
-            return AggregateState.PENDING
-        if len(runs) != 1:
+        if runs == []:
+            return dict.fromkeys(candidates, AggregateState.PENDING)
+        if not isinstance(runs, list) or len(runs) != 1:
             raise GateError("ambiguous Java CI run")
         run = runs[0]
         if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "pull_request"
                 or run["head_sha"] != sha or run["head_repository"]["full_name"] != repo
+                or run["repository"]["full_name"] != repo
                 or run["head_branch"] != pr["head"]["ref"] or len(run["pull_requests"]) != 1
                 or type(run["run_attempt"]) is not int or run["run_attempt"] < 1
                 or type(run["id"]) is not int or run["id"] < 1):
             raise GateError("unexpected Java CI run")
         original = run["pull_requests"][0]
         if (original["number"] != pr["number"] or original["head"]["sha"] != sha
+                or original["head"]["ref"] != pr["head"]["ref"]
+                or any(side["repo"]["id"] != pr["base"]["repo"]["id"] for side in (
+                    original["base"], original["head"], pr["head"]))
+                or run["repository"]["id"] != pr["base"]["repo"]["id"]
+                or run["head_repository"]["id"] != pr["base"]["repo"]["id"]
                 or original["base"]["ref"] != "master" or original["base"]["sha"] != pr["base"]["sha"]):
             raise GateError("unexpected Java CI pull request")
         run_id, attempt = run["id"], run["run_attempt"]
         page = self._api_json(f"{prefix}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
-        tests = [job for job in page["jobs"] if job["name"] == "test"]
-        if len(page["jobs"]) != page["total_count"] or len(tests) > 1:
-            raise GateError("ambiguous Java test jobs")
-        if not tests:
-            if run["status"] == "completed":
-                return AggregateState.FAILED
-            return AggregateState.PENDING
-        job = tests[0]
-        if (job["head_sha"] != sha or job["run_id"] != run_id or job["run_attempt"] != attempt
-                or type(job["id"]) is not int or job["id"] < 1
-                or job["check_run_url"] != f"https://api.github.com/{prefix}/check-runs/{job['id']}"):
-            raise GateError("unexpected Java test job binding")
+        inventory = self._java_jobs(page, sha, run_id, attempt)
+        jobs = inventory.get(attempt, {})
+        if inventory.keys() - {attempt}:
+            raise GateError("unexpected Java CI attempt binding")
+        if (attempt > 1 and run["status"] == "completed" and run["conclusion"] == "success"
+                and "test" in jobs and not {"lint", "build"}.issubset(jobs)):
+            history = self._api_json(f"{prefix}/actions/runs/{run_id}/jobs?filter=all&per_page=100")
+            attempts = self._java_jobs(history, sha, run_id, attempt)
+            # Both endpoints must agree on every current execution before we
+            # can distinguish a retained sibling from a lagging replacement.
+            current = attempts.get(attempt, {})
+            if current.keys() != jobs.keys() or any(
+                current[name].get(field) != job.get(field)
+                for name, job in jobs.items() for field in ("id", "status", "conclusion")
+            ):
+                raise GateError("contradictory Java CI history")
+            for previous in sorted(attempts, reverse=True):
+                for name in ("lint", "build"):
+                    if name in attempts[previous]:
+                        jobs.setdefault(name, attempts[previous][name])
+        states = {}
+        for name in ("test", "lint", "build"):
+            if name in jobs:
+                states[name] = self._java_job_state(jobs[name], candidates[name], page)
+            elif run["status"] == "completed":
+                states[name] = AggregateState.FAILED
+            else:
+                states[name] = AggregateState.PENDING
+        return states
+
+    def _java_jobs(
+        self, page: Mapping[str, Any], sha: str, run_id: int, attempt: int
+    ) -> Dict[int, Dict[str, Mapping[str, Any]]]:
+        attempts = {}
+        ids = set()
+        prefix = f"https://api.github.com/repos/{self.config.repository}/check-runs/"
+        if (not isinstance(page.get("jobs"), list) or type(page.get("total_count")) is not int
+                or len(page["jobs"]) != page["total_count"]):
+            raise GateError("incomplete Java CI jobs")
+        for job in page["jobs"]:
+            if (job.get("head_sha") != sha or type(job.get("run_id")) is not int or job["run_id"] != run_id
+                    or type(job.get("run_attempt")) is not int or not 1 <= job["run_attempt"] <= attempt
+                    or type(job.get("id")) is not int or job["id"] < 1
+                    or job.get("check_run_url") != prefix + str(job["id"])):
+                raise GateError("unexpected Java CI job binding")
+            jobs = attempts.setdefault(job["run_attempt"], {})
+            if job["name"] in jobs or job["id"] in ids:
+                raise GateError("ambiguous Java CI jobs")
+            jobs[job["name"]] = job
+            ids.add(job["id"])
+        return attempts
+
+    def _java_job_state(
+        self, job: Mapping[str, Any], candidates: Sequence[Mapping[str, Any]], page: Mapping[str, Any]
+    ) -> AggregateState:
         matches = [check for check in candidates if type(check.get("id")) is int and check["id"] == job["id"]]
         if len(matches) > 1:
-            raise GateError("ambiguous Java test checks")
+            raise GateError("ambiguous Java CI checks")
         # Jobs and Checks propagate independently. Only Jobs carries the shard
         # evidence needed to distinguish an original timeout from a real failure.
         def outcome(record: Mapping[str, Any]) -> Optional[str]:
@@ -645,10 +698,10 @@ class GitHubClient:
         result = job_result or check_result
         if result in (None, "success", "skipped"):
             return AggregateState.PENDING
-        if result == "failure" and attempt == 1:
+        if result == "failure" and job["name"] == "test" and job["run_attempt"] == 1:
             if job_result is None:
                 return AggregateState.PENDING
-            return self._original_failure_state(page, sha, run_id, job["id"])
+            return self._original_failure_state(page, job["head_sha"], job["run_id"], job["id"])
         return AggregateState.FAILED
 
     def _original_failure_state(self, page: Mapping[str, Any], sha: str, run_id: int, check_id: int) -> AggregateState:
