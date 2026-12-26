@@ -370,7 +370,7 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
 
     def test_completion_and_schedule_recheck(self):
         workflow = Path('.github/workflows/release-pr-readiness.yml').read_text()
-        for required in ['workflow_run:', 'schedule:', '--dry-run --once', '75)', 'cancel-in-progress: false', 'release-please--', 'statuses/', 'pending', 'expired', "|| 'release'"]:
+        for required in ['workflow_run:', 'schedule:', '--dry-run --once', '75)', 'cancel-in-progress: false', 'release-please--', 'statuses/', 'pending', 'expired', 'release-pr-readiness-${{ needs.resolve.outputs.pr_number }}']:
             self.assertIn(required, workflow)
 
     def test_failure_after_pending_is_terminal(self):
@@ -491,11 +491,11 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
         )
         self.assertNotIn("ready_for_review, labeled", workflow)
         self.assertIn(
-            "  release-provenance:\n"
+            "  resolve:\n"
             "    if: >-\n"
-            "      github.event_name == 'schedule' || github.event_name == 'workflow_run' ||\n"
-            "      github.event_name == 'workflow_dispatch' ||\n"
-            "      github.event.pull_request.state == 'open'\n",
+            "      github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&\n"
+            "      (github.event_name == 'schedule' || github.event_name == 'workflow_run' ||\n"
+            "       github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')\n",
             workflow,
         )
 
