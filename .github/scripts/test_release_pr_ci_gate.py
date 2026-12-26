@@ -39,6 +39,8 @@ class R8TimeoutTests(unittest.TestCase):
                      for i, name in enumerate(("classify production CI", "lint", "build", "test-shard (sdk)",
                                                "test-shard (proguard)", "test-shard (r8)", "test"), 1)]
         self.r8 = self.jobs[-2]
+        for job in self.jobs:
+            job["check_run_url"] = f"https://api.github.com/repos/team-telnyx/telnyx-java/check-runs/{job['id']}"
         self.r8.update(conclusion="cancelled", started_at="2026-01-01T10:00:00Z", completed_at="2026-01-01T11:05:00Z",
                        steps=[dict(name="Run r8 tests", started_at="2026-01-01T10:00:16Z", completed_at=None,
                                    status="in_progress", conclusion=None)])
@@ -54,7 +56,7 @@ class R8TimeoutTests(unittest.TestCase):
         from unittest.mock import patch
 
         reads = {
-            "actions/runs/10/attempts/1/jobs?per_page=100": dict(total_count=7, jobs=self.jobs),
+            f"actions/runs/10/attempts/{self.run['run_attempt']}/jobs?per_page=100": dict(total_count=7, jobs=self.jobs),
             "check-runs/6/annotations?per_page=100": self.annotations,
             "pulls/4": self.pr,
             "actions/workflows/ci.yml/runs?event=pull_request&head_sha=" + "a" * 40 + "&per_page=1":
@@ -105,6 +107,59 @@ class R8TimeoutTests(unittest.TestCase):
                 if case == "duplicate": self.jobs.append(self.r8)
                 if case == "missing": self.jobs.pop(0)
                 self.assertEqual(self.replay(), [])
+
+    def test_second_timeout_exhausts_budget_even_when_live_run_matches(self):
+        for record in [self.run, self.latest, self.live, *self.jobs]:
+            record["run_attempt"] = 2
+        self.assertEqual(self.replay(), [])
+        self.assertIn("Retry budget exhausted", self.report)
+
+    def test_unbound_worker_check_cannot_authorize_retry(self):
+        self.r8["check_run_url"] = "https://api.github.com/repos/other/repo/check-runs/6"
+        self.assertEqual(self.replay(), [])
+
+    def test_release_waits_across_recovery_until_fresh_aggregate(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateConfig, GateError, GitHubClient, ReleasePRAutoMergeGate
+
+        repo = self.run["head_repository"]["full_name"]
+        sha = self.run["head_sha"]
+        self.pr["head"]["ref"] = "release-please--example"
+        for run in (self.run, self.latest, self.live):
+            run["head_branch"] = self.pr["head"]["ref"]
+        config = GateConfig.for_repository(repo)
+        client = GitHubClient(config, "unused")
+        gate = ReleasePRAutoMergeGate(config, client)
+        checks = {name: dict(name=name, head_sha=sha, app=dict(slug=app), status="completed", conclusion="success")
+                  for name, app in config.expected_checks.items()}
+        aggregate = checks["test"]
+        aggregate.update(id=7, conclusion="failure")
+        snapshot = dict(pr=self.pr, required_contexts=[], checks=list(checks.values()))
+        reads = {
+            f"repos/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1":
+                dict(workflow_runs=[self.latest]),
+            f"repos/{repo}/actions/runs/10/attempts/1/jobs?per_page=100": dict(total_count=7, jobs=self.jobs),
+            f"repos/{repo}/check-runs/6/annotations?per_page=100": self.annotations,
+        }
+        with patch.object(client, "_api_json", side_effect=reads.__getitem__):
+            with self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)  # schedule beats recovery
+            checks["lint"]["conclusion"] = "failure"
+            with self.assertRaisesRegex(GateError, "failed: lint"):
+                gate._attest_checks(snapshot, sha)
+            checks["lint"]["conclusion"] = "success"
+            with patch.dict(self.annotations[0], message="Cancelled by user"):
+                with self.assertRaisesRegex(GateError, "failed: test"):
+                    gate._attest_checks(snapshot, sha)
+            self.assertEqual(len(self.replay()), 1)
+            self.latest.update(run_attempt=2, status="in_progress", conclusion=None)
+            with self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)  # old check still visible
+            aggregate.update(id=8)
+            with self.assertRaisesRegex(GateError, "failed: test"):
+                gate._attest_checks(snapshot, sha)
+            aggregate.update(conclusion="success")
+            gate._attest_checks(snapshot, sha)
 
     def test_privilege_isolation(self):
         self.assertNotIn("uses:", self.job)

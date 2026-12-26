@@ -94,6 +94,8 @@ jobs:
                   return "Not interrupted during Run r8 tests."
               step_start = datetime.fromisoformat(active[0]["started_at"].replace("Z", "+00:00"))
               report(f"Run r8 tests started at {step_start}; no result. This includes Gradle prerequisites.")
+              if worker.get("check_run_url") != f"https://api.github.com/repos/{repo}/check-runs/{job_id}":
+                  return "Unbound worker check."
               annotations = get(f"check-runs/{job_id}/annotations?per_page=100")
               timeout = "The job has exceeded the maximum execution time of 1h0m0s"
               if (len(annotations) != 1 or annotations[0].get("message") != timeout

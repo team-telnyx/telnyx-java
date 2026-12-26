@@ -16,6 +16,7 @@ import time
 import argparse
 import subprocess
 import dataclasses
+from datetime import datetime
 from typing import (
     Any,
     Set,
@@ -502,6 +503,12 @@ class ReleasePRAutoMergeGate:
             ):
                 waiting.append(name)
                 continue
+            if (name == "test" and self.config.repository == "team-telnyx/telnyx-java"
+                    and len(candidates) == 1 and candidates[0].get("conclusion") == "failure"
+                    and isinstance(candidates[0].get("id"), int)
+                    and self.client.original_r8_timeout(snapshot["pr"], head_sha, candidates[0]["id"])):
+                waiting.append(name)
+                continue
             raise GateError("required exact-head check failed: %s" % name)
         if waiting:
             raise ChecksPending("required exact-head check pending, skipped, or missing: %s" % ", ".join(waiting))
@@ -572,6 +579,57 @@ class GitHubClient:
         if payload is None:
             raise GateError("ambiguous API response for %s" % endpoint)
         return payload
+
+    def original_r8_timeout(self, pr: Mapping[str, Any], sha: str, check_id: int) -> bool:
+        """Only defer the original failed aggregate, never a failed replacement.
+
+        Any wakeup can beat recover-r8 or see stale checks while GitHub queues
+        the rerun. This read-only decision cannot retry or approve anything.
+        """
+        repo = self.config.repository
+        prefix = f"repos/{repo}"
+        runs = self._api_json(
+            f"{prefix}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1"
+        )["workflow_runs"]
+        if len(runs) != 1:
+            return False
+        run = runs[0]
+        if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "pull_request"
+                or run["head_sha"] != sha or run["head_repository"]["full_name"] != repo
+                or run["head_branch"] != pr["head"]["ref"] or len(run["pull_requests"]) != 1
+                or run["run_attempt"] not in (1, 2)):
+            return False
+        original = run["pull_requests"][0]
+        if (original["number"] != pr["number"] or original["head"]["sha"] != sha
+                or original["base"]["ref"] != "master" or original["base"]["sha"] != pr["base"]["sha"]):
+            return False
+        run_id = int(run["id"])
+        page = self._api_json(f"{prefix}/actions/runs/{run_id}/attempts/1/jobs?per_page=100")
+        jobs = {job["name"]: job for job in page["jobs"]}
+        expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
+                                  "test-shard (proguard)"], "success")
+        expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
+        if (not len(jobs) == len(page["jobs"]) == page["total_count"]
+                or {k: v["conclusion"] for k, v in jobs.items()} != expected
+                or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != 1
+                       or j["status"] != "completed" for j in jobs.values())
+                or jobs["test"]["check_run_url"] != f"https://api.github.com/{prefix}/check-runs/{check_id}"
+                or [s["name"] for s in jobs["test"]["steps"] if s["conclusion"] == "failure"]
+                   != ["Verify all test shards passed"]):
+            return False
+        worker = jobs["test-shard (r8)"]
+        check = f"{prefix}/check-runs/{int(worker['id'])}"
+        active = [s for s in worker["steps"] if s["status"] == "in_progress"]
+        start = datetime.fromisoformat(worker["started_at"].replace("Z", "+00:00"))
+        end = datetime.fromisoformat(worker["completed_at"].replace("Z", "+00:00"))
+        if (worker["check_run_url"] != f"https://api.github.com/{check}" or (end - start).total_seconds() < 3600
+                or len(active) != 1 or active[0]["name"] != "Run r8 tests" or active[0]["conclusion"] is not None
+                or any(s["conclusion"] not in (None, "success", "skipped") for s in worker["steps"])):
+            return False
+        annotations = self._api_json(f"{check}/annotations?per_page=100")
+        return (len(annotations) == 1 and annotations[0].get("annotation_level") == "failure"
+                and annotations[0].get("path") == ".github" and annotations[0].get("title") == ""
+                and annotations[0].get("message") == "The job has exceeded the maximum execution time of 1h0m0s")
 
     def _provenance_api_json(self, endpoint: str) -> Any:
         payload = json.loads(self._provenance_gh("api", endpoint))
