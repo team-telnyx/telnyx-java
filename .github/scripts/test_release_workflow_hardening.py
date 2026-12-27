@@ -359,6 +359,16 @@ class CodeQLPolicyTests(unittest.TestCase):
         self.assertEqual(text.count('security-events: write'), 1)
 
 
+    def test_preview_is_isolated_from_managed_completions(self):
+        text = self.workflow.read_text()
+        self.assertEqual(text.splitlines()[0], 'name: Java CodeQL Advanced')
+        before, active = text.split('\n  analyze:')
+        self.assertEqual(before.split('permissions:', 1)[1].split('jobs:')[0].strip(), 'contents: read')
+        self.assertNotIn('permissions:', before.split('jobs:')[1])
+        self.assertIn("upload: ${{ github.job == 'analyze' && 'always' || 'never' }}", before)
+        self.assertIn('upload-database: false', before)
+        self.assertTrue(active.strip().startswith("if: vars.JAVA_CODEQL_ADVANCED == 'true'\n"))
+
     def test_java_build_is_traced_and_uncached(self):
         text = self.workflow.read_text()
         self.assertIn('classes testClasses', text)

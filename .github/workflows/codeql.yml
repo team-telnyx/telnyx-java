@@ -1,4 +1,4 @@
-name: CodeQL
+name: Java CodeQL Advanced
 
 on:
   push:
@@ -55,7 +55,7 @@ jobs:
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: /language:${{ matrix.language }}
-          upload: ${{ vars.JAVA_CODEQL_ADVANCED == 'true' && 'always' || 'never' }}
+          upload: ${{ github.job == 'analyze' && 'always' || 'never' }}
           upload-database: false
       - name: Summarize preview without disclosing findings
         if: github.job == 'preview'
