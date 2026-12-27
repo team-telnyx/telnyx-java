@@ -655,6 +655,15 @@ class GitHubClient:
                 states[name] = AggregateState.FAILED
             else:
                 states[name] = AggregateState.PENDING
+        # Inspect every selected execution before waiting for Jobs or Checks.
+        # Only the original shard verifier may fail while awaiting timeout proof.
+        for name in (*self._SHARDS, "test"):
+            if name not in jobs:
+                continue
+            failed = [s.get("name") for s in jobs[name].get("steps", []) if s.get("conclusion") == "failure"]
+            if failed and not (name == "test" and attempt == 1 and failed == ["Verify all test shards passed"]):
+                states["test"] = AggregateState.FAILED
+                break
         if states["test"] is AggregateState.PASSED:
             for name in self._SHARDS:
                 state = (self._prerequisite_state(jobs[name], "success") if name in jobs

@@ -95,6 +95,10 @@ jobs:
                   if any(step.get("conclusion") == "failure"
                          for name, job in jobs.items() if name != "test" for step in job.get("steps", [])):
                       return "Failed prerequisite step."
+                  failed = [s.get("name") for s in jobs.get("test", {}).get("steps", [])
+                            if s.get("conclusion") == "failure"]
+                  if failed and failed != ["Verify all test shards passed"]:
+                      return "Unexpected aggregate failure."
                   if jobs.keys() == expected.keys() and all(j["status"] == "completed" for j in jobs.values()):
                       break
                   if attempt != 1 or any(j["conclusion"] not in (None, expected[name]) for name, j in jobs.items()):

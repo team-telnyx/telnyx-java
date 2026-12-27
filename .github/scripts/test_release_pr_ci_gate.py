@@ -121,6 +121,17 @@ class R8TimeoutTests(unittest.TestCase):
                 partial = dict(total_count=7, jobs=[delayed if j is job else j for j in self.jobs])
                 self.assertEqual(self.replay(job_pages=iter([partial, complete])), [])
 
+    def test_recovery_never_rereads_past_an_unexpected_aggregate_failure(self):
+        complete = dict(total_count=7, jobs=self.jobs)
+        failed = dict(name="Checkout", status="completed", conclusion="failure")
+        for job in self.jobs:
+            for failures in ([failed], [*self.jobs[-1]["steps"], failed], self.jobs[-1]["steps"] * 2):
+                rows = [dict(j, status="in_progress", conclusion=None) if j is job else j for j in self.jobs]
+                rows[-1] = dict(rows[-1], steps=failures)
+                with self.subTest(lag=job["name"], failures=failures):
+                    partial = dict(total_count=7, jobs=rows)
+                    self.assertEqual(self.replay(job_pages=iter([partial, complete])), [])
+
     def test_refuse_non_timeout_or_stale_recovery(self):
         for case in ("manual", "short", "failure", "other failure", "other step", "annotation conflict",
                      "attempt", "queued", "superseded", "closed", "moved", "fork", "duplicate", "missing"):
@@ -300,6 +311,13 @@ class R8TimeoutTests(unittest.TestCase):
                         gate._attest_checks(snapshot, sha)
             with self.assertRaises(ChecksPending):
                 gate._attest_checks(snapshot, sha)  # schedule beats recovery
+            unexpected = dict(name="Checkout", conclusion="failure")
+            for job in self.jobs:
+                with self.subTest(lagging_failure=job["name"]), patch.dict(
+                    self.jobs[-1], status="in_progress", conclusion=None
+                ), patch.dict(job, steps=[unexpected]), self.assertRaisesRegex(GateError, "failed:"):
+                    gate._attest_checks(snapshot, sha)
+
             jobs = {job["name"]: job for job in self.jobs}
             for name, other in (("lint", "build"), ("build", "lint")):
                 for status in ("queued", "in_progress"):
@@ -355,6 +373,10 @@ class R8TimeoutTests(unittest.TestCase):
                 with self.subTest(retry_lag=source), patch.dict(record, status="in_progress", conclusion=None):
                     with self.assertRaisesRegex(GateError, "failed: test"):
                         gate._attest_checks(snapshot, sha)
+            with patch.dict(current, status="in_progress", conclusion=None), patch.dict(
+                replacement, status="in_progress", conclusion=None
+            ), self.assertRaisesRegex(GateError, "failed: test"):
+                gate._attest_checks(snapshot, sha)
             replacement.update(conclusion="success", steps=[])
             snapshot["checks"].remove(current)
             with self.assertRaises(ChecksPending):
