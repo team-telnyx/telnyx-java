@@ -403,11 +403,21 @@ class CodeQLPolicyTests(unittest.TestCase):
             path.write_text(json.dumps({'runs': []}))
             self.assertNotEqual(run().returncode, 0)
             data = {'tool': {'driver': {'name': 'CodeQL', 'rules': [{'id': 'example'}]}},
-                    'results': [{'ruleId': 'example', 'locations': [{'private': 'sensitive'}]}]}
+                    'results': [{'ruleId': 'example', 'locations': [{'physicalLocation': {
+                        'artifactLocation': {'uri': 'sensitive'}, 'region': {'startLine': line}}}]}
+                                for line in (7, 2, 7)]}
             path.write_text(json.dumps({'runs': [data]}))
             result = run()
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('findings=1', result.stdout)
+            import hashlib
+            expected = sorted('finding=' + hashlib.sha256(json.dumps(
+                ['example', 'sensitive', line, None, None, None]).encode()).hexdigest()
+                              for line in (2, 7, 7))
+            self.assertEqual(result.stdout.splitlines()[1:], expected)
+            self.assertIn('findings=3', result.stdout)
+            data['results'][0]['locations'] = []
+            path.write_text(json.dumps({'runs': [data]}))
+            self.assertNotEqual(run().returncode, 0)
             self.assertNotIn('sensitive', result.stdout)
 
 

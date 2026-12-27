@@ -77,8 +77,20 @@ jobs:
               raise SystemExit('Incomplete CodeQL output')
           def digest(rows):
               return hashlib.sha256(json.dumps(sorted(rows)).encode()).hexdigest()
-          findings = [json.dumps([r['ruleId'], r['locations']], sort_keys=True) for r in run['results']]
+          def identity(result):
+              location = result['locations'][0]['physicalLocation']
+              uri = location['artifactLocation']['uri']
+              region = location['region']
+              coords = [region.get(k) for k in ('startLine', 'startColumn', 'endLine', 'endColumn')]
+              if (not isinstance(uri, str) or not uri or not result['ruleId'] or result['ruleId'] not in rules
+                      or coords[0] is None or any(type(n) is not int or n < 1 for n in coords if n is not None)):
+                  raise SystemExit('Incomplete finding identity')
+              row = [result['ruleId'], uri, *coords]
+              return hashlib.sha256(json.dumps(row).encode()).hexdigest()
+          findings = sorted(identity(result) for result in run['results'])
           print(f'rules={len(rules)} digest={digest(rules)} findings={len(findings)} digest={digest(findings)}')
+          for finding in findings:
+              print(f'finding={finding}')
           PY
 
   analyze:
