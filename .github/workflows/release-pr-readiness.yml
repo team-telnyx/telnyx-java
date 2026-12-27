@@ -4,6 +4,11 @@ on:
   pull_request_target:
     branches: [master]
     types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [CI, CodeQL, Release Doctor, Release PR Guard]
+    types: [completed]
+  schedule:
+    - cron: '13,43 * * * *'
   workflow_dispatch:
     inputs:
       pr_number:
@@ -22,24 +27,167 @@ permissions:
   statuses: write
   actions: read
 
-concurrency:
-  group: release-pr-readiness-${{ github.event.pull_request.number || inputs.pr_number }}
-  cancel-in-progress: true
-
 jobs:
-  release-provenance:
+  # Separate runner: recover timing evidence even when the worker log is gone.
+  # Never check out PR code or consume artifacts with this token.
+  recover-r8:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.pull_request.state == 'open'
+      github.event_name == 'workflow_run' && github.ref == 'refs/heads/master' &&
+      github.repository == 'team-telnyx/telnyx-java' && github.event.repository.default_branch == 'master' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.name == 'CI' &&
+      github.event.workflow_run.conclusion == 'cancelled' && github.run_attempt == 1
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+      checks: read
+      pull-requests: read
+    concurrency:
+      group: r8-timeout-${{ github.event.workflow_run.id }}
+      cancel-in-progress: false
+    steps:
+      - name: Record R8 cancellation and retry isolated job timeout once
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json
+          import os
+          import re
+          import subprocess
+          import time
+          from datetime import datetime
+          from pathlib import Path
 
+          repo = os.environ["GITHUB_REPOSITORY"]
+          run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
+          sha = run["head_sha"]
+          run_id = int(run["id"])
+          attempt = int(run["run_attempt"])
+
+          def get(path):
+              return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/{path}"], text=True))
+
+          def report(message):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+                  print(message, file=out)
+
+          def recover():
+              if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "pull_request"
+                      or run["head_repository"]["full_name"] != repo or run["conclusion"] != "cancelled"
+                      or not re.fullmatch("[0-9a-f]{40}", sha)):
+                  return "Not a same-repository CI cancellation."
+              expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
+                                        "test-shard (proguard)"], "success")
+              expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
+              # Re-read incomplete snapshots only. No write occurs inside the loop.
+              for delay in (0, 2, 5):
+                  if delay:
+                      time.sleep(delay)
+                  page = get(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+                  jobs = {j["name"]: j for j in page["jobs"]}
+                  if (len(jobs) != len(page["jobs"]) or not jobs.keys() <= expected.keys()
+                          or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != attempt
+                                 for j in jobs.values())):
+                      return "Unexpected CI identity."
+                  # Only the aggregate verifier may fail in a recoverable run.
+                  if any(step.get("conclusion") == "failure"
+                         for name, job in jobs.items() if name != "test" for step in job.get("steps", [])):
+                      return "Failed prerequisite step."
+                  failed = [s.get("name") for s in jobs.get("test", {}).get("steps", [])
+                            if s.get("conclusion") == "failure"]
+                  if failed and failed != ["Verify all test shards passed"]:
+                      return "Unexpected aggregate failure."
+                  if jobs.keys() == expected.keys() and all(j["status"] == "completed" for j in jobs.values()):
+                      break
+                  if attempt != 1 or any(j["conclusion"] not in (None, expected[name]) for name, j in jobs.items()):
+                      return "Unexpected CI results."
+              else:
+                  return "Incomplete CI evidence; no retry."
+              worker = jobs.get("test-shard (r8)")
+              if not worker or worker["conclusion"] != "cancelled":
+                  return "No cancelled R8 worker."
+              job_id = int(worker["id"])
+              start = datetime.fromisoformat(worker["started_at"].replace("Z", "+00:00"))
+              end = datetime.fromisoformat(worker["completed_at"].replace("Z", "+00:00"))
+              elapsed = (end - start).total_seconds()
+              report(f"### R8 cancellation: `{sha}`")
+              report(f"Run {run_id}, attempt {attempt}, job {job_id}: {start} to {end} ({elapsed:g}s).")
+              steps = worker["steps"]
+              active = [s for s in steps if s["status"] == "in_progress"]
+              if len(active) != 1 or active[0]["name"] != "Run r8 tests" or active[0]["conclusion"] is not None:
+                  return "Not interrupted during Run r8 tests."
+              step_start = datetime.fromisoformat(active[0]["started_at"].replace("Z", "+00:00"))
+              report(f"Run r8 tests started at {step_start}; no result. This includes Gradle prerequisites.")
+              if worker.get("check_run_url") != f"https://api.github.com/repos/{repo}/check-runs/{job_id}":
+                  return "Unbound worker check."
+              endpoint = f"check-runs/{job_id}/annotations?per_page=100"
+              annotations = get(endpoint)
+              # Re-read only missing evidence, before all live freshness checks.
+              for delay in (2, 5):
+                  if annotations != [] or elapsed < 3600 or attempt != 1:
+                      break
+                  time.sleep(delay)
+                  annotations = get(endpoint)
+              timeout = "The job has exceeded the maximum execution time of 1h0m0s"
+              if (len(annotations) != 1 or annotations[0].get("message") != timeout
+                      or annotations[0].get("annotation_level") != "failure" or annotations[0].get("path") != ".github"
+                      or annotations[0].get("title") != "" or elapsed < 3600):
+                  return "Missing or ambiguous GitHub deadline evidence."
+              report(timeout)
+              if attempt != 1:
+                  return "Retry budget exhausted."
+              if (not len(jobs) == len(page["jobs"]) == page["total_count"]
+                      or {k: v["conclusion"] for k, v in jobs.items()} != expected
+                      or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != attempt
+                             or j["status"] != "completed" for j in jobs.values())
+                      or any(s["conclusion"] not in (None, "success", "skipped") for s in steps)
+                      or [s["name"] for s in jobs["test"]["steps"] if s["conclusion"] == "failure"]
+                         != ["Verify all test shards passed"]):
+                  return "Unexpected CI results."
+              if len(run["pull_requests"]) != 1:
+                  return "Ambiguous pull request."
+              original = run["pull_requests"][0]
+              number = int(original["number"])
+              latest = get(f"actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1")
+              if [r["id"] for r in latest["workflow_runs"]] != [run_id]:
+                  return "Superseded CI run."
+              pr = get(f"pulls/{number}")
+              if (pr["state"] != "open" or pr["head"]["repo"]["full_name"] != repo
+                      or pr["head"]["sha"] != sha or pr["head"]["ref"] != run["head_branch"]
+                      or pr["base"]["ref"] != "master" or original["base"]["ref"] != "master"
+                      or pr["base"]["sha"] != original["base"]["sha"] or original["head"]["sha"] != sha):
+                  return "PR moved or closed."
+              live = get(f"actions/runs/{run_id}")
+              if (live["status"] != "completed" or any(live[k] != run[k] for k in (
+                      "id", "workflow_id", "path", "event", "run_attempt", "head_sha", "conclusion"))):
+                  return "Run changed or already retried."
+              subprocess.run(["gh", "api", "--method", "POST", f"repos/{repo}/actions/jobs/{job_id}/rerun"], check=True)
+              return "Requested one R8 rerun with its dependent test gate; results pending."
+
+          report(recover())
+
+  resolve:
+    if: >-
+      github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--')) ||
+       github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')
+    runs-on: ubuntu-latest
+    # Commit statuses belong to a SHA, not a PR. Queue initializers with
+    # final writers so a later wakeup cannot displace pending publication.
+    concurrency:
+      group: release-pr-readiness-${{ github.event.pull_request.head.sha || inputs.expected_head || github.run_id }}
+      cancel-in-progress: false
+      queue: max
+    outputs:
+      matrix: ${{ steps.candidate.outputs.matrix }}
     env:
+      RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
       EVENT_NAME: ${{ github.event_name }}
       EVENT_PR_NUMBER: ${{ github.event.pull_request.number }}
       EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-      EVENT_HEAD_REF: ${{ github.event.pull_request.head.ref }}
-      EVENT_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
-      EVENT_TITLE: ${{ github.event.pull_request.title }}
       INPUT_PR_NUMBER: ${{ inputs.pr_number }}
       INPUT_EXPECTED_HEAD: ${{ inputs.expected_head }}
       GH_TOKEN: ${{ github.token }}
@@ -49,27 +197,48 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+          [[ "$GITHUB_REF" == refs/heads/master ]] || exit 0
+          if [[ "$EVENT_NAME" == schedule || "$EVENT_NAME" == workflow_run ]]; then
+            if [[ "$EVENT_NAME" == workflow_run ]]; then
+              [[ "$RUN_HEAD" =~ ^[0-9a-f]{40}$ ]] || exit 0
+            fi
+            # Completion is a wakeup only, never evidence of a passing check.
+            matrix=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=master&per_page=100" |
+              jq -c --arg repo "$GITHUB_REPOSITORY" --arg sha "$RUN_HEAD" '
+                [ .[][] | select(.state == "open" and .base.ref == "master" and .head.repo.full_name == $repo and
+                  (.head.ref | strings | startswith("release-please--")) and
+                  (.head.sha | strings | length == 40 and test("^[0-9a-f]{40}$")) and
+                  (.number | numbers | . > 0 and . == floor) and
+                  ($sha == "" or .head.sha == $sha)) |
+                  {pr_number: .number, head_sha: .head.sha} ] | unique | group_by(.head_sha) |
+                # Zero is conflict-only: never attest or select an arbitrary owner.
+                map(if length == 1 then .[0] else {head_sha: .[0].head_sha, pr_number: 0} end)')
+            [[ "$matrix" != '[]' ]] || exit 0
+            echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             PR_NUMBER="$INPUT_PR_NUMBER"
             HEAD_SHA="$INPUT_EXPECTED_HEAD"
-            CANDIDATE=true
           else
             PR_NUMBER="$EVENT_PR_NUMBER"
             HEAD_SHA="$EVENT_HEAD_SHA"
-            if [[ "$EVENT_HEAD_REF" == release-please--* ]] && \
-               [[ "$EVENT_TITLE" == release:\ * ]] && \
-               [ "$EVENT_HEAD_REPOSITORY" = "$GITHUB_REPOSITORY" ]; then
-              CANDIDATE=true
-            else
-              CANDIDATE=false
-            fi
           fi
-          if [[ ! "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]; then
-            echo "Invalid immutable head SHA" >&2
-            exit 1
-          fi
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          jq -e --arg sha "$HEAD_SHA" --argjson number "$PR_NUMBER" '
+            .number == $number and .state == "open" and .base.ref == "master" and .head.sha == $sha
+          ' <<< "$pr" >/dev/null || exit 0
+          # Classify only the validated live PR. Invalid release metadata
+          # must reach attestation or fail closed, never earn an exemption.
+          CANDIDATE=$(jq -er --arg repo "$GITHUB_REPOSITORY" '
+            if (.head.repo.full_name | type) != "string" then error("missing head repository")
+            elif .head.repo.full_name == $repo and (.head.ref | startswith("release-please--"))
+            then "true" else "false" end' <<< "$pr")
+          [[ "$EVENT_NAME" == pull_request_target || "$CANDIDATE" == true ]] || exit 1
           {
-            echo "pr_number=$PR_NUMBER"
+            if [[ "$CANDIDATE" == true ]]; then
+              printf 'matrix=[{"pr_number":%s,"head_sha":"%s"}]\n' "$PR_NUMBER" "$HEAD_SHA"
+            fi
             echo "head_sha=$HEAD_SHA"
             echo "candidate=$CANDIDATE"
           } >> "$GITHUB_OUTPUT"
@@ -79,6 +248,16 @@ jobs:
         env:
           HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
         run: |
+          set -euo pipefail
+          # An exemption may only initialize an unused, unclaimed SHA.
+          used=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+            jq -r 'any(.[][]; .context == "release-provenance")')
+          [[ "$used" == false ]] || exit 0
+          claimed=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" |
+            jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              any(.[][]; .head.sha == $sha and .head.repo.full_name == $repo and
+                (.head.ref | startswith("release-please--")))')
+          [[ "$claimed" == false ]] || exit 0
           gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
             --method POST \
             --raw-field state=success \
@@ -86,48 +265,84 @@ jobs:
             --raw-field description='Not a Release Please PR; provenance gate not applicable'
 
       - name: Mark release provenance pending
-        if: steps.candidate.outputs.candidate == 'true'
+        if: steps.candidate.outputs.candidate == 'true' && github.event_name != 'schedule' && github.event_name != 'workflow_run'
         env:
           HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
         run: |
+          set -euo pipefail
+          latest=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+            jq -r '[.[][] | select(.context == "release-provenance")][0].state // "none"')
+          # Automatic replays cannot restart a failed or expired SHA.
+          case "$latest" in
+            pending) exit 0 ;;
+            failure|error) [[ "$EVENT_NAME" == workflow_dispatch ]] || exit 0 ;;
+            none|success) ;; # A release must supersede any earlier exemption.
+            *) exit 1 ;;
+          esac
           gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
             --method POST \
             --raw-field state=pending \
             --raw-field context=release-provenance \
             --raw-field description='Attesting exact release head and immutable lineage'
 
-      # pull_request_target executes trusted default-branch workflow code. Never
-      # checkout or execute the pull-request head in this privileged job.
-      - name: Check out trusted default-branch policy
-        if: steps.candidate.outputs.candidate == 'true'
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          ref: ${{ github.event.repository.default_branch || 'master' }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Attest exact release head without merging
-        id: attest
-        if: steps.candidate.outputs.candidate == 'true'
-        continue-on-error: true
+  release-provenance:
+    name: release-provenance
+    needs: resolve
+    if: needs.resolve.outputs.matrix != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.resolve.outputs.matrix) }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-pr-readiness-${{ matrix.head_sha }}
+      cancel-in-progress: false
+      queue: max
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ matrix.pr_number }}
+      HEAD_SHA: ${{ matrix.head_sha }}
+    steps:
+      # Repeat the same live checks after attestation, still under the SHA lock.
+      - name: Validate pending release head
+        id: validate
         env:
-          MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
-          PR_NUMBER: ${{ steps.candidate.outputs.pr_number }}
-          HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
-        run: |
-          python3 .github/scripts/release_pr_auto_merge.py \
-            --pr-number "$PR_NUMBER" \
-            --expected-head "$HEAD_SHA" \
-            --dry-run
-
-      - name: Publish exact-head release provenance result
-        if: always() && steps.candidate.outputs.candidate == 'true'
-        env:
-          HEAD_SHA: ${{ steps.candidate.outputs.head_sha }}
-          OUTCOME: ${{ steps.attest.outcome }}
-        run: |
+          PHASE: preflight
+        run: &validate_head |
           set -euo pipefail
-          if [ "$OUTCOME" = "success" ]; then
+          [[ "$PR_NUMBER" =~ ^(0|[1-9][0-9]*)$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
+          owners=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=master&per_page=100" |
+            jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" --argjson number "$PR_NUMBER" '
+              [.[][] | select(.state == "open" and .base.ref == "master" and .head.sha == $sha and
+                .head.repo.full_name == $repo and (.head.ref | startswith("release-please--"))) | .number] |
+              unique | if length > 1 and ($number == 0 or index($number) != null) then "conflict"
+              elif . == [$number] and $number > 0 then "sole" else "stale" end')
+          [[ "$owners" != stale ]] || exit 0
+          [[ "$owners" == sole ]] || OUTCOME=failure
+          if [[ "$PR_NUMBER" != 0 ]]; then
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+            jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$HEAD_SHA" --argjson number "$PR_NUMBER" '
+              .number == $number and .state == "open" and .base.ref == "master" and .head.sha == $sha and
+              .head.repo.full_name == $repo and (.head.ref | startswith("release-please--"))
+            ' <<< "$pr" >/dev/null || exit 0
+          fi
+          # A queued wakeup may outlive the pending status or its deadline.
+          window=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+            jq -r '[.[][] | select(.context == "release-provenance")][0] |
+              select(.state == "pending") | (now - (.created_at | fromdateiso8601)) as $age |
+              if $age >= 0 and $age < 21600 then "pending" else "expired" end')
+          [[ -n "$window" ]] || exit 0
+          if [[ "$PHASE" == preflight ]]; then
+            if [[ "$owners" == sole && "$window" == pending ]]; then
+              echo 'eligible=true' >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+          if [[ "$OUTCOME" == success && "$window" == pending && "$RESULT" == waiting ]]; then
+            echo 'Still waiting for required checks; keep provenance pending.'
+            exit 0
+          fi
+          if [[ "$OUTCOME" == success && "$window" == pending && "$RESULT" == ready ]]; then
             STATE=success
             DESCRIPTION='Exact release head, lineage, metadata, and checks are ready'
           else
@@ -141,3 +356,38 @@ jobs:
             --raw-field description="$DESCRIPTION"
           [ "$STATE" = success ]
 
+      # pull_request_target executes trusted default-branch workflow code. Never
+      # checkout or execute the pull-request head in this privileged job.
+      - name: Check out trusted default-branch policy
+        if: steps.validate.outputs.eligible == 'true'
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          ref: refs/heads/master
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Attest exact release head without merging
+        id: attest
+        if: steps.validate.outputs.eligible == 'true'
+        continue-on-error: true
+        env:
+          MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
+        run: |
+          rc=0
+          python3 .github/scripts/release_pr_auto_merge.py \
+            --pr-number "$PR_NUMBER" \
+            --expected-head "$HEAD_SHA" \
+            --dry-run --once || rc=$?
+          case $rc in
+            0) echo 'state=ready' >> "$GITHUB_OUTPUT" ;;
+            75) echo 'state=waiting' >> "$GITHUB_OUTPUT" ;;
+            *) exit "$rc" ;;
+          esac
+
+      - name: Publish exact-head release provenance result
+        if: always()
+        env:
+          PHASE: publish
+          RESULT: ${{ steps.attest.outputs.state }}
+          OUTCOME: ${{ steps.attest.outcome }}
+        run: *validate_head
