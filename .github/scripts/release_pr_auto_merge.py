@@ -703,6 +703,10 @@ class GitHubClient:
 
         job_result = outcome(job)
         check_result = outcome(matches[0]) if matches else None
+        # A matching green check cannot erase a failed step, even on a retained job.
+        if job_result == "success" or (job_result is None and job["name"] != "test"):
+            if self._prerequisite_state(job, "success") is AggregateState.FAILED:
+                return AggregateState.FAILED
         if job_result == check_result == "success":
             return AggregateState.PASSED
         if job_result and check_result and job_result != check_result:

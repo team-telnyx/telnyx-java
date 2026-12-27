@@ -91,6 +91,10 @@ jobs:
                           or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != attempt
                                  for j in jobs.values())):
                       return "Unexpected CI identity."
+                  # Only the aggregate verifier may fail in a recoverable run.
+                  if any(step.get("conclusion") == "failure"
+                         for name, job in jobs.items() if name != "test" for step in job.get("steps", [])):
+                      return "Failed prerequisite step."
                   if jobs.keys() == expected.keys() and all(j["status"] == "completed" for j in jobs.values()):
                       break
                   if attempt != 1 or any(j["conclusion"] not in (None, expected[name]) for name, j in jobs.items()):

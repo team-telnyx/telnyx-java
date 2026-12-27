@@ -108,6 +108,19 @@ class R8TimeoutTests(unittest.TestCase):
                 with patch.dict(job, status="in_progress", conclusion=None):
                     self.assertEqual(self.replay(), [])
 
+    def test_failed_prerequisite_steps_prevent_recovery_even_before_reread(self):
+        from unittest.mock import patch
+
+        complete = dict(total_count=7, jobs=self.jobs)
+        for job in self.jobs[:-1]:
+            with self.subTest(name=job["name"]):
+                failed = dict(name="Unexpected failure", status="completed", conclusion="failure")
+                with patch.dict(job, steps=[failed, *job["steps"]]):
+                    self.assertEqual(self.replay(), [])
+                delayed = dict(job, status="in_progress", conclusion=None, steps=[failed])
+                partial = dict(total_count=7, jobs=[delayed if j is job else j for j in self.jobs])
+                self.assertEqual(self.replay(job_pages=iter([partial, complete])), [])
+
     def test_refuse_non_timeout_or_stale_recovery(self):
         for case in ("manual", "short", "failure", "other failure", "other step", "annotation conflict",
                      "attempt", "queued", "superseded", "closed", "moved", "fork", "duplicate", "missing"):
@@ -234,6 +247,8 @@ class R8TimeoutTests(unittest.TestCase):
             with self.subTest(case="retained siblings"):
                 gate._attest_checks(snapshot, sha)
                 self.assertEqual(api.call_count, 3)
+            with patch.dict(lint, steps=[dict(conclusion="failure")]), self.assertRaisesRegex(GateError, "failed: lint"):
+                gate._attest_checks(snapshot, sha)
             with patch.dict(lint, conclusion="failure"), self.assertRaisesRegex(GateError, "failed: lint"):
                 gate._attest_checks(snapshot, sha)
             with patch.dict(latest, conclusion="failure"), self.assertRaisesRegex(GateError, "failed: lint"):
@@ -396,6 +411,10 @@ class R8TimeoutTests(unittest.TestCase):
                     with patch.dict(job, status="in_progress", conclusion=None), self.assertRaises(ChecksPending):
                         gate._attest_checks(snapshot, sha)
                     with patch.dict(job, conclusion="failure"), self.assertRaisesRegex(GateError, "failed:"):
+                        gate._attest_checks(snapshot, sha)
+            for job in self.jobs:
+                with self.subTest(failed_step=job["name"]), patch.dict(job, steps=[dict(conclusion="failure")]):
+                    with self.assertRaisesRegex(GateError, "failed:"):
                         gate._attest_checks(snapshot, sha)
             gate._attest_checks(snapshot, sha)
 
