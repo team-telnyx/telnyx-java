@@ -1,0 +1,93 @@
+name: CodeQL
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  schedule:
+    - cron: '23 4 * * 2'
+
+# Keep default setup active until a separately approved cutover. Preview
+# has no upload permission and cannot satisfy the production check names.
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: >-
+      vars.JAVA_CODEQL_ADVANCED != 'true' && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'ci/java-codeql-production'
+    name: Preview (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: &languages
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            mode: none
+          - language: java-kotlin
+            mode: manual
+    steps: &scan
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - if: matrix.mode == 'manual'
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.mode }}
+          trap-caching: false
+          dependency-caching: false
+      - if: matrix.mode == 'manual'
+        name: Trace fresh JVM main and test compilation
+        run: |
+          ./gradlew --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks classes testClasses \
+            -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=in-process
+      - id: analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          category: /language:${{ matrix.language }}
+          upload: ${{ vars.JAVA_CODEQL_ADVANCED == 'true' && 'always' || 'never' }}
+          upload-database: false
+      - name: Summarize preview without disclosing findings
+        if: github.job == 'preview'
+        env:
+          SARIF_DIR: ${{ steps.analyze.outputs.sarif-output }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          directory = os.environ['SARIF_DIR']
+          if not directory:
+              raise SystemExit('Missing SARIF output')
+          report, = pathlib.Path(directory).glob('*.sarif')
+          run, = json.loads(report.read_text())['runs']
+          tool = run['tool']['driver']
+          rules = [rule['id'] for rule in tool.get('rules', [])]
+          for pack in run['tool'].get('extensions', []):
+              rules.extend(rule['id'] for rule in pack.get('rules', []))
+          if tool['name'] != 'CodeQL' or not rules or not isinstance(run['results'], list):
+              raise SystemExit('Incomplete CodeQL output')
+          def digest(rows):
+              return hashlib.sha256(json.dumps(sorted(rows)).encode()).hexdigest()
+          findings = [json.dumps([r['ruleId'], r['locations']], sort_keys=True) for r in run['results']]
+          print(f'rules={len(rules)} digest={digest(rules)} findings={len(findings)} digest={digest(findings)}')
+          PY
+
+  analyze:
+    if: vars.JAVA_CODEQL_ADVANCED == 'true'
+    name: ${{ vars.JAVA_CODEQL_ADVANCED == 'true' && 'Analyze' || 'Inactive' }} (${{ matrix.language }})
+    permissions:
+      contents: read
+      security-events: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: *languages
+    steps: *scan
