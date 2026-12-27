@@ -311,8 +311,9 @@ class R8TimeoutTests(unittest.TestCase):
             with patch.dict(history, total_count=101), self.assertRaises(GateError):
                 gate._attest_checks(snapshot, sha)
             for row in rows[-2:]:
-                with patch.dict(row, conclusion="failure"), self.assertRaises(GateError):
-                    gate._attest_checks(snapshot, sha)
+                with self.subTest(history_failure=row["name"]), patch.dict(row, conclusion="failure"):
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
             with patch.dict(current, jobs=[worker], total_count=1), self.assertRaises(ChecksPending):
                 gate._attest_checks(snapshot, sha)
             with patch.dict(current, jobs=[worker], total_count=1), patch.dict(
