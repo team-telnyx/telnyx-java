@@ -631,22 +631,10 @@ class GitHubClient:
         jobs = inventory.get(attempt, {})
         if inventory.keys() - {attempt}:
             raise GateError("unexpected Java CI attempt binding")
-        if (attempt > 1 and run["status"] == "completed" and run["conclusion"] == "success"
-                and "test" in jobs and not set(self._PREREQUISITES).issubset(jobs)):
+        if attempt > 1:
             history = self._api_json(f"{prefix}/actions/runs/{run_id}/jobs?filter=all&per_page=100")
             attempts = self._java_jobs(history, sha, run_id, attempt)
-            # Both endpoints must agree on every current execution before we
-            # can distinguish a retained sibling from a lagging replacement.
-            current = attempts.get(attempt, {})
-            if current.keys() != jobs.keys() or any(
-                current[name].get(field) != job.get(field)
-                for name, job in jobs.items() for field in ("id", "status", "conclusion")
-            ):
-                raise GateError("contradictory Java CI history")
-            for previous in sorted(attempts, reverse=True):
-                for name in self._PREREQUISITES:
-                    if name in attempts[previous]:
-                        jobs.setdefault(name, attempts[previous][name])
+            return self._rerun_states(run, jobs, attempts, candidates)
         states = {}
         for name in ("test", "lint", "build"):
             if name in jobs:
@@ -674,6 +662,55 @@ class GitHubClient:
                 if state is AggregateState.PENDING:
                     states["test"] = state
         return states
+
+    def _rerun_states(self, run, current, attempts, candidates) -> Dict[str, AggregateState]:
+        """Select executions before reducing their independent observations."""
+        attempt = run["run_attempt"]
+        history = attempts.get(attempt, {})
+        identities = {job["id"]: (number, name) for number, jobs in attempts.items()
+                      for name, job in jobs.items()}
+        for name, job in current.items():
+            if (identities.get(job["id"], (attempt, name)) != (attempt, name)
+                    or (name in history and history[name]["id"] != job["id"])):
+                raise GateError("contradictory Java CI history")
+
+        def combine(states):
+            if AggregateState.FAILED in states:
+                return AggregateState.FAILED
+            if AggregateState.PENDING in states:
+                return AggregateState.PENDING
+            return AggregateState.PASSED
+
+        run_state = self._prerequisite_state(run, "success")
+        results = {}
+        for name in (*self._PREREQUISITES, "test"):
+            records = [view[name] for view in (current, history) if name in view]
+            evidence = []
+            if not records and name != "test" and run_state is AggregateState.PASSED:
+                # Only a settled selective rerun can retain a previous sibling.
+                for number in sorted(attempts, reverse=True):
+                    if name in attempts[number]:
+                        records.append(attempts[number][name])
+                        break
+            elif len(records) != 2:
+                evidence.append(AggregateState.PENDING)
+            if not records:
+                results[name] = AggregateState.PENDING
+                continue
+            evidence.extend(self._prerequisite_state(row, "success") for row in records)
+            if name in candidates:
+                matches = [check for check in candidates[name] if type(check.get("id")) is int
+                           and check["id"] == records[0]["id"]]
+                if len(matches) > 1:
+                    raise GateError("ambiguous Java CI checks")
+                evidence.append(self._prerequisite_state(matches[0], "success") if matches
+                                else AggregateState.PENDING)
+            results[name] = combine(evidence)
+        return {
+            "test": combine([run_state, results["test"], *(results[name] for name in self._SHARDS)]),
+            "build": results["build"],
+            "lint": results["lint"],
+        }
 
     def _java_jobs(
         self, page: Mapping[str, Any], sha: str, run_id: int, attempt: int

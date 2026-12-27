@@ -232,6 +232,32 @@ class R8TimeoutTests(unittest.TestCase):
             with patch.dict(self.latest, repository=dict(full_name="other/repo")), self.assertRaises(GateError):
                 gate._attest_checks(snapshot, sha)
 
+    def test_full_rerun_reconciles_every_execution(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        self.latest.update(run_attempt=2, conclusion="success")
+        current = [dict(job, run_attempt=2, conclusion="success", steps=[]) for job in self.jobs]
+        history = [job.copy() for job in reversed(current)]
+        checks["test"].update(conclusion="success")
+        prefix = f"repos/{repo}/actions/runs/10"
+        reads[prefix + "/attempts/2/jobs?per_page=100"] = dict(jobs=current, total_count=len(current))
+        reads[prefix + "/jobs?filter=all&per_page=100"] = dict(jobs=history, total_count=len(history))
+        with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__):
+            gate._attest_checks(snapshot, sha)
+            for view, jobs in (("attempt", current), ("history", history)):
+                for job in jobs:
+                    with self.subTest(view=view, name=job["name"]), patch.dict(
+                        job, status="in_progress", conclusion=None
+                    ):
+                        with self.assertRaises(ChecksPending):
+                            gate._attest_checks(snapshot, sha)
+                        with patch.dict(job, steps=[dict(conclusion="failure")]), self.assertRaisesRegex(
+                            GateError, "failed:"
+                        ):
+                            gate._attest_checks(snapshot, sha)
+
     def test_selective_rerun_requires_latest_same_run_evidence(self):
         from unittest.mock import patch
         from release_pr_auto_merge import ChecksPending, GateError
@@ -258,6 +284,12 @@ class R8TimeoutTests(unittest.TestCase):
             with self.subTest(case="retained siblings"):
                 gate._attest_checks(snapshot, sha)
                 self.assertEqual(api.call_count, 3)
+            for row in (*rows[-2:], worker, aggregate):
+                with self.subTest(failed_step=row["name"]), patch.dict(row, steps=[dict(conclusion="failure")]):
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
+                with self.subTest(lag=row["name"]), patch.dict(row, status="in_progress", conclusion=None), self.assertRaises(ChecksPending):
+                    gate._attest_checks(snapshot, sha)
             with patch.dict(lint, steps=[dict(conclusion="failure")]), self.assertRaisesRegex(GateError, "failed: lint"):
                 gate._attest_checks(snapshot, sha)
             with patch.dict(lint, conclusion="failure"), self.assertRaisesRegex(GateError, "failed: lint"):
@@ -281,7 +313,11 @@ class R8TimeoutTests(unittest.TestCase):
             for row in rows[-2:]:
                 with patch.dict(row, conclusion="failure"), self.assertRaises(GateError):
                     gate._attest_checks(snapshot, sha)
-            with patch.dict(current, jobs=[worker], total_count=1), self.assertRaisesRegex(GateError, "failed: test"):
+            with patch.dict(current, jobs=[worker], total_count=1), self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)
+            with patch.dict(current, jobs=[worker], total_count=1), patch.dict(
+                rows[-1], steps=[dict(conclusion="failure")]
+            ), self.assertRaisesRegex(GateError, "failed: test"):
                 gate._attest_checks(snapshot, sha)
             with patch.dict(self.latest, conclusion="failure"), self.assertRaises(GateError):
                 gate._attest_checks(snapshot, sha)
@@ -357,6 +393,7 @@ class R8TimeoutTests(unittest.TestCase):
             snapshot["checks"].append(stale)
             self.latest.update(run_attempt=2, status="in_progress", conclusion=None)
             page = dict(total_count=0, jobs=[])
+            reads[f"repos/{repo}/actions/runs/10/jobs?filter=all&per_page=100"] = page
             reads[f"repos/{repo}/actions/runs/10/attempts/2/jobs?per_page=100"] = page
             with self.subTest(case="queued"), self.assertRaises(ChecksPending):
                 gate._attest_checks(snapshot, sha)  # replacement not yet scheduled
