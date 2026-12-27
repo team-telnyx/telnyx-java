@@ -48,7 +48,34 @@ jobs:
           dependency-caching: false
           db-location: ${{ runner.temp }}/benchmark-db
       - if: matrix.mode == 'manual'
-        run: ./gradlew --no-daemon --no-build-cache --rerun-tasks classes testClasses
+        run: |
+          sample() {
+            echo "memory-sample $(date -u +%FT%TZ) java_rss_kib (pid KiB)"
+            ps -C java -o pid=,rss= 2>/dev/null || true
+            for file in /sys/fs/cgroup/memory.{current,max,events,swap.current} /proc/pressure/memory; do
+              if [[ -r "$file" ]]; then
+                printf '%s: ' "$file"
+                tr '\n' ' ' < "$file" || true
+                echo
+              fi
+            done
+          }
+          sample
+          monitor() {
+            trap 'kill "$timer" 2>/dev/null || true; exit 0' TERM
+            while true; do
+              sleep 30 &
+              timer=$!
+              wait "$timer"
+              sample
+            done
+          }
+          monitor &
+          monitor_pid=$!
+          trap 'kill "$monitor_pid" 2>/dev/null || true; wait "$monitor_pid" || true; sample' EXIT
+          ./gradlew --no-daemon --no-build-cache --rerun-tasks classes testClasses \
+            -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=in-process
       # In autobuild mode analyze invokes the automatic build.
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
