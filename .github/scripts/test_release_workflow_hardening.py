@@ -369,6 +369,19 @@ class CodeQLPolicyTests(unittest.TestCase):
         self.assertIn('upload-database: false', before)
         self.assertTrue(active.strip().startswith("if: vars.JAVA_CODEQL_ADVANCED == 'true'\n"))
 
+    def test_preview_requires_same_repository_and_branch(self):
+        preview = self.workflow.read_text().split('  preview:\n', 1)[1].split('    name:', 1)[0]
+        self.assertEqual(' '.join(preview.split()), (
+            "if: >- vars.JAVA_CODEQL_ADVANCED != 'true' && github.event_name == 'pull_request' && "
+            "github.event.pull_request.head.repo.full_name == github.repository && "
+            "github.head_ref == 'ci/java-codeql-production'"))
+
+    def test_activated_job_reuses_preview_matrix_and_scan(self):
+        preview, active = self.workflow.read_text().split('\n  analyze:')
+        self.assertIn('    strategy: &languages\n', preview)
+        self.assertIn('    steps: &scan\n', preview)
+        self.assertEqual(active.splitlines()[-2:], ['    strategy: *languages', '    steps: *scan'])
+
     def test_java_build_is_traced_and_uncached(self):
         text = self.workflow.read_text()
         self.assertIn('classes testClasses', text)
@@ -414,7 +427,9 @@ class CodeQLPolicyTests(unittest.TestCase):
                 ['example', 'sensitive', line, None, None, None]).encode()).hexdigest()
                               for line in (2, 7, 7))
             self.assertEqual(result.stdout.splitlines()[1:], expected)
-            self.assertIn('findings=3', result.stdout)
+            hashes = [line.split('=', 1)[1] for line in expected]
+            digest = hashlib.sha256(json.dumps(hashes).encode()).hexdigest()
+            self.assertTrue(result.stdout.splitlines()[0].endswith(f' findings=3 digest={digest}'))
             data['results'][0]['locations'] = []
             path.write_text(json.dumps({'runs': [data]}))
             self.assertNotEqual(run().returncode, 0)
