@@ -555,6 +555,9 @@ class ReleasePRAutoMergeGate:
 # The live GitHub client is deliberately below the pure attestation core so unit
 # tests can exercise policy without network access.
 class GitHubClient:
+    _SHARDS = ("classify production CI", "test-shard (sdk)", "test-shard (proguard)", "test-shard (r8)")
+    _PREREQUISITES = (*_SHARDS, "lint", "build")
+
     def __init__(self, config: GateConfig, token: str) -> None:
         self.config = config
         self.env = dict(os.environ)
@@ -629,7 +632,7 @@ class GitHubClient:
         if inventory.keys() - {attempt}:
             raise GateError("unexpected Java CI attempt binding")
         if (attempt > 1 and run["status"] == "completed" and run["conclusion"] == "success"
-                and "test" in jobs and not {"lint", "build"}.issubset(jobs)):
+                and "test" in jobs and not set(self._PREREQUISITES).issubset(jobs)):
             history = self._api_json(f"{prefix}/actions/runs/{run_id}/jobs?filter=all&per_page=100")
             attempts = self._java_jobs(history, sha, run_id, attempt)
             # Both endpoints must agree on every current execution before we
@@ -641,7 +644,7 @@ class GitHubClient:
             ):
                 raise GateError("contradictory Java CI history")
             for previous in sorted(attempts, reverse=True):
-                for name in ("lint", "build"):
+                for name in self._PREREQUISITES:
                     if name in attempts[previous]:
                         jobs.setdefault(name, attempts[previous][name])
         states = {}
@@ -652,6 +655,15 @@ class GitHubClient:
                 states[name] = AggregateState.FAILED
             else:
                 states[name] = AggregateState.PENDING
+        if states["test"] is AggregateState.PASSED:
+            for name in self._SHARDS:
+                state = (self._prerequisite_state(jobs[name], "success") if name in jobs
+                         else AggregateState.PENDING)
+                if state is AggregateState.FAILED:
+                    states["test"] = state
+                    break
+                if state is AggregateState.PENDING:
+                    states["test"] = state
         return states
 
     def _java_jobs(
@@ -704,29 +716,36 @@ class GitHubClient:
             return self._original_failure_state(page, job["head_sha"], job["run_id"], job["id"])
         return AggregateState.FAILED
 
+    @staticmethod
+    def _prerequisite_state(job: Mapping[str, Any], expected: str) -> AggregateState:
+        # GitHub can expose the aggregate before *any* prerequisite settles.
+        if any(step.get("conclusion") == "failure" for step in job.get("steps", [])):
+            return AggregateState.FAILED
+        if job["status"] == "completed":
+            return AggregateState.PASSED if job["conclusion"] == expected else AggregateState.FAILED
+        if job["status"] in ("queued", "waiting", "pending", "requested", "in_progress") and job["conclusion"] is None:
+            return AggregateState.PENDING
+        return AggregateState.FAILED
+
     def _original_failure_state(self, page: Mapping[str, Any], sha: str, run_id: int, check_id: int) -> AggregateState:
         prefix = f"repos/{self.config.repository}"
         jobs = {job["name"]: job for job in page["jobs"]}
-        expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
-                                  "test-shard (proguard)"], "success")
+        expected = dict.fromkeys(self._PREREQUISITES, "success")
         expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
         if len(jobs) != len(page["jobs"]) or len(jobs) != page["total_count"] or jobs.keys() != expected.keys():
             return AggregateState.FAILED
         for name, job in jobs.items():
             if job["head_sha"] != sha or job["run_id"] != run_id or job["run_attempt"] != 1:
                 return AggregateState.FAILED
-            # The aggregate depends on the shards, not lint or build. These
-            # parallel jobs can defer failure, never grant a retry or a pass.
-            if (name in ("lint", "build") and job["status"] in ("queued", "waiting", "pending", "requested", "in_progress")
-                    and job["conclusion"] is None):
-                continue
-            if job["status"] != "completed" or job["conclusion"] != expected[name]:
+            if name != "test" and self._prerequisite_state(job, expected[name]) is AggregateState.FAILED:
                 return AggregateState.FAILED
         if (jobs["test"]["check_run_url"] != f"https://api.github.com/{prefix}/check-runs/{check_id}"
                 or [s["name"] for s in jobs["test"]["steps"] if s["conclusion"] == "failure"]
                    != ["Verify all test shards passed"]):
             return AggregateState.FAILED
         worker = jobs["test-shard (r8)"]
+        if worker["status"] != "completed":
+            return AggregateState.PENDING
         check = f"{prefix}/check-runs/{int(worker['id'])}"
         active = [s for s in worker["steps"] if s["status"] == "in_progress"]
         start = datetime.fromisoformat(worker["started_at"].replace("Z", "+00:00"))

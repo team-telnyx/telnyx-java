@@ -50,7 +50,7 @@ class R8TimeoutTests(unittest.TestCase):
         self.latest = self.run.copy()
         self.live = self.run.copy()
 
-    def replay(self, annotation_pages=None):
+    def replay(self, annotation_pages=None, job_pages=None):
         import json
         import textwrap
         from unittest.mock import patch
@@ -72,6 +72,8 @@ class R8TimeoutTests(unittest.TestCase):
             def get(args, **kwargs):
                 self.assertEqual(args[:2], ["gh", "api"])
                 self.assertTrue(args[2].startswith(prefix))
+                if job_pages is not None and "/jobs?" in args[2]:
+                    return json.dumps(next(job_pages))
                 if annotation_pages is not None and "/annotations?" in args[2]:
                     return json.dumps(next(annotation_pages))
                 return json.dumps(reads[args[2][len(prefix):]])
@@ -355,6 +357,60 @@ class R8TimeoutTests(unittest.TestCase):
             stale.update(conclusion="skipped")
             with self.assertRaises(ChecksPending):  # incomplete rerun cannot inherit siblings
                 gate._attest_checks(snapshot, sha)
+
+    def test_all_prerequisites_can_lag_but_cannot_hide_failures(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__):
+            for job in self.jobs[:-1]:
+                for status in ("requested", "pending", "queued", "waiting", "in_progress"):
+                    with self.subTest(job=job["name"], status=status), patch.dict(
+                        job, status=status, conclusion=None, completed_at=None
+                    ):
+                        with self.assertRaises(ChecksPending):
+                            gate._attest_checks(snapshot, sha)
+                        for other in self.jobs[:-1]:
+                            if other is not job:
+                                with patch.dict(other, conclusion="failure"), self.assertRaisesRegex(GateError, "failed: test"):
+                                    gate._attest_checks(snapshot, sha)
+                        with patch.dict(job, run_id=11), self.assertRaisesRegex(GateError, "binding"):
+                            gate._attest_checks(snapshot, sha)
+                        with patch.dict(job, steps=[dict(conclusion="failure")]), self.assertRaisesRegex(GateError, "failed: test"):
+                            gate._attest_checks(snapshot, sha)
+            with self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)
+
+    def test_green_aggregate_requires_successful_prerequisites(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        self.latest.update(conclusion="success")
+        self.jobs[-1].update(conclusion="success", steps=[])
+        self.r8.update(conclusion="success", steps=[])
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__):
+            for job in self.jobs[:-1]:
+                with self.subTest(name=job["name"]):
+                    with patch.dict(job, status="in_progress", conclusion=None), self.assertRaises(ChecksPending):
+                        gate._attest_checks(snapshot, sha)
+                    with patch.dict(job, conclusion="failure"), self.assertRaisesRegex(GateError, "failed:"):
+                        gate._attest_checks(snapshot, sha)
+            gate._attest_checks(snapshot, sha)
+
+    def test_recovery_rereads_only_incomplete_jobs_before_live_checks(self):
+        complete = dict(total_count=7, jobs=self.jobs)
+        for job in self.jobs:
+            delayed = dict(job, conclusion=None, status="in_progress", completed_at=None)
+            partial = dict(total_count=7, jobs=[delayed if j is job else j for j in self.jobs])
+            with self.subTest(name=job["name"]):
+                self.assertEqual(len(self.replay(job_pages=iter([partial, partial, complete]))), 1)
+                self.assertEqual(self.replay(job_pages=iter([partial] * 3)), [])
+        missing = dict(total_count=6, jobs=self.jobs[1:])
+        self.assertEqual(len(self.replay(job_pages=iter([missing, complete]))), 1)
+        self.pr["state"] = "closed"
+        self.assertEqual(self.replay(job_pages=iter([missing, complete])), [])
 
     def test_privilege_isolation(self):
         self.assertNotIn("uses:", self.job)

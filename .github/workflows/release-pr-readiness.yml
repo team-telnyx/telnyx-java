@@ -78,8 +78,25 @@ jobs:
                       or run["head_repository"]["full_name"] != repo or run["conclusion"] != "cancelled"
                       or not re.fullmatch("[0-9a-f]{40}", sha)):
                   return "Not a same-repository CI cancellation."
-              page = get(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
-              jobs = {j["name"]: j for j in page["jobs"]}
+              expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
+                                        "test-shard (proguard)"], "success")
+              expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
+              # Re-read incomplete snapshots only. No write occurs inside the loop.
+              for delay in (0, 2, 5):
+                  if delay:
+                      time.sleep(delay)
+                  page = get(f"actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100")
+                  jobs = {j["name"]: j for j in page["jobs"]}
+                  if (len(jobs) != len(page["jobs"]) or not jobs.keys() <= expected.keys()
+                          or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != attempt
+                                 for j in jobs.values())):
+                      return "Unexpected CI identity."
+                  if jobs.keys() == expected.keys() and all(j["status"] == "completed" for j in jobs.values()):
+                      break
+                  if attempt != 1 or any(j["conclusion"] not in (None, expected[name]) for name, j in jobs.items()):
+                      return "Unexpected CI results."
+              else:
+                  return "Incomplete CI evidence; no retry."
               worker = jobs.get("test-shard (r8)")
               if not worker or worker["conclusion"] != "cancelled":
                   return "No cancelled R8 worker."
@@ -113,9 +130,6 @@ jobs:
               report(timeout)
               if attempt != 1:
                   return "Retry budget exhausted."
-              expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
-                                        "test-shard (proguard)"], "success")
-              expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
               if (not len(jobs) == len(page["jobs"]) == page["total_count"]
                       or {k: v["conclusion"] for k, v in jobs.items()} != expected
                       or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != attempt
