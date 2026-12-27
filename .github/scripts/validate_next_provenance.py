@@ -44,6 +44,7 @@ PRODUCTION_POLICY_PATHS = frozenset(
         ".github/scripts/test_validate_next_provenance.py",
         ".github/scripts/validate_next_provenance.py",
         ".github/workflows/ci.yml",
+        ".github/workflows/codeql.yml",
         ".github/workflows/next-readiness.yml",
         ".github/workflows/publish-sonatype.yml",
         ".github/workflows/release-doctor.yml",
