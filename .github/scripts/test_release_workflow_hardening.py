@@ -342,5 +342,104 @@ fi
 
 
 
+class CodeQLPolicyTests(unittest.TestCase):
+    workflow = Path(__file__).resolve().parents[1] / 'workflows/codeql.yml'
+
+    def test_scanning_triggers_and_upload_boundary(self):
+        self.assertTrue(self.workflow.is_file(), 'missing production CodeQL workflow')
+        text = self.workflow.read_text()
+        for required in ('push:\n    branches: [master]', 'pull_request:\n    branches: [master]',
+                         'schedule:', 'cron:', 'language: actions', 'language: java-kotlin',
+                         'mode: manual', 'mode: none', 'runs-on: ubuntu-latest',
+                         'persist-credentials: false', 'category: /language:${{ matrix.language }}',
+                         "vars.JAVA_CODEQL_ADVANCED == 'true'", "'always' || 'never'",
+                         'security-events: write', 'Analyze', 'Preview'):
+            self.assertIn(required, text)
+        self.assertNotRegex(text, r'pull_request_target|paths-ignore|continue-on-error|secrets\.|self-hosted')
+        self.assertEqual(text.count('security-events: write'), 1)
+
+
+    def test_preview_is_isolated_from_managed_completions(self):
+        text = self.workflow.read_text()
+        self.assertEqual(text.splitlines()[0], 'name: Java CodeQL Advanced')
+        before, active = text.split('\n  analyze:')
+        self.assertEqual(before.split('permissions:', 1)[1].split('jobs:')[0].strip(), 'contents: read')
+        self.assertNotIn('permissions:', before.split('jobs:')[1])
+        self.assertIn("upload: ${{ github.job == 'analyze' && 'always' || 'never' }}", before)
+        self.assertIn('upload-database: false', before)
+        self.assertTrue(active.strip().startswith("if: vars.JAVA_CODEQL_ADVANCED == 'true'\n"))
+
+    def test_preview_requires_same_repository_and_branch(self):
+        preview = self.workflow.read_text().split('  preview:\n', 1)[1].split('    name:', 1)[0]
+        self.assertEqual(' '.join(preview.split()), (
+            "if: >- vars.JAVA_CODEQL_ADVANCED != 'true' && github.event_name == 'pull_request' && "
+            "github.event.pull_request.head.repo.full_name == github.repository && "
+            "github.head_ref == 'ci/java-codeql-production'"))
+
+    def test_activated_job_reuses_preview_matrix_and_scan(self):
+        preview, active = self.workflow.read_text().split('\n  analyze:')
+        self.assertIn('    strategy: &languages\n', preview)
+        self.assertIn('    steps: &scan\n', preview)
+        self.assertEqual(active.splitlines()[-2:], ['    strategy: *languages', '    steps: *scan'])
+
+    def test_java_build_is_traced_and_uncached(self):
+        text = self.workflow.read_text()
+        self.assertIn('classes testClasses', text)
+        self.assertLess(text.index('codeql-action/init@'), text.index('./gradlew'))
+        self.assertLess(text.index('./gradlew'), text.index('codeql-action/analyze@'))
+        for flag in ('--no-build-cache', '--rerun-tasks', '-Xmx12g',
+                     '-Pkotlin.compiler.execution.strategy=in-process', "java-version: '21'"):
+            self.assertIn(flag, text)
+
+
+    def test_codeql_is_required_in_next(self):
+        from validate_next_provenance import PRODUCTION_POLICY_PATHS
+        self.assertIn('.github/workflows/codeql.yml', PRODUCTION_POLICY_PATHS)
+
+
+    def test_preview_requires_evidence(self):
+        import subprocess
+        import tempfile
+        import textwrap
+        import json
+        import os
+
+        text = self.workflow.read_text()
+        self.assertIn('SARIF_DIR:', text)
+        script = textwrap.dedent(text.split('SARIF_DIR:', 1)[1].split('run: |', 1)[1].split('\n  analyze:', 1)[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            def run():
+                return subprocess.run(['bash', '-ec', script], env=dict(os.environ, SARIF_DIR=tmp),
+                                      text=True, capture_output=True)
+            self.assertNotEqual(run().returncode, 0)
+            path = Path(tmp) / 'java.sarif'
+            path.write_text(json.dumps({'runs': []}))
+            self.assertNotEqual(run().returncode, 0)
+            data = {'tool': {'driver': {'name': 'CodeQL', 'rules': [{'id': 'example'}]}},
+                    'results': [{'ruleId': 'example', 'locations': [{'physicalLocation': {
+                        'artifactLocation': {'uri': 'sensitive'}, 'region': {'startLine': line}}}]}
+                                for line in (7, 2, 7)]}
+            path.write_text(json.dumps({'runs': [data]}))
+            result = run()
+            self.assertEqual(result.returncode, 0, result.stderr)
+            import hashlib
+            expected = sorted('finding=' + hashlib.sha256(json.dumps(
+                ['example', 'sensitive', line, None, None, None]).encode()).hexdigest()
+                              for line in (2, 7, 7))
+            self.assertEqual(result.stdout.splitlines()[1:], expected)
+            hashes = [line.split('=', 1)[1] for line in expected]
+            digest = hashlib.sha256(json.dumps(hashes).encode()).hexdigest()
+            self.assertTrue(result.stdout.splitlines()[0].endswith(f' findings=3 digest={digest}'))
+            data['results'][0]['locations'] = []
+            path.write_text(json.dumps({'runs': [data]}))
+            self.assertNotEqual(run().returncode, 0)
+            self.assertNotIn('sensitive', result.stdout)
+
+
+    def test_inactive_job_does_not_claim_managed_check_name(self):
+        self.assertIn("vars.JAVA_CODEQL_ADVANCED == 'true' && 'Analyze' || 'Inactive'",
+                      self.workflow.read_text())
+
+
 if __name__ == "__main__":
     unittest.main()
