@@ -5,7 +5,7 @@ on:
     branches: [master]
     types: [opened, reopened, synchronize, ready_for_review]
   workflow_run:
-    workflows: [CI, CodeQL, Release Doctor, Release PR Guard]
+    workflows: [CI, CodeQL, Java CodeQL Advanced, Release Doctor, Release PR Guard]
     types: [completed]
   schedule:
     - cron: '13,43 * * * *'
@@ -172,7 +172,10 @@ jobs:
     if: >-
       github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&
       (github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--')) ||
+       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--') &&
+        (github.event.workflow_run.name != 'Java CodeQL Advanced' ||
+         (vars.JAVA_CODEQL_ADVANCED == 'true' && github.event.workflow_run.event == 'pull_request' &&
+          github.event.workflow_run.conclusion != 'skipped'))) ||
        github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')
     runs-on: ubuntu-latest
     # Commit statuses belong to a SHA, not a PR. Queue initializers with

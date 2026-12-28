@@ -502,7 +502,10 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
             "    if: >-\n"
             "      github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&\n"
             "      (github.event_name == 'schedule' ||\n"
-            "       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--')) ||\n"
+            "       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--') &&\n"
+            "        (github.event.workflow_run.name != 'Java CodeQL Advanced' ||\n"
+            "         (vars.JAVA_CODEQL_ADVANCED == 'true' && github.event.workflow_run.event == 'pull_request' &&\n"
+            "          github.event.workflow_run.conclusion != 'skipped'))) ||\n"
             "       github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')\n",
             workflow,
         )
