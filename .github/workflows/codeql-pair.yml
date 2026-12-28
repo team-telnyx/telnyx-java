@@ -1,0 +1,108 @@
+name: Java extraction benchmark
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, converted_to_draft]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    if: >-
+      github.event.pull_request.draft == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'ci/java-codeql-benchmark'
+    runs-on: ubuntu-latest
+    name: Extraction (${{ matrix.mode }})
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [autobuild, manual]
+    outputs:
+      autobuild: ${{ steps.inventory.outputs.autobuild }}
+      manual: ${{ steps.inventory.outputs.manual }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Isolate Gradle state for both modes
+        run: |
+          home=$(mktemp -d "$RUNNER_TEMP/gradle.XXXXXXXX")
+          printf '%s\n' org.gradle.caching=false org.gradle.configuration-cache=false > "$home/gradle.properties"
+          echo "GRADLE_USER_HOME=$home" >> "$GITHUB_ENV"
+      - name: Start benchmark clock
+        run: echo "START=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          languages: java-kotlin
+          build-mode: ${{ matrix.mode }}
+          trap-caching: false
+          dependency-caching: false
+          db-location: ${{ runner.temp }}/benchmark-db
+      - if: matrix.mode == 'manual'
+        run: |
+          sample() {
+            echo "memory-sample $(date -u +%FT%TZ) java_rss_kib (pid KiB)"
+            ps -C java -o pid=,rss= 2>/dev/null || true
+            for file in /sys/fs/cgroup/memory.{current,max,events,swap.current} /proc/pressure/memory; do
+              if [[ -r "$file" ]]; then
+                printf '%s: ' "$file"
+                tr '\n' ' ' < "$file" || true
+                echo
+              fi
+            done
+          }
+          sample
+          monitor() {
+            trap 'kill "$timer" 2>/dev/null || true; exit 0' TERM
+            while true; do
+              sleep 30 &
+              timer=$!
+              wait "$timer"
+              sample
+            done
+          }
+          monitor &
+          monitor_pid=$!
+          trap 'kill "$monitor_pid" 2>/dev/null || true; wait "$monitor_pid" || true; sample' EXIT
+          ./gradlew --no-daemon --no-build-cache --rerun-tasks classes testClasses \
+            -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+            -Pkotlin.compiler.execution.strategy=in-process
+      # In autobuild mode analyze invokes the automatic build.
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
+        with:
+          category: /benchmark/${{ matrix.mode }}
+          output: ${{ runner.temp }}/benchmark-results
+          upload: never
+          upload-database: false
+          add-snippets: false
+      - id: inventory
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          elapsed=$(( $(date +%s) - START ))
+          inventory=$(python3 .github/scripts/codeql_inventory.py "$RUNNER_TEMP/benchmark-db/java/src.zip")
+          results=$(python3 .github/scripts/codeql_results.py "$RUNNER_TEMP/benchmark-results")
+          echo "$MODE=$inventory:$results" >> "$GITHUB_OUTPUT"
+          echo "$MODE $(git rev-parse HEAD): elapsed ${elapsed}s; paths $inventory; results $results" >> "$GITHUB_STEP_SUMMARY"
+
+  compare:
+    name: Compare Java and Kotlin coverage and result aggregates
+    needs: benchmark
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          AUTO: ${{ needs.benchmark.outputs.autobuild }}
+          MANUAL: ${{ needs.benchmark.outputs.manual }}
+        run: |
+          pattern='^[1-9][0-9]*:[a-f0-9]{64}:(0|[1-9][0-9]*):[a-f0-9]{64}$'
+          [[ "$AUTO" =~ $pattern && "$AUTO" == "$MANUAL" ]]

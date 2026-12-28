@@ -18,7 +18,7 @@ class Pair(unittest.TestCase):
         self.sarif.parent.mkdir()
         self.archive = self.root / 'benchmark-db/java/src.zip'
         self.archive.parent.mkdir(parents=True)
-        self.workflow = Path('.github/workflows/codeql.yml').read_text()
+        self.workflow = Path('.github/workflows/codeql-pair.yml').read_text()
         self.collect, self.compare = self.workflow.split('- id: inventory')[1].split('  compare:')
         self.rows = [dict(ruleId='PRIVATE/rule', level='warning', message={'text': 'PRIVATE'},
                           locations=[{'physicalLocation': {'artifactLocation': {'uri': 'PRIVATE.java'},

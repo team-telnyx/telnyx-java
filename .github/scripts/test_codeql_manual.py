@@ -7,7 +7,7 @@ from pathlib import Path
 
 class ManualBenchmark(unittest.TestCase):
     def run_step(self, status):
-        workflow = (Path(__file__).resolve().parents[1] / 'workflows/codeql.yml').read_text()
+        workflow = (Path(__file__).resolve().parents[1] / 'workflows/codeql-pair.yml').read_text()
         step = workflow.split("- if: matrix.mode == 'manual'", 1)[1].split('\n      #', 1)[0]
         script = textwrap.dedent(step.split('run:', 1)[1].strip().removeprefix('|').lstrip('\n'))
         with tempfile.TemporaryDirectory() as directory:
