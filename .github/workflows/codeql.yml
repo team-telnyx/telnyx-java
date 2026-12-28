@@ -80,6 +80,7 @@ jobs:
       - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: /benchmark/${{ matrix.mode }}
+          output: ${{ runner.temp }}/benchmark-results
           upload: never
           upload-database: false
           add-snippets: false
@@ -89,11 +90,12 @@ jobs:
         run: |
           elapsed=$(( $(date +%s) - START ))
           inventory=$(python3 .github/scripts/codeql_inventory.py "$RUNNER_TEMP/benchmark-db/java/src.zip")
-          echo "$MODE=$inventory" >> "$GITHUB_OUTPUT"
-          echo "$MODE $(git rev-parse HEAD): elapsed ${elapsed}s; count:path-sha256 $inventory" >> "$GITHUB_STEP_SUMMARY"
+          results=$(python3 .github/scripts/codeql_results.py "$RUNNER_TEMP/benchmark-results")
+          echo "$MODE=$inventory:$results" >> "$GITHUB_OUTPUT"
+          echo "$MODE $(git rev-parse HEAD): elapsed ${elapsed}s; paths $inventory; results $results" >> "$GITHUB_STEP_SUMMARY"
 
   compare:
-    name: Compare extracted Java and Kotlin paths
+    name: Compare Java and Kotlin coverage and result aggregates
     needs: benchmark
     runs-on: ubuntu-latest
     permissions: {}
@@ -102,4 +104,5 @@ jobs:
           AUTO: ${{ needs.benchmark.outputs.autobuild }}
           MANUAL: ${{ needs.benchmark.outputs.manual }}
         run: |
-          [[ -n "$AUTO" && "$AUTO" == "$MANUAL" ]]
+          pattern='^[1-9][0-9]*:[a-f0-9]{64}:(0|[1-9][0-9]*):[a-f0-9]{64}$'
+          [[ "$AUTO" =~ $pattern && "$AUTO" == "$MANUAL" ]]

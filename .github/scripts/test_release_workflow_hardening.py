@@ -444,7 +444,9 @@ class CodeQLBenchmarkTests(unittest.TestCase):
                          "needs.benchmark.outputs.manual", "GITHUB_STEP_SUMMARY", "elapsed"):
             self.assertIn(required, text)
         script = dedent(text.rsplit("run: |", 1)[1])
-        for auto, manual, ok in [("", "", False), ("1:a", "1:b", False), ("1:a", "1:a", True)]:
+        valid = '1:' + 'a' * 64 + ':0:' + 'b' * 64
+        for auto, manual, ok in [("", "", False), (valid, valid.replace('a', 'c'), False),
+                                 ('1:a', '1:a', False), (valid, valid, True)]:
             result = subprocess.run(["bash", "-ec", script], env={"AUTO": auto, "MANUAL": manual})
             self.assertEqual(result.returncode == 0, ok)
 
