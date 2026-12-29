@@ -359,10 +359,9 @@ class CodeQLPolicyTests(unittest.TestCase):
         self.assertEqual(text.count('security-events: write'), 1)
 
 
-    def test_only_active_advanced_scans_wake_release_readiness(self):
+    def test_dormant_completion_guard_still_requires_active_advanced_scans(self):
         policy = self.workflow.with_name('release-pr-readiness.yml').read_text()
-        self.assertIn('workflows: [CI, CodeQL, Java CodeQL Advanced, Release Doctor, Release PR Guard]',
-                      policy.split('jobs:', 1)[0].split('workflow_run:', 1)[1])
+        self.assertNotIn('workflow_run:', policy.split('jobs:', 1)[0])
         guard = ' '.join(policy.split('  resolve:', 1)[1].split('runs-on:', 1)[0].split())
         self.assertIn("github.event_name == 'workflow_run' && "
                       "startsWith(github.event.workflow_run.head_branch, 'release-please--') && "

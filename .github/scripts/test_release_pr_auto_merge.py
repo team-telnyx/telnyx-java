@@ -375,9 +375,12 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
             self.assertEqual(main(args), 75)
             self.assertEqual(main(args[:-1]), 1)
 
-    def test_completion_and_schedule_recheck(self):
+    def test_supported_readiness_triggers(self):
         workflow = Path('.github/workflows/release-pr-readiness.yml').read_text()
-        for required in ['workflow_run:', 'schedule:', '--dry-run --once', '75)', 'cancel-in-progress: false', 'release-please--', 'statuses/', 'pending', 'expired', 'release-pr-readiness-${{ matrix.head_sha }}']:
+        triggers = workflow.split('jobs:', 1)[0]
+        for blocked in ('workflow_run:', 'schedule:'):
+            self.assertNotIn(blocked, triggers)
+        for required in ['pull_request_target:', 'workflow_dispatch:', '--dry-run --once', '75)', 'cancel-in-progress: false', 'release-please--', 'statuses/', 'pending', 'expired', 'release-pr-readiness-${{ matrix.head_sha }}']:
             self.assertIn(required, workflow)
 
     def test_failure_after_pending_is_terminal(self):
