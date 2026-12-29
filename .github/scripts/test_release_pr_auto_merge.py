@@ -310,6 +310,33 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
                     build.update(status="in_progress", conclusion=None)
                 self.assert_blocked(client, "timed out")
 
+    def test_java_neutral_codeql_waits_only_for_active_exact_head_analysis(self):
+        config = GateConfig.for_repository("team-telnyx/telnyx-java")
+        client = mock.Mock()
+        client.java_ci_states.return_value = {}
+        gate = ReleasePRAutoMergeGate(config=config, client=client, sleep=lambda _: None)
+        checks = {name: dict(name=name, app={"slug": app}, head_sha=HEAD,
+                             status="completed", conclusion="success")
+                  for name, app in config.expected_checks.items()}
+        snapshot = dict(checks=list(checks.values()), required_contexts=[], pr={})
+        report = checks["CodeQL"]
+        analysis = checks["Analyze (java-kotlin)"]
+        report.update(conclusion="neutral")
+        analysis.update(status="in_progress", conclusion=None)
+        with self.assertRaisesRegex(ChecksPending, "CodeQL"):
+            gate._attest_checks(snapshot, HEAD)
+        for change in (dict(head_sha="0" * 40), dict(app={"slug": "other"}),
+                       dict(status="completed", conclusion="success")):
+            with self.subTest(change=change), mock.patch.dict(analysis, change):
+                with self.assertRaisesRegex(GateError, "check failed: CodeQL"):
+                    gate._attest_checks(snapshot, HEAD)
+        with mock.patch.dict(report, conclusion="failure"):
+            with self.assertRaisesRegex(GateError, "check failed: CodeQL"):
+                gate._attest_checks(snapshot, HEAD)
+        analysis.update(status="completed", conclusion="success")
+        report.update(conclusion="success")
+        gate._attest_checks(snapshot, HEAD)
+
     def test_failed_only_required_check_blocks(self):
         client = FixtureClient()
         build = next(c for c in client.snapshot["checks"] if c["name"] == "build")
