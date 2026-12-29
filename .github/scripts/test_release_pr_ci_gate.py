@@ -50,7 +50,7 @@ class R8TimeoutTests(unittest.TestCase):
         self.latest = self.run.copy()
         self.live = self.run.copy()
 
-    def replay(self, annotation_pages=None, job_pages=None):
+    def replay(self, annotation_pages=None, job_pages=None, target=None):
         import json
         import textwrap
         from unittest.mock import patch
@@ -66,8 +66,9 @@ class R8TimeoutTests(unittest.TestCase):
         prefix = "repos/team-telnyx/telnyx-java/"
         with tempfile.TemporaryDirectory() as tmp:
             event, summary = Path(tmp, "event"), Path(tmp, "summary")
-            event.write_text(json.dumps(dict(workflow_run=self.run)))
+            event.write_text(json.dumps(dict(pull_request=target) if target else dict(workflow_run=self.run)))
             env = dict(GITHUB_EVENT_PATH=str(event), GITHUB_STEP_SUMMARY=str(summary),
+                       GITHUB_EVENT_NAME="pull_request_target" if target else "workflow_run",
                        GITHUB_REPOSITORY="team-telnyx/telnyx-java")
             def get(args, **kwargs):
                 self.assertEqual(args[:2], ["gh", "api"])
@@ -83,6 +84,52 @@ class R8TimeoutTests(unittest.TestCase):
                 exec(script, {"__name__": "__main__"})
             self.report = summary.read_text() if summary.exists() else ""
             return [call.args[0] for call in post.call_args_list]
+
+    def interrupted(self):
+        # CI 52403268282 attempt 1: a failed worker, not a job deadline.
+        for run in (self.run, self.latest, self.live):
+            run.update(conclusion="failure")
+        self.r8.update(conclusion="failure", completed_at="2026-01-01T10:10:10Z")
+        self.r8["steps"][0].update(status="completed", conclusion="cancelled",
+                                   completed_at="2026-01-01T10:10:08Z")
+        self.annotations = [dict(path=".github", title="", annotation_level=level, message=message)
+                            for level, message in [("warning", "Node.js 20 is deprecated."),
+                                                   ("failure", "The operation was canceled.")]]
+
+    def test_interrupted_worker_only(self):
+        self.interrupted()
+        self.assertEqual(self.replay(), [["gh", "api", "--method", "POST",
+                                          "repos/team-telnyx/telnyx-java/actions/jobs/6/rerun"]])
+        self.assertIn("github.event.workflow_run.conclusion == 'failure'", self.job)
+
+    def test_interruption_pending_not_green_or_terminal(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        self.interrupted()
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__):
+            with self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)
+            for record, change in [(self.r8["steps"][0], dict(conclusion="failure")),
+                                   (self.annotations[-1], dict(message="Gradle failed")),
+                                   (self.jobs[3], dict(conclusion="failure"))]:
+                with patch.dict(record, change):
+                    self.assertEqual(self.replay(), [])
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
+
+    def test_target_requires_current_bound_run(self):
+        from unittest.mock import patch
+
+        self.interrupted()
+        self.assertEqual(self.replay(target=self.pr), self.replay())
+        for record, change in [(self.latest, dict(pull_requests=[])), (self.live, dict(run_attempt=2)),
+                               (self.latest, dict(head_branch="other")), (self.latest, dict(status="queued")),
+                               (self.latest, dict(head_repository=dict(full_name="outside/fork"))),
+                               (self.pr, dict(state="closed"))]:
+            with self.subTest(change=change), patch.dict(record, change):
+                self.assertEqual(self.replay(target=self.pr), [])
 
     def test_annotation_propagation_is_bounded(self):
         from unittest.mock import patch

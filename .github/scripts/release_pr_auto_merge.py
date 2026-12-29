@@ -781,7 +781,9 @@ class GitHubClient:
         prefix = f"repos/{self.config.repository}"
         jobs = {job["name"]: job for job in page["jobs"]}
         expected = dict.fromkeys(self._PREREQUISITES, "success")
-        expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
+        worker = jobs.get("test-shard (r8)", {})
+        interrupted = worker.get("conclusion") == "failure"
+        expected.update({"test-shard (r8)": "failure" if interrupted else "cancelled", "test": "failure"})
         if len(jobs) != len(page["jobs"]) or len(jobs) != page["total_count"] or jobs.keys() != expected.keys():
             return AggregateState.FAILED
         for name, job in jobs.items():
@@ -797,6 +799,25 @@ class GitHubClient:
         if worker["status"] != "completed":
             return AggregateState.PENDING
         check = f"{prefix}/check-runs/{int(worker['id'])}"
+        if interrupted:
+            # Mirror the checkout-free recover-r8 job. Never credit an interruption as success.
+            steps = worker.get("steps", [])
+            cancelled = [s for s in steps if s.get("conclusion") == "cancelled"]
+            if (worker["check_run_url"] != f"https://api.github.com/{check}"
+                    or len(cancelled) != 1 or cancelled[0].get("name") != "Run r8 tests"
+                    or sum(s.get("name") == "Run r8 tests" for s in steps) != 1
+                    or any(s.get("status") != "completed" or s.get("conclusion") not in
+                           ("success", "skipped", "cancelled") for s in steps)):
+                return AggregateState.FAILED
+            annotations = self._api_json(f"{check}/annotations?per_page=100")
+            if not isinstance(annotations, list) or len(annotations) >= 100:
+                return AggregateState.FAILED
+            failures = [a for a in annotations if a.get("annotation_level") != "warning"]
+            if (len(failures) == 1 and failures[0].get("path") == ".github"
+                    and failures[0].get("title") == "" and failures[0].get("annotation_level") == "failure"
+                    and failures[0].get("message") == "The operation was canceled."):
+                return AggregateState.PENDING
+            return AggregateState.FAILED
         active = [s for s in worker["steps"] if s["status"] == "in_progress"]
         start = datetime.fromisoformat(worker["started_at"].replace("Z", "+00:00"))
         end = datetime.fromisoformat(worker["completed_at"].replace("Z", "+00:00"))
