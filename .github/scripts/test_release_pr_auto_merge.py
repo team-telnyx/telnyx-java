@@ -375,9 +375,12 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
             self.assertEqual(main(args), 75)
             self.assertEqual(main(args[:-1]), 1)
 
-    def test_completion_and_schedule_recheck(self):
+    def test_supported_readiness_triggers(self):
         workflow = Path('.github/workflows/release-pr-readiness.yml').read_text()
-        for required in ['workflow_run:', 'schedule:', '--dry-run --once', '75)', 'cancel-in-progress: false', 'release-please--', 'statuses/', 'pending', 'expired', 'release-pr-readiness-${{ matrix.head_sha }}']:
+        triggers = workflow.split('jobs:', 1)[0]
+        for blocked in ('workflow_run:', 'schedule:'):
+            self.assertNotIn(blocked, triggers)
+        for required in ['pull_request_target:', 'workflow_dispatch:', '--dry-run --once', '75)', 'cancel-in-progress: false', 'release-please--', 'statuses/', 'pending', 'expired', 'release-pr-readiness-${{ matrix.head_sha }}']:
             self.assertIn(required, workflow)
 
     def test_failure_after_pending_is_terminal(self):
@@ -502,7 +505,10 @@ class ReleasePRAutoMergeGateTests(unittest.TestCase):
             "    if: >-\n"
             "      github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&\n"
             "      (github.event_name == 'schedule' ||\n"
-            "       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--')) ||\n"
+            "       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--') &&\n"
+            "        (github.event.workflow_run.name != 'Java CodeQL Advanced' ||\n"
+            "         (vars.JAVA_CODEQL_ADVANCED == 'true' && github.event.workflow_run.event == 'pull_request' &&\n"
+            "          github.event.workflow_run.conclusion != 'skipped'))) ||\n"
             "       github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')\n",
             workflow,
         )
@@ -616,6 +622,34 @@ esac
                                 env={**settings, **env}, text=True, capture_output=True)
         self.assertEqual(result.returncode, rc, result.stderr)
         return dict(line.split('=', 1) for line in output.read_text().splitlines())
+
+    def test_release_event_rechecks_only_pending_exact_head(self):
+        name = 'Attest exact release head without merging'
+        for tool, body in [('sleep', 'test "$1" = 120 && echo sleep >> sleeps'), ('python3', r'''
+            test "$*" = ".github/scripts/release_pr_auto_merge.py --pr-number 42 --expected-head $HEAD_SHA --dry-run --once" || exit 98
+            echo call >> calls
+            if [ -f first ]; then exit "$SECOND"; fi
+            touch first
+            exit 75''')]:
+            path = self.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        for event, second, count, rc, expected in [
+            ('pull_request_target', '0', 2, 0, {'state': 'ready'}),
+            ('pull_request_target', '1', 2, 1, {}),
+            ('pull_request_target', '75', 61, 0, {'state': 'waiting'}),
+            *[(event, '0', 1, 0, {'state': 'waiting'})
+              for event in ('workflow_run', 'schedule', 'workflow_dispatch')],
+        ]:
+            with self.subTest(event=event, second=second):
+                (self.dir / 'first').unlink(missing_ok=True)
+                calls = self.dir / 'calls'
+                calls.write_text('')
+                sleeps = self.dir / 'sleeps'
+                sleeps.write_text('')
+                self.assertEqual(self.step(name, rc=rc, GITHUB_EVENT_NAME=event, SECOND=second), expected)
+                self.assertEqual(sleeps.read_text().splitlines(), ['sleep'] * (count - 1))
+                self.assertEqual(len(calls.read_text().splitlines()), count)
 
     def test_schedule_recovers_each_page_with_independent_deadlines(self):
         other = dict(self.pr, number=43, head=dict(self.pr['head'], sha='b' * 40))

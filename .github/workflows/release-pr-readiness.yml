@@ -4,11 +4,8 @@ on:
   pull_request_target:
     branches: [master]
     types: [opened, reopened, synchronize, ready_for_review]
-  workflow_run:
-    workflows: [CI, CodeQL, Release Doctor, Release PR Guard]
-    types: [completed]
-  schedule:
-    - cron: '13,43 * * * *'
+  # GitHub denies completion and scheduled events here. Use the bounded
+  # trusted PR check and exact-head manual recovery instead.
   workflow_dispatch:
     inputs:
       pr_number:
@@ -32,22 +29,24 @@ jobs:
   # Never check out PR code or consume artifacts with this token.
   recover-r8:
     if: >-
-      github.event_name == 'workflow_run' && github.ref == 'refs/heads/master' &&
+      github.ref == 'refs/heads/master' && github.run_attempt == 1 &&
       github.repository == 'team-telnyx/telnyx-java' && github.event.repository.default_branch == 'master' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.name == 'CI' &&
-      github.event.workflow_run.conclusion == 'cancelled' && github.run_attempt == 1
+      ((github.event_name == 'pull_request_target' && github.event.pull_request.state == 'open' &&
+        github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'master') ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.name == 'CI' &&
+        (github.event.workflow_run.conclusion == 'cancelled' || github.event.workflow_run.conclusion == 'failure')))
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 75
     permissions:
       actions: write
       checks: read
       pull-requests: read
     concurrency:
-      group: r8-timeout-${{ github.event.workflow_run.id }}
+      group: r8-timeout-${{ github.event.pull_request.head.sha || github.event.workflow_run.head_sha }}
       cancel-in-progress: false
     steps:
-      - name: Record R8 cancellation and retry isolated job timeout once
+      - name: Record R8 cancellation and retry isolated interruption once
         shell: python
         env:
           GH_TOKEN: ${{ github.token }}
@@ -61,10 +60,7 @@ jobs:
           from pathlib import Path
 
           repo = os.environ["GITHUB_REPOSITORY"]
-          run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
-          sha = run["head_sha"]
-          run_id = int(run["id"])
-          attempt = int(run["run_attempt"])
+          event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
 
           def get(path):
               return json.loads(subprocess.check_output(["gh", "api", f"repos/{repo}/{path}"], text=True))
@@ -73,14 +69,64 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
                   print(message, file=out)
 
+          def interrupted(steps):
+              cancelled = [s for s in steps if s.get("conclusion") == "cancelled"]
+              return (len(cancelled) == 1 and cancelled[0].get("name") == "Run r8 tests"
+                      and sum(s.get("name") == "Run r8 tests" for s in steps) == 1
+                      and all(s.get("status") == "completed" and s.get("conclusion") in
+                              ("success", "skipped", "cancelled") for s in steps))
+
+
+          def verified(annotations):
+              failures = [a for a in annotations if a.get("annotation_level") != "warning"]
+              return (len(failures) == 1 and failures[0].get("path") == ".github"
+                      and failures[0].get("title") == "" and failures[0].get("annotation_level") == "failure"
+                      and failures[0].get("message") == "The operation was canceled." and len(annotations) < 100)
+
+          def candidate():
+              if os.environ["GITHUB_EVENT_NAME"] == "workflow_run":
+                  return event["workflow_run"]
+              target = event["pull_request"]
+              head = target["head"]
+              sha = head["sha"]
+              if (target["state"] != "open" or target["base"]["ref"] != "master"
+                      or head["repo"]["full_name"] != repo or not re.fullmatch("[0-9a-f]{40}", sha)):
+                  return None
+              # workflow_run may not be delivered. Wait only for this exact PR head.
+              for poll in range(70):
+                  if poll:
+                      time.sleep(60)
+                  pr = get(f"pulls/{int(target['number'])}")
+                  if pr["state"] != "open" or pr["head"]["sha"] != sha or pr["base"]["sha"] != target["base"]["sha"]:
+                      return None
+                  runs = get(f"actions/workflows/ci.yml/runs?event=pull_request&head_sha={sha}&per_page=1")["workflow_runs"]
+                  if not runs and poll < 5:
+                      continue
+                  if len(runs) != 1:
+                      return None
+                  run = runs[0]
+                  if (run["head_sha"] != sha or run["head_branch"] != head["ref"] or run["run_attempt"] != 1
+                          or run["head_repository"]["full_name"] != repo or run["repository"]["full_name"] != repo
+                          or [p["number"] for p in run["pull_requests"]] != [target["number"]]):
+                      return None
+                  if run["status"] == "completed":
+                      return run
+
           def recover():
+              run = candidate()
+              if not run or run["status"] != "completed":
+                  return "No matching completed CI run."
+              sha = run["head_sha"]
+              run_id = int(run["id"])
+              attempt = int(run["run_attempt"])
+              failed = run["conclusion"] == "failure"
               if (run["path"] != ".github/workflows/ci.yml" or run["event"] != "pull_request"
-                      or run["head_repository"]["full_name"] != repo or run["conclusion"] != "cancelled"
+                      or run["head_repository"]["full_name"] != repo or run["conclusion"] not in ("failure", "cancelled")
                       or not re.fullmatch("[0-9a-f]{40}", sha)):
                   return "Not a same-repository CI cancellation."
               expected = dict.fromkeys(["classify production CI", "lint", "build", "test-shard (sdk)",
                                         "test-shard (proguard)"], "success")
-              expected.update({"test-shard (r8)": "cancelled", "test": "failure"})
+              expected.update({"test-shard (r8)": run["conclusion"], "test": "failure"})
               # Re-read incomplete snapshots only. No write occurs inside the loop.
               for delay in (0, 2, 5):
                   if delay:
@@ -95,9 +141,9 @@ jobs:
                   if any(step.get("conclusion") == "failure"
                          for name, job in jobs.items() if name != "test" for step in job.get("steps", [])):
                       return "Failed prerequisite step."
-                  failed = [s.get("name") for s in jobs.get("test", {}).get("steps", [])
+                  aggregate = [s.get("name") for s in jobs.get("test", {}).get("steps", [])
                             if s.get("conclusion") == "failure"]
-                  if failed and failed != ["Verify all test shards passed"]:
+                  if aggregate and aggregate != ["Verify all test shards passed"]:
                       return "Unexpected aggregate failure."
                   if jobs.keys() == expected.keys() and all(j["status"] == "completed" for j in jobs.values()):
                       break
@@ -106,7 +152,7 @@ jobs:
               else:
                   return "Incomplete CI evidence; no retry."
               worker = jobs.get("test-shard (r8)")
-              if not worker or worker["conclusion"] != "cancelled":
+              if not worker or worker["conclusion"] != run["conclusion"]:
                   return "No cancelled R8 worker."
               job_id = int(worker["id"])
               start = datetime.fromisoformat(worker["started_at"].replace("Z", "+00:00"))
@@ -115,34 +161,43 @@ jobs:
               report(f"### R8 cancellation: `{sha}`")
               report(f"Run {run_id}, attempt {attempt}, job {job_id}: {start} to {end} ({elapsed:g}s).")
               steps = worker["steps"]
-              active = [s for s in steps if s["status"] == "in_progress"]
-              if len(active) != 1 or active[0]["name"] != "Run r8 tests" or active[0]["conclusion"] is not None:
-                  return "Not interrupted during Run r8 tests."
-              step_start = datetime.fromisoformat(active[0]["started_at"].replace("Z", "+00:00"))
-              report(f"Run r8 tests started at {step_start}; no result. This includes Gradle prerequisites.")
+              if failed:
+                  if not interrupted(steps):
+                      return "Not an isolated R8 interruption."
+              else:
+                  active = [s for s in steps if s["status"] == "in_progress"]
+                  if len(active) != 1 or active[0]["name"] != "Run r8 tests" or active[0]["conclusion"] is not None:
+                      return "Not interrupted during Run r8 tests."
+                  step_start = datetime.fromisoformat(active[0]["started_at"].replace("Z", "+00:00"))
+                  report(f"Run r8 tests started at {step_start}; no result. This includes Gradle prerequisites.")
               if worker.get("check_run_url") != f"https://api.github.com/repos/{repo}/check-runs/{job_id}":
                   return "Unbound worker check."
               endpoint = f"check-runs/{job_id}/annotations?per_page=100"
               annotations = get(endpoint)
               # Re-read only missing evidence, before all live freshness checks.
               for delay in (2, 5):
-                  if annotations != [] or elapsed < 3600 or attempt != 1:
+                  if annotations != [] or (not failed and elapsed < 3600) or attempt != 1:
                       break
                   time.sleep(delay)
                   annotations = get(endpoint)
-              timeout = "The job has exceeded the maximum execution time of 1h0m0s"
-              if (len(annotations) != 1 or annotations[0].get("message") != timeout
-                      or annotations[0].get("annotation_level") != "failure" or annotations[0].get("path") != ".github"
-                      or annotations[0].get("title") != "" or elapsed < 3600):
-                  return "Missing or ambiguous GitHub deadline evidence."
-              report(timeout)
+              if failed:
+                  if not verified(annotations):
+                      return "Missing or ambiguous GitHub cancellation evidence."
+                  report("Run r8 tests: The operation was canceled.")
+              else:
+                  timeout = "The job has exceeded the maximum execution time of 1h0m0s"
+                  if (len(annotations) != 1 or annotations[0].get("message") != timeout
+                          or annotations[0].get("annotation_level") != "failure" or annotations[0].get("path") != ".github"
+                          or annotations[0].get("title") != "" or elapsed < 3600):
+                      return "Missing or ambiguous GitHub deadline evidence."
+                  report(timeout)
               if attempt != 1:
                   return "Retry budget exhausted."
               if (not len(jobs) == len(page["jobs"]) == page["total_count"]
                       or {k: v["conclusion"] for k, v in jobs.items()} != expected
                       or any(j["head_sha"] != sha or j["run_id"] != run_id or j["run_attempt"] != attempt
                              or j["status"] != "completed" for j in jobs.values())
-                      or any(s["conclusion"] not in (None, "success", "skipped") for s in steps)
+                      or (not failed and any(s["conclusion"] not in (None, "success", "skipped") for s in steps))
                       or [s["name"] for s in jobs["test"]["steps"] if s["conclusion"] == "failure"]
                          != ["Verify all test shards passed"]):
                   return "Unexpected CI results."
@@ -172,7 +227,10 @@ jobs:
     if: >-
       github.ref == 'refs/heads/master' && github.event.repository.default_branch == 'master' &&
       (github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--')) ||
+       (github.event_name == 'workflow_run' && startsWith(github.event.workflow_run.head_branch, 'release-please--') &&
+        (github.event.workflow_run.name != 'Java CodeQL Advanced' ||
+         (vars.JAVA_CODEQL_ADVANCED == 'true' && github.event.workflow_run.event == 'pull_request' &&
+          github.event.workflow_run.conclusion != 'skipped'))) ||
        github.event_name == 'workflow_dispatch' || github.event.pull_request.state == 'open')
     runs-on: ubuntu-latest
     # Commit statuses belong to a SHA, not a PR. Queue initializers with
@@ -373,16 +431,25 @@ jobs:
         env:
           MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
         run: |
-          rc=0
-          python3 .github/scripts/release_pr_auto_merge.py \
-            --pr-number "$PR_NUMBER" \
-            --expected-head "$HEAD_SHA" \
-            --dry-run --once || rc=$?
-          case $rc in
-            0) echo 'state=ready' >> "$GITHUB_OUTPUT" ;;
-            75) echo 'state=waiting' >> "$GITHUB_OUTPUT" ;;
-            *) exit "$rc" ;;
-          esac
+          # Hosted completion and schedule events may be unavailable. Keep
+          # the trusted PR event alive only for an explicitly pending verdict.
+          for ((attempt=1; attempt<=61; attempt++)); do
+            rc=0
+            python3 .github/scripts/release_pr_auto_merge.py \
+              --pr-number "$PR_NUMBER" \
+              --expected-head "$HEAD_SHA" \
+              --dry-run --once || rc=$?
+            case $rc in
+              0) echo 'state=ready' >> "$GITHUB_OUTPUT"; exit 0 ;;
+              75)
+                if [[ "$GITHUB_EVENT_NAME" != pull_request_target ]] || (( attempt == 61 )); then
+                  echo 'state=waiting' >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+                sleep 120 ;;
+              *) exit "$rc" ;;
+            esac
+          done
 
       - name: Publish exact-head release provenance result
         if: always()
