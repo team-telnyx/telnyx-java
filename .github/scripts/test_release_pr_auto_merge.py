@@ -620,6 +620,30 @@ esac
         self.assertEqual(result.returncode, rc, result.stderr)
         return dict(line.split('=', 1) for line in output.read_text().splitlines())
 
+    def test_release_event_rechecks_only_pending_exact_head(self):
+        name = 'Attest exact release head without merging'
+        for tool, body in [('sleep', 'test "$1" = 120'), ('python3', r'''
+            test "$*" = ".github/scripts/release_pr_auto_merge.py --pr-number 42 --expected-head $HEAD_SHA --dry-run --once" || exit 98
+            echo call >> calls
+            if [ -f first ]; then exit "$SECOND"; fi
+            touch first
+            exit 75''')]:
+            path = self.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        for event, second, count, rc, expected in [
+            ('pull_request_target', '0', 2, 0, {'state': 'ready'}),
+            ('pull_request_target', '1', 2, 1, {}),
+            ('pull_request_target', '75', 61, 1, {}),
+            ('workflow_run', '0', 1, 0, {'state': 'waiting'}),
+        ]:
+            with self.subTest(event=event, second=second):
+                (self.dir / 'first').unlink(missing_ok=True)
+                calls = self.dir / 'calls'
+                calls.write_text('')
+                self.assertEqual(self.step(name, rc=rc, GITHUB_EVENT_NAME=event, SECOND=second), expected)
+                self.assertEqual(len(calls.read_text().splitlines()), count)
+
     def test_schedule_recovers_each_page_with_independent_deadlines(self):
         other = dict(self.pr, number=43, head=dict(self.pr['head'], sha='b' * 40))
         pages = json.dumps([[self.pr], [other]])

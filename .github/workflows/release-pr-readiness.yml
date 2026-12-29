@@ -376,16 +376,29 @@ jobs:
         env:
           MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
         run: |
-          rc=0
-          python3 .github/scripts/release_pr_auto_merge.py \
-            --pr-number "$PR_NUMBER" \
-            --expected-head "$HEAD_SHA" \
-            --dry-run --once || rc=$?
-          case $rc in
-            0) echo 'state=ready' >> "$GITHUB_OUTPUT" ;;
-            75) echo 'state=waiting' >> "$GITHUB_OUTPUT" ;;
-            *) exit "$rc" ;;
-          esac
+          # Hosted completion and schedule events may be unavailable. Keep
+          # the trusted PR event alive only for an explicitly pending verdict.
+          for ((attempt=1; attempt<=61; attempt++)); do
+            rc=0
+            python3 .github/scripts/release_pr_auto_merge.py \
+              --pr-number "$PR_NUMBER" \
+              --expected-head "$HEAD_SHA" \
+              --dry-run --once || rc=$?
+            case $rc in
+              0) echo 'state=ready' >> "$GITHUB_OUTPUT"; exit 0 ;;
+              75)
+                if [[ "$GITHUB_EVENT_NAME" != pull_request_target ]]; then
+                  echo 'state=waiting' >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
+                if (( attempt == 61 )); then
+                  echo 'Readiness polling budget exhausted' >&2
+                  exit 1
+                fi
+                sleep 120 ;;
+              *) exit "$rc" ;;
+            esac
+          done
 
       - name: Publish exact-head release provenance result
         if: always()
