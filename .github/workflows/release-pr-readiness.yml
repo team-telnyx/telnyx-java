@@ -445,13 +445,9 @@ jobs:
             case $rc in
               0) echo 'state=ready' >> "$GITHUB_OUTPUT"; exit 0 ;;
               75)
-                if [[ "$GITHUB_EVENT_NAME" != pull_request_target ]]; then
+                if [[ "$GITHUB_EVENT_NAME" != pull_request_target ]] || (( attempt == 61 )); then
                   echo 'state=waiting' >> "$GITHUB_OUTPUT"
                   exit 0
-                fi
-                if (( attempt == 61 )); then
-                  echo 'Readiness polling budget exhausted' >&2
-                  exit 1
                 fi
                 sleep 120 ;;
               *) exit "$rc" ;;

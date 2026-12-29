@@ -622,7 +622,7 @@ esac
 
     def test_release_event_rechecks_only_pending_exact_head(self):
         name = 'Attest exact release head without merging'
-        for tool, body in [('sleep', 'test "$1" = 120'), ('python3', r'''
+        for tool, body in [('sleep', 'test "$1" = 120 && echo sleep >> sleeps'), ('python3', r'''
             test "$*" = ".github/scripts/release_pr_auto_merge.py --pr-number 42 --expected-head $HEAD_SHA --dry-run --once" || exit 98
             echo call >> calls
             if [ -f first ]; then exit "$SECOND"; fi
@@ -634,14 +634,18 @@ esac
         for event, second, count, rc, expected in [
             ('pull_request_target', '0', 2, 0, {'state': 'ready'}),
             ('pull_request_target', '1', 2, 1, {}),
-            ('pull_request_target', '75', 61, 1, {}),
-            ('workflow_run', '0', 1, 0, {'state': 'waiting'}),
+            ('pull_request_target', '75', 61, 0, {'state': 'waiting'}),
+            *[(event, '0', 1, 0, {'state': 'waiting'})
+              for event in ('workflow_run', 'schedule', 'workflow_dispatch')],
         ]:
             with self.subTest(event=event, second=second):
                 (self.dir / 'first').unlink(missing_ok=True)
                 calls = self.dir / 'calls'
                 calls.write_text('')
+                sleeps = self.dir / 'sleeps'
+                sleeps.write_text('')
                 self.assertEqual(self.step(name, rc=rc, GITHUB_EVENT_NAME=event, SECOND=second), expected)
+                self.assertEqual(sleeps.read_text().splitlines(), ['sleep'] * (count - 1))
                 self.assertEqual(len(calls.read_text().splitlines()), count)
 
     def test_schedule_recovers_each_page_with_independent_deadlines(self):

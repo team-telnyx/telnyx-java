@@ -50,7 +50,7 @@ class R8TimeoutTests(unittest.TestCase):
         self.latest = self.run.copy()
         self.live = self.run.copy()
 
-    def replay(self, annotation_pages=None, job_pages=None, target=None):
+    def replay(self, annotation_pages=None, job_pages=None, target=None, pr_reads=None, run_reads=None):
         import json
         import textwrap
         from unittest.mock import patch
@@ -77,7 +77,12 @@ class R8TimeoutTests(unittest.TestCase):
                     return json.dumps(next(job_pages))
                 if annotation_pages is not None and "/annotations?" in args[2]:
                     return json.dumps(next(annotation_pages))
-                return json.dumps(reads[args[2][len(prefix):]])
+                key = args[2][len(prefix):]
+                if key == "pulls/4" and pr_reads is not None:
+                    return json.dumps(next(pr_reads, self.pr))
+                if key.startswith("actions/workflows/") and run_reads is not None:
+                    return json.dumps(dict(workflow_runs=next(run_reads, [self.latest])))
+                return json.dumps(reads[key])
             script = textwrap.dedent(self.job.split("run: |\n")[1])
             with patch.dict(os.environ, env, clear=True), patch("subprocess.check_output", get), \
                     patch("time.sleep"), patch("subprocess.run") as post:
@@ -116,6 +121,49 @@ class R8TimeoutTests(unittest.TestCase):
                                    (self.jobs[3], dict(conclusion="failure"))]:
                 with patch.dict(record, change):
                     self.assertEqual(self.replay(), [])
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
+
+    def test_target_rechecks_pr_while_ci_appears(self):
+        self.interrupted()
+        runs = [[], [dict(self.latest, status="queued", conclusion=None)], [self.latest]]
+        sequence = iter(runs)
+        self.assertEqual(self.replay(target=self.pr, run_reads=sequence),
+                         [["gh", "api", "--method", "POST",
+                           "repos/team-telnyx/telnyx-java/actions/jobs/6/rerun"]])
+        self.assertEqual(list(sequence), [])
+        for ref in ("head", "base"):
+            moved = {**self.pr, ref: dict(self.pr[ref], sha="f" * 40)}
+            sequence = iter(runs)
+            self.assertEqual(self.replay(target=self.pr, pr_reads=iter([self.pr, moved]),
+                                         run_reads=sequence), [])
+            self.assertEqual(list(sequence), runs[1:])
+
+    def test_ambiguous_interruption_and_second_attempt_are_terminal(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import GateError
+
+        for case in ("duplicate step", "duplicate failure", "full page", "second attempt"):
+            with self.subTest(case=case):
+                self.setUp()
+                self.interrupted()
+                if case == "duplicate step":
+                    self.r8["steps"].append(self.r8["steps"][0].copy())
+                elif case == "duplicate failure":
+                    self.annotations.append(self.annotations[-1].copy())
+                elif case == "full page":
+                    self.annotations.extend([self.annotations[0]] * 98)
+                else:
+                    for record in [self.run, self.latest, self.live, *self.jobs]:
+                        record["run_attempt"] = 2
+                self.assertEqual(self.replay(), [])
+                gate, snapshot, _, reads, repo, sha = self.release_fixture()
+                if case == "second attempt":
+                    prefix = f"repos/{repo}/actions/runs/10"
+                    page = reads.pop(prefix + "/attempts/1/jobs?per_page=100")
+                    reads[prefix + "/attempts/2/jobs?per_page=100"] = page
+                    reads[prefix + "/jobs?filter=all&per_page=100"] = page
+                with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__):
                     with self.assertRaisesRegex(GateError, "failed: test"):
                         gate._attest_checks(snapshot, sha)
 
