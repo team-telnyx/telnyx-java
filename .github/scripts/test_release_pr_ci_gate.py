@@ -50,7 +50,7 @@ class R8TimeoutTests(unittest.TestCase):
         self.latest = self.run.copy()
         self.live = self.run.copy()
 
-    def replay(self, annotation_pages=None, job_pages=None):
+    def replay(self, annotation_pages=None, job_pages=None, target=None, pr_reads=None, run_reads=None):
         import json
         import textwrap
         from unittest.mock import patch
@@ -66,8 +66,9 @@ class R8TimeoutTests(unittest.TestCase):
         prefix = "repos/team-telnyx/telnyx-java/"
         with tempfile.TemporaryDirectory() as tmp:
             event, summary = Path(tmp, "event"), Path(tmp, "summary")
-            event.write_text(json.dumps(dict(workflow_run=self.run)))
+            event.write_text(json.dumps(dict(pull_request=target) if target else dict(workflow_run=self.run)))
             env = dict(GITHUB_EVENT_PATH=str(event), GITHUB_STEP_SUMMARY=str(summary),
+                       GITHUB_EVENT_NAME="pull_request_target" if target else "workflow_run",
                        GITHUB_REPOSITORY="team-telnyx/telnyx-java")
             def get(args, **kwargs):
                 self.assertEqual(args[:2], ["gh", "api"])
@@ -76,13 +77,107 @@ class R8TimeoutTests(unittest.TestCase):
                     return json.dumps(next(job_pages))
                 if annotation_pages is not None and "/annotations?" in args[2]:
                     return json.dumps(next(annotation_pages))
-                return json.dumps(reads[args[2][len(prefix):]])
+                key = args[2][len(prefix):]
+                if key == "pulls/4" and pr_reads is not None:
+                    return json.dumps(next(pr_reads, self.pr))
+                if key.startswith("actions/workflows/") and run_reads is not None:
+                    return json.dumps(dict(workflow_runs=next(run_reads, [self.latest])))
+                return json.dumps(reads[key])
             script = textwrap.dedent(self.job.split("run: |\n")[1])
             with patch.dict(os.environ, env, clear=True), patch("subprocess.check_output", get), \
                     patch("time.sleep"), patch("subprocess.run") as post:
                 exec(script, {"__name__": "__main__"})
             self.report = summary.read_text() if summary.exists() else ""
             return [call.args[0] for call in post.call_args_list]
+
+    def interrupted(self):
+        # CI 52403268282 attempt 1: a failed worker, not a job deadline.
+        for run in (self.run, self.latest, self.live):
+            run.update(conclusion="failure")
+        self.r8.update(conclusion="failure", completed_at="2026-01-01T10:10:10Z")
+        self.r8["steps"][0].update(status="completed", conclusion="cancelled",
+                                   completed_at="2026-01-01T10:10:08Z")
+        self.annotations = [dict(path=".github", title="", annotation_level=level, message=message)
+                            for level, message in [("warning", "Node.js 20 is deprecated."),
+                                                   ("failure", "The operation was canceled.")]]
+
+    def test_interrupted_worker_only(self):
+        self.interrupted()
+        self.assertEqual(self.replay(), [["gh", "api", "--method", "POST",
+                                          "repos/team-telnyx/telnyx-java/actions/jobs/6/rerun"]])
+        self.assertIn("github.event.workflow_run.conclusion == 'failure'", self.job)
+
+    def test_interruption_pending_not_green_or_terminal(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import ChecksPending, GateError
+
+        self.interrupted()
+        gate, snapshot, checks, reads, repo, sha = self.release_fixture()
+        with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__):
+            with self.assertRaises(ChecksPending):
+                gate._attest_checks(snapshot, sha)
+            for record, change in [(self.r8["steps"][0], dict(conclusion="failure")),
+                                   (self.annotations[-1], dict(message="Gradle failed")),
+                                   (self.jobs[3], dict(conclusion="failure"))]:
+                with patch.dict(record, change):
+                    self.assertEqual(self.replay(), [])
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
+
+    def test_target_rechecks_pr_while_ci_appears(self):
+        self.interrupted()
+        runs = [[], [dict(self.latest, status="queued", conclusion=None)], [self.latest]]
+        sequence = iter(runs)
+        self.assertEqual(self.replay(target=self.pr, run_reads=sequence),
+                         [["gh", "api", "--method", "POST",
+                           "repos/team-telnyx/telnyx-java/actions/jobs/6/rerun"]])
+        self.assertEqual(list(sequence), [])
+        for ref in ("head", "base"):
+            moved = {**self.pr, ref: dict(self.pr[ref], sha="f" * 40)}
+            sequence = iter(runs)
+            self.assertEqual(self.replay(target=self.pr, pr_reads=iter([self.pr, moved]),
+                                         run_reads=sequence), [])
+            self.assertEqual(list(sequence), runs[1:])
+
+    def test_ambiguous_interruption_and_second_attempt_are_terminal(self):
+        from unittest.mock import patch
+        from release_pr_auto_merge import GateError
+
+        for case in ("duplicate step", "duplicate failure", "full page", "second attempt"):
+            with self.subTest(case=case):
+                self.setUp()
+                self.interrupted()
+                if case == "duplicate step":
+                    self.r8["steps"].append(self.r8["steps"][0].copy())
+                elif case == "duplicate failure":
+                    self.annotations.append(self.annotations[-1].copy())
+                elif case == "full page":
+                    self.annotations.extend([self.annotations[0]] * 98)
+                else:
+                    for record in [self.run, self.latest, self.live, *self.jobs]:
+                        record["run_attempt"] = 2
+                self.assertEqual(self.replay(), [])
+                gate, snapshot, _, reads, repo, sha = self.release_fixture()
+                if case == "second attempt":
+                    prefix = f"repos/{repo}/actions/runs/10"
+                    page = reads.pop(prefix + "/attempts/1/jobs?per_page=100")
+                    reads[prefix + "/attempts/2/jobs?per_page=100"] = page
+                    reads[prefix + "/jobs?filter=all&per_page=100"] = page
+                with patch.object(gate.client, "_api_json", side_effect=reads.__getitem__):
+                    with self.assertRaisesRegex(GateError, "failed: test"):
+                        gate._attest_checks(snapshot, sha)
+
+    def test_target_requires_current_bound_run(self):
+        from unittest.mock import patch
+
+        self.interrupted()
+        self.assertEqual(self.replay(target=self.pr), self.replay())
+        for record, change in [(self.latest, dict(pull_requests=[])), (self.live, dict(run_attempt=2)),
+                               (self.latest, dict(head_branch="other")), (self.latest, dict(status="queued")),
+                               (self.latest, dict(head_repository=dict(full_name="outside/fork"))),
+                               (self.pr, dict(state="closed"))]:
+            with self.subTest(change=change), patch.dict(record, change):
+                self.assertEqual(self.replay(target=self.pr), [])
 
     def test_annotation_propagation_is_bounded(self):
         from unittest.mock import patch
