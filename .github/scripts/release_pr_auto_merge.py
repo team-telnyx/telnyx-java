@@ -507,6 +507,26 @@ class ReleasePRAutoMergeGate:
             ]
             if successes:
                 continue
+            # Code scanning can post a provisional neutral summary after Actions
+            # finishes but before the Java/Kotlin analysis uploads its results.
+            if (
+                self.config.repository == "team-telnyx/telnyx-java"
+                and name == "CodeQL"
+                and candidates
+                and all(c.get("status") == "completed" and c.get("conclusion") == "neutral" for c in candidates)
+                and any(
+                    isinstance(c, Mapping)
+                    and c.get("name") == "Analyze (java-kotlin)"
+                    and c.get("head_sha") == head_sha
+                    and isinstance(c.get("app"), Mapping)
+                    and c["app"].get("slug") == "github-actions"
+                    and c.get("status") == "in_progress"
+                    and c.get("conclusion") is None
+                    for c in checks
+                )
+            ):
+                waiting.append(name)
+                continue
             if (
                 any(check.get("status") != "completed" for check in candidates)
                 or not candidates
