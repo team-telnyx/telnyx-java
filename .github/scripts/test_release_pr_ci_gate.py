@@ -721,6 +721,16 @@ class JavaReleasePRGateTests(unittest.TestCase):
         self.assertIn('-Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"', shard)
         self.assertIn("-Pkotlin.compiler.execution.strategy=in-process", shard)
 
+    def test_ci_setup_avoids_redundant_work(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        classifier, workers = ci.split("\n  lint:\n", 1)
+        self.assertIn("sparse-checkout: .github/scripts/classify_production_ci.py", classifier)
+        self.assertIn("sparse-checkout-cone-mode: false", classifier)
+        self.assertNotIn("sparse-checkout", workers)
+        self.assertNotIn("cache: gradle", workers)
+        self.assertNotIn("gradle/gradle-build-action", workers)
+        self.assertEqual(workers.count("uses: gradle/actions/setup-gradle@"), 3)
+
     def test_only_r8_samples_resources_and_preserves_gradle_status(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         shard = ci.split("  test-shard:\n", 1)[1].split("\n  test:\n", 1)[0]
@@ -730,6 +740,10 @@ class JavaReleasePRGateTests(unittest.TestCase):
             with self.subTest(name=name, status=status), tempfile.TemporaryDirectory() as tmp:
                 task = shard.split(f"- name: {name}\n", 1)[1].split("tasks: ", 1)[1].splitlines()[0]
                 shell = script.replace("${{ matrix.name }}", name).replace("${{ matrix.tasks }}", task)
+                import textwrap
+                shell = textwrap.dedent(shell)
+                if status:
+                    shell = shell.replace("idle_seconds=300", "idle_seconds=0.05")
                 sampler = Path(tmp, "vmstat")
                 sampler.write_text('#!/bin/sh\necho "sample $*"\nexec sleep 8\n')
                 sampler.chmod(0o755)
@@ -749,6 +763,8 @@ class JavaReleasePRGateTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, status, result.stderr)
                 self.assertIn("gradle " + task, result.stdout)
+                self.assertEqual(result.stdout.count("gradle " + task), 1)
+                self.assertEqual(result.stderr.count("R8: no Gradle output"), int(bool(status)))
                 self.assertEqual("sample -w -t -y 30" in result.stdout, name == "r8")
                 self.assertEqual("--console=plain" in result.stdout, name == "r8")
 

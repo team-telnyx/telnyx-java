@@ -33,6 +33,8 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          sparse-checkout: .github/scripts/classify_production_ci.py
+          sparse-checkout-cone-mode: false
       - id: classify
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,7 +68,6 @@ jobs:
           java-version: |
             8
             21
-          cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
@@ -101,7 +102,6 @@ jobs:
           java-version: |
             8
             21
-          cache: gradle
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
@@ -163,10 +163,9 @@ jobs:
           java-version: |
             8
             21
-          cache: gradle
 
       - name: Set up Gradle
-        uses: gradle/gradle-build-action@a8f75513eafdebd8141bd1cd4e30fcd194af8dfa # v2.12.0
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
       - name: Run ${{ matrix.name }} tests
         shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
@@ -181,11 +180,41 @@ jobs:
             sampler=$!
             trap 'kill "$sampler" 2>/dev/null || :; wait "$sampler" || :' EXIT
           fi
-          # Match Build SDK: allow full JIT optimization during long Kotlin compiles.
-          ./gradlew ${{ matrix.tasks }} \
-            "${diagnostics[@]}" \
-            -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
-            -Pkotlin.compiler.execution.strategy=in-process
+          run_tests() {
+            # Match Build SDK: allow full JIT optimization during long Kotlin compiles.
+            ./gradlew ${{ matrix.tasks }} \
+              "${diagnostics[@]}" \
+              -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
+              -Pkotlin.compiler.execution.strategy=in-process
+          }
+          if [[ "${{ matrix.name }}" != r8 ]]; then
+            run_tests
+            exit $?
+          fi
+
+          # Watch only Gradle bytes, not vmstat. Silence is not proof of runner loss.
+          set -o pipefail
+          run_tests 2>&1 | python3 -c '
+          import os, select, subprocess, sys
+
+          idle_seconds=300
+          reported = False
+          while True:
+              if not reported and not select.select([0], [], [], idle_seconds)[0]:
+                  reported = True
+                  print(f"R8: no Gradle output for {idle_seconds}s; continuing", file=sys.stderr)
+                  # One bounded snapshot per run. Never log argv or environment.
+                  for cmd in (["ps", "-C", "java", "-o", "pid,etime,stat,pcpu,rss,nlwp"], ["df", "-h", "."]):
+                      try:
+                          subprocess.run(cmd, timeout=3, stdin=subprocess.DEVNULL, stdout=sys.stderr)
+                      except (OSError, subprocess.TimeoutExpired):
+                          pass
+              data = os.read(0, 65536)
+              if not data:
+                  break
+              sys.stdout.buffer.write(data)
+              sys.stdout.buffer.flush()
+          '
 
   test:
     timeout-minutes: 5
