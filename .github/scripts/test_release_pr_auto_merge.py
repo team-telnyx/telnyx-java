@@ -625,6 +625,10 @@ case "$*" in
 esac
 """)
         gh.chmod(0o755)
+        # macOS lacks GNU timeout. Record and enforce the command boundary.
+        timeout = self.dir / 'timeout'
+        timeout.write_text('#!/bin/bash -e\ntest "$1" = -k5\ntest "$2" -gt 0\necho "$2 $3" >> limits\nshift 2\nexec "$@"\n')
+        timeout.chmod(0o755)
         self.status('pending')
 
     def status(self, state, age=0):
@@ -645,6 +649,10 @@ esac
                         PATH=f"{self.dir}:{os.environ['PATH']}", GITHUB_OUTPUT=str(output),
                         GITHUB_REPOSITORY=REPO, GITHUB_REF='refs/heads/master', PR=json.dumps(self.pr),
                         PR_NUMBER='42', HEAD_SHA=EVENT_SHA, RUN_HEAD=EVENT_SHA, EVENT_NAME='workflow_run')
+        if name == 'Attest exact release head without merging':
+            guard = WORKFLOW.split('run: &validate_head |\n')[1].split('      # pull_request_target')[0]
+            settings['PREFLIGHT'] = textwrap.dedent(guard)
+            settings['EXPIRES'] = self.step('Validate pending release head').get('expires', '')
         result = subprocess.run(['bash', '-eo', 'pipefail', '-c', script], cwd=self.dir,
                                 env={**settings, **env}, text=True, capture_output=True)
         self.assertEqual(result.returncode, rc, result.stderr)
@@ -652,7 +660,7 @@ esac
 
     def test_release_event_rechecks_only_pending_exact_head(self):
         name = 'Attest exact release head without merging'
-        for tool, body in [('sleep', 'test "$1" = 120 && echo sleep >> sleeps'), ('python3', r'''
+        for tool, body in [('sleep', 'test "$1" = 300 && echo sleep >> sleeps'), ('python3', r'''
             test "$*" = ".github/scripts/release_pr_auto_merge.py --pr-number 42 --expected-head $HEAD_SHA --dry-run --once" || exit 98
             echo call >> calls
             if [ -f first ]; then exit "$SECOND"; fi
@@ -707,7 +715,7 @@ esac
         self.status('pending')
         self.assertFalse(self.step(check, PAGES=json.dumps([[self.pr], [dict(self.pr, number=44)]])))
         self.assertFalse(self.step(check, PAGES='[[]]'))
-        self.assertEqual(self.step(check), {'eligible': 'true'})
+        self.assertEqual(self.step(check)['eligible'], 'true')
         self.assertEqual(self.posts.read_text(), '')
 
     def test_empty_schedule_and_targeted_completion(self):
