@@ -665,6 +665,24 @@ class PendingRecoveryTests(unittest.TestCase):
                          RESULT='ready', OUTCOME='success')
         self.assertEqual(self.events.posts.read_text(), '')
 
+    def test_ready_after_two_hours_without_completion_event(self):
+        import time
+        start = int(time.time())
+        clock = self.events.dir / 'clock'
+        clock.write_text(str(start))
+        for tool, body in [('date', 'cat clock'),
+                           ('sleep', 'test "$1" = 300; echo $(( $(cat clock) + $1 )) > clock'),
+                           ('python3', '(( $(cat clock) >= READY_AT )) || exit 75')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        ready = start + 125 * 60
+        result = self.recover(READY_AT=str(ready))
+        self.assertEqual(result, {'state': 'ready'})
+        self.assertEqual(int(clock.read_text()), ready)
+        self.events.step('Publish exact-head release provenance result', RESULT=result['state'], OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), 'success\n')
+
     def test_delayed_ready_without_completion_event(self):
         for tool, body in [('sleep', ':'), ('python3', '''
             test "$*" = ".github/scripts/release_pr_auto_merge.py --pr-number 42 --expected-head $HEAD_SHA --dry-run --once"
