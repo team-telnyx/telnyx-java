@@ -596,6 +596,117 @@ class R8TimeoutTests(unittest.TestCase):
                       self.workflow.split("  resolve:")[1])
 
 
+class PendingRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        # Reuse the status API fixture and execute the actual workflow shells.
+        from test_release_pr_auto_merge import ReadinessEvents, WORKFLOW
+        self.events = ReadinessEvents()
+        self.addCleanup(self.events.doCleanups)
+        self.events.setUp()
+        self.workflow = WORKFLOW
+
+    def test_duplicate_pending_event_preserves_deadline_and_single_result(self):
+        path = self.events.dir / 'statuses'
+        self.events.status('pending', 21500)
+        original = path.read_bytes()
+        for _ in range(2):
+            self.events.step('Mark release provenance pending', EVENT_NAME='pull_request_target')
+            self.assertEqual(path.read_bytes(), original)
+        self.events.step('Publish exact-head release provenance result', RESULT='ready', OUTCOME='success')
+        self.assertFalse(self.recover())
+        self.assertEqual(self.events.posts.read_text(), 'success\n')
+
+
+    def recover(self, rc=0, **env):
+        self.assertIn('PREFLIGHT: *validate_head', self.workflow)
+        return self.events.step('Attest exact release head without merging', rc=rc,
+                                GITHUB_EVENT_NAME='pull_request_target', **env)
+
+    def test_stale_after_wait_stops_before_second_attempt(self):
+        gh = self.events.dir / 'gh'
+        gh.write_text(gh.read_text().replace('set -eu', 'set -eu\nif [ -f moved ]; then PAGES="[[]]"; fi'))
+        for tool, body in [('sleep', 'touch moved'), ('python3', 'echo call >> calls; exit 75')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.events.step('Attest exact release head without merging', GITHUB_EVENT_NAME='pull_request_target')
+        self.assertEqual(len((self.events.dir / 'calls').read_text().splitlines()), 1)
+
+    def test_deadline_crossed_during_validation_cannot_return_ready(self):
+        for tool, body in [('date', 'if [ -f late ]; then echo 4102444800; else /bin/date +%s; fi'),
+                           ('python3', 'touch late')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.assertNotEqual(self.recover().get('state'), 'ready')
+        self.events.step('Publish exact-head release provenance result', RESULT='ready', OUTCOME='success', rc=1)
+        self.assertEqual(self.events.posts.read_text(), 'failure\n')
+
+    def test_short_remaining_window_caps_validation_and_keeps_pending(self):
+        self.events.status('pending', 21500)
+        for tool, body in [('sleep', 'exit 98'), ('python3', 'exit 75')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.assertEqual(self.recover(), {'state': 'waiting'})
+        limits = (self.events.dir / 'limits').read_text().splitlines()
+        self.assertIn('30 gh', limits)
+        self.assertEqual(limits[-1].split()[1], 'python3')
+        self.assertLessEqual(int(limits[-1].split()[0]), 95)
+        self.events.step('Publish exact-head release provenance result', RESULT='waiting', OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), '')
+
+    def test_replacement_pending_cannot_extend_original_window(self):
+        self.events.status('pending', 21000)
+        original = self.events.step('Validate pending release head')['expires']
+        self.events.status('pending')
+        self.assertFalse(self.recover(EXPIRES=original))
+        self.events.step('Publish exact-head release provenance result', EXPIRES=original,
+                         RESULT='ready', OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), '')
+
+    def test_ready_after_two_hours_without_completion_event(self):
+        import time
+        start = int(time.time())
+        clock = self.events.dir / 'clock'
+        clock.write_text(str(start))
+        for tool, body in [('date', 'cat clock'),
+                           ('sleep', 'test "$1" = 300; echo $(( $(cat clock) + $1 )) > clock'),
+                           ('python3', '(( $(cat clock) >= READY_AT )) || exit 75')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        ready = start + 125 * 60
+        result = self.recover(READY_AT=str(ready))
+        self.assertEqual(result, {'state': 'ready'})
+        self.assertEqual(int(clock.read_text()), ready)
+        self.events.step('Publish exact-head release provenance result', RESULT=result['state'], OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), 'success\n')
+
+    def test_delayed_ready_without_completion_event(self):
+        for tool, body in [('sleep', ':'), ('python3', '''
+            test "$*" = ".github/scripts/release_pr_auto_merge.py --pr-number 42 --expected-head $HEAD_SHA --dry-run --once"
+            if [ ! -f called ]; then touch called; exit 75; fi
+            exit "$FINAL"''')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.assertEqual(self.recover(FINAL='1', rc=1), {})
+        (self.events.dir / 'called').unlink()
+        self.assertEqual(self.recover(FINAL='0'), {'state': 'ready'})
+        self.events.step('Publish exact-head release provenance result', RESULT='ready', OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), 'success\n')
+
+    def test_recovery_stops_before_validator_on_stale_terminal_or_expired_head(self):
+        for state, age in [('failure', 0), ('success', 0), ('pending', 21600), (None, 0)]:
+            self.events.status(state, age)
+            self.assertFalse(self.recover())
+        self.events.status('pending')
+        self.events.pr['head']['sha'] = 'b' * 40
+        self.assertFalse(self.recover())
+        self.assertEqual(self.events.posts.read_text(), '')
+
+
 class JavaReleasePRGateTests(unittest.TestCase):
     def test_classifier_owns_every_full_ci_job(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
