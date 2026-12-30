@@ -618,10 +618,52 @@ class PendingRecoveryTests(unittest.TestCase):
 
 
     def recover(self, rc=0, **env):
-        import textwrap
         self.assertIn('PREFLIGHT: *validate_head', self.workflow)
-        guard = self.workflow.split('run: &validate_head |\n')[1].split('      # pull_request_target')[0]
-        return self.events.step('Recover delayed pending checks', rc=rc, PREFLIGHT=textwrap.dedent(guard), **env)
+        return self.events.step('Attest exact release head without merging', rc=rc,
+                                GITHUB_EVENT_NAME='pull_request_target', **env)
+
+    def test_stale_after_wait_stops_before_second_attempt(self):
+        gh = self.events.dir / 'gh'
+        gh.write_text(gh.read_text().replace('set -eu', 'set -eu\nif [ -f moved ]; then PAGES="[[]]"; fi'))
+        for tool, body in [('sleep', 'touch moved'), ('python3', 'echo call >> calls; exit 75')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.events.step('Attest exact release head without merging', GITHUB_EVENT_NAME='pull_request_target')
+        self.assertEqual(len((self.events.dir / 'calls').read_text().splitlines()), 1)
+
+    def test_deadline_crossed_during_validation_cannot_return_ready(self):
+        for tool, body in [('date', 'if [ -f late ]; then echo 4102444800; else /bin/date +%s; fi'),
+                           ('python3', 'touch late')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.assertNotEqual(self.recover().get('state'), 'ready')
+        self.events.step('Publish exact-head release provenance result', RESULT='ready', OUTCOME='success', rc=1)
+        self.assertEqual(self.events.posts.read_text(), 'failure\n')
+
+    def test_short_remaining_window_caps_validation_and_keeps_pending(self):
+        self.events.status('pending', 21500)
+        for tool, body in [('sleep', 'exit 98'), ('python3', 'exit 75')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.assertEqual(self.recover(), {'state': 'waiting'})
+        limits = (self.events.dir / 'limits').read_text().splitlines()
+        self.assertIn('30 gh', limits)
+        self.assertEqual(limits[-1].split()[1], 'python3')
+        self.assertLessEqual(int(limits[-1].split()[0]), 95)
+        self.events.step('Publish exact-head release provenance result', RESULT='waiting', OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), '')
+
+    def test_replacement_pending_cannot_extend_original_window(self):
+        self.events.status('pending', 21000)
+        original = self.events.step('Validate pending release head')['expires']
+        self.events.status('pending')
+        self.assertFalse(self.recover(EXPIRES=original))
+        self.events.step('Publish exact-head release provenance result', EXPIRES=original,
+                         RESULT='ready', OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), '')
 
     def test_delayed_ready_without_completion_event(self):
         for tool, body in [('sleep', ':'), ('python3', '''
