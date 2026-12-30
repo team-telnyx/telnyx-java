@@ -451,10 +451,36 @@ jobs:
             esac
           done
 
+      # No completion event is required. Keep the SHA lock and reuse the
+      # trusted preflight, including the original pending timestamp, each poll.
+      - name: Recover delayed pending checks
+        id: recover
+        if: steps.attest.outcome == 'success' && steps.attest.outputs.state == 'waiting'
+        continue-on-error: true
+        env:
+          PHASE: preflight
+          PREFLIGHT: *validate_head
+          MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
+        run: |
+          set -euo pipefail
+          for ((poll=1; poll<=41; poll++)); do
+            eligible=$(GITHUB_OUTPUT=/dev/stdout bash -c "$PREFLIGHT")
+            [[ "$eligible" == eligible=true ]] || exit 0
+            rc=0
+            python3 .github/scripts/release_pr_auto_merge.py \
+              --pr-number "$PR_NUMBER" --expected-head "$HEAD_SHA" --dry-run --once || rc=$?
+            case $rc in
+              0) echo 'state=ready' >> "$GITHUB_OUTPUT"; exit 0 ;;
+              75) if (( poll < 41 )); then sleep 300; fi ;;
+              *) exit "$rc" ;;
+            esac
+          done
+          echo 'state=waiting' >> "$GITHUB_OUTPUT"
+
       - name: Publish exact-head release provenance result
         if: always()
         env:
           PHASE: publish
-          RESULT: ${{ steps.attest.outputs.state }}
-          OUTCOME: ${{ steps.attest.outcome }}
+          RESULT: ${{ steps.recover.outputs.state || steps.attest.outputs.state }}
+          OUTCOME: ${{ steps.attest.outputs.state == 'waiting' && steps.recover.outcome || steps.attest.outcome }}
         run: *validate_head

@@ -596,6 +596,57 @@ class R8TimeoutTests(unittest.TestCase):
                       self.workflow.split("  resolve:")[1])
 
 
+class PendingRecoveryTests(unittest.TestCase):
+    def setUp(self):
+        # Reuse the status API fixture and execute the actual workflow shells.
+        from test_release_pr_auto_merge import ReadinessEvents, WORKFLOW
+        self.events = ReadinessEvents()
+        self.addCleanup(self.events.doCleanups)
+        self.events.setUp()
+        self.workflow = WORKFLOW
+
+    def test_duplicate_pending_event_preserves_deadline_and_single_result(self):
+        path = self.events.dir / 'statuses'
+        self.events.status('pending', 21500)
+        original = path.read_bytes()
+        for _ in range(2):
+            self.events.step('Mark release provenance pending', EVENT_NAME='pull_request_target')
+            self.assertEqual(path.read_bytes(), original)
+        self.events.step('Publish exact-head release provenance result', RESULT='ready', OUTCOME='success')
+        self.assertFalse(self.recover())
+        self.assertEqual(self.events.posts.read_text(), 'success\n')
+
+
+    def recover(self, rc=0, **env):
+        import textwrap
+        self.assertIn('PREFLIGHT: *validate_head', self.workflow)
+        guard = self.workflow.split('run: &validate_head |\n')[1].split('      # pull_request_target')[0]
+        return self.events.step('Recover delayed pending checks', rc=rc, PREFLIGHT=textwrap.dedent(guard), **env)
+
+    def test_delayed_ready_without_completion_event(self):
+        for tool, body in [('sleep', ':'), ('python3', '''
+            test "$*" = ".github/scripts/release_pr_auto_merge.py --pr-number 42 --expected-head $HEAD_SHA --dry-run --once"
+            if [ ! -f called ]; then touch called; exit 75; fi
+            exit "$FINAL"''')]:
+            path = self.events.dir / tool
+            path.write_text('#!/bin/bash -e\n' + body + '\n')
+            path.chmod(0o755)
+        self.assertEqual(self.recover(FINAL='1', rc=1), {})
+        (self.events.dir / 'called').unlink()
+        self.assertEqual(self.recover(FINAL='0'), {'state': 'ready'})
+        self.events.step('Publish exact-head release provenance result', RESULT='ready', OUTCOME='success')
+        self.assertEqual(self.events.posts.read_text(), 'success\n')
+
+    def test_recovery_stops_before_validator_on_stale_terminal_or_expired_head(self):
+        for state, age in [('failure', 0), ('success', 0), ('pending', 21600), (None, 0)]:
+            self.events.status(state, age)
+            self.assertFalse(self.recover())
+        self.events.status('pending')
+        self.events.pr['head']['sha'] = 'b' * 40
+        self.assertFalse(self.recover())
+        self.assertEqual(self.events.posts.read_text(), '')
+
+
 class JavaReleasePRGateTests(unittest.TestCase):
     def test_classifier_owns_every_full_ci_job(self):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
