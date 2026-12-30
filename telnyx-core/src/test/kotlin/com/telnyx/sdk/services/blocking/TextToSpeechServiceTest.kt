@@ -54,12 +54,6 @@ internal class TextToSpeechServiceTest {
                             )
                             .build()
                     )
-                    .humain(
-                        TextToSpeechGenerateSpeechParams.Humain.builder()
-                            .voiceId(TextToSpeechGenerateSpeechParams.Humain.VoiceId.SARA_EN)
-                            .ttfbEagerness(0.0f)
-                            .build()
-                    )
                     .language("string")
                     .minimax(
                         TextToSpeechGenerateSpeechParams.Minimax.builder()
