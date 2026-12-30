@@ -364,12 +364,13 @@ jobs:
       # Repeat the same live checks after attestation, still under the SHA lock.
       - name: Validate pending release head
         id: validate
+        timeout-minutes: 5
         env:
           PHASE: preflight
         run: &validate_head |
           set -euo pipefail
           [[ "$PR_NUMBER" =~ ^(0|[1-9][0-9]*)$ && "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || exit 1
-          owners=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=master&per_page=100" |
+          owners=$(timeout -k5 30 gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/pulls?state=open&base=master&per_page=100" |
             jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" --argjson number "$PR_NUMBER" '
               [.[][] | select(.state == "open" and .base.ref == "master" and .head.sha == $sha and
                 .head.repo.full_name == $repo and (.head.ref | startswith("release-please--"))) | .number] |
@@ -378,20 +379,26 @@ jobs:
           [[ "$owners" != stale ]] || exit 0
           [[ "$owners" == sole ]] || OUTCOME=failure
           if [[ "$PR_NUMBER" != 0 ]]; then
-            pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+            pr=$(timeout -k5 30 gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
             jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$HEAD_SHA" --argjson number "$PR_NUMBER" '
               .number == $number and .state == "open" and .base.ref == "master" and .head.sha == $sha and
               .head.repo.full_name == $repo and (.head.ref | startswith("release-please--"))
             ' <<< "$pr" >/dev/null || exit 0
           fi
           # A queued wakeup may outlive the pending status or its deadline.
-          window=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
+          expires=$(timeout -k5 30 gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" |
             jq -r '[.[][] | select(.context == "release-provenance")][0] |
-              select(.state == "pending") | (now - (.created_at | fromdateiso8601)) as $age |
-              if $age >= 0 and $age < 21600 then "pending" else "expired" end')
-          [[ -n "$window" ]] || exit 0
+              select(.state == "pending") | (.created_at | fromdateiso8601) + 21600')
+          [[ -n "$expires" ]] || exit 0
+          [[ "$expires" =~ ^[0-9]+$ ]] || exit 1
+          # A replacement pending status cannot extend this attestation.
+          [[ "${EXPIRES:-$expires}" == "$expires" ]] || exit 0
+          now=$(date +%s)
+          window=expired
+          if (( now >= expires - 21600 && now < expires )); then window=pending; fi
           if [[ "$PHASE" == preflight ]]; then
             if [[ "$owners" == sole && "$window" == pending ]]; then
+              echo "expires=$expires" >> "$GITHUB_OUTPUT"
               echo 'eligible=true' >> "$GITHUB_OUTPUT"
             fi
             exit 0
@@ -407,7 +414,7 @@ jobs:
             STATE=failure
             DESCRIPTION='Exact release readiness attestation failed closed'
           fi
-          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
+          timeout -k5 30 gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" \
             --method POST \
             --raw-field state="$STATE" \
             --raw-field context=release-provenance \
@@ -417,6 +424,7 @@ jobs:
       # pull_request_target executes trusted default-branch workflow code. Never
       # checkout or execute the pull-request head in this privileged job.
       - name: Check out trusted default-branch policy
+        timeout-minutes: 15
         if: steps.validate.outputs.eligible == 'true'
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
@@ -426,35 +434,56 @@ jobs:
 
       - name: Attest exact release head without merging
         id: attest
+        timeout-minutes: 305
         if: steps.validate.outputs.eligible == 'true'
         continue-on-error: true
         env:
+          PHASE: preflight
+          EXPIRES: ${{ steps.validate.outputs.expires }}
+          PREFLIGHT: *validate_head
           MERGE_TOKEN: ${{ secrets.SDK_WRITE_TOKEN }}
         run: |
-          # Hosted completion and schedule events may be unavailable. Keep
-          # the trusted PR event alive only for an explicitly pending verdict.
-          for ((attempt=1; attempt<=61; attempt++)); do
+          set -euo pipefail
+          # Include API, validation and sleep time. Step caps (5+15+305+5)
+          # leave publication and cleanup room inside the 360-minute job.
+          [[ "$EXPIRES" =~ ^[0-9]+$ ]] || exit 0
+          start=$(date +%s)
+          deadline=$((start + 300 * 60))
+          if (( EXPIRES < deadline )); then deadline=$EXPIRES; fi
+          for ((poll=1; poll<=61; poll++)); do
+            now=$(date +%s)
+            (( now < deadline )) || break
+            eligible=$(GITHUB_OUTPUT=/dev/stdout bash -c "$PREFLIGHT")
+            [[ "$eligible" == "expires=$EXPIRES"$'\n'eligible=true ]] || exit 0
+            now=$(date +%s)
+            remaining=$((deadline - now))
+            (( remaining > 5 )) || break
+            limit=$((remaining - 5))
+            if (( limit > 180 )); then limit=180; fi
             rc=0
-            python3 .github/scripts/release_pr_auto_merge.py \
-              --pr-number "$PR_NUMBER" \
-              --expected-head "$HEAD_SHA" \
-              --dry-run --once || rc=$?
+            timeout -k5 "$limit" python3 .github/scripts/release_pr_auto_merge.py \
+              --pr-number "$PR_NUMBER" --expected-head "$HEAD_SHA" --dry-run --once || rc=$?
+            now=$(date +%s)
             case $rc in
-              0) echo 'state=ready' >> "$GITHUB_OUTPUT"; exit 0 ;;
+              0)
+                (( now < deadline )) || break
+                echo 'state=ready' >> "$GITHUB_OUTPUT"
+                exit 0 ;;
               75)
-                if [[ "$GITHUB_EVENT_NAME" != pull_request_target ]] || (( attempt == 61 )); then
-                  echo 'state=waiting' >> "$GITHUB_OUTPUT"
-                  exit 0
-                fi
-                sleep 120 ;;
+                [[ "$GITHUB_EVENT_NAME" == pull_request_target ]] || break
+                (( poll < 61 && now + 300 < deadline )) || break
+                sleep 300 ;;
               *) exit "$rc" ;;
             esac
           done
+          echo 'state=waiting' >> "$GITHUB_OUTPUT"
 
       - name: Publish exact-head release provenance result
         if: always()
+        timeout-minutes: 5
         env:
           PHASE: publish
+          EXPIRES: ${{ steps.validate.outputs.expires }}
           RESULT: ${{ steps.attest.outputs.state }}
           OUTCOME: ${{ steps.attest.outcome }}
         run: *validate_head
