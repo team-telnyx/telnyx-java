@@ -76,7 +76,12 @@ jobs:
         shell: python3 .github/scripts/classify_production_ci.py --watch bash -e {0}
         env:
           CI_HEAD_TOKEN: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'release-please--') && github.token || '' }}
-        run: ./scripts/lint
+        run: |
+          if command -v ktfmt >/dev/null || command -v palantir-java-format >/dev/null; then
+            ./scripts/lint
+          else
+            ./gradlew lintKotlin lintJava
+          fi
 
   build:
     needs: classify-production-ci
