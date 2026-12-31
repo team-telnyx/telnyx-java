@@ -385,7 +385,7 @@ class CodeQLPolicyTests(unittest.TestCase):
         self.assertEqual(' '.join(preview.split()), (
             "if: >- vars.JAVA_CODEQL_ADVANCED != 'true' && github.event_name == 'pull_request' && "
             "github.event.pull_request.head.repo.full_name == github.repository && "
-            "github.head_ref == 'ci/java-codeql-production'"))
+            "github.head_ref == 'ci/java-codeql-fleet-20261231'"))
 
     def test_activated_job_reuses_preview_matrix_and_scan(self):
         preview, active = self.workflow.read_text().split('\n  analyze:')
@@ -406,6 +406,8 @@ class CodeQLPolicyTests(unittest.TestCase):
     def test_codeql_is_required_in_next(self):
         from validate_next_provenance import PRODUCTION_POLICY_PATHS
         self.assertIn('.github/workflows/codeql.yml', PRODUCTION_POLICY_PATHS)
+        self.assertIn('.github/scripts/test_codeql_trace.py', PRODUCTION_POLICY_PATHS)
+        self.assertIn('.github/codeql-benchmark.md', PRODUCTION_POLICY_PATHS)
 
 
     def test_preview_requires_evidence(self):
@@ -417,7 +419,7 @@ class CodeQLPolicyTests(unittest.TestCase):
 
         text = self.workflow.read_text()
         self.assertIn('SARIF_DIR:', text)
-        script = textwrap.dedent(text.split('SARIF_DIR:', 1)[1].split('run: |', 1)[1].split('\n  analyze:', 1)[0])
+        script = textwrap.dedent(text.split('SARIF_DIR:', 1)[1].split('run: |', 1)[1].split('\n  benchmark:', 1)[0])
         with tempfile.TemporaryDirectory() as tmp:
             def run():
                 return subprocess.run(['bash', '-ec', script], env=dict(os.environ, SARIF_DIR=tmp),

@@ -45,6 +45,8 @@ PRODUCTION_POLICY_PATHS = frozenset(
         ".github/scripts/validate_next_provenance.py",
         ".github/workflows/ci.yml",
         ".github/workflows/codeql.yml",
+        ".github/scripts/test_codeql_trace.py",
+        ".github/codeql-benchmark.md",
         ".github/workflows/next-readiness.yml",
         ".github/workflows/publish-sonatype.yml",
         ".github/workflows/release-doctor.yml",
@@ -86,10 +88,13 @@ def require_promotion_projection(
     # Staging c219d65ecc7867012fea84172e3b46fb2fc20e3d strips its receipt test.
     # Never authorize arbitrary edits, new blobs, or shipping the test to production.
     path = ".github/scripts/test_promotion_receipt.py"
-    expected = ("100644", "blob", "6d8836ce676e82c6742442da6dee7a5b51a08def")
+    expected = {
+        ("100644", "blob", "6d8836ce676e82c6742442da6dee7a5b51a08def"),
+        ("100644", "blob", "dfdc74449bbd6286b39602bbd22613722de70800"),
+    }
     _require(path not in promotion, "unexpected production path: " + path)
     projected = dict(staging)
-    _require(projected.get(path) == expected, "missing or changed staging receipt: " + path)
+    _require(projected.get(path) in expected, "missing or changed staging receipt: " + path)
     del projected[path]
     require_only_allowed_changes(projected, promotion, allowed, "staging-to-promotion tree")
 

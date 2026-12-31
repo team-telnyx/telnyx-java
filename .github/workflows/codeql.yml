@@ -18,7 +18,7 @@ jobs:
     if: >-
       vars.JAVA_CODEQL_ADVANCED != 'true' && github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'ci/java-codeql-production'
+      github.head_ref == 'ci/java-codeql-fleet-20261231'
     name: Preview (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -41,24 +41,60 @@ jobs:
           java-version: '21'
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
+          db-location: ${{ runner.temp }}/codeql-db
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.mode }}
           trap-caching: false
           dependency-caching: false
       - if: matrix.mode == 'manual'
         name: Trace fresh JVM main and test compilation
+        id: trace
+        env:
+          PROFILE: ${{ github.job == 'benchmark' && 'baseline' || 'optimized' }}
         run: |
+          options=()
+          jvm="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
+          if [[ "$PROFILE" == optimized ]]; then
+            options+=(--no-parallel --max-workers=2 -Pkotlin.incremental=false)
+            jvm+=" -XX:ActiveProcessorCount=2 -XX:+UseParallelGC -XX:TieredStopAtLevel=1"
+            jvm+=" -XX:ReservedCodeCacheSize=1G"
+          fi
+          start=$(date +%s)
           ./gradlew --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks classes testClasses \
-            -Dorg.gradle.jvmargs="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8" \
-            -Pkotlin.compiler.execution.strategy=in-process
+            -Dorg.gradle.jvmargs="$jvm" -Pkotlin.compiler.execution.strategy=in-process "${options[@]}"
+          end=$(date +%s)
+          echo "end=$end" >> "$GITHUB_OUTPUT"
+          echo "profile=$PROFILE sha=$GITHUB_SHA trace_seconds=$((end-start))" | tee -a "$GITHUB_STEP_SUMMARY"
       - id: analyze
         uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: /language:${{ matrix.language }}
           upload: ${{ github.job == 'analyze' && 'always' || 'never' }}
           upload-database: false
+      - name: Measure JVM analysis and archived source coverage
+        if: matrix.mode == 'manual' && github.job != 'analyze'
+        shell: bash
+        env:
+          TRACE_END: ${{ steps.trace.outputs.end }}
+        run: |
+          echo "analysis_seconds=$(($(date +%s)-TRACE_END))" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import hashlib, os, pathlib, subprocess, zipfile
+          root = pathlib.Path.cwd()
+          archive, = (pathlib.Path(os.environ['RUNNER_TEMP']) / 'codeql-db').glob('*/src.zip')
+          with zipfile.ZipFile(archive) as sources:
+              archived = {name.lstrip('/') for name in sources.namelist()}
+          tracked = subprocess.check_output(['git', 'ls-files', '-z', '--', 'telnyx*/src/*']).decode().split('\0')
+          for scope in ('main', 'test'):
+              paths = sorted(p for p in tracked if f'/src/{scope}/' in p and p.endswith(('.kt', '.java')))
+              covered = [p for p in paths if p in archived or str(root / p).lstrip('/') in archived]
+              digest = hashlib.sha256('\0'.join(covered).encode()).hexdigest()
+              print(f'{scope} archived={len(covered)}/{len(paths)} digest={digest}')
+              if not paths or covered != paths:
+                  raise SystemExit('Incomplete JVM source archive')
+          PY
       - name: Summarize preview without disclosing findings
-        if: github.job == 'preview'
+        if: github.job == 'preview' || github.job == 'benchmark'
         env:
           SARIF_DIR: ${{ steps.analyze.outputs.sarif-output }}
         run: |
@@ -92,6 +128,22 @@ jobs:
           for finding in findings:
               print(f'finding={finding}')
           PY
+
+  benchmark:
+    if: >-
+      vars.JAVA_CODEQL_BENCHMARK == 'true' &&
+      vars.JAVA_CODEQL_ADVANCED != 'true' && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'ci/java-codeql-fleet-20261231'
+    name: Benchmark baseline (java-kotlin)
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      matrix:
+        include:
+          - language: java-kotlin
+            mode: manual
+    steps: *scan
 
   analyze:
     if: vars.JAVA_CODEQL_ADVANCED == 'true'
