@@ -50,7 +50,8 @@ class CodeQLTraceTests(unittest.TestCase):
                                 '-Pkotlin.compiler.execution.strategy=in-process'):
                         self.assertIn(arg, args)
                     for arg in ('--no-parallel', '--max-workers=2', '-Pkotlin.incremental=false',
-                                '-XX:ActiveProcessorCount=2', '-XX:TieredStopAtLevel=1'):
+                                '-XX:ActiveProcessorCount=2', '-XX:TieredStopAtLevel=1',
+                                '-XX:ReservedCodeCacheSize=1G'):
                         self.assertEqual(arg in result.stdout, profile == 'optimized')
                     self.assertEqual('trace_seconds=' in result.stdout, status == 0)
 

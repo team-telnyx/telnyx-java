@@ -57,6 +57,7 @@ jobs:
           if [[ "$PROFILE" == optimized ]]; then
             options+=(--no-parallel --max-workers=2 -Pkotlin.incremental=false)
             jvm+=" -XX:ActiveProcessorCount=2 -XX:+UseParallelGC -XX:TieredStopAtLevel=1"
+            jvm+=" -XX:ReservedCodeCacheSize=1G"
           fi
           start=$(date +%s)
           ./gradlew --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks classes testClasses \
