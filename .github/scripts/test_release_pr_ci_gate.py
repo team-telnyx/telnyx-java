@@ -724,6 +724,7 @@ class JavaReleasePRGateTests(unittest.TestCase):
             "test_classify_production_ci.py",
             "test_validate_next_provenance.py",
             "test_maven_publication_guard.py",
+            "test_codeql_trace.py",
         ):
             self.assertIn(test, ci)
         self.assertIn("-Dorg.gradle.jvmargs=\"-Xmx12g", ci)
