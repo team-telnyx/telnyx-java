@@ -27,7 +27,7 @@ interface ConversationalComponentService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationalComponentService
 
-    /** Returns the conversational components configured for the specified WhatsApp phone number. */
+    /** Retrieve the conversational components configuration for a WhatsApp phone number. */
     fun list(phoneNumber: String): ConversationalComponentListResponse =
         list(phoneNumber, ConversationalComponentListParams.none())
 
@@ -62,7 +62,10 @@ interface ConversationalComponentService {
     ): ConversationalComponentListResponse =
         list(phoneNumber, ConversationalComponentListParams.none(), requestOptions)
 
-    /** Updates the conversational components configured for the specified WhatsApp phone number. */
+    /**
+     * Update the conversational components configuration, such as welcome messages and commands,
+     * for a WhatsApp phone number.
+     */
     fun patchAll(phoneNumber: String): ConversationalComponentPatchAllResponse =
         patchAll(phoneNumber, ConversationalComponentPatchAllParams.none())
 
@@ -117,8 +120,8 @@ interface ConversationalComponentService {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise
-         * the same as [ConversationalComponentService.list].
+         * /whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise the
+         * same as [ConversationalComponentService.list].
          */
         @MustBeClosed
         fun list(phoneNumber: String): HttpResponseFor<ConversationalComponentListResponse> =
@@ -165,8 +168,8 @@ interface ConversationalComponentService {
 
         /**
          * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise
-         * the same as [ConversationalComponentService.patchAll].
+         * /whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise the
+         * same as [ConversationalComponentService.patchAll].
          */
         @MustBeClosed
         fun patchAll(

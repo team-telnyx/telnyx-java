@@ -29,7 +29,7 @@ interface PhotoServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): PhotoServiceAsync
 
-    /** Returns the current business-profile photo for the specified WhatsApp phone number. */
+    /** Retrieve the profile photo of a WhatsApp phone number. */
     fun retrieve(phoneNumber: String): CompletableFuture<PhotoRetrieveResponse> =
         retrieve(phoneNumber, PhotoRetrieveParams.none())
 
@@ -65,7 +65,7 @@ interface PhotoServiceAsync {
     ): CompletableFuture<PhotoRetrieveResponse> =
         retrieve(phoneNumber, PhotoRetrieveParams.none(), requestOptions)
 
-    /** Removes the business-profile photo from the specified WhatsApp phone number. */
+    /** Delete the profile photo of a WhatsApp phone number. */
     fun delete(phoneNumber: String): CompletableFuture<Void?> =
         delete(phoneNumber, PhotoDeleteParams.none())
 
@@ -97,7 +97,7 @@ interface PhotoServiceAsync {
     fun delete(phoneNumber: String, requestOptions: RequestOptions): CompletableFuture<Void?> =
         delete(phoneNumber, PhotoDeleteParams.none(), requestOptions)
 
-    /** Uploads and assigns a business-profile photo to the specified WhatsApp phone number. */
+    /** Upload a new profile photo for a WhatsApp phone number. */
     fun upload(
         phoneNumber: String,
         params: PhotoUploadParams,
@@ -135,7 +135,7 @@ interface PhotoServiceAsync {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
          * [PhotoServiceAsync.retrieve].
          */
         fun retrieve(
@@ -179,7 +179,7 @@ interface PhotoServiceAsync {
 
         /**
          * Returns a raw HTTP response for `delete
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
          * [PhotoServiceAsync.delete].
          */
         fun delete(phoneNumber: String): CompletableFuture<HttpResponse> =
@@ -218,7 +218,7 @@ interface PhotoServiceAsync {
 
         /**
          * Returns a raw HTTP response for `post
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
+         * /whatsapp/phone_numbers/{phone_number}/profile/photo`, but is otherwise the same as
          * [PhotoServiceAsync.upload].
          */
         fun upload(

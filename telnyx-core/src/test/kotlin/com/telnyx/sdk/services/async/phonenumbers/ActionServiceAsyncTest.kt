@@ -50,6 +50,30 @@ internal class ActionServiceAsyncTest {
 
     @Disabled("Mock server tests are disabled")
     @Test
+    fun updateDisablePidfloMime() {
+        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val actionServiceAsync = client.phoneNumbers().actions()
+
+        val responseFuture = actionServiceAsync.updateDisablePidfloMime("1293384261075731499")
+
+        val response = responseFuture.get()
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
+    fun updateEnablePidfloMime() {
+        val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
+        val actionServiceAsync = client.phoneNumbers().actions()
+
+        val responseFuture = actionServiceAsync.updateEnablePidfloMime("1293384261075731499")
+
+        val response = responseFuture.get()
+        response.validate()
+    }
+
+    @Disabled("Mock server tests are disabled")
+    @Test
     fun verifyOwnership() {
         val client = TelnyxOkHttpClientAsync.builder().apiKey("My API Key").build()
         val actionServiceAsync = client.phoneNumbers().actions()

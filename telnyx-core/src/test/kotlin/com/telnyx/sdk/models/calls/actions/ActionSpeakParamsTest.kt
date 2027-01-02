@@ -25,6 +25,16 @@ internal class ActionSpeakParamsTest {
                 ElevenLabsVoiceSettings.builder()
                     .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                     .apiKeyRef("my_elevenlabs_api_key")
+                    .backgroundAudio(
+                        ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                            .type(
+                                ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                    .PREDEFINED_MEDIA
+                            )
+                            .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                            .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                            .build()
+                    )
                     .build()
             )
             .build()
@@ -63,6 +73,20 @@ internal class ActionSpeakParamsTest {
                     ElevenLabsVoiceSettings.builder()
                         .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                         .apiKeyRef("my_elevenlabs_api_key")
+                        .backgroundAudio(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                .type(
+                                    ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                        .PREDEFINED_MEDIA
+                                )
+                                .value(
+                                    ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE
+                                )
+                                .volume(
+                                    ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                )
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -85,6 +109,20 @@ internal class ActionSpeakParamsTest {
                     ElevenLabsVoiceSettings.builder()
                         .type(ElevenLabsVoiceSettings.Type.ELEVENLABS)
                         .apiKeyRef("my_elevenlabs_api_key")
+                        .backgroundAudio(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                                .type(
+                                    ConversationRelayBackgroundAudio.PredefinedMedia.Type
+                                        .PREDEFINED_MEDIA
+                                )
+                                .value(
+                                    ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE
+                                )
+                                .volume(
+                                    ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5
+                                )
+                                .build()
+                        )
                         .build()
                 )
             )

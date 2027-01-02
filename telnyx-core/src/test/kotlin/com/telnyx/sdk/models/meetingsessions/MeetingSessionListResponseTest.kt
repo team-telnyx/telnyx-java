@@ -78,6 +78,12 @@ internal class MeetingSessionListResponseTest {
                                     MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
                                 )
                                 .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
+                                .signIn(
+                                    MeetingSession.Config.SignIn.builder()
+                                        .loginGroupId("blg_Ab12Cd34Ef56Gh78")
+                                        .mode(MeetingSession.Config.SignIn.Mode.ONLY_IF_REQUIRED)
+                                        .build()
+                                )
                                 .build()
                         )
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -178,6 +184,12 @@ internal class MeetingSessionListResponseTest {
                                 MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
                             )
                             .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
+                            .signIn(
+                                MeetingSession.Config.SignIn.builder()
+                                    .loginGroupId("blg_Ab12Cd34Ef56Gh78")
+                                    .mode(MeetingSession.Config.SignIn.Mode.ONLY_IF_REQUIRED)
+                                    .build()
+                            )
                             .build()
                     )
                     .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
@@ -282,6 +294,12 @@ internal class MeetingSessionListResponseTest {
                                     MeetingSession.Config.RecordingScreenshareParticipants.BESIDE
                                 )
                                 .recordingView(MeetingSession.Config.RecordingView.GALLERY_VIEW)
+                                .signIn(
+                                    MeetingSession.Config.SignIn.builder()
+                                        .loginGroupId("blg_Ab12Cd34Ef56Gh78")
+                                        .mode(MeetingSession.Config.SignIn.Mode.ONLY_IF_REQUIRED)
+                                        .build()
+                                )
                                 .build()
                         )
                         .createdAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))

@@ -5,7 +5,7 @@ package com.telnyx.sdk.models.ai.assistants.tests.runs
 import com.telnyx.sdk.core.AutoPagerAsync
 import com.telnyx.sdk.core.PageAsync
 import com.telnyx.sdk.core.checkRequired
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.PaginatedTestRunList
 import com.telnyx.sdk.services.async.ai.assistants.tests.RunServiceAsync
 import java.util.Objects
@@ -37,7 +37,7 @@ private constructor(
      *
      * @see PaginatedTestRunList.meta
      */
-    fun meta(): Optional<Meta> = response._meta().getOptional("meta")
+    fun meta(): Optional<InferenceEmbeddingMeta> = response._meta().getOptional("meta")
 
     override fun items(): List<TestRunResponse> = data()
 

@@ -15,15 +15,23 @@ import kotlin.jvm.optionals.getOrNull
 /** Returns a paginated list of voice clones belonging to the authenticated account. */
 class VoiceCloneListParams
 private constructor(
+    private val filterImportable: Boolean?,
     private val filterModelId: FilterModelId?,
     private val filterName: String?,
     private val filterProvider: FilterProvider?,
+    private val filterVoiceSampleId: String?,
     private val pageNumber: Long?,
     private val pageSize: Long?,
     private val sort: Sort?,
     private val additionalHeaders: com.telnyx.sdk.core.http.Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /**
+     * When `true`, only voice clones that `POST /voice_samples/from_clone` accepts: uploaded clones
+     * with their own stored audio that do not back a voice sample yet.
+     */
+    fun filterImportable(): Optional<Boolean> = Optional.ofNullable(filterImportable)
 
     /** Filter by TTS model. Case-insensitive. */
     fun filterModelId(): Optional<FilterModelId> = Optional.ofNullable(filterModelId)
@@ -33,6 +41,12 @@ private constructor(
 
     /** Filter by voice synthesis provider. Case-insensitive. */
     fun filterProvider(): Optional<FilterProvider> = Optional.ofNullable(filterProvider)
+
+    /**
+     * Only voice clones created from, or turned into, this voice sample. A malformed ID returns an
+     * empty list.
+     */
+    fun filterVoiceSampleId(): Optional<String> = Optional.ofNullable(filterVoiceSampleId)
 
     /** Page number for pagination (1-based). */
     fun pageNumber(): Optional<Long> = Optional.ofNullable(pageNumber)
@@ -62,9 +76,11 @@ private constructor(
     /** A builder for [VoiceCloneListParams]. */
     class Builder internal constructor() {
 
+        private var filterImportable: Boolean? = null
         private var filterModelId: FilterModelId? = null
         private var filterName: String? = null
         private var filterProvider: FilterProvider? = null
+        private var filterVoiceSampleId: String? = null
         private var pageNumber: Long? = null
         private var pageSize: Long? = null
         private var sort: Sort? = null
@@ -74,15 +90,37 @@ private constructor(
 
         @JvmSynthetic
         internal fun from(voiceCloneListParams: VoiceCloneListParams) = apply {
+            filterImportable = voiceCloneListParams.filterImportable
             filterModelId = voiceCloneListParams.filterModelId
             filterName = voiceCloneListParams.filterName
             filterProvider = voiceCloneListParams.filterProvider
+            filterVoiceSampleId = voiceCloneListParams.filterVoiceSampleId
             pageNumber = voiceCloneListParams.pageNumber
             pageSize = voiceCloneListParams.pageSize
             sort = voiceCloneListParams.sort
             additionalHeaders = voiceCloneListParams.additionalHeaders.toBuilder()
             additionalQueryParams = voiceCloneListParams.additionalQueryParams.toBuilder()
         }
+
+        /**
+         * When `true`, only voice clones that `POST /voice_samples/from_clone` accepts: uploaded
+         * clones with their own stored audio that do not back a voice sample yet.
+         */
+        fun filterImportable(filterImportable: Boolean?) = apply {
+            this.filterImportable = filterImportable
+        }
+
+        /**
+         * Alias for [Builder.filterImportable].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun filterImportable(filterImportable: Boolean) =
+            filterImportable(filterImportable as Boolean?)
+
+        /** Alias for calling [Builder.filterImportable] with `filterImportable.orElse(null)`. */
+        fun filterImportable(filterImportable: Optional<Boolean>) =
+            filterImportable(filterImportable.getOrNull())
 
         /** Filter by TTS model. Case-insensitive. */
         fun filterModelId(filterModelId: FilterModelId?) = apply {
@@ -107,6 +145,20 @@ private constructor(
         /** Alias for calling [Builder.filterProvider] with `filterProvider.orElse(null)`. */
         fun filterProvider(filterProvider: Optional<FilterProvider>) =
             filterProvider(filterProvider.getOrNull())
+
+        /**
+         * Only voice clones created from, or turned into, this voice sample. A malformed ID returns
+         * an empty list.
+         */
+        fun filterVoiceSampleId(filterVoiceSampleId: String?) = apply {
+            this.filterVoiceSampleId = filterVoiceSampleId
+        }
+
+        /**
+         * Alias for calling [Builder.filterVoiceSampleId] with `filterVoiceSampleId.orElse(null)`.
+         */
+        fun filterVoiceSampleId(filterVoiceSampleId: Optional<String>) =
+            filterVoiceSampleId(filterVoiceSampleId.getOrNull())
 
         /** Page number for pagination (1-based). */
         fun pageNumber(pageNumber: Long?) = apply { this.pageNumber = pageNumber }
@@ -246,9 +298,11 @@ private constructor(
          */
         fun build(): VoiceCloneListParams =
             VoiceCloneListParams(
+                filterImportable,
                 filterModelId,
                 filterName,
                 filterProvider,
+                filterVoiceSampleId,
                 pageNumber,
                 pageSize,
                 sort,
@@ -262,9 +316,11 @@ private constructor(
     override fun _queryParams(): QueryParams =
         QueryParams.builder()
             .apply {
+                filterImportable?.let { put("filter[importable]", it.toString()) }
                 filterModelId?.let { put("filter[model_id]", it.toString()) }
                 filterName?.let { put("filter[name]", it) }
                 filterProvider?.let { put("filter[provider]", it.toString()) }
+                filterVoiceSampleId?.let { put("filter[voice_sample_id]", it) }
                 pageNumber?.let { put("page[number]", it.toString()) }
                 pageSize?.let { put("page[size]", it.toString()) }
                 sort?.let { put("sort", it.toString()) }
@@ -739,9 +795,11 @@ private constructor(
         }
 
         return other is VoiceCloneListParams &&
+            filterImportable == other.filterImportable &&
             filterModelId == other.filterModelId &&
             filterName == other.filterName &&
             filterProvider == other.filterProvider &&
+            filterVoiceSampleId == other.filterVoiceSampleId &&
             pageNumber == other.pageNumber &&
             pageSize == other.pageSize &&
             sort == other.sort &&
@@ -751,9 +809,11 @@ private constructor(
 
     override fun hashCode(): Int =
         Objects.hash(
+            filterImportable,
             filterModelId,
             filterName,
             filterProvider,
+            filterVoiceSampleId,
             pageNumber,
             pageSize,
             sort,
@@ -762,5 +822,5 @@ private constructor(
         )
 
     override fun toString() =
-        "VoiceCloneListParams{filterModelId=$filterModelId, filterName=$filterName, filterProvider=$filterProvider, pageNumber=$pageNumber, pageSize=$pageSize, sort=$sort, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "VoiceCloneListParams{filterImportable=$filterImportable, filterModelId=$filterModelId, filterName=$filterName, filterProvider=$filterProvider, filterVoiceSampleId=$filterVoiceSampleId, pageNumber=$pageNumber, pageSize=$pageSize, sort=$sort, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

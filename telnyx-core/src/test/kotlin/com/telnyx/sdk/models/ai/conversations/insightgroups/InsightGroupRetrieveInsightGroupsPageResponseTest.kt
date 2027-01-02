@@ -4,7 +4,7 @@ package com.telnyx.sdk.models.ai.conversations.insightgroups
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import com.telnyx.sdk.models.ai.conversations.insights.InsightTemplate
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -37,7 +37,7 @@ internal class InsightGroupRetrieveInsightGroupsPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -69,7 +69,12 @@ internal class InsightGroupRetrieveInsightGroupsPageResponseTest {
             )
         assertThat(insightGroupRetrieveInsightGroupsPageResponse.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceEmbeddingMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -99,7 +104,7 @@ internal class InsightGroupRetrieveInsightGroupsPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

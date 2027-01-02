@@ -140,6 +140,8 @@ interface ReputationServiceAsync {
      * - `403` - Phone Number Reputation Terms of Service not accepted.
      * - `404` - enterprise does not exist or does not belong to your account.
      * - `400` - reputation already enabled for this enterprise.
+     * - `400` - `loa_template_version` is not a known Telnyx reputation LOA template name (error
+     *   code `10015`, `detail` lists the accepted names).
      * - `422` - `loa_document_id` missing or `check_frequency` invalid.
      *
      * **Pricing:** This is a billable action. See https://telnyx.com/pricing/numbers for current

@@ -42,8 +42,6 @@ class AnchorsiteOverride @JsonCreator private constructor(private val value: Jso
 
         @JvmField val TORONTO_CANADA = of("Toronto, Canada")
 
-        @JvmField val VANCOUVER_CANADA = of("Vancouver, Canada")
-
         @JvmField val FRANKFURT_GERMANY = of("Frankfurt, Germany")
 
         @JvmStatic fun of(value: String) = AnchorsiteOverride(JsonField.of(value))
@@ -59,7 +57,6 @@ class AnchorsiteOverride @JsonCreator private constructor(private val value: Jso
         AMSTERDAM_NETHERLANDS,
         LONDON_UK,
         TORONTO_CANADA,
-        VANCOUVER_CANADA,
         FRANKFURT_GERMANY,
     }
 
@@ -81,7 +78,6 @@ class AnchorsiteOverride @JsonCreator private constructor(private val value: Jso
         AMSTERDAM_NETHERLANDS,
         LONDON_UK,
         TORONTO_CANADA,
-        VANCOUVER_CANADA,
         FRANKFURT_GERMANY,
         /**
          * An enum member indicating that [AnchorsiteOverride] was instantiated with an unknown
@@ -107,7 +103,6 @@ class AnchorsiteOverride @JsonCreator private constructor(private val value: Jso
             AMSTERDAM_NETHERLANDS -> Value.AMSTERDAM_NETHERLANDS
             LONDON_UK -> Value.LONDON_UK
             TORONTO_CANADA -> Value.TORONTO_CANADA
-            VANCOUVER_CANADA -> Value.VANCOUVER_CANADA
             FRANKFURT_GERMANY -> Value.FRANKFURT_GERMANY
             else -> Value._UNKNOWN
         }
@@ -130,7 +125,6 @@ class AnchorsiteOverride @JsonCreator private constructor(private val value: Jso
             AMSTERDAM_NETHERLANDS -> Known.AMSTERDAM_NETHERLANDS
             LONDON_UK -> Known.LONDON_UK
             TORONTO_CANADA -> Known.TORONTO_CANADA
-            VANCOUVER_CANADA -> Known.VANCOUVER_CANADA
             FRANKFURT_GERMANY -> Known.FRANKFURT_GERMANY
             else -> throw TelnyxInvalidDataException("Unknown AnchorsiteOverride: $value")
         }

@@ -31,7 +31,7 @@ interface ProfileServiceAsync {
     /** Manage Whatsapp phone numbers */
     fun photo(): PhotoServiceAsync
 
-    /** Returns the business profile displayed for the specified WhatsApp phone number. */
+    /** Retrieve the WhatsApp business profile associated with a phone number. */
     fun retrieve(phoneNumber: String): CompletableFuture<ProfileRetrieveResponse> =
         retrieve(phoneNumber, ProfileRetrieveParams.none())
 
@@ -67,7 +67,7 @@ interface ProfileServiceAsync {
     ): CompletableFuture<ProfileRetrieveResponse> =
         retrieve(phoneNumber, ProfileRetrieveParams.none(), requestOptions)
 
-    /** Updates the supplied business-profile fields for the specified WhatsApp phone number. */
+    /** Update the WhatsApp business profile associated with a phone number. */
     fun update(phoneNumber: String): CompletableFuture<ProfileUpdateResponse> =
         update(phoneNumber, ProfileUpdateParams.none())
 
@@ -120,8 +120,8 @@ interface ProfileServiceAsync {
         fun photo(): PhotoServiceAsync.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/phone_numbers/{phone_number}/profile`,
-         * but is otherwise the same as [ProfileServiceAsync.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/phone_numbers/{phone_number}/profile`, but
+         * is otherwise the same as [ProfileServiceAsync.retrieve].
          */
         fun retrieve(
             phoneNumber: String
@@ -163,9 +163,8 @@ interface ProfileServiceAsync {
             retrieve(phoneNumber, ProfileRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/profile`, but is otherwise the same as
-         * [ProfileServiceAsync.update].
+         * Returns a raw HTTP response for `patch /whatsapp/phone_numbers/{phone_number}/profile`,
+         * but is otherwise the same as [ProfileServiceAsync.update].
          */
         fun update(phoneNumber: String): CompletableFuture<HttpResponseFor<ProfileUpdateResponse>> =
             update(phoneNumber, ProfileUpdateParams.none())

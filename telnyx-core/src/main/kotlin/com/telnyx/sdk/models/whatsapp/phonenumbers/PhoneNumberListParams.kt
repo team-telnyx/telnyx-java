@@ -8,7 +8,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Returns WhatsApp phone numbers linked to the authenticated Telnyx account. */
+/** Retrieve a list of the phone numbers registered for WhatsApp on your account. */
 class PhoneNumberListParams
 private constructor(
     private val pageNumber: Long?,

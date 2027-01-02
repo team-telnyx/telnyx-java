@@ -27,7 +27,7 @@ interface ConversationalComponentServiceAsync {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): ConversationalComponentServiceAsync
 
-    /** Returns the conversational components configured for the specified WhatsApp phone number. */
+    /** Retrieve the conversational components configuration for a WhatsApp phone number. */
     fun list(phoneNumber: String): CompletableFuture<ConversationalComponentListResponse> =
         list(phoneNumber, ConversationalComponentListParams.none())
 
@@ -64,7 +64,10 @@ interface ConversationalComponentServiceAsync {
     ): CompletableFuture<ConversationalComponentListResponse> =
         list(phoneNumber, ConversationalComponentListParams.none(), requestOptions)
 
-    /** Updates the conversational components configured for the specified WhatsApp phone number. */
+    /**
+     * Update the conversational components configuration, such as welcome messages and commands,
+     * for a WhatsApp phone number.
+     */
     fun patchAll(phoneNumber: String): CompletableFuture<ConversationalComponentPatchAllResponse> =
         patchAll(phoneNumber, ConversationalComponentPatchAllParams.none())
 
@@ -120,8 +123,8 @@ interface ConversationalComponentServiceAsync {
 
         /**
          * Returns a raw HTTP response for `get
-         * /v2/whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise
-         * the same as [ConversationalComponentServiceAsync.list].
+         * /whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise the
+         * same as [ConversationalComponentServiceAsync.list].
          */
         fun list(
             phoneNumber: String
@@ -164,8 +167,8 @@ interface ConversationalComponentServiceAsync {
 
         /**
          * Returns a raw HTTP response for `patch
-         * /v2/whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise
-         * the same as [ConversationalComponentServiceAsync.patchAll].
+         * /whatsapp/phone_numbers/{phone_number}/conversational_components`, but is otherwise the
+         * same as [ConversationalComponentServiceAsync.patchAll].
          */
         fun patchAll(
             phoneNumber: String

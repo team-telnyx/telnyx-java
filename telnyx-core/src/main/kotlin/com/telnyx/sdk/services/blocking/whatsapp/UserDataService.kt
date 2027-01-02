@@ -73,8 +73,8 @@ interface UserDataService {
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): UserDataService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/user_data`, but is otherwise the same
-         * as [UserDataService.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/user_data`, but is otherwise the same as
+         * [UserDataService.retrieve].
          */
         @MustBeClosed
         fun retrieve(): HttpResponseFor<UserDataRetrieveResponse> =
@@ -99,8 +99,8 @@ interface UserDataService {
             retrieve(UserDataRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `patch /v2/whatsapp/user_data`, but is otherwise the same
-         * as [UserDataService.update].
+         * Returns a raw HTTP response for `patch /whatsapp/user_data`, but is otherwise the same as
+         * [UserDataService.update].
          */
         @MustBeClosed
         fun update(): HttpResponseFor<UserDataUpdateResponse> = update(UserDataUpdateParams.none())

@@ -5,7 +5,6 @@ package com.telnyx.sdk.models.phonenumbers.voice
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.jsonMapper
 import com.telnyx.sdk.models.authenticationproviders.PaginationMeta
-import com.telnyx.sdk.models.phonenumbers.actions.EmergencySettings
 import com.telnyx.sdk.models.phonenumbers.actions.NumbersPhoneNumberWithVoiceSettings
 import kotlin.jvm.optionals.getOrNull
 import org.assertj.core.api.Assertions.assertThat
@@ -51,10 +50,14 @@ internal class VoiceListPageResponseTest {
                         .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                         .customerReference("customer-reference")
                         .emergency(
-                            EmergencySettings.builder()
+                            NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                                 .emergencyAddressId("1315261609962112019")
                                 .emergencyEnabled(true)
-                                .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
+                                .emergencyStatus(
+                                    NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus
+                                        .ACTIVE
+                                )
+                                .pidfloMimeEnabled(true)
                                 .build()
                         )
                         .inboundCallScreening(
@@ -121,10 +124,13 @@ internal class VoiceListPageResponseTest {
                     .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                     .customerReference("customer-reference")
                     .emergency(
-                        EmergencySettings.builder()
+                        NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                             .emergencyAddressId("1315261609962112019")
                             .emergencyEnabled(true)
-                            .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
+                            .emergencyStatus(
+                                NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus.ACTIVE
+                            )
+                            .pidfloMimeEnabled(true)
                             .build()
                     )
                     .inboundCallScreening(
@@ -196,10 +202,14 @@ internal class VoiceListPageResponseTest {
                         .connectionId("1d0e6cb8-8668-462e-94c6-49ae0f0ed48b")
                         .customerReference("customer-reference")
                         .emergency(
-                            EmergencySettings.builder()
+                            NumbersPhoneNumberWithVoiceSettings.Emergency.builder()
                                 .emergencyAddressId("1315261609962112019")
                                 .emergencyEnabled(true)
-                                .emergencyStatus(EmergencySettings.EmergencyStatus.ACTIVE)
+                                .emergencyStatus(
+                                    NumbersPhoneNumberWithVoiceSettings.Emergency.EmergencyStatus
+                                        .ACTIVE
+                                )
+                                .pidfloMimeEnabled(true)
                                 .build()
                         )
                         .inboundCallScreening(

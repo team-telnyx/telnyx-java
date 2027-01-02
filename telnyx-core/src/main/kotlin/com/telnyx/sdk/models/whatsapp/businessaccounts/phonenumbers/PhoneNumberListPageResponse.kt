@@ -13,7 +13,8 @@ import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.checkKnown
 import com.telnyx.sdk.core.toImmutable
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
-import com.telnyx.sdk.models.alphanumericsenderids.MessagingPaginationMeta0b38e7044b
+import com.telnyx.sdk.models.MessagingPaginationMeta
+import com.telnyx.sdk.models.whatsapp.phonenumbers.WhatsappPhoneResponse
 import java.util.Collections
 import java.util.Objects
 import java.util.Optional
@@ -22,8 +23,8 @@ import kotlin.jvm.optionals.getOrNull
 class PhoneNumberListPageResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val data: JsonField<List<PhoneNumberListResponse>>,
-    private val meta: JsonField<MessagingPaginationMeta0b38e7044b>,
+    private val data: JsonField<List<WhatsappPhoneResponse>>,
+    private val meta: JsonField<MessagingPaginationMeta>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
@@ -31,41 +32,37 @@ private constructor(
     private constructor(
         @JsonProperty("data")
         @ExcludeMissing
-        data: JsonField<List<PhoneNumberListResponse>> = JsonMissing.of(),
+        data: JsonField<List<WhatsappPhoneResponse>> = JsonMissing.of(),
         @JsonProperty("meta")
         @ExcludeMissing
-        meta: JsonField<MessagingPaginationMeta0b38e7044b> = JsonMissing.of(),
+        meta: JsonField<MessagingPaginationMeta> = JsonMissing.of(),
     ) : this(data, meta, mutableMapOf())
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun data(): Optional<List<PhoneNumberListResponse>> = data.getOptional("data")
+    fun data(): Optional<List<WhatsappPhoneResponse>> = data.getOptional("data")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
      */
-    fun meta(): Optional<MessagingPaginationMeta0b38e7044b> = meta.getOptional("meta")
+    fun meta(): Optional<MessagingPaginationMeta> = meta.getOptional("meta")
 
     /**
      * Returns the raw JSON value of [data].
      *
      * Unlike [data], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("data")
-    @ExcludeMissing
-    fun _data(): JsonField<List<PhoneNumberListResponse>> = data
+    @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<List<WhatsappPhoneResponse>> = data
 
     /**
      * Returns the raw JSON value of [meta].
      *
      * Unlike [meta], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("meta")
-    @ExcludeMissing
-    fun _meta(): JsonField<MessagingPaginationMeta0b38e7044b> = meta
+    @JsonProperty("meta") @ExcludeMissing fun _meta(): JsonField<MessagingPaginationMeta> = meta
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -90,8 +87,8 @@ private constructor(
     /** A builder for [PhoneNumberListPageResponse]. */
     class Builder internal constructor() {
 
-        private var data: JsonField<MutableList<PhoneNumberListResponse>>? = null
-        private var meta: JsonField<MessagingPaginationMeta0b38e7044b> = JsonMissing.of()
+        private var data: JsonField<MutableList<WhatsappPhoneResponse>>? = null
+        private var meta: JsonField<MessagingPaginationMeta> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
@@ -101,41 +98,41 @@ private constructor(
             additionalProperties = phoneNumberListPageResponse.additionalProperties.toMutableMap()
         }
 
-        fun data(data: List<PhoneNumberListResponse>) = data(JsonField.of(data))
+        fun data(data: List<WhatsappPhoneResponse>) = data(JsonField.of(data))
 
         /**
          * Sets [Builder.data] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.data] with a well-typed `List<PhoneNumberListResponse>`
+         * You should usually call [Builder.data] with a well-typed `List<WhatsappPhoneResponse>`
          * value instead. This method is primarily for setting the field to an undocumented or not
          * yet supported value.
          */
-        fun data(data: JsonField<List<PhoneNumberListResponse>>) = apply {
+        fun data(data: JsonField<List<WhatsappPhoneResponse>>) = apply {
             this.data = data.map { it.toMutableList() }
         }
 
         /**
-         * Adds a single [PhoneNumberListResponse] to [Builder.data].
+         * Adds a single [WhatsappPhoneResponse] to [Builder.data].
          *
          * @throws IllegalStateException if the field was previously set to a non-list.
          */
-        fun addData(data: PhoneNumberListResponse) = apply {
+        fun addData(data: WhatsappPhoneResponse) = apply {
             this.data =
                 (this.data ?: JsonField.of(mutableListOf())).also {
                     checkKnown("data", it).add(data)
                 }
         }
 
-        fun meta(meta: MessagingPaginationMeta0b38e7044b) = meta(JsonField.of(meta))
+        fun meta(meta: MessagingPaginationMeta) = meta(JsonField.of(meta))
 
         /**
          * Sets [Builder.meta] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.meta] with a well-typed
-         * [MessagingPaginationMeta0b38e7044b] value instead. This method is primarily for setting
-         * the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.meta] with a well-typed [MessagingPaginationMeta] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
          */
-        fun meta(meta: JsonField<MessagingPaginationMeta0b38e7044b>) = apply { this.meta = meta }
+        fun meta(meta: JsonField<MessagingPaginationMeta>) = apply { this.meta = meta }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()

@@ -10,61 +10,45 @@ import com.telnyx.sdk.core.ExcludeMissing
 import com.telnyx.sdk.core.JsonField
 import com.telnyx.sdk.core.JsonMissing
 import com.telnyx.sdk.core.JsonValue
-import com.telnyx.sdk.core.checkRequired
 import com.telnyx.sdk.errors.TelnyxInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 
 class Meta
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
-    private val pageNumber: JsonField<Long>,
+    private val nextCursor: JsonField<String>,
     private val pageSize: JsonField<Long>,
-    private val totalPages: JsonField<Long>,
-    private val totalResults: JsonField<Long>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
 
     @JsonCreator
     private constructor(
-        @JsonProperty("page_number") @ExcludeMissing pageNumber: JsonField<Long> = JsonMissing.of(),
-        @JsonProperty("page_size") @ExcludeMissing pageSize: JsonField<Long> = JsonMissing.of(),
-        @JsonProperty("total_pages") @ExcludeMissing totalPages: JsonField<Long> = JsonMissing.of(),
-        @JsonProperty("total_results")
+        @JsonProperty("next_cursor")
         @ExcludeMissing
-        totalResults: JsonField<Long> = JsonMissing.of(),
-    ) : this(pageNumber, pageSize, totalPages, totalResults, mutableMapOf())
+        nextCursor: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("page_size") @ExcludeMissing pageSize: JsonField<Long> = JsonMissing.of(),
+    ) : this(nextCursor, pageSize, mutableMapOf())
 
     /**
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
      */
-    fun pageNumber(): Long = pageNumber.getRequired("page_number")
+    fun nextCursor(): Optional<String> = nextCursor.getOptional("next_cursor")
 
     /**
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
      */
-    fun pageSize(): Long = pageSize.getRequired("page_size")
+    fun pageSize(): Optional<Long> = pageSize.getOptional("page_size")
 
     /**
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun totalPages(): Long = totalPages.getRequired("total_pages")
-
-    /**
-     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
-     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
-     */
-    fun totalResults(): Long = totalResults.getRequired("total_results")
-
-    /**
-     * Returns the raw JSON value of [pageNumber].
+     * Returns the raw JSON value of [nextCursor].
      *
-     * Unlike [pageNumber], this method doesn't throw if the JSON field has an unexpected type.
+     * Unlike [nextCursor], this method doesn't throw if the JSON field has an unexpected type.
      */
-    @JsonProperty("page_number") @ExcludeMissing fun _pageNumber(): JsonField<Long> = pageNumber
+    @JsonProperty("next_cursor") @ExcludeMissing fun _nextCursor(): JsonField<String> = nextCursor
 
     /**
      * Returns the raw JSON value of [pageSize].
@@ -72,22 +56,6 @@ private constructor(
      * Unlike [pageSize], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("page_size") @ExcludeMissing fun _pageSize(): JsonField<Long> = pageSize
-
-    /**
-     * Returns the raw JSON value of [totalPages].
-     *
-     * Unlike [totalPages], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("total_pages") @ExcludeMissing fun _totalPages(): JsonField<Long> = totalPages
-
-    /**
-     * Returns the raw JSON value of [totalResults].
-     *
-     * Unlike [totalResults], this method doesn't throw if the JSON field has an unexpected type.
-     */
-    @JsonProperty("total_results")
-    @ExcludeMissing
-    fun _totalResults(): JsonField<Long> = totalResults
 
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -103,47 +71,34 @@ private constructor(
 
     companion object {
 
-        /**
-         * Returns a mutable builder for constructing an instance of [Meta].
-         *
-         * The following fields are required:
-         * ```java
-         * .pageNumber()
-         * .pageSize()
-         * .totalPages()
-         * .totalResults()
-         * ```
-         */
+        /** Returns a mutable builder for constructing an instance of [Meta]. */
         @JvmStatic fun builder() = Builder()
     }
 
     /** A builder for [Meta]. */
     class Builder internal constructor() {
 
-        private var pageNumber: JsonField<Long>? = null
-        private var pageSize: JsonField<Long>? = null
-        private var totalPages: JsonField<Long>? = null
-        private var totalResults: JsonField<Long>? = null
+        private var nextCursor: JsonField<String> = JsonMissing.of()
+        private var pageSize: JsonField<Long> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(meta: Meta) = apply {
-            pageNumber = meta.pageNumber
+            nextCursor = meta.nextCursor
             pageSize = meta.pageSize
-            totalPages = meta.totalPages
-            totalResults = meta.totalResults
             additionalProperties = meta.additionalProperties.toMutableMap()
         }
 
-        fun pageNumber(pageNumber: Long) = pageNumber(JsonField.of(pageNumber))
+        fun nextCursor(nextCursor: String) = nextCursor(JsonField.of(nextCursor))
 
         /**
-         * Sets [Builder.pageNumber] to an arbitrary JSON value.
+         * Sets [Builder.nextCursor] to an arbitrary JSON value.
          *
-         * You should usually call [Builder.pageNumber] with a well-typed [Long] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
+         * You should usually call [Builder.nextCursor] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
          */
-        fun pageNumber(pageNumber: JsonField<Long>) = apply { this.pageNumber = pageNumber }
+        fun nextCursor(nextCursor: JsonField<String>) = apply { this.nextCursor = nextCursor }
 
         fun pageSize(pageSize: Long) = pageSize(JsonField.of(pageSize))
 
@@ -154,27 +109,6 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun pageSize(pageSize: JsonField<Long>) = apply { this.pageSize = pageSize }
-
-        fun totalPages(totalPages: Long) = totalPages(JsonField.of(totalPages))
-
-        /**
-         * Sets [Builder.totalPages] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.totalPages] with a well-typed [Long] value instead. This
-         * method is primarily for setting the field to an undocumented or not yet supported value.
-         */
-        fun totalPages(totalPages: JsonField<Long>) = apply { this.totalPages = totalPages }
-
-        fun totalResults(totalResults: Long) = totalResults(JsonField.of(totalResults))
-
-        /**
-         * Sets [Builder.totalResults] to an arbitrary JSON value.
-         *
-         * You should usually call [Builder.totalResults] with a well-typed [Long] value instead.
-         * This method is primarily for setting the field to an undocumented or not yet supported
-         * value.
-         */
-        fun totalResults(totalResults: JsonField<Long>) = apply { this.totalResults = totalResults }
 
         fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
             this.additionalProperties.clear()
@@ -199,25 +133,8 @@ private constructor(
          * Returns an immutable instance of [Meta].
          *
          * Further updates to this [Builder] will not mutate the returned instance.
-         *
-         * The following fields are required:
-         * ```java
-         * .pageNumber()
-         * .pageSize()
-         * .totalPages()
-         * .totalResults()
-         * ```
-         *
-         * @throws IllegalStateException if any required field is unset.
          */
-        fun build(): Meta =
-            Meta(
-                checkRequired("pageNumber", pageNumber),
-                checkRequired("pageSize", pageSize),
-                checkRequired("totalPages", totalPages),
-                checkRequired("totalResults", totalResults),
-                additionalProperties.toMutableMap(),
-            )
+        fun build(): Meta = Meta(nextCursor, pageSize, additionalProperties.toMutableMap())
     }
 
     private var validated: Boolean = false
@@ -235,10 +152,8 @@ private constructor(
             return@apply
         }
 
-        pageNumber()
+        nextCursor()
         pageSize()
-        totalPages()
-        totalResults()
         validated = true
     }
 
@@ -257,10 +172,8 @@ private constructor(
      */
     @JvmSynthetic
     internal fun validity(): Int =
-        (if (pageNumber.asKnown().isPresent) 1 else 0) +
-            (if (pageSize.asKnown().isPresent) 1 else 0) +
-            (if (totalPages.asKnown().isPresent) 1 else 0) +
-            (if (totalResults.asKnown().isPresent) 1 else 0)
+        (if (nextCursor.asKnown().isPresent) 1 else 0) +
+            (if (pageSize.asKnown().isPresent) 1 else 0)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -268,19 +181,15 @@ private constructor(
         }
 
         return other is Meta &&
-            pageNumber == other.pageNumber &&
+            nextCursor == other.nextCursor &&
             pageSize == other.pageSize &&
-            totalPages == other.totalPages &&
-            totalResults == other.totalResults &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy {
-        Objects.hash(pageNumber, pageSize, totalPages, totalResults, additionalProperties)
-    }
+    private val hashCode: Int by lazy { Objects.hash(nextCursor, pageSize, additionalProperties) }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Meta{pageNumber=$pageNumber, pageSize=$pageSize, totalPages=$totalPages, totalResults=$totalResults, additionalProperties=$additionalProperties}"
+        "Meta{nextCursor=$nextCursor, pageSize=$pageSize, additionalProperties=$additionalProperties}"
 }

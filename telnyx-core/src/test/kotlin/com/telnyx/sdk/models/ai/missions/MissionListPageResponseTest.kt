@@ -5,7 +5,6 @@ package com.telnyx.sdk.models.ai.missions
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -34,7 +33,7 @@ internal class MissionListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceMissionsMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -63,7 +62,12 @@ internal class MissionListPageResponseTest {
             )
         assertThat(missionListPageResponse.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceMissionsMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -90,7 +94,7 @@ internal class MissionListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceMissionsMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

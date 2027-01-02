@@ -11,15 +11,51 @@ internal class AwsVoiceSettingsTest {
 
     @Test
     fun create() {
-        val awsVoiceSettings = AwsVoiceSettings.builder().type(AwsVoiceSettings.Type.AWS).build()
+        val awsVoiceSettings =
+            AwsVoiceSettings.builder()
+                .type(AwsVoiceSettings.Type.AWS)
+                .backgroundAudio(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
+                .build()
 
         assertThat(awsVoiceSettings.type()).isEqualTo(AwsVoiceSettings.Type.AWS)
+        assertThat(awsVoiceSettings.backgroundAudio())
+            .contains(
+                ConversationRelayBackgroundAudio.ofPredefinedMedia(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
+            )
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val awsVoiceSettings = AwsVoiceSettings.builder().type(AwsVoiceSettings.Type.AWS).build()
+        val awsVoiceSettings =
+            AwsVoiceSettings.builder()
+                .type(AwsVoiceSettings.Type.AWS)
+                .backgroundAudio(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
+                .build()
 
         val roundtrippedAwsVoiceSettings =
             jsonMapper.readValue(

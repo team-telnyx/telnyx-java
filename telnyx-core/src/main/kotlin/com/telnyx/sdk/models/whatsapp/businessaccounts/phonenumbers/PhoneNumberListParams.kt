@@ -8,7 +8,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Returns phone numbers registered under the specified WhatsApp Business Account. */
+/** List the phone numbers associated with a WhatsApp Business Account. */
 class PhoneNumberListParams
 private constructor(
     private val id: String?,

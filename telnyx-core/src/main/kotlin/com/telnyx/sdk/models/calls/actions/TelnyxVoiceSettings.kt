@@ -22,6 +22,7 @@ class TelnyxVoiceSettings
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val type: JsonField<Type>,
+    private val backgroundAudio: JsonField<ConversationRelayBackgroundAudio>,
     private val voiceSpeed: JsonField<Float>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -29,8 +30,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+        @JsonProperty("background_audio")
+        @ExcludeMissing
+        backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of(),
         @JsonProperty("voice_speed") @ExcludeMissing voiceSpeed: JsonField<Float> = JsonMissing.of(),
-    ) : this(type, voiceSpeed, mutableMapOf())
+    ) : this(type, backgroundAudio, voiceSpeed, mutableMapOf())
 
     /**
      * Voice settings provider type
@@ -39,6 +43,15 @@ private constructor(
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
      */
     fun type(): Type = type.getRequired("type")
+
+    /**
+     * Only applicable to Conversation Relay.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun backgroundAudio(): Optional<ConversationRelayBackgroundAudio> =
+        backgroundAudio.getOptional("background_audio")
 
     /**
      * The voice speed to be used for the voice. Telnyx `Ultra` voices accept values from 0.6 to
@@ -57,6 +70,15 @@ private constructor(
      * Unlike [type], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<Type> = type
+
+    /**
+     * Returns the raw JSON value of [backgroundAudio].
+     *
+     * Unlike [backgroundAudio], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("background_audio")
+    @ExcludeMissing
+    fun _backgroundAudio(): JsonField<ConversationRelayBackgroundAudio> = backgroundAudio
 
     /**
      * Returns the raw JSON value of [voiceSpeed].
@@ -94,12 +116,14 @@ private constructor(
     class Builder internal constructor() {
 
         private var type: JsonField<Type>? = null
+        private var backgroundAudio: JsonField<ConversationRelayBackgroundAudio> = JsonMissing.of()
         private var voiceSpeed: JsonField<Float> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(telnyxVoiceSettings: TelnyxVoiceSettings) = apply {
             type = telnyxVoiceSettings.type
+            backgroundAudio = telnyxVoiceSettings.backgroundAudio
             voiceSpeed = telnyxVoiceSettings.voiceSpeed
             additionalProperties = telnyxVoiceSettings.additionalProperties.toMutableMap()
         }
@@ -114,6 +138,42 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun type(type: JsonField<Type>) = apply { this.type = type }
+
+        /** Only applicable to Conversation Relay. */
+        fun backgroundAudio(backgroundAudio: ConversationRelayBackgroundAudio) =
+            backgroundAudio(JsonField.of(backgroundAudio))
+
+        /**
+         * Sets [Builder.backgroundAudio] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.backgroundAudio] with a well-typed
+         * [ConversationRelayBackgroundAudio] value instead. This method is primarily for setting
+         * the field to an undocumented or not yet supported value.
+         */
+        fun backgroundAudio(backgroundAudio: JsonField<ConversationRelayBackgroundAudio>) = apply {
+            this.backgroundAudio = backgroundAudio
+        }
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia)`.
+         */
+        fun backgroundAudio(predefinedMedia: ConversationRelayBackgroundAudio.PredefinedMedia) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofPredefinedMedia(predefinedMedia))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl)`.
+         */
+        fun backgroundAudio(mediaUrl: ConversationRelayBackgroundAudio.MediaUrl) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaUrl(mediaUrl))
+
+        /**
+         * Alias for calling [backgroundAudio] with
+         * `ConversationRelayBackgroundAudio.ofMediaName(mediaName)`.
+         */
+        fun backgroundAudio(mediaName: ConversationRelayBackgroundAudio.MediaName) =
+            backgroundAudio(ConversationRelayBackgroundAudio.ofMediaName(mediaName))
 
         /**
          * The voice speed to be used for the voice. Telnyx `Ultra` voices accept values from 0.6 to
@@ -166,6 +226,7 @@ private constructor(
         fun build(): TelnyxVoiceSettings =
             TelnyxVoiceSettings(
                 checkRequired("type", type),
+                backgroundAudio,
                 voiceSpeed,
                 additionalProperties.toMutableMap(),
             )
@@ -187,6 +248,7 @@ private constructor(
         }
 
         type().validate()
+        backgroundAudio().ifPresent { it.validate() }
         voiceSpeed()
         validated = true
     }
@@ -207,6 +269,7 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (type.asKnown().getOrNull()?.validity() ?: 0) +
+            (backgroundAudio.asKnown().getOrNull()?.validity() ?: 0) +
             (if (voiceSpeed.asKnown().isPresent) 1 else 0)
 
     /** Voice settings provider type */
@@ -345,14 +408,17 @@ private constructor(
 
         return other is TelnyxVoiceSettings &&
             type == other.type &&
+            backgroundAudio == other.backgroundAudio &&
             voiceSpeed == other.voiceSpeed &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(type, voiceSpeed, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(type, backgroundAudio, voiceSpeed, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "TelnyxVoiceSettings{type=$type, voiceSpeed=$voiceSpeed, additionalProperties=$additionalProperties}"
+        "TelnyxVoiceSettings{type=$type, backgroundAudio=$backgroundAudio, voiceSpeed=$voiceSpeed, additionalProperties=$additionalProperties}"
 }

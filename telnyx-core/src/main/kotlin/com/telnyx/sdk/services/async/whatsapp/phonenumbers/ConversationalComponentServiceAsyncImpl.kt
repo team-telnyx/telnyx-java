@@ -50,14 +50,14 @@ internal constructor(private val clientOptions: ClientOptions) :
         params: ConversationalComponentListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ConversationalComponentListResponse> =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/conversational_components
+        // get /whatsapp/phone_numbers/{phone_number}/conversational_components
         withRawResponse().list(params, requestOptions).mapCancellable { it.parse() }
 
     override fun patchAll(
         params: ConversationalComponentPatchAllParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<ConversationalComponentPatchAllResponse> =
-        // patch /v2/whatsapp/phone_numbers/{phone_number}/conversational_components
+        // patch /whatsapp/phone_numbers/{phone_number}/conversational_components
         withRawResponse().patchAll(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -88,7 +88,6 @@ internal constructor(private val clientOptions: ClientOptions) :
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -129,7 +128,6 @@ internal constructor(private val clientOptions: ClientOptions) :
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),

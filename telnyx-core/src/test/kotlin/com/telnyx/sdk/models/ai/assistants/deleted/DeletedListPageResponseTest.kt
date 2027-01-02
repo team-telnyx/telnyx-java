@@ -40,7 +40,6 @@ import com.telnyx.sdk.models.ai.assistants.TranscriptionSettings
 import com.telnyx.sdk.models.ai.assistants.TranscriptionSettingsConfig
 import com.telnyx.sdk.models.ai.assistants.WebsocketSettings
 import com.telnyx.sdk.models.ai.assistants.WidgetSettings
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
 import com.telnyx.sdk.models.ai.openai.chat.FunctionDefinition
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
@@ -1113,7 +1112,7 @@ internal class DeletedListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -2155,7 +2154,12 @@ internal class DeletedListPageResponseTest {
             )
         assertThat(deletedListPageResponse.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceEmbeddingMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -3225,7 +3229,7 @@ internal class DeletedListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

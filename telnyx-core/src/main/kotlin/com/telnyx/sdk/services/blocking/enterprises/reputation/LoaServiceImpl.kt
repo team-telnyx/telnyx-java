@@ -17,6 +17,8 @@ import com.telnyx.sdk.core.http.json
 import com.telnyx.sdk.core.http.parseable
 import com.telnyx.sdk.core.prepare
 import com.telnyx.sdk.models.enterprises.reputation.EnterpriseReputationPublicWrapped
+import com.telnyx.sdk.models.enterprises.reputation.loa.LoaListParams
+import com.telnyx.sdk.models.enterprises.reputation.loa.LoaListResponse
 import com.telnyx.sdk.models.enterprises.reputation.loa.LoaRenderParams
 import com.telnyx.sdk.models.enterprises.reputation.loa.LoaUpdateParams
 import java.util.function.Consumer
@@ -40,6 +42,10 @@ class LoaServiceImpl internal constructor(private val clientOptions: ClientOptio
     ): EnterpriseReputationPublicWrapped =
         // patch /enterprises/{enterprise_id}/reputation/loa
         withRawResponse().update(params, requestOptions).parse()
+
+    override fun list(params: LoaListParams, requestOptions: RequestOptions): LoaListResponse =
+        // get /enterprises/{enterprise_id}/reputation/loa
+        withRawResponse().list(params, requestOptions).parse()
 
     override fun render(params: LoaRenderParams, requestOptions: RequestOptions): HttpResponse =
         // post /enterprises/{enterprise_id}/reputation/loa
@@ -81,6 +87,36 @@ class LoaServiceImpl internal constructor(private val clientOptions: ClientOptio
             return errorHandler.handle(response).parseable {
                 response
                     .use { updateHandler.handle(it) }
+                    .also {
+                        if (requestOptions.responseValidation!!) {
+                            it.validate()
+                        }
+                    }
+            }
+        }
+
+        private val listHandler: Handler<LoaListResponse> =
+            jsonHandler<LoaListResponse>(clientOptions.jsonMapper)
+
+        override fun list(
+            params: LoaListParams,
+            requestOptions: RequestOptions,
+        ): HttpResponseFor<LoaListResponse> {
+            // We check here instead of in the params builder because this can be specified
+            // positionally or in the params class.
+            checkRequired("enterpriseId", params.enterpriseId().getOrNull())
+            val request =
+                HttpRequest.builder()
+                    .method(HttpMethod.GET)
+                    .baseUrl(clientOptions.baseUrl())
+                    .addPathSegments("enterprises", params._pathParam(0), "reputation", "loa")
+                    .build()
+                    .prepare(clientOptions, params)
+            val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
+            val response = clientOptions.httpClient.execute(request, requestOptions)
+            return errorHandler.handle(response).parseable {
+                response
+                    .use { listHandler.handle(it) }
                     .also {
                         if (requestOptions.responseValidation!!) {
                             it.validate()

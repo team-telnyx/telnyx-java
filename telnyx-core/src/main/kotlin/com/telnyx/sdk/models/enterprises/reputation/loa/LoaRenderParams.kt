@@ -25,7 +25,9 @@ import kotlin.jvm.optionals.getOrNull
  * block is supplied only when a third-party partner manages the numbers. The response is the PDF
  * itself (unsigned unless a `signature` is provided). Sign it and upload it to the Telnyx Documents
  * API (`POST /v2/documents`, see https://developers.telnyx.com/api/documents) to obtain the
- * `loa_document_id` required by `POST .../reputation`.
+ * `loa_document_id` required by `POST .../reputation`. `GET .../reputation/loa` tells you which
+ * form is rendered; pass its `template_version` as `loa_template_version` together with the
+ * `loa_document_id`.
  */
 class LoaRenderParams
 private constructor(

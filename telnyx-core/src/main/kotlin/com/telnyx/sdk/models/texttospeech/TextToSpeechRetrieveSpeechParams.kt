@@ -18,7 +18,7 @@ import kotlin.jvm.optionals.getOrNull
  * frames with text to synthesize; receive JSON frames containing base64-encoded audio chunks.
  *
  * Supported providers: `aws`, `telnyx`, `azure`, `minimax`, `resemble`, `elevenlabs`, `xai`,
- * `humain`, `soniox`.
+ * `soniox`.
  *
  * **Connection flow:**
  * 1. Open WebSocket with query parameters specifying provider, voice, and model.
@@ -507,8 +507,6 @@ private constructor(
 
             @JvmField val XAI = of("xai")
 
-            @JvmField val HUMAIN = of("humain")
-
             @JvmField val SONIOX = of("soniox")
 
             @JvmStatic fun of(value: String) = Provider(JsonField.of(value))
@@ -523,7 +521,6 @@ private constructor(
             MINIMAX,
             RESEMBLE,
             XAI,
-            HUMAIN,
             SONIOX,
         }
 
@@ -544,7 +541,6 @@ private constructor(
             MINIMAX,
             RESEMBLE,
             XAI,
-            HUMAIN,
             SONIOX,
             /** An enum member indicating that [Provider] was instantiated with an unknown value. */
             _UNKNOWN,
@@ -566,7 +562,6 @@ private constructor(
                 MINIMAX -> Value.MINIMAX
                 RESEMBLE -> Value.RESEMBLE
                 XAI -> Value.XAI
-                HUMAIN -> Value.HUMAIN
                 SONIOX -> Value.SONIOX
                 else -> Value._UNKNOWN
             }
@@ -589,7 +584,6 @@ private constructor(
                 MINIMAX -> Known.MINIMAX
                 RESEMBLE -> Known.RESEMBLE
                 XAI -> Known.XAI
-                HUMAIN -> Known.HUMAIN
                 SONIOX -> Known.SONIOX
                 else -> throw TelnyxInvalidDataException("Unknown Provider: $value")
             }

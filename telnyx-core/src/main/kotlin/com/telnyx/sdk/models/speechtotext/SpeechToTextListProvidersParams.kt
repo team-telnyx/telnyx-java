@@ -290,8 +290,6 @@ private constructor(
 
             @JvmField val PARAKEET = of("parakeet")
 
-            @JvmField val HUMAIN = of("humain")
-
             @JvmField val RESON8 = of("reson8")
 
             @JvmField val FISH = of("fish")
@@ -317,7 +315,6 @@ private constructor(
             XAI,
             SONIOX,
             PARAKEET,
-            HUMAIN,
             RESON8,
             FISH,
             COHERE,
@@ -343,7 +340,6 @@ private constructor(
             XAI,
             SONIOX,
             PARAKEET,
-            HUMAIN,
             RESON8,
             FISH,
             COHERE,
@@ -370,7 +366,6 @@ private constructor(
                 XAI -> Value.XAI
                 SONIOX -> Value.SONIOX
                 PARAKEET -> Value.PARAKEET
-                HUMAIN -> Value.HUMAIN
                 RESON8 -> Value.RESON8
                 FISH -> Value.FISH
                 COHERE -> Value.COHERE
@@ -398,7 +393,6 @@ private constructor(
                 XAI -> Known.XAI
                 SONIOX -> Known.SONIOX
                 PARAKEET -> Known.PARAKEET
-                HUMAIN -> Known.HUMAIN
                 RESON8 -> Known.RESON8
                 FISH -> Known.FISH
                 COHERE -> Known.COHERE

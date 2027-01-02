@@ -99,8 +99,8 @@ private constructor(
      *   `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`), supported
      *   by `TTS2` only.
      * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
-     *   `VoiceId` is a Fish Voice-Library reference ID.
+     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`,
+     *   `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
      * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
      *   model: `tts-rt-v2`. Browse the catalog via the
      *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -109,9 +109,6 @@ private constructor(
      *   `speed` (0.7 to 1.3) and `reduce_silence`.
      * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`, `ara`, `rex`,
      *   `sal`, `leo`.
-     * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices: `sara-en`,
-     *   `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`, `abdullah-ar`. Native Arabic (Saudi
-     *   dialect) and English voices only — no `ModelId` segment.
      *
      * For service_level basic, you may define the gender of the speaker (male or female).
      *
@@ -340,8 +337,8 @@ private constructor(
          *   Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`),
          *   supported by `TTS2` only.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
-         *   `VoiceId` is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`,
+         *   `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -350,9 +347,6 @@ private constructor(
          *   configure `speed` (0.7 to 1.3) and `reduce_silence`.
          * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`, `ara`, `rex`,
          *   `sal`, `leo`.
-         * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-         *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`, `abdullah-ar`.
-         *   Native Arabic (Saudi dialect) and English voices only — no `ModelId` segment.
          *
          * For service_level basic, you may define the gender of the speaker (male or female).
          */
@@ -748,8 +742,8 @@ private constructor(
          *   Use `voice_settings` to configure `delivery_mode` (`STABLE`, `BALANCED`, `CREATIVE`),
          *   supported by `TTS2` only.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
-         *   `VoiceId` is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`,
+         *   `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -758,9 +752,6 @@ private constructor(
          *   configure `speed` (0.7 to 1.3) and `reduce_silence`.
          * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`, `ara`, `rex`,
          *   `sal`, `leo`.
-         * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-         *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`, `abdullah-ar`.
-         *   Native Arabic (Saudi dialect) and English voices only — no `ModelId` segment.
          *
          * For service_level basic, you may define the gender of the speaker (male or female).
          *
@@ -994,7 +985,7 @@ private constructor(
              *   `CREATIVE`), supported by `TTS2` only.
              * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
              *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`,
-             *   `s2-pro`. `VoiceId` is a Fish Voice-Library reference ID.
+             *   `s2-pro`, `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
              * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`).
              *   Supported model: `tts-rt-v2`. Browse the catalog via the
              *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -1003,9 +994,6 @@ private constructor(
              *   `voice_settings` to configure `speed` (0.7 to 1.3) and `reduce_silence`.
              * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`, `ara`,
              *   `rex`, `sal`, `leo`.
-             * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-             *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`, `abdullah-ar`.
-             *   Native Arabic (Saudi dialect) and English voices only — no `ModelId` segment.
              *
              * For service_level basic, you may define the gender of the speaker (male or female).
              */

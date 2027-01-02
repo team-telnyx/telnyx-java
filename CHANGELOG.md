@@ -1,5 +1,19 @@
 # Changelog
 
+## [6.103.0](https://github.com/team-telnyx/telnyx-java/compare/v6.102.0...v6.103.0) (2027-01-02)
+
+
+### Features
+
+* promote from staging 84b91e1 ([424a4fa](https://github.com/team-telnyx/telnyx-java/commit/424a4faa10ecb02a994856fb3f84e91b925c5a2c))
+
+
+### Bug Fixes
+
+* **ci:** use supported Java release readiness triggers ([#269](https://github.com/team-telnyx/telnyx-java/issues/269)) ([ed695a3](https://github.com/team-telnyx/telnyx-java/commit/ed695a3f3c55556fd307f8e8e176da86f20c5c48))
+* **ci:** verify staging-only receipt removal during reconciliation ([#261](https://github.com/team-telnyx/telnyx-java/issues/261)) ([1430283](https://github.com/team-telnyx/telnyx-java/commit/1430283f0764d41fff712c0d56d9cc1eeab52adc))
+* **ci:** wait for active Java analysis on provisional neutral CodeQL ([#271](https://github.com/team-telnyx/telnyx-java/issues/271)) ([6f3534d](https://github.com/team-telnyx/telnyx-java/commit/6f3534d0bbec0a91da012c56d9032e9a356b55d6))
+
 ## [6.102.0](https://github.com/team-telnyx/telnyx-java/compare/v6.101.0...v6.102.0) (2026-12-13)
 
 

@@ -51,6 +51,7 @@ internal class SandboxListPageResponseTest {
                                 .workdir("workdir")
                                 .build()
                         )
+                        .addSecret("string")
                         .startedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .state(SandboxState.QUEUED)
                         .tags(
@@ -111,6 +112,7 @@ internal class SandboxListPageResponseTest {
                             .workdir("workdir")
                             .build()
                     )
+                    .addSecret("string")
                     .startedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                     .state(SandboxState.QUEUED)
                     .tags(
@@ -176,6 +178,7 @@ internal class SandboxListPageResponseTest {
                                 .workdir("workdir")
                                 .build()
                         )
+                        .addSecret("string")
                         .startedAt(OffsetDateTime.parse("2019-12-27T18:11:19.117Z"))
                         .state(SandboxState.QUEUED)
                         .tags(

@@ -42,14 +42,14 @@ class UserDataServiceAsyncImpl internal constructor(private val clientOptions: C
         params: UserDataRetrieveParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UserDataRetrieveResponse> =
-        // get /v2/whatsapp/user_data
+        // get /whatsapp/user_data
         withRawResponse().retrieve(params, requestOptions).mapCancellable { it.parse() }
 
     override fun update(
         params: UserDataUpdateParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<UserDataUpdateResponse> =
-        // patch /v2/whatsapp/user_data
+        // patch /whatsapp/user_data
         withRawResponse().update(params, requestOptions).mapCancellable { it.parse() }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -76,7 +76,7 @@ class UserDataServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "user_data")
+                    .addPathSegments("whatsapp", "user_data")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -108,7 +108,7 @@ class UserDataServiceAsyncImpl internal constructor(private val clientOptions: C
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "user_data")
+                    .addPathSegments("whatsapp", "user_data")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)

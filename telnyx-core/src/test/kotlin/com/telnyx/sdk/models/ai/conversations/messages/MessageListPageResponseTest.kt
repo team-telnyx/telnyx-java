@@ -5,7 +5,7 @@ package com.telnyx.sdk.models.ai.conversations.messages
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import java.time.OffsetDateTime
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -21,6 +21,7 @@ internal class MessageListPageResponseTest {
                         .role(MessageListResponse.Role.USER)
                         .text("text")
                         .createdAt(OffsetDateTime.parse("2025-04-15T13:07:28.764Z"))
+                        .endedAt(OffsetDateTime.parse("2025-04-15T13:07:31.214Z"))
                         .metadata(
                             MessageListResponse.Metadata.builder()
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -42,7 +43,7 @@ internal class MessageListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -57,6 +58,7 @@ internal class MessageListPageResponseTest {
                     .role(MessageListResponse.Role.USER)
                     .text("text")
                     .createdAt(OffsetDateTime.parse("2025-04-15T13:07:28.764Z"))
+                    .endedAt(OffsetDateTime.parse("2025-04-15T13:07:31.214Z"))
                     .metadata(
                         MessageListResponse.Metadata.builder()
                             .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -79,7 +81,12 @@ internal class MessageListPageResponseTest {
             )
         assertThat(messageListPageResponse.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceEmbeddingMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -93,6 +100,7 @@ internal class MessageListPageResponseTest {
                         .role(MessageListResponse.Role.USER)
                         .text("text")
                         .createdAt(OffsetDateTime.parse("2025-04-15T13:07:28.764Z"))
+                        .endedAt(OffsetDateTime.parse("2025-04-15T13:07:31.214Z"))
                         .metadata(
                             MessageListResponse.Metadata.builder()
                                 .putAdditionalProperty("foo", JsonValue.from("string"))
@@ -114,7 +122,7 @@ internal class MessageListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

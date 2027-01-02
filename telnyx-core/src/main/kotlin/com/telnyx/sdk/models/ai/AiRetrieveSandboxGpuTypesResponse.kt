@@ -218,10 +218,7 @@ private constructor(
         (data.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
             (meta.asKnown().getOrNull()?.validity() ?: 0)
 
-    /**
-     * A GPU type you can rent; only types you can rent now are listed. Currently a sandbox of this
-     * type gets a whole node.
-     */
+    /** A GPU type you can rent; only types you can rent now are listed. */
     class Data
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
@@ -257,9 +254,9 @@ private constructor(
         ) : this(allowedCounts, cpu, diskGib, memoryMib, prices, rootDiskGib, type, mutableMapOf())
 
         /**
-         * The GPU counts that can be requested as `gpu.count`. Currently each type lists exactly
-         * one, its node's GPU count, so a sandbox rents the whole node. Read `gpu.count` from this
-         * list rather than hard-coding it.
+         * The GPU counts that can be requested as `gpu.count`, in ascending order. The largest is
+         * the number of GPUs on a node of this type, so it rents the whole node. Read `gpu.count`
+         * from this list rather than hard-coding it.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -292,7 +289,10 @@ private constructor(
         fun memoryMib(): IntRange = memoryMib.getRequired("memory_mib")
 
         /**
-         * Prices, billed per second while running; `null` until published.
+         * Your organization's current price for this type, billed per second while a sandbox runs.
+         * A sandbox costs `amount` × `gpu.count` per minute. Prices can change, and a change
+         * applies to running sandboxes too. `null` when the price isn't available right now; it
+         * doesn't mean the type is free.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -429,8 +429,8 @@ private constructor(
             }
 
             /**
-             * The GPU counts that can be requested as `gpu.count`. Currently each type lists
-             * exactly one, its node's GPU count, so a sandbox rents the whole node. Read
+             * The GPU counts that can be requested as `gpu.count`, in ascending order. The largest
+             * is the number of GPUs on a node of this type, so it rents the whole node. Read
              * `gpu.count` from this list rather than hard-coding it.
              */
             fun allowedCounts(allowedCounts: List<Long>) =
@@ -498,7 +498,12 @@ private constructor(
              */
             fun memoryMib(memoryMib: JsonField<IntRange>) = apply { this.memoryMib = memoryMib }
 
-            /** Prices, billed per second while running; `null` until published. */
+            /**
+             * Your organization's current price for this type, billed per second while a sandbox
+             * runs. A sandbox costs `amount` × `gpu.count` per minute. Prices can change, and a
+             * change applies to running sandboxes too. `null` when the price isn't available right
+             * now; it doesn't mean the type is free.
+             */
             fun prices(prices: List<Price>?) = prices(JsonField.ofNullable(prices))
 
             /** Alias for calling [Builder.prices] with `prices.orElse(null)`. */
@@ -878,7 +883,7 @@ private constructor(
                 "Cpu{defaultValue=$defaultValue, max=$max, additionalProperties=$additionalProperties}"
         }
 
-        /** One billed unit. */
+        /** What one unit of a type costs. */
         class Price
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
@@ -920,7 +925,7 @@ private constructor(
             fun currency(): String = currency.getRequired("currency")
 
             /**
-             * Billing SKU, e.g. `sandbox.node.b300`.
+             * Billing code the type is charged under, e.g. `SANDBOXES-B300-USA`.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
              *   unexpectedly missing or null (e.g. if the server responded with an unexpected
@@ -929,7 +934,7 @@ private constructor(
             fun sku(): String = sku.getRequired("sku")
 
             /**
-             * Billing unit, e.g. `node-second`.
+             * What `amount` pays for: `gpu-minute`, one GPU for one minute.
              *
              * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
              *   unexpectedly missing or null (e.g. if the server responded with an unexpected
@@ -1036,7 +1041,7 @@ private constructor(
                  */
                 fun currency(currency: JsonField<String>) = apply { this.currency = currency }
 
-                /** Billing SKU, e.g. `sandbox.node.b300`. */
+                /** Billing code the type is charged under, e.g. `SANDBOXES-B300-USA`. */
                 fun sku(sku: String) = sku(JsonField.of(sku))
 
                 /**
@@ -1048,7 +1053,7 @@ private constructor(
                  */
                 fun sku(sku: JsonField<String>) = apply { this.sku = sku }
 
-                /** Billing unit, e.g. `node-second`. */
+                /** What `amount` pays for: `gpu-minute`, one GPU for one minute. */
                 fun unit(unit: String) = unit(JsonField.of(unit))
 
                 /**

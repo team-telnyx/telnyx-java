@@ -5,7 +5,7 @@ package com.telnyx.sdk.models.ai.conversations.quality
 import com.telnyx.sdk.core.AutoPager
 import com.telnyx.sdk.core.Page
 import com.telnyx.sdk.core.checkRequired
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import com.telnyx.sdk.services.blocking.ai.conversations.QualityService
 import java.util.Objects
 import java.util.Optional
@@ -33,7 +33,7 @@ private constructor(
      *
      * @see QualityListPageResponse.meta
      */
-    fun meta(): Optional<Meta> = response._meta().getOptional("meta")
+    fun meta(): Optional<InferenceEmbeddingMeta> = response._meta().getOptional("meta")
 
     override fun items(): List<ConversationQuality> = data()
 

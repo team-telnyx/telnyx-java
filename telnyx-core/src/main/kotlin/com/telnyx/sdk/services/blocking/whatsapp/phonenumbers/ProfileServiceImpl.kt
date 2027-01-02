@@ -47,14 +47,14 @@ class ProfileServiceImpl internal constructor(private val clientOptions: ClientO
         params: ProfileRetrieveParams,
         requestOptions: RequestOptions,
     ): ProfileRetrieveResponse =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/profile
+        // get /whatsapp/phone_numbers/{phone_number}/profile
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun update(
         params: ProfileUpdateParams,
         requestOptions: RequestOptions,
     ): ProfileUpdateResponse =
-        // patch /v2/whatsapp/phone_numbers/{phone_number}/profile
+        // patch /whatsapp/phone_numbers/{phone_number}/profile
         withRawResponse().update(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -91,13 +91,7 @@ class ProfileServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments(
-                        "v2",
-                        "whatsapp",
-                        "phone_numbers",
-                        params._pathParam(0),
-                        "profile",
-                    )
+                    .addPathSegments("whatsapp", "phone_numbers", params._pathParam(0), "profile")
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -127,13 +121,7 @@ class ProfileServiceImpl internal constructor(private val clientOptions: ClientO
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments(
-                        "v2",
-                        "whatsapp",
-                        "phone_numbers",
-                        params._pathParam(0),
-                        "profile",
-                    )
+                    .addPathSegments("whatsapp", "phone_numbers", params._pathParam(0), "profile")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)

@@ -36,7 +36,7 @@ interface BusinessAccountService {
     /** Manage Whatsapp business accounts */
     fun settings(): SettingService
 
-    /** Returns the configuration and status of the specified WhatsApp Business Account. */
+    /** Retrieve the details of a specific WhatsApp Business Account. */
     fun retrieve(id: String): BusinessAccountRetrieveResponse =
         retrieve(id, BusinessAccountRetrieveParams.none())
 
@@ -67,7 +67,9 @@ interface BusinessAccountService {
     fun retrieve(id: String, requestOptions: RequestOptions): BusinessAccountRetrieveResponse =
         retrieve(id, BusinessAccountRetrieveParams.none(), requestOptions)
 
-    /** Returns WhatsApp Business Accounts linked to the authenticated Telnyx account. */
+    /**
+     * Retrieve a list of the WhatsApp Business Accounts (WABAs) connected to your Telnyx account.
+     */
     fun list(): BusinessAccountListPage = list(BusinessAccountListParams.none())
 
     /** @see list */
@@ -85,7 +87,7 @@ interface BusinessAccountService {
     fun list(requestOptions: RequestOptions): BusinessAccountListPage =
         list(BusinessAccountListParams.none(), requestOptions)
 
-    /** Unlinks and deletes the specified WhatsApp Business Account resource from Telnyx. */
+    /** Delete a WhatsApp Business Account connection from your Telnyx account. */
     fun delete(id: String) = delete(id, BusinessAccountDeleteParams.none())
 
     /** @see delete */
@@ -135,8 +137,8 @@ interface BusinessAccountService {
         fun settings(): SettingService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}`, but is
-         * otherwise the same as [BusinessAccountService.retrieve].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}`, but is otherwise
+         * the same as [BusinessAccountService.retrieve].
          */
         @MustBeClosed
         fun retrieve(id: String): HttpResponseFor<BusinessAccountRetrieveResponse> =
@@ -182,8 +184,8 @@ interface BusinessAccountService {
             retrieve(id, BusinessAccountRetrieveParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts`, but is otherwise
-         * the same as [BusinessAccountService.list].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts`, but is otherwise the
+         * same as [BusinessAccountService.list].
          */
         @MustBeClosed
         fun list(): HttpResponseFor<BusinessAccountListPage> =
@@ -208,7 +210,7 @@ interface BusinessAccountService {
             list(BusinessAccountListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `delete /v2/whatsapp/business_accounts/{id}`, but is
+         * Returns a raw HTTP response for `delete /whatsapp/business_accounts/{id}`, but is
          * otherwise the same as [BusinessAccountService.delete].
          */
         @MustBeClosed

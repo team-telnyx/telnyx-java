@@ -27,6 +27,7 @@ private constructor(
     private val role: JsonField<Role>,
     private val text: JsonField<String>,
     private val createdAt: JsonField<OffsetDateTime>,
+    private val endedAt: JsonField<OffsetDateTime>,
     private val metadata: JsonField<Metadata>,
     private val sentAt: JsonField<OffsetDateTime>,
     private val toolCalls: JsonField<List<ToolCall>>,
@@ -40,6 +41,9 @@ private constructor(
         @JsonProperty("created_at")
         @ExcludeMissing
         createdAt: JsonField<OffsetDateTime> = JsonMissing.of(),
+        @JsonProperty("ended_at")
+        @ExcludeMissing
+        endedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
         @JsonProperty("metadata") @ExcludeMissing metadata: JsonField<Metadata> = JsonMissing.of(),
         @JsonProperty("sent_at")
         @ExcludeMissing
@@ -47,7 +51,7 @@ private constructor(
         @JsonProperty("tool_calls")
         @ExcludeMissing
         toolCalls: JsonField<List<ToolCall>> = JsonMissing.of(),
-    ) : this(role, text, createdAt, metadata, sentAt, toolCalls, mutableMapOf())
+    ) : this(role, text, createdAt, endedAt, metadata, sentAt, toolCalls, mutableMapOf())
 
     /**
      * The role of the message sender.
@@ -74,6 +78,16 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun createdAt(): Optional<OffsetDateTime> = createdAt.getOptional("created_at")
+
+    /**
+     * When the message turn ended. On user messages, the time end-of-speech was detected; on
+     * assistant messages, the time the response finished. Optional on message create; null while
+     * the message has not ended.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun endedAt(): Optional<OffsetDateTime> = endedAt.getOptional("ended_at")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -119,6 +133,13 @@ private constructor(
     @JsonProperty("created_at")
     @ExcludeMissing
     fun _createdAt(): JsonField<OffsetDateTime> = createdAt
+
+    /**
+     * Returns the raw JSON value of [endedAt].
+     *
+     * Unlike [endedAt], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("ended_at") @ExcludeMissing fun _endedAt(): JsonField<OffsetDateTime> = endedAt
 
     /**
      * Returns the raw JSON value of [metadata].
@@ -175,6 +196,7 @@ private constructor(
         private var role: JsonField<Role>? = null
         private var text: JsonField<String>? = null
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
+        private var endedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var metadata: JsonField<Metadata> = JsonMissing.of()
         private var sentAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var toolCalls: JsonField<MutableList<ToolCall>>? = null
@@ -185,6 +207,7 @@ private constructor(
             role = messageListResponse.role
             text = messageListResponse.text
             createdAt = messageListResponse.createdAt
+            endedAt = messageListResponse.endedAt
             metadata = messageListResponse.metadata
             sentAt = messageListResponse.sentAt
             toolCalls = messageListResponse.toolCalls.map { it.toMutableList() }
@@ -228,6 +251,25 @@ private constructor(
          * supported value.
          */
         fun createdAt(createdAt: JsonField<OffsetDateTime>) = apply { this.createdAt = createdAt }
+
+        /**
+         * When the message turn ended. On user messages, the time end-of-speech was detected; on
+         * assistant messages, the time the response finished. Optional on message create; null
+         * while the message has not ended.
+         */
+        fun endedAt(endedAt: OffsetDateTime?) = endedAt(JsonField.ofNullable(endedAt))
+
+        /** Alias for calling [Builder.endedAt] with `endedAt.orElse(null)`. */
+        fun endedAt(endedAt: Optional<OffsetDateTime>) = endedAt(endedAt.getOrNull())
+
+        /**
+         * Sets [Builder.endedAt] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.endedAt] with a well-typed [OffsetDateTime] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun endedAt(endedAt: JsonField<OffsetDateTime>) = apply { this.endedAt = endedAt }
 
         fun metadata(metadata: Metadata) = metadata(JsonField.of(metadata))
 
@@ -315,6 +357,7 @@ private constructor(
                 checkRequired("role", role),
                 checkRequired("text", text),
                 createdAt,
+                endedAt,
                 metadata,
                 sentAt,
                 (toolCalls ?: JsonMissing.of()).map { it.toImmutable() },
@@ -340,6 +383,7 @@ private constructor(
         role().validate()
         text()
         createdAt()
+        endedAt()
         metadata().ifPresent { it.validate() }
         sentAt()
         toolCalls().ifPresent { it.forEach { it.validate() } }
@@ -364,6 +408,7 @@ private constructor(
         (role.asKnown().getOrNull()?.validity() ?: 0) +
             (if (text.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
+            (if (endedAt.asKnown().isPresent) 1 else 0) +
             (metadata.asKnown().getOrNull()?.validity() ?: 0) +
             (if (sentAt.asKnown().isPresent) 1 else 0) +
             (toolCalls.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0)
@@ -1221,6 +1266,7 @@ private constructor(
             role == other.role &&
             text == other.text &&
             createdAt == other.createdAt &&
+            endedAt == other.endedAt &&
             metadata == other.metadata &&
             sentAt == other.sentAt &&
             toolCalls == other.toolCalls &&
@@ -1228,11 +1274,20 @@ private constructor(
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(role, text, createdAt, metadata, sentAt, toolCalls, additionalProperties)
+        Objects.hash(
+            role,
+            text,
+            createdAt,
+            endedAt,
+            metadata,
+            sentAt,
+            toolCalls,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "MessageListResponse{role=$role, text=$text, createdAt=$createdAt, metadata=$metadata, sentAt=$sentAt, toolCalls=$toolCalls, additionalProperties=$additionalProperties}"
+        "MessageListResponse{role=$role, text=$text, createdAt=$createdAt, endedAt=$endedAt, metadata=$metadata, sentAt=$sentAt, toolCalls=$toolCalls, additionalProperties=$additionalProperties}"
 }

@@ -8,7 +8,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Returns the WhatsApp calling configuration for the specified phone number. */
+/** Retrieve the WhatsApp calling settings for a phone number. */
 class CallingSettingRetrieveParams
 private constructor(
     private val phoneNumber: String?,

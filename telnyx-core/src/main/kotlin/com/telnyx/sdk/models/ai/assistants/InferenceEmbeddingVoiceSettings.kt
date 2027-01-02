@@ -180,12 +180,21 @@ private constructor(
      * every listed value except `Afrikaans`, `Catalan`, `Chinese,Yue`, `Filipino`, `Nynorsk`,
      * `Persian` and `Slovenian`; `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only
      * for Telnyx Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
-     * `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax accepts every
-     * listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`, `Malayalam`, `Marathi`,
-     * `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any other voice, the API accepts every listed
-     * value except the four that are Telnyx Ultra only; whether the hint has an effect depends on
-     * the voice provider. Supports dynamic variable templates like `{{caller_language}}`, resolved
-     * from the assistant's dynamic variables at fetch time.
+     * `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax accepts the
+     * plain language names except `Bengali`, `Georgian`, `Gujarati`, `Kannada`, `Malayalam`,
+     * `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any other voice, the API accepts
+     * every plain language name except the four that are Telnyx Ultra only; whether the hint has an
+     * effect depends on the voice provider. The regional locales in this list are accepted only by
+     * Telnyx Ultra voices; other voices reject them with a `400`. Supports dynamic variable
+     * templates like `{{caller_language}}`, resolved from the assistant's dynamic variables at
+     * fetch time.
+     *
+     * Only Telnyx Ultra voices additionally accept regional locales in `<base>-<REGION>` form
+     * (`es-MX`, `en-GB`, `pt-BR`, …) — the regional locales Cartesia's Sonic 3 synthesis supports,
+     * used to select an accent where the voice offers one. A regional value is matched
+     * case-insensitively and with underscores normalized (`ES-mx` and `es_mx` both save as
+     * `es-MX`); a value that is not a supported locale is rejected with a `400`. This list mirrors
+     * the accepted regional locales; the plain names above stay accepted.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -575,12 +584,20 @@ private constructor(
          * `Nynorsk`, `Persian` and `Slovenian`; `Georgian`, `Kannada`, `Malayalam` and `Tagalog`
          * are accepted only for Telnyx Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`,
          * `French`, `German`, `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and
-         * `Spanish`. MiniMax accepts every listed value except `Bengali`, `Georgian`, `Gujarati`,
-         * `Kannada`, `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any
-         * other voice, the API accepts every listed value except the four that are Telnyx Ultra
-         * only; whether the hint has an effect depends on the voice provider. Supports dynamic
-         * variable templates like `{{caller_language}}`, resolved from the assistant's dynamic
-         * variables at fetch time.
+         * `Spanish`. MiniMax accepts the plain language names except `Bengali`, `Georgian`,
+         * `Gujarati`, `Kannada`, `Malayalam`, `Marathi`, `Māori`, `Punjabi`, `Tagalog` and
+         * `Telugu`. For any other voice, the API accepts every plain language name except the four
+         * that are Telnyx Ultra only; whether the hint has an effect depends on the voice provider.
+         * The regional locales in this list are accepted only by Telnyx Ultra voices; other voices
+         * reject them with a `400`. Supports dynamic variable templates like `{{caller_language}}`,
+         * resolved from the assistant's dynamic variables at fetch time.
+         *
+         * Only Telnyx Ultra voices additionally accept regional locales in `<base>-<REGION>` form
+         * (`es-MX`, `en-GB`, `pt-BR`, …) — the regional locales Cartesia's Sonic 3 synthesis
+         * supports, used to select an accent where the voice offers one. A regional value is
+         * matched case-insensitively and with underscores normalized (`ES-mx` and `es_mx` both save
+         * as `es-MX`); a value that is not a supported locale is rejected with a `400`. This list
+         * mirrors the accepted regional locales; the plain names above stay accepted.
          */
         fun languageBoost(languageBoost: LanguageBoost) = languageBoost(JsonField.of(languageBoost))
 
@@ -2375,12 +2392,21 @@ private constructor(
      * every listed value except `Afrikaans`, `Catalan`, `Chinese,Yue`, `Filipino`, `Nynorsk`,
      * `Persian` and `Slovenian`; `Georgian`, `Kannada`, `Malayalam` and `Tagalog` are accepted only
      * for Telnyx Ultra. Telnyx Qwen3TTS accepts `auto`, `Chinese`, `English`, `French`, `German`,
-     * `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax accepts every
-     * listed value except `Bengali`, `Georgian`, `Gujarati`, `Kannada`, `Malayalam`, `Marathi`,
-     * `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any other voice, the API accepts every listed
-     * value except the four that are Telnyx Ultra only; whether the hint has an effect depends on
-     * the voice provider. Supports dynamic variable templates like `{{caller_language}}`, resolved
-     * from the assistant's dynamic variables at fetch time.
+     * `Italian`, `Japanese`, `Korean`, `Portuguese`, `Russian` and `Spanish`. MiniMax accepts the
+     * plain language names except `Bengali`, `Georgian`, `Gujarati`, `Kannada`, `Malayalam`,
+     * `Marathi`, `Māori`, `Punjabi`, `Tagalog` and `Telugu`. For any other voice, the API accepts
+     * every plain language name except the four that are Telnyx Ultra only; whether the hint has an
+     * effect depends on the voice provider. The regional locales in this list are accepted only by
+     * Telnyx Ultra voices; other voices reject them with a `400`. Supports dynamic variable
+     * templates like `{{caller_language}}`, resolved from the assistant's dynamic variables at
+     * fetch time.
+     *
+     * Only Telnyx Ultra voices additionally accept regional locales in `<base>-<REGION>` form
+     * (`es-MX`, `en-GB`, `pt-BR`, …) — the regional locales Cartesia's Sonic 3 synthesis supports,
+     * used to select an accent where the voice offers one. A regional value is matched
+     * case-insensitively and with underscores normalized (`ES-mx` and `es_mx` both save as
+     * `es-MX`); a value that is not a supported locale is rejected with a `400`. This list mirrors
+     * the accepted regional locales; the plain names above stay accepted.
      */
     class LanguageBoost @JsonCreator private constructor(private val value: JsonField<String>) :
         Enum {
@@ -2499,6 +2525,118 @@ private constructor(
 
             @JvmField val TELUGU = of("Telugu")
 
+            @JvmField val BG_BG = of("bg-BG")
+
+            @JvmField val BN_IN = of("bn-IN")
+
+            @JvmField val CS_CZ = of("cs-CZ")
+
+            @JvmField val DA_DK = of("da-DK")
+
+            @JvmField val DE_DE = of("de-DE")
+
+            @JvmField val EL_GR = of("el-GR")
+
+            @JvmField val EN_AU = of("en-AU")
+
+            @JvmField val EN_CA = of("en-CA")
+
+            @JvmField val EN_GB = of("en-GB")
+
+            @JvmField val EN_IE = of("en-IE")
+
+            @JvmField val EN_IN = of("en-IN")
+
+            @JvmField val EN_NZ = of("en-NZ")
+
+            @JvmField val EN_SG = of("en-SG")
+
+            @JvmField val EN_US = of("en-US")
+
+            @JvmField val EN_ZA = of("en-ZA")
+
+            @JvmField val ES_ES = of("es-ES")
+
+            @JvmField val ES_MX = of("es-MX")
+
+            @JvmField val ES_US = of("es-US")
+
+            @JvmField val FI_FI = of("fi-FI")
+
+            @JvmField val FR_CA = of("fr-CA")
+
+            @JvmField val FR_FR = of("fr-FR")
+
+            @JvmField val GU_IN = of("gu-IN")
+
+            @JvmField val HE_IL = of("he-IL")
+
+            @JvmField val HI_IN = of("hi-IN")
+
+            @JvmField val HR_HR = of("hr-HR")
+
+            @JvmField val HU_HU = of("hu-HU")
+
+            @JvmField val ID_ID = of("id-ID")
+
+            @JvmField val IT_IT = of("it-IT")
+
+            @JvmField val JA_JP = of("ja-JP")
+
+            @JvmField val KA_GE = of("ka-GE")
+
+            @JvmField val KN_IN = of("kn-IN")
+
+            @JvmField val KO_KR = of("ko-KR")
+
+            @JvmField val ML_IN = of("ml-IN")
+
+            @JvmField val MR_IN = of("mr-IN")
+
+            @JvmField val MS_MY = of("ms-MY")
+
+            @JvmField val NL_BE = of("nl-BE")
+
+            @JvmField val NL_NL = of("nl-NL")
+
+            @JvmField val NO_NO = of("no-NO")
+
+            @JvmField val OR_IN = of("or-IN")
+
+            @JvmField val PA_IN = of("pa-IN")
+
+            @JvmField val PL_PL = of("pl-PL")
+
+            @JvmField val PT_BR = of("pt-BR")
+
+            @JvmField val PT_PT = of("pt-PT")
+
+            @JvmField val RO_RO = of("ro-RO")
+
+            @JvmField val RU_RU = of("ru-RU")
+
+            @JvmField val SK_SK = of("sk-SK")
+
+            @JvmField val SV_SE = of("sv-SE")
+
+            @JvmField val TA_IN = of("ta-IN")
+
+            @JvmField val TE_IN = of("te-IN")
+
+            @JvmField val TH_TH = of("th-TH")
+
+            @JvmField val TL_PH = of("tl-PH")
+
+            @JvmField val TR_TR = of("tr-TR")
+
+            @JvmField val UK_UA = of("uk-UA")
+
+            @JvmField val UR_IN = of("ur-IN")
+
+            @JvmField val VI_VN = of("vi-VN")
+
+            @JvmField val ZH_CN = of("zh-CN")
+
             @JvmStatic fun of(value: String) = LanguageBoost(JsonField.of(value))
         }
 
@@ -2555,6 +2693,62 @@ private constructor(
             PUNJABI,
             TAGALOG,
             TELUGU,
+            BG_BG,
+            BN_IN,
+            CS_CZ,
+            DA_DK,
+            DE_DE,
+            EL_GR,
+            EN_AU,
+            EN_CA,
+            EN_GB,
+            EN_IE,
+            EN_IN,
+            EN_NZ,
+            EN_SG,
+            EN_US,
+            EN_ZA,
+            ES_ES,
+            ES_MX,
+            ES_US,
+            FI_FI,
+            FR_CA,
+            FR_FR,
+            GU_IN,
+            HE_IL,
+            HI_IN,
+            HR_HR,
+            HU_HU,
+            ID_ID,
+            IT_IT,
+            JA_JP,
+            KA_GE,
+            KN_IN,
+            KO_KR,
+            ML_IN,
+            MR_IN,
+            MS_MY,
+            NL_BE,
+            NL_NL,
+            NO_NO,
+            OR_IN,
+            PA_IN,
+            PL_PL,
+            PT_BR,
+            PT_PT,
+            RO_RO,
+            RU_RU,
+            SK_SK,
+            SV_SE,
+            TA_IN,
+            TE_IN,
+            TH_TH,
+            TL_PH,
+            TR_TR,
+            UK_UA,
+            UR_IN,
+            VI_VN,
+            ZH_CN,
         }
 
         /**
@@ -2618,6 +2812,62 @@ private constructor(
             PUNJABI,
             TAGALOG,
             TELUGU,
+            BG_BG,
+            BN_IN,
+            CS_CZ,
+            DA_DK,
+            DE_DE,
+            EL_GR,
+            EN_AU,
+            EN_CA,
+            EN_GB,
+            EN_IE,
+            EN_IN,
+            EN_NZ,
+            EN_SG,
+            EN_US,
+            EN_ZA,
+            ES_ES,
+            ES_MX,
+            ES_US,
+            FI_FI,
+            FR_CA,
+            FR_FR,
+            GU_IN,
+            HE_IL,
+            HI_IN,
+            HR_HR,
+            HU_HU,
+            ID_ID,
+            IT_IT,
+            JA_JP,
+            KA_GE,
+            KN_IN,
+            KO_KR,
+            ML_IN,
+            MR_IN,
+            MS_MY,
+            NL_BE,
+            NL_NL,
+            NO_NO,
+            OR_IN,
+            PA_IN,
+            PL_PL,
+            PT_BR,
+            PT_PT,
+            RO_RO,
+            RU_RU,
+            SK_SK,
+            SV_SE,
+            TA_IN,
+            TE_IN,
+            TH_TH,
+            TL_PH,
+            TR_TR,
+            UK_UA,
+            UR_IN,
+            VI_VN,
+            ZH_CN,
             /**
              * An enum member indicating that [LanguageBoost] was instantiated with an unknown
              * value.
@@ -2685,6 +2935,62 @@ private constructor(
                 PUNJABI -> Value.PUNJABI
                 TAGALOG -> Value.TAGALOG
                 TELUGU -> Value.TELUGU
+                BG_BG -> Value.BG_BG
+                BN_IN -> Value.BN_IN
+                CS_CZ -> Value.CS_CZ
+                DA_DK -> Value.DA_DK
+                DE_DE -> Value.DE_DE
+                EL_GR -> Value.EL_GR
+                EN_AU -> Value.EN_AU
+                EN_CA -> Value.EN_CA
+                EN_GB -> Value.EN_GB
+                EN_IE -> Value.EN_IE
+                EN_IN -> Value.EN_IN
+                EN_NZ -> Value.EN_NZ
+                EN_SG -> Value.EN_SG
+                EN_US -> Value.EN_US
+                EN_ZA -> Value.EN_ZA
+                ES_ES -> Value.ES_ES
+                ES_MX -> Value.ES_MX
+                ES_US -> Value.ES_US
+                FI_FI -> Value.FI_FI
+                FR_CA -> Value.FR_CA
+                FR_FR -> Value.FR_FR
+                GU_IN -> Value.GU_IN
+                HE_IL -> Value.HE_IL
+                HI_IN -> Value.HI_IN
+                HR_HR -> Value.HR_HR
+                HU_HU -> Value.HU_HU
+                ID_ID -> Value.ID_ID
+                IT_IT -> Value.IT_IT
+                JA_JP -> Value.JA_JP
+                KA_GE -> Value.KA_GE
+                KN_IN -> Value.KN_IN
+                KO_KR -> Value.KO_KR
+                ML_IN -> Value.ML_IN
+                MR_IN -> Value.MR_IN
+                MS_MY -> Value.MS_MY
+                NL_BE -> Value.NL_BE
+                NL_NL -> Value.NL_NL
+                NO_NO -> Value.NO_NO
+                OR_IN -> Value.OR_IN
+                PA_IN -> Value.PA_IN
+                PL_PL -> Value.PL_PL
+                PT_BR -> Value.PT_BR
+                PT_PT -> Value.PT_PT
+                RO_RO -> Value.RO_RO
+                RU_RU -> Value.RU_RU
+                SK_SK -> Value.SK_SK
+                SV_SE -> Value.SV_SE
+                TA_IN -> Value.TA_IN
+                TE_IN -> Value.TE_IN
+                TH_TH -> Value.TH_TH
+                TL_PH -> Value.TL_PH
+                TR_TR -> Value.TR_TR
+                UK_UA -> Value.UK_UA
+                UR_IN -> Value.UR_IN
+                VI_VN -> Value.VI_VN
+                ZH_CN -> Value.ZH_CN
                 else -> Value._UNKNOWN
             }
 
@@ -2750,6 +3056,62 @@ private constructor(
                 PUNJABI -> Known.PUNJABI
                 TAGALOG -> Known.TAGALOG
                 TELUGU -> Known.TELUGU
+                BG_BG -> Known.BG_BG
+                BN_IN -> Known.BN_IN
+                CS_CZ -> Known.CS_CZ
+                DA_DK -> Known.DA_DK
+                DE_DE -> Known.DE_DE
+                EL_GR -> Known.EL_GR
+                EN_AU -> Known.EN_AU
+                EN_CA -> Known.EN_CA
+                EN_GB -> Known.EN_GB
+                EN_IE -> Known.EN_IE
+                EN_IN -> Known.EN_IN
+                EN_NZ -> Known.EN_NZ
+                EN_SG -> Known.EN_SG
+                EN_US -> Known.EN_US
+                EN_ZA -> Known.EN_ZA
+                ES_ES -> Known.ES_ES
+                ES_MX -> Known.ES_MX
+                ES_US -> Known.ES_US
+                FI_FI -> Known.FI_FI
+                FR_CA -> Known.FR_CA
+                FR_FR -> Known.FR_FR
+                GU_IN -> Known.GU_IN
+                HE_IL -> Known.HE_IL
+                HI_IN -> Known.HI_IN
+                HR_HR -> Known.HR_HR
+                HU_HU -> Known.HU_HU
+                ID_ID -> Known.ID_ID
+                IT_IT -> Known.IT_IT
+                JA_JP -> Known.JA_JP
+                KA_GE -> Known.KA_GE
+                KN_IN -> Known.KN_IN
+                KO_KR -> Known.KO_KR
+                ML_IN -> Known.ML_IN
+                MR_IN -> Known.MR_IN
+                MS_MY -> Known.MS_MY
+                NL_BE -> Known.NL_BE
+                NL_NL -> Known.NL_NL
+                NO_NO -> Known.NO_NO
+                OR_IN -> Known.OR_IN
+                PA_IN -> Known.PA_IN
+                PL_PL -> Known.PL_PL
+                PT_BR -> Known.PT_BR
+                PT_PT -> Known.PT_PT
+                RO_RO -> Known.RO_RO
+                RU_RU -> Known.RU_RU
+                SK_SK -> Known.SK_SK
+                SV_SE -> Known.SV_SE
+                TA_IN -> Known.TA_IN
+                TE_IN -> Known.TE_IN
+                TH_TH -> Known.TH_TH
+                TL_PH -> Known.TL_PH
+                TR_TR -> Known.TR_TR
+                UK_UA -> Known.UK_UA
+                UR_IN -> Known.UR_IN
+                VI_VN -> Known.VI_VN
+                ZH_CN -> Known.ZH_CN
                 else -> throw TelnyxInvalidDataException("Unknown LanguageBoost: $value")
             }
 
@@ -2929,6 +3291,11 @@ private constructor(
          * (the common set below is the superset; the API rejects a value the entry's voice does not
          * accept). Set to `auto` for automatic language detection. Dynamic variable templates are
          * only supported on the assistant-level `voice_settings.language_boost`, not on an entry.
+         *
+         * The plain language names here are the common superset; the regional locales in this list
+         * are accepted only when the entry's voice is a Telnyx Ultra voice (`Telnyx.Ultra.*`),
+         * which also accepts them in `<base>-<REGION>` form (`es-MX`, `en-GB`, …), canonicalized
+         * the same way as the parent `voice_settings.language_boost`.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -3258,6 +3625,12 @@ private constructor(
              * not accept). Set to `auto` for automatic language detection. Dynamic variable
              * templates are only supported on the assistant-level `voice_settings.language_boost`,
              * not on an entry.
+             *
+             * The plain language names here are the common superset; the regional locales in this
+             * list are accepted only when the entry's voice is a Telnyx Ultra voice
+             * (`Telnyx.Ultra.*`), which also accepts them in `<base>-<REGION>` form (`es-MX`,
+             * `en-GB`, …), canonicalized the same way as the parent
+             * `voice_settings.language_boost`.
              */
             fun languageBoost(languageBoost: LanguageBoost?) =
                 languageBoost(JsonField.ofNullable(languageBoost))
@@ -3600,6 +3973,11 @@ private constructor(
          * (the common set below is the superset; the API rejects a value the entry's voice does not
          * accept). Set to `auto` for automatic language detection. Dynamic variable templates are
          * only supported on the assistant-level `voice_settings.language_boost`, not on an entry.
+         *
+         * The plain language names here are the common superset; the regional locales in this list
+         * are accepted only when the entry's voice is a Telnyx Ultra voice (`Telnyx.Ultra.*`),
+         * which also accepts them in `<base>-<REGION>` form (`es-MX`, `en-GB`, …), canonicalized
+         * the same way as the parent `voice_settings.language_boost`.
          */
         class LanguageBoost @JsonCreator private constructor(private val value: JsonField<String>) :
             Enum {
@@ -3718,6 +4096,118 @@ private constructor(
 
                 @JvmField val VIETNAMESE = of("Vietnamese")
 
+                @JvmField val BG_BG = of("bg-BG")
+
+                @JvmField val BN_IN = of("bn-IN")
+
+                @JvmField val CS_CZ = of("cs-CZ")
+
+                @JvmField val DA_DK = of("da-DK")
+
+                @JvmField val DE_DE = of("de-DE")
+
+                @JvmField val EL_GR = of("el-GR")
+
+                @JvmField val EN_AU = of("en-AU")
+
+                @JvmField val EN_CA = of("en-CA")
+
+                @JvmField val EN_GB = of("en-GB")
+
+                @JvmField val EN_IE = of("en-IE")
+
+                @JvmField val EN_IN = of("en-IN")
+
+                @JvmField val EN_NZ = of("en-NZ")
+
+                @JvmField val EN_SG = of("en-SG")
+
+                @JvmField val EN_US = of("en-US")
+
+                @JvmField val EN_ZA = of("en-ZA")
+
+                @JvmField val ES_ES = of("es-ES")
+
+                @JvmField val ES_MX = of("es-MX")
+
+                @JvmField val ES_US = of("es-US")
+
+                @JvmField val FI_FI = of("fi-FI")
+
+                @JvmField val FR_CA = of("fr-CA")
+
+                @JvmField val FR_FR = of("fr-FR")
+
+                @JvmField val GU_IN = of("gu-IN")
+
+                @JvmField val HE_IL = of("he-IL")
+
+                @JvmField val HI_IN = of("hi-IN")
+
+                @JvmField val HR_HR = of("hr-HR")
+
+                @JvmField val HU_HU = of("hu-HU")
+
+                @JvmField val ID_ID = of("id-ID")
+
+                @JvmField val IT_IT = of("it-IT")
+
+                @JvmField val JA_JP = of("ja-JP")
+
+                @JvmField val KA_GE = of("ka-GE")
+
+                @JvmField val KN_IN = of("kn-IN")
+
+                @JvmField val KO_KR = of("ko-KR")
+
+                @JvmField val ML_IN = of("ml-IN")
+
+                @JvmField val MR_IN = of("mr-IN")
+
+                @JvmField val MS_MY = of("ms-MY")
+
+                @JvmField val NL_BE = of("nl-BE")
+
+                @JvmField val NL_NL = of("nl-NL")
+
+                @JvmField val NO_NO = of("no-NO")
+
+                @JvmField val OR_IN = of("or-IN")
+
+                @JvmField val PA_IN = of("pa-IN")
+
+                @JvmField val PL_PL = of("pl-PL")
+
+                @JvmField val PT_BR = of("pt-BR")
+
+                @JvmField val PT_PT = of("pt-PT")
+
+                @JvmField val RO_RO = of("ro-RO")
+
+                @JvmField val RU_RU = of("ru-RU")
+
+                @JvmField val SK_SK = of("sk-SK")
+
+                @JvmField val SV_SE = of("sv-SE")
+
+                @JvmField val TA_IN = of("ta-IN")
+
+                @JvmField val TE_IN = of("te-IN")
+
+                @JvmField val TH_TH = of("th-TH")
+
+                @JvmField val TL_PH = of("tl-PH")
+
+                @JvmField val TR_TR = of("tr-TR")
+
+                @JvmField val UK_UA = of("uk-UA")
+
+                @JvmField val UR_IN = of("ur-IN")
+
+                @JvmField val VI_VN = of("vi-VN")
+
+                @JvmField val ZH_CN = of("zh-CN")
+
                 @JvmStatic fun of(value: String) = LanguageBoost(JsonField.of(value))
             }
 
@@ -3774,6 +4264,62 @@ private constructor(
                 TURKISH,
                 UKRAINIAN,
                 VIETNAMESE,
+                BG_BG,
+                BN_IN,
+                CS_CZ,
+                DA_DK,
+                DE_DE,
+                EL_GR,
+                EN_AU,
+                EN_CA,
+                EN_GB,
+                EN_IE,
+                EN_IN,
+                EN_NZ,
+                EN_SG,
+                EN_US,
+                EN_ZA,
+                ES_ES,
+                ES_MX,
+                ES_US,
+                FI_FI,
+                FR_CA,
+                FR_FR,
+                GU_IN,
+                HE_IL,
+                HI_IN,
+                HR_HR,
+                HU_HU,
+                ID_ID,
+                IT_IT,
+                JA_JP,
+                KA_GE,
+                KN_IN,
+                KO_KR,
+                ML_IN,
+                MR_IN,
+                MS_MY,
+                NL_BE,
+                NL_NL,
+                NO_NO,
+                OR_IN,
+                PA_IN,
+                PL_PL,
+                PT_BR,
+                PT_PT,
+                RO_RO,
+                RU_RU,
+                SK_SK,
+                SV_SE,
+                TA_IN,
+                TE_IN,
+                TH_TH,
+                TL_PH,
+                TR_TR,
+                UK_UA,
+                UR_IN,
+                VI_VN,
+                ZH_CN,
             }
 
             /**
@@ -3837,6 +4383,62 @@ private constructor(
                 TURKISH,
                 UKRAINIAN,
                 VIETNAMESE,
+                BG_BG,
+                BN_IN,
+                CS_CZ,
+                DA_DK,
+                DE_DE,
+                EL_GR,
+                EN_AU,
+                EN_CA,
+                EN_GB,
+                EN_IE,
+                EN_IN,
+                EN_NZ,
+                EN_SG,
+                EN_US,
+                EN_ZA,
+                ES_ES,
+                ES_MX,
+                ES_US,
+                FI_FI,
+                FR_CA,
+                FR_FR,
+                GU_IN,
+                HE_IL,
+                HI_IN,
+                HR_HR,
+                HU_HU,
+                ID_ID,
+                IT_IT,
+                JA_JP,
+                KA_GE,
+                KN_IN,
+                KO_KR,
+                ML_IN,
+                MR_IN,
+                MS_MY,
+                NL_BE,
+                NL_NL,
+                NO_NO,
+                OR_IN,
+                PA_IN,
+                PL_PL,
+                PT_BR,
+                PT_PT,
+                RO_RO,
+                RU_RU,
+                SK_SK,
+                SV_SE,
+                TA_IN,
+                TE_IN,
+                TH_TH,
+                TL_PH,
+                TR_TR,
+                UK_UA,
+                UR_IN,
+                VI_VN,
+                ZH_CN,
                 /**
                  * An enum member indicating that [LanguageBoost] was instantiated with an unknown
                  * value.
@@ -3904,6 +4506,62 @@ private constructor(
                     TURKISH -> Value.TURKISH
                     UKRAINIAN -> Value.UKRAINIAN
                     VIETNAMESE -> Value.VIETNAMESE
+                    BG_BG -> Value.BG_BG
+                    BN_IN -> Value.BN_IN
+                    CS_CZ -> Value.CS_CZ
+                    DA_DK -> Value.DA_DK
+                    DE_DE -> Value.DE_DE
+                    EL_GR -> Value.EL_GR
+                    EN_AU -> Value.EN_AU
+                    EN_CA -> Value.EN_CA
+                    EN_GB -> Value.EN_GB
+                    EN_IE -> Value.EN_IE
+                    EN_IN -> Value.EN_IN
+                    EN_NZ -> Value.EN_NZ
+                    EN_SG -> Value.EN_SG
+                    EN_US -> Value.EN_US
+                    EN_ZA -> Value.EN_ZA
+                    ES_ES -> Value.ES_ES
+                    ES_MX -> Value.ES_MX
+                    ES_US -> Value.ES_US
+                    FI_FI -> Value.FI_FI
+                    FR_CA -> Value.FR_CA
+                    FR_FR -> Value.FR_FR
+                    GU_IN -> Value.GU_IN
+                    HE_IL -> Value.HE_IL
+                    HI_IN -> Value.HI_IN
+                    HR_HR -> Value.HR_HR
+                    HU_HU -> Value.HU_HU
+                    ID_ID -> Value.ID_ID
+                    IT_IT -> Value.IT_IT
+                    JA_JP -> Value.JA_JP
+                    KA_GE -> Value.KA_GE
+                    KN_IN -> Value.KN_IN
+                    KO_KR -> Value.KO_KR
+                    ML_IN -> Value.ML_IN
+                    MR_IN -> Value.MR_IN
+                    MS_MY -> Value.MS_MY
+                    NL_BE -> Value.NL_BE
+                    NL_NL -> Value.NL_NL
+                    NO_NO -> Value.NO_NO
+                    OR_IN -> Value.OR_IN
+                    PA_IN -> Value.PA_IN
+                    PL_PL -> Value.PL_PL
+                    PT_BR -> Value.PT_BR
+                    PT_PT -> Value.PT_PT
+                    RO_RO -> Value.RO_RO
+                    RU_RU -> Value.RU_RU
+                    SK_SK -> Value.SK_SK
+                    SV_SE -> Value.SV_SE
+                    TA_IN -> Value.TA_IN
+                    TE_IN -> Value.TE_IN
+                    TH_TH -> Value.TH_TH
+                    TL_PH -> Value.TL_PH
+                    TR_TR -> Value.TR_TR
+                    UK_UA -> Value.UK_UA
+                    UR_IN -> Value.UR_IN
+                    VI_VN -> Value.VI_VN
+                    ZH_CN -> Value.ZH_CN
                     else -> Value._UNKNOWN
                 }
 
@@ -3969,6 +4627,62 @@ private constructor(
                     TURKISH -> Known.TURKISH
                     UKRAINIAN -> Known.UKRAINIAN
                     VIETNAMESE -> Known.VIETNAMESE
+                    BG_BG -> Known.BG_BG
+                    BN_IN -> Known.BN_IN
+                    CS_CZ -> Known.CS_CZ
+                    DA_DK -> Known.DA_DK
+                    DE_DE -> Known.DE_DE
+                    EL_GR -> Known.EL_GR
+                    EN_AU -> Known.EN_AU
+                    EN_CA -> Known.EN_CA
+                    EN_GB -> Known.EN_GB
+                    EN_IE -> Known.EN_IE
+                    EN_IN -> Known.EN_IN
+                    EN_NZ -> Known.EN_NZ
+                    EN_SG -> Known.EN_SG
+                    EN_US -> Known.EN_US
+                    EN_ZA -> Known.EN_ZA
+                    ES_ES -> Known.ES_ES
+                    ES_MX -> Known.ES_MX
+                    ES_US -> Known.ES_US
+                    FI_FI -> Known.FI_FI
+                    FR_CA -> Known.FR_CA
+                    FR_FR -> Known.FR_FR
+                    GU_IN -> Known.GU_IN
+                    HE_IL -> Known.HE_IL
+                    HI_IN -> Known.HI_IN
+                    HR_HR -> Known.HR_HR
+                    HU_HU -> Known.HU_HU
+                    ID_ID -> Known.ID_ID
+                    IT_IT -> Known.IT_IT
+                    JA_JP -> Known.JA_JP
+                    KA_GE -> Known.KA_GE
+                    KN_IN -> Known.KN_IN
+                    KO_KR -> Known.KO_KR
+                    ML_IN -> Known.ML_IN
+                    MR_IN -> Known.MR_IN
+                    MS_MY -> Known.MS_MY
+                    NL_BE -> Known.NL_BE
+                    NL_NL -> Known.NL_NL
+                    NO_NO -> Known.NO_NO
+                    OR_IN -> Known.OR_IN
+                    PA_IN -> Known.PA_IN
+                    PL_PL -> Known.PL_PL
+                    PT_BR -> Known.PT_BR
+                    PT_PT -> Known.PT_PT
+                    RO_RO -> Known.RO_RO
+                    RU_RU -> Known.RU_RU
+                    SK_SK -> Known.SK_SK
+                    SV_SE -> Known.SV_SE
+                    TA_IN -> Known.TA_IN
+                    TE_IN -> Known.TE_IN
+                    TH_TH -> Known.TH_TH
+                    TL_PH -> Known.TL_PH
+                    TR_TR -> Known.TR_TR
+                    UK_UA -> Known.UK_UA
+                    UR_IN -> Known.UR_IN
+                    VI_VN -> Known.VI_VN
+                    ZH_CN -> Known.ZH_CN
                     else -> throw TelnyxInvalidDataException("Unknown LanguageBoost: $value")
                 }
 

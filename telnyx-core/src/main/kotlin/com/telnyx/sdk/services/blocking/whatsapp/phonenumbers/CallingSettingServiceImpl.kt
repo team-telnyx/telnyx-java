@@ -40,14 +40,14 @@ class CallingSettingServiceImpl internal constructor(private val clientOptions: 
         params: CallingSettingRetrieveParams,
         requestOptions: RequestOptions,
     ): CallingSettingRetrieveResponse =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/calling_settings
+        // get /whatsapp/phone_numbers/{phone_number}/calling_settings
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun update(
         params: CallingSettingUpdateParams,
         requestOptions: RequestOptions,
     ): CallingSettingUpdateResponse =
-        // patch /v2/whatsapp/phone_numbers/{phone_number}/calling_settings
+        // patch /whatsapp/phone_numbers/{phone_number}/calling_settings
         withRawResponse().update(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -78,7 +78,6 @@ class CallingSettingServiceImpl internal constructor(private val clientOptions: 
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -114,7 +113,6 @@ class CallingSettingServiceImpl internal constructor(private val clientOptions: 
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),

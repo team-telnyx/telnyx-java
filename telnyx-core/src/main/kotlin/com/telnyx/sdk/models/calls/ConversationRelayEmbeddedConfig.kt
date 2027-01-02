@@ -305,8 +305,8 @@ private constructor(
      * - **Inworld:** Use `Inworld.<ModelId>.<VoiceId>` (e.g., `Inworld.Mini.Loretta`,
      *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`, `TTS2`.
      * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
-     *   `VoiceId` is a Fish Voice-Library reference ID.
+     *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`,
+     *   `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
      * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
      *   model: `tts-rt-v2`. Browse the catalog via the
      *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -315,9 +315,6 @@ private constructor(
      *   `speed` (0.7 to 1.3) and `reduce_silence`.
      * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`, `ara`, `rex`,
      *   `sal`, `leo`.
-     * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices: `sara-en`,
-     *   `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`, `abdullah-ar`. Native Arabic (Saudi
-     *   dialect) and English voices only — no `ModelId` segment.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -325,7 +322,8 @@ private constructor(
     fun voice(): Optional<String> = voice.getOptional("voice")
 
     /**
-     * The settings associated with the voice selected
+     * The settings associated with the voice selected. `background_audio` sets audio that loops
+     * under the relay session for its whole duration.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -859,8 +857,8 @@ private constructor(
          * - **Inworld:** Use `Inworld.<ModelId>.<VoiceId>` (e.g., `Inworld.Mini.Loretta`,
          *   `Inworld.Max.Oliver`, `Inworld.TTS2.Loretta`). Supported models: `Mini`, `Max`, `TTS2`.
          * - **Fish Audio:** Use `FishAudio.<ModelId>.<VoiceId>` (e.g.,
-         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`.
-         *   `VoiceId` is a Fish Voice-Library reference ID.
+         *   `FishAudio.s2.1-pro.<reference_id>`). Supported models: `s3-pro`, `s2.1-pro`, `s2-pro`,
+         *   `drama-3`. `VoiceId` is a Fish Voice-Library reference ID.
          * - **Soniox:** Use `Soniox.<ModelId>.<VoiceId>` (e.g., `Soniox.tts-rt-v2.Emma`). Supported
          *   model: `tts-rt-v2`. Browse the catalog via the
          *   [Voices API](https://developers.telnyx.com/api-reference/text-to-speech-commands/list-available-voices).
@@ -869,9 +867,6 @@ private constructor(
          *   configure `speed` (0.7 to 1.3) and `reduce_silence`.
          * - **xAI:** Use `xAI.<VoiceId>` (e.g., `xAI.eve`). Available voices: `eve`, `ara`, `rex`,
          *   `sal`, `leo`.
-         * - **Humain:** Use `Humain.<VoiceId>` (e.g., `Humain.sara-ar`). Available voices:
-         *   `sara-en`, `abdulaziz-en`, `sara-ar`, `abdulaziz-ar`, `nourah-ar`, `abdullah-ar`.
-         *   Native Arabic (Saudi dialect) and English voices only — no `ModelId` segment.
          */
         fun voice(voice: String) = voice(JsonField.of(voice))
 
@@ -883,7 +878,10 @@ private constructor(
          */
         fun voice(voice: JsonField<String>) = apply { this.voice = voice }
 
-        /** The settings associated with the voice selected */
+        /**
+         * The settings associated with the voice selected. `background_audio` sets audio that loops
+         * under the relay session for its whole duration.
+         */
         fun voiceSettings(voiceSettings: VoiceSettings) = voiceSettings(JsonField.of(voiceSettings))
 
         /**
@@ -1471,7 +1469,10 @@ private constructor(
         override fun toString() = value.toString()
     }
 
-    /** The settings associated with the voice selected */
+    /**
+     * The settings associated with the voice selected. `background_audio` sets audio that loops
+     * under the relay session for its whole duration.
+     */
     @JsonDeserialize(using = VoiceSettings.Deserializer::class)
     @JsonSerialize(using = VoiceSettings.Serializer::class)
     class VoiceSettings
