@@ -18,7 +18,7 @@ import kotlin.jvm.optionals.getOrNull
  * Authentication is provided via the standard `Authorization: Bearer <API_KEY>` header.
  *
  * Supported engines: `Azure`, `Deepgram`, `Google`, `Telnyx`, `xAI`, `Speechmatics`, `Soniox`,
- * `Parakeet`, `Humain`, `Reson8`, `Cohere`, `FishAudio`.
+ * `Parakeet`, `Reson8`, `Cohere`, `FishAudio`.
  *
  * **Connection flow:**
  * 1. Open WebSocket with query parameters specifying engine, input format, and language.
@@ -624,8 +624,6 @@ private constructor(
 
             @JvmField val PARAKEET = of("Parakeet")
 
-            @JvmField val HUMAIN = of("Humain")
-
             @JvmField val RESON8 = of("Reson8")
 
             @JvmField val COHERE = of("Cohere")
@@ -645,7 +643,6 @@ private constructor(
             SPEECHMATICS,
             SONIOX,
             PARAKEET,
-            HUMAIN,
             RESON8,
             COHERE,
             FISH_AUDIO,
@@ -669,7 +666,6 @@ private constructor(
             SPEECHMATICS,
             SONIOX,
             PARAKEET,
-            HUMAIN,
             RESON8,
             COHERE,
             FISH_AUDIO,
@@ -697,7 +693,6 @@ private constructor(
                 SPEECHMATICS -> Value.SPEECHMATICS
                 SONIOX -> Value.SONIOX
                 PARAKEET -> Value.PARAKEET
-                HUMAIN -> Value.HUMAIN
                 RESON8 -> Value.RESON8
                 COHERE -> Value.COHERE
                 FISH_AUDIO -> Value.FISH_AUDIO
@@ -723,7 +718,6 @@ private constructor(
                 SPEECHMATICS -> Known.SPEECHMATICS
                 SONIOX -> Known.SONIOX
                 PARAKEET -> Known.PARAKEET
-                HUMAIN -> Known.HUMAIN
                 RESON8 -> Known.RESON8
                 COHERE -> Known.COHERE
                 FISH_AUDIO -> Known.FISH_AUDIO
@@ -846,8 +840,6 @@ private constructor(
 
             @JvmField val OMI_HEALTH_OMI_MED_STT_V1 = of("omi-health/omi-med-stt-v1")
 
-            @JvmField val HUMAIN_REALTIME = of("humain/realtime")
-
             @JvmField val RESON8_TURNS = of("reson8/turns")
 
             @JvmField val FISH_TRANSCRIBE_STREAM_2 = of("fish/transcribe-stream-2")
@@ -879,7 +871,6 @@ private constructor(
             SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
-            HUMAIN_REALTIME,
             RESON8_TURNS,
             FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
@@ -915,7 +906,6 @@ private constructor(
             SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
-            HUMAIN_REALTIME,
             RESON8_TURNS,
             FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
@@ -952,7 +942,6 @@ private constructor(
                 SONIOX_STT_RT_V6 -> Value.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Value.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Value.OMI_HEALTH_OMI_MED_STT_V1
-                HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
                 RESON8_TURNS -> Value.RESON8_TURNS
                 FISH_TRANSCRIBE_STREAM_2 -> Value.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Value.COHERE_AR_STT
@@ -990,7 +979,6 @@ private constructor(
                 SONIOX_STT_RT_V6 -> Known.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Known.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Known.OMI_HEALTH_OMI_MED_STT_V1
-                HUMAIN_REALTIME -> Known.HUMAIN_REALTIME
                 RESON8_TURNS -> Known.RESON8_TURNS
                 FISH_TRANSCRIBE_STREAM_2 -> Known.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Known.COHERE_AR_STT

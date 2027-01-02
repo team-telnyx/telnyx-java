@@ -20,10 +20,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/**
- * Starts verification of a phone number for the specified WhatsApp Business Account using the
- * requested verification method.
- */
+/** Start the verification process to register a phone number with a WhatsApp Business Account. */
 class PhoneNumberInitializeVerificationParams
 private constructor(
     private val id: String?,

@@ -49,6 +49,7 @@ private constructor(
     private val readinessProbe: JsonField<ReadinessProbe>,
     private val ready: JsonField<Boolean>,
     private val resolved: JsonField<Resolved>,
+    private val secrets: JsonField<List<String>>,
     private val startedAt: JsonField<OffsetDateTime>,
     private val state: JsonField<SandboxState>,
     private val tags: JsonField<Tags>,
@@ -101,6 +102,9 @@ private constructor(
         readinessProbe: JsonField<ReadinessProbe> = JsonMissing.of(),
         @JsonProperty("ready") @ExcludeMissing ready: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("resolved") @ExcludeMissing resolved: JsonField<Resolved> = JsonMissing.of(),
+        @JsonProperty("secrets")
+        @ExcludeMissing
+        secrets: JsonField<List<String>> = JsonMissing.of(),
         @JsonProperty("started_at")
         @ExcludeMissing
         startedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
@@ -139,6 +143,7 @@ private constructor(
         readinessProbe,
         ready,
         resolved,
+        secrets,
         startedAt,
         state,
         tags,
@@ -331,6 +336,15 @@ private constructor(
     fun resolved(): Optional<Resolved> = resolved.getOptional("resolved")
 
     /**
+     * The identifiers of the integration secrets given to the sandbox as environment variables.
+     * Values are never shown.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
+     *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
+     */
+    fun secrets(): List<String> = secrets.getRequired("secrets")
+
+    /**
      * When it entered `running`.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -365,12 +379,12 @@ private constructor(
     fun terminatedAt(): Optional<OffsetDateTime> = terminatedAt.getOptional("terminated_at")
 
     /**
-     * Why the sandbox ended, when there's more to say than `termination_reason`. Set in two cases
+     * Why the sandbox ended, when there's more to say than `termination_reason`. Set in three cases
      * only. With `image_pull_failed`, before the sandbox ran: the registry's own message, or what
      * Telnyx's checks of the image found (the reference, the image's platform, ENTRYPOINT/CMD,
      * WorkingDir or User). Text from your registry is shown as received, cleaned of control
      * characters. With `internal_error`: a short reason from Telnyx, such as the sandbox's disk not
-     * being ready.
+     * being ready. With `secret_not_found`: which secret couldn't be read, and why.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -383,7 +397,9 @@ private constructor(
      * - Before running: `queue_timeout`, `terminated_by_user` (cancelled while queued),
      *   `image_pull_failed` (the image can't be used; `termination_message` says why when it's
      *   known), `no_command` (the image has no ENTRYPOINT or CMD and no `command` was given),
-     *   `account_suspended`, `killed_by_operator`, `spend_limit_reached`, `internal_error`.
+     *   `secret_not_found` (a secret named in `secrets` couldn't be read when the sandbox started;
+     *   `termination_message` says which), `account_suspended`, `killed_by_operator`,
+     *   `spend_limit_reached`, `internal_error`.
      * - From running: `exit` (see `exit_code`), `timeout`, `idle_timeout`, `terminated_by_user`,
      *   `oom_killed`, `disk_limit_exceeded`, `account_suspended`, `killed_by_operator`,
      *   `spend_limit_reached`, `node_lost`, `internal_error`.
@@ -576,6 +592,13 @@ private constructor(
     @JsonProperty("resolved") @ExcludeMissing fun _resolved(): JsonField<Resolved> = resolved
 
     /**
+     * Returns the raw JSON value of [secrets].
+     *
+     * Unlike [secrets], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("secrets") @ExcludeMissing fun _secrets(): JsonField<List<String>> = secrets
+
+    /**
      * Returns the raw JSON value of [startedAt].
      *
      * Unlike [startedAt], this method doesn't throw if the JSON field has an unexpected type.
@@ -681,6 +704,7 @@ private constructor(
          * .readinessProbe()
          * .ready()
          * .resolved()
+         * .secrets()
          * .startedAt()
          * .state()
          * .tags()
@@ -718,6 +742,7 @@ private constructor(
         private var readinessProbe: JsonField<ReadinessProbe>? = null
         private var ready: JsonField<Boolean>? = null
         private var resolved: JsonField<Resolved>? = null
+        private var secrets: JsonField<MutableList<String>>? = null
         private var startedAt: JsonField<OffsetDateTime>? = null
         private var state: JsonField<SandboxState>? = null
         private var tags: JsonField<Tags>? = null
@@ -751,6 +776,7 @@ private constructor(
             readinessProbe = sandbox.readinessProbe
             ready = sandbox.ready
             resolved = sandbox.resolved
+            secrets = sandbox.secrets.map { it.toMutableList() }
             startedAt = sandbox.startedAt
             state = sandbox.state
             tags = sandbox.tags
@@ -1122,6 +1148,35 @@ private constructor(
          */
         fun resolved(resolved: JsonField<Resolved>) = apply { this.resolved = resolved }
 
+        /**
+         * The identifiers of the integration secrets given to the sandbox as environment variables.
+         * Values are never shown.
+         */
+        fun secrets(secrets: List<String>) = secrets(JsonField.of(secrets))
+
+        /**
+         * Sets [Builder.secrets] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.secrets] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun secrets(secrets: JsonField<List<String>>) = apply {
+            this.secrets = secrets.map { it.toMutableList() }
+        }
+
+        /**
+         * Adds a single [String] to [secrets].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addSecret(secret: String) = apply {
+            secrets =
+                (secrets ?: JsonField.of(mutableListOf())).also {
+                    checkKnown("secrets", it).add(secret)
+                }
+        }
+
         /** When it entered `running`. */
         fun startedAt(startedAt: OffsetDateTime?) = startedAt(JsonField.ofNullable(startedAt))
 
@@ -1184,12 +1239,13 @@ private constructor(
         }
 
         /**
-         * Why the sandbox ended, when there's more to say than `termination_reason`. Set in two
+         * Why the sandbox ended, when there's more to say than `termination_reason`. Set in three
          * cases only. With `image_pull_failed`, before the sandbox ran: the registry's own message,
          * or what Telnyx's checks of the image found (the reference, the image's platform,
          * ENTRYPOINT/CMD, WorkingDir or User). Text from your registry is shown as received,
          * cleaned of control characters. With `internal_error`: a short reason from Telnyx, such as
-         * the sandbox's disk not being ready.
+         * the sandbox's disk not being ready. With `secret_not_found`: which secret couldn't be
+         * read, and why.
          */
         fun terminationMessage(terminationMessage: String?) =
             terminationMessage(JsonField.ofNullable(terminationMessage))
@@ -1216,7 +1272,9 @@ private constructor(
          * - Before running: `queue_timeout`, `terminated_by_user` (cancelled while queued),
          *   `image_pull_failed` (the image can't be used; `termination_message` says why when it's
          *   known), `no_command` (the image has no ENTRYPOINT or CMD and no `command` was given),
-         *   `account_suspended`, `killed_by_operator`, `spend_limit_reached`, `internal_error`.
+         *   `secret_not_found` (a secret named in `secrets` couldn't be read when the sandbox
+         *   started; `termination_message` says which), `account_suspended`, `killed_by_operator`,
+         *   `spend_limit_reached`, `internal_error`.
          * - From running: `exit` (see `exit_code`), `timeout`, `idle_timeout`,
          *   `terminated_by_user`, `oom_killed`, `disk_limit_exceeded`, `account_suspended`,
          *   `killed_by_operator`, `spend_limit_reached`, `node_lost`, `internal_error`.
@@ -1324,6 +1382,7 @@ private constructor(
          * .readinessProbe()
          * .ready()
          * .resolved()
+         * .secrets()
          * .startedAt()
          * .state()
          * .tags()
@@ -1359,6 +1418,7 @@ private constructor(
                 checkRequired("readinessProbe", readinessProbe),
                 checkRequired("ready", ready),
                 checkRequired("resolved", resolved),
+                checkRequired("secrets", secrets).map { it.toImmutable() },
                 checkRequired("startedAt", startedAt),
                 checkRequired("state", state),
                 checkRequired("tags", tags),
@@ -1407,6 +1467,7 @@ private constructor(
         readinessProbe().ifPresent { it.validate() }
         ready()
         resolved().ifPresent { it.validate() }
+        secrets()
         startedAt()
         state().validate()
         tags().validate()
@@ -1454,6 +1515,7 @@ private constructor(
             (readinessProbe.asKnown().getOrNull()?.validity() ?: 0) +
             (if (ready.asKnown().isPresent) 1 else 0) +
             (resolved.asKnown().getOrNull()?.validity() ?: 0) +
+            (secrets.asKnown().getOrNull()?.size ?: 0) +
             (if (startedAt.asKnown().isPresent) 1 else 0) +
             (state.asKnown().getOrNull()?.validity() ?: 0) +
             (tags.asKnown().getOrNull()?.validity() ?: 0) +
@@ -2260,7 +2322,9 @@ private constructor(
      * - Before running: `queue_timeout`, `terminated_by_user` (cancelled while queued),
      *   `image_pull_failed` (the image can't be used; `termination_message` says why when it's
      *   known), `no_command` (the image has no ENTRYPOINT or CMD and no `command` was given),
-     *   `account_suspended`, `killed_by_operator`, `spend_limit_reached`, `internal_error`.
+     *   `secret_not_found` (a secret named in `secrets` couldn't be read when the sandbox started;
+     *   `termination_message` says which), `account_suspended`, `killed_by_operator`,
+     *   `spend_limit_reached`, `internal_error`.
      * - From running: `exit` (see `exit_code`), `timeout`, `idle_timeout`, `terminated_by_user`,
      *   `oom_killed`, `disk_limit_exceeded`, `account_suspended`, `killed_by_operator`,
      *   `spend_limit_reached`, `node_lost`, `internal_error`.
@@ -2297,6 +2361,8 @@ private constructor(
 
             @JvmField val NO_COMMAND = of("no_command")
 
+            @JvmField val SECRET_NOT_FOUND = of("secret_not_found")
+
             @JvmField val OOM_KILLED = of("oom_killed")
 
             @JvmField val DISK_LIMIT_EXCEEDED = of("disk_limit_exceeded")
@@ -2323,6 +2389,7 @@ private constructor(
             TERMINATED_BY_USER,
             IMAGE_PULL_FAILED,
             NO_COMMAND,
+            SECRET_NOT_FOUND,
             OOM_KILLED,
             DISK_LIMIT_EXCEEDED,
             ACCOUNT_SUSPENDED,
@@ -2349,6 +2416,7 @@ private constructor(
             TERMINATED_BY_USER,
             IMAGE_PULL_FAILED,
             NO_COMMAND,
+            SECRET_NOT_FOUND,
             OOM_KILLED,
             DISK_LIMIT_EXCEEDED,
             ACCOUNT_SUSPENDED,
@@ -2379,6 +2447,7 @@ private constructor(
                 TERMINATED_BY_USER -> Value.TERMINATED_BY_USER
                 IMAGE_PULL_FAILED -> Value.IMAGE_PULL_FAILED
                 NO_COMMAND -> Value.NO_COMMAND
+                SECRET_NOT_FOUND -> Value.SECRET_NOT_FOUND
                 OOM_KILLED -> Value.OOM_KILLED
                 DISK_LIMIT_EXCEEDED -> Value.DISK_LIMIT_EXCEEDED
                 ACCOUNT_SUSPENDED -> Value.ACCOUNT_SUSPENDED
@@ -2407,6 +2476,7 @@ private constructor(
                 TERMINATED_BY_USER -> Known.TERMINATED_BY_USER
                 IMAGE_PULL_FAILED -> Known.IMAGE_PULL_FAILED
                 NO_COMMAND -> Known.NO_COMMAND
+                SECRET_NOT_FOUND -> Known.SECRET_NOT_FOUND
                 OOM_KILLED -> Known.OOM_KILLED
                 DISK_LIMIT_EXCEEDED -> Known.DISK_LIMIT_EXCEEDED
                 ACCOUNT_SUSPENDED -> Known.ACCOUNT_SUSPENDED
@@ -2505,6 +2575,7 @@ private constructor(
             readinessProbe == other.readinessProbe &&
             ready == other.ready &&
             resolved == other.resolved &&
+            secrets == other.secrets &&
             startedAt == other.startedAt &&
             state == other.state &&
             tags == other.tags &&
@@ -2539,6 +2610,7 @@ private constructor(
             readinessProbe,
             ready,
             resolved,
+            secrets,
             startedAt,
             state,
             tags,
@@ -2554,5 +2626,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Sandbox{id=$id, cidrAllowlist=$cidrAllowlist, command=$command, cpu=$cpu, createdAt=$createdAt, diskGib=$diskGib, env=$env, exitCode=$exitCode, gpu=$gpu, idleTimeout=$idleTimeout, image=$image, logBucket=$logBucket, logsIncomplete=$logsIncomplete, logsIncompleteReason=$logsIncompleteReason, memoryMib=$memoryMib, name=$name, networkMode=$networkMode, queueTimeout=$queueTimeout, readinessProbe=$readinessProbe, ready=$ready, resolved=$resolved, startedAt=$startedAt, state=$state, tags=$tags, terminatedAt=$terminatedAt, terminationMessage=$terminationMessage, terminationReason=$terminationReason, timeout=$timeout, workdir=$workdir, additionalProperties=$additionalProperties}"
+        "Sandbox{id=$id, cidrAllowlist=$cidrAllowlist, command=$command, cpu=$cpu, createdAt=$createdAt, diskGib=$diskGib, env=$env, exitCode=$exitCode, gpu=$gpu, idleTimeout=$idleTimeout, image=$image, logBucket=$logBucket, logsIncomplete=$logsIncomplete, logsIncompleteReason=$logsIncompleteReason, memoryMib=$memoryMib, name=$name, networkMode=$networkMode, queueTimeout=$queueTimeout, readinessProbe=$readinessProbe, ready=$ready, resolved=$resolved, secrets=$secrets, startedAt=$startedAt, state=$state, tags=$tags, terminatedAt=$terminatedAt, terminationMessage=$terminationMessage, terminationReason=$terminationReason, timeout=$timeout, workdir=$workdir, additionalProperties=$additionalProperties}"
 }

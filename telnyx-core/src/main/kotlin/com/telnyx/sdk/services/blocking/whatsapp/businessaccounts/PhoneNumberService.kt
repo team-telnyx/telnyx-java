@@ -26,7 +26,7 @@ interface PhoneNumberService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): PhoneNumberService
 
-    /** Returns phone numbers registered under the specified WhatsApp Business Account. */
+    /** List the phone numbers associated with a WhatsApp Business Account. */
     fun list(id: String): PhoneNumberListPage = list(id, PhoneNumberListParams.none())
 
     /** @see list */
@@ -57,8 +57,7 @@ interface PhoneNumberService {
         list(id, PhoneNumberListParams.none(), requestOptions)
 
     /**
-     * Starts verification of a phone number for the specified WhatsApp Business Account using the
-     * requested verification method.
+     * Start the verification process to register a phone number with a WhatsApp Business Account.
      */
     fun initializeVerification(id: String, params: PhoneNumberInitializeVerificationParams) =
         initializeVerification(id, params, RequestOptions.none())
@@ -95,8 +94,8 @@ interface PhoneNumberService {
         ): PhoneNumberService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/business_accounts/{id}/phone_numbers`,
-         * but is otherwise the same as [PhoneNumberService.list].
+         * Returns a raw HTTP response for `get /whatsapp/business_accounts/{id}/phone_numbers`, but
+         * is otherwise the same as [PhoneNumberService.list].
          */
         @MustBeClosed
         fun list(id: String): HttpResponseFor<PhoneNumberListPage> =
@@ -136,7 +135,7 @@ interface PhoneNumberService {
             list(id, PhoneNumberListParams.none(), requestOptions)
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/business_accounts/{id}/phone_numbers`,
+         * Returns a raw HTTP response for `post /whatsapp/business_accounts/{id}/phone_numbers`,
          * but is otherwise the same as [PhoneNumberService.initializeVerification].
          */
         @MustBeClosed

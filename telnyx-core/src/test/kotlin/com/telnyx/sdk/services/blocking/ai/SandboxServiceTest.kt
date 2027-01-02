@@ -48,6 +48,7 @@ internal class SandboxServiceTest {
                     .readinessProbe(
                         ReadinessProbe.TcpPortProbe.builder().tcpPort(1L).exec(null).build()
                     )
+                    .addSecret("_1k__0")
                     .tags(
                         SandboxCreateParams.Tags.builder()
                             .putAdditionalProperty("project", JsonValue.from("llm-ft"))

@@ -17,6 +17,7 @@ import com.telnyx.sdk.models.agentgateways.AgentGatewayRetrieveParams
 import com.telnyx.sdk.models.agentgateways.AgentGatewayRetrieveSpendLogsParams
 import com.telnyx.sdk.models.agentgateways.AgentGatewayRetrieveSpendLogsResponse
 import com.telnyx.sdk.services.blocking.agentgateways.ApiService
+import com.telnyx.sdk.services.blocking.agentgateways.CaCertificateService
 import com.telnyx.sdk.services.blocking.agentgateways.GuardrailService
 import com.telnyx.sdk.services.blocking.agentgateways.KeyService
 import com.telnyx.sdk.services.blocking.agentgateways.McpServerService
@@ -59,6 +60,9 @@ interface AgentGatewayService {
 
     /** Teams on an instance: shared model lists, budgets, and rate limits. */
     fun teams(): TeamService
+
+    /** Custom CA certificates an instance trusts for outbound HTTPS calls. */
+    fun caCertificates(): CaCertificateService
 
     /**
      * Creates an Agent Gateway instance on one of the account's WireGuard Interfaces. The instance
@@ -275,6 +279,9 @@ interface AgentGatewayService {
 
         /** Teams on an instance: shared model lists, budgets, and rate limits. */
         fun teams(): TeamService.WithRawResponse
+
+        /** Custom CA certificates an instance trusts for outbound HTTPS calls. */
+        fun caCertificates(): CaCertificateService.WithRawResponse
 
         /**
          * Returns a raw HTTP response for `post /agent_gateways`, but is otherwise the same as

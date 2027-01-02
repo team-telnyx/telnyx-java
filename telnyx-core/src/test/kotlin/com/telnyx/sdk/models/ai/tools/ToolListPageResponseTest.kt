@@ -5,7 +5,7 @@ package com.telnyx.sdk.models.ai.tools
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
 import com.telnyx.sdk.core.JsonValue
 import com.telnyx.sdk.core.jsonMapper
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
+import com.telnyx.sdk.models.ai.assistants.deleted.InferenceEmbeddingMeta
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 
@@ -30,7 +30,7 @@ internal class ToolListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)
@@ -56,7 +56,12 @@ internal class ToolListPageResponseTest {
             )
         assertThat(toolListPageResponse.meta())
             .isEqualTo(
-                Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+                InferenceEmbeddingMeta.builder()
+                    .pageNumber(0L)
+                    .pageSize(0L)
+                    .totalPages(0L)
+                    .totalResults(0L)
+                    .build()
             )
     }
 
@@ -80,7 +85,7 @@ internal class ToolListPageResponseTest {
                         .build()
                 )
                 .meta(
-                    Meta.builder()
+                    InferenceEmbeddingMeta.builder()
                         .pageNumber(0L)
                         .pageSize(0L)
                         .totalPages(0L)

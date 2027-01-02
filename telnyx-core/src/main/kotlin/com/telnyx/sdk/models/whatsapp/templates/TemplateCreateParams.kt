@@ -32,7 +32,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Creates a WhatsApp message template for review and subsequent use in template messages. */
+/**
+ * Create a new WhatsApp message template. Templates must be approved by WhatsApp before they can be
+ * used in messages.
+ */
 class TemplateCreateParams
 private constructor(
     private val body: Body,

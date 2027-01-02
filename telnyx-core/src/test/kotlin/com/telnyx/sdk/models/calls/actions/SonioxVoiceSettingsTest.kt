@@ -14,11 +14,32 @@ internal class SonioxVoiceSettingsTest {
         val sonioxVoiceSettings =
             SonioxVoiceSettings.builder()
                 .type(SonioxVoiceSettings.Type.SONIOX)
+                .backgroundAudio(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
                 .reduceSilence(true)
                 .speed(0.7f)
                 .build()
 
         assertThat(sonioxVoiceSettings.type()).isEqualTo(SonioxVoiceSettings.Type.SONIOX)
+        assertThat(sonioxVoiceSettings.backgroundAudio())
+            .contains(
+                ConversationRelayBackgroundAudio.ofPredefinedMedia(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
+            )
         assertThat(sonioxVoiceSettings.reduceSilence()).contains(true)
         assertThat(sonioxVoiceSettings.speed()).contains(0.7f)
     }
@@ -29,6 +50,15 @@ internal class SonioxVoiceSettingsTest {
         val sonioxVoiceSettings =
             SonioxVoiceSettings.builder()
                 .type(SonioxVoiceSettings.Type.SONIOX)
+                .backgroundAudio(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
                 .reduceSilence(true)
                 .speed(0.7f)
                 .build()

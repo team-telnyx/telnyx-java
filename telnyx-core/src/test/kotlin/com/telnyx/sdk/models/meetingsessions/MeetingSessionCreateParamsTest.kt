@@ -69,6 +69,12 @@ internal class MeetingSessionCreateParamsTest {
                 MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP
             )
             .recordingView(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
+            .signIn(
+                MeetingSessionCreateParams.SignIn.builder()
+                    .loginGroupId("blg_Ab12Cd34Ef56Gh78")
+                    .mode(MeetingSessionCreateParams.SignIn.Mode.ONLY_IF_REQUIRED)
+                    .build()
+            )
             .speakOnEnter("x")
             .summarizeOnEnd(true)
             .voice("x")
@@ -137,6 +143,12 @@ internal class MeetingSessionCreateParamsTest {
                     MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP
                 )
                 .recordingView(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
+                .signIn(
+                    MeetingSessionCreateParams.SignIn.builder()
+                        .loginGroupId("blg_Ab12Cd34Ef56Gh78")
+                        .mode(MeetingSessionCreateParams.SignIn.Mode.ONLY_IF_REQUIRED)
+                        .build()
+                )
                 .speakOnEnter("x")
                 .summarizeOnEnd(true)
                 .voice("x")
@@ -212,6 +224,13 @@ internal class MeetingSessionCreateParamsTest {
             .contains(MeetingSessionCreateParams.RecordingScreenshareParticipants.OVERLAP)
         assertThat(body.recordingView())
             .contains(MeetingSessionCreateParams.RecordingView.SPEAKER_VIEW)
+        assertThat(body.signIn())
+            .contains(
+                MeetingSessionCreateParams.SignIn.builder()
+                    .loginGroupId("blg_Ab12Cd34Ef56Gh78")
+                    .mode(MeetingSessionCreateParams.SignIn.Mode.ONLY_IF_REQUIRED)
+                    .build()
+            )
         assertThat(body.speakOnEnter()).contains("x")
         assertThat(body.summarizeOnEnd()).contains(true)
         assertThat(body.voice()).contains("x")

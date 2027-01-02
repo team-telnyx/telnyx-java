@@ -39,14 +39,14 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
         params: TemplateCreateParams,
         requestOptions: RequestOptions,
     ): TemplateCreateResponse =
-        // post /v2/whatsapp/message_templates
+        // post /whatsapp/message_templates
         withRawResponse().create(params, requestOptions).parse()
 
     override fun list(
         params: TemplateListParams,
         requestOptions: RequestOptions,
     ): TemplateListPage =
-        // get /v2/whatsapp/message_templates
+        // get /whatsapp/message_templates
         withRawResponse().list(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -73,7 +73,7 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "message_templates")
+                    .addPathSegments("whatsapp", "message_templates")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)
@@ -101,7 +101,7 @@ class TemplateServiceImpl internal constructor(private val clientOptions: Client
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "message_templates")
+                    .addPathSegments("whatsapp", "message_templates")
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))

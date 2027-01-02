@@ -103,22 +103,19 @@ private constructor(
      * For `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto` omits the language
      * hint and lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`) bias detection toward
      * that language; `settings.language_hints` can pin multiple languages at once instead. For
-     * `humain/realtime`, supported values are `ar`, `en`, `codeswitch` (Arabic/English
-     * code-switching), and `auto` (resolves server-side to code-switching). Unlike other models,
-     * `humain/realtime` does not fall back to `auto` when `language` is omitted — omitting it
-     * applies `en` instead. For `reson8/turns`, supported values are `auto` (or unset) for
-     * automatic language detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`,
-     * `pl`, `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`, supported
-     * values are `ar` and `en`; unlike other models, this model does not auto-detect and defaults
-     * to `ar` when `language` is omitted. For `speechmatics/linden-1`, there is no auto-detect; set
-     * a code from Speechmatics' Realtime language list (67 language codes, including
-     * `es-bilingual-en` for Spanish and English bilingual, and the spelling and script variants
-     * `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses the default spelling);
-     * unset defaults to `en`, while an explicit `auto`, `auto_beta`, or `multi` is rejected with
-     * a 400. For `fish/transcribe-stream-2`, supported values are `auto` (the default) and `ar`,
-     * `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`,
-     * `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio
-     * detects the language of each turn, so a code is validated but does not change recognition.
+     * `reson8/turns`, supported values are `auto` (or unset) for automatic language detection, and
+     * the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the
+     * transcription language. For `cohere/ar-stt`, supported values are `ar` and `en`; unlike other
+     * models, this model does not auto-detect and defaults to `ar` when `language` is omitted. For
+     * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics' Realtime
+     * language list (67 language codes, including `es-bilingual-en` for Spanish and English
+     * bilingual, and the spelling and script variants `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and
+     * `cmn-Hant`; `en` alone uses the default spelling); unset defaults to `en`, while an explicit
+     * `auto`, `auto_beta`, or `multi` is rejected with a 400. For `fish/transcribe-stream-2`,
+     * supported values are `auto` (the default) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`,
+     * `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`,
+     * `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language of each turn, so a code
+     * is validated but does not change recognition.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -148,8 +145,6 @@ private constructor(
      *   detection.
      * - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
      *   (Parakeet-based).
-     * - `humain/realtime` is a streaming model with native Arabic and Arabic/English code-switching
-     *   support.
      * - `reson8/turns` is a turn-based streaming model covering 10 European languages with
      *   automatic language detection.
      * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that detects the
@@ -365,24 +360,20 @@ private constructor(
          * and `nl`. For `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6`, `auto`
          * omits the language hint and lets Soniox auto-detect; ISO 639-1 codes (e.g. `en`, `es`)
          * bias detection toward that language; `settings.language_hints` can pin multiple languages
-         * at once instead. For `humain/realtime`, supported values are `ar`, `en`, `codeswitch`
-         * (Arabic/English code-switching), and `auto` (resolves server-side to code-switching).
-         * Unlike other models, `humain/realtime` does not fall back to `auto` when `language` is
-         * omitted — omitting it applies `en` instead. For `reson8/turns`, supported values are
-         * `auto` (or unset) for automatic language detection, and the language codes `nl`, `en`,
-         * `fr`, `fy`, `de`, `it`, `pl`, `pt`, `es`, and `sv` to fix the transcription language. For
-         * `cohere/ar-stt`, supported values are `ar` and `en`; unlike other models, this model does
-         * not auto-detect and defaults to `ar` when `language` is omitted. For
-         * `speechmatics/linden-1`, there is no auto-detect; set a code from Speechmatics' Realtime
-         * language list (67 language codes, including `es-bilingual-en` for Spanish and English
-         * bilingual, and the spelling and script variants `en-US`, `en-GB`, `en-AU`, `cmn-Hans`,
-         * and `cmn-Hant`; `en` alone uses the default spelling); unset defaults to `en`, while an
-         * explicit `auto`, `auto_beta`, or `multi` is rejected with a 400. For
-         * `fish/transcribe-stream-2`, supported values are `auto` (the default) and `ar`, `cs`,
-         * `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`, `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`,
-         * `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`, `tl`, `tr`, `vi`, `zh`; Fish Audio
-         * detects the language of each turn, so a code is validated but does not change
-         * recognition.
+         * at once instead. For `reson8/turns`, supported values are `auto` (or unset) for automatic
+         * language detection, and the language codes `nl`, `en`, `fr`, `fy`, `de`, `it`, `pl`,
+         * `pt`, `es`, and `sv` to fix the transcription language. For `cohere/ar-stt`, supported
+         * values are `ar` and `en`; unlike other models, this model does not auto-detect and
+         * defaults to `ar` when `language` is omitted. For `speechmatics/linden-1`, there is no
+         * auto-detect; set a code from Speechmatics' Realtime language list (67 language codes,
+         * including `es-bilingual-en` for Spanish and English bilingual, and the spelling and
+         * script variants `en-US`, `en-GB`, `en-AU`, `cmn-Hans`, and `cmn-Hant`; `en` alone uses
+         * the default spelling); unset defaults to `en`, while an explicit `auto`, `auto_beta`, or
+         * `multi` is rejected with a 400. For `fish/transcribe-stream-2`, supported values are
+         * `auto` (the default) and `ar`, `cs`, `da`, `de`, `el`, `en`, `es`, `fa`, `fi`, `fr`,
+         * `hi`, `hu`, `id`, `it`, `ja`, `ko`, `mk`, `ms`, `nl`, `pl`, `pt`, `ro`, `ru`, `sv`, `th`,
+         * `tl`, `tr`, `vi`, `zh`; Fish Audio detects the language of each turn, so a code is
+         * validated but does not change recognition.
          */
         fun language(language: String) = language(JsonField.of(language))
 
@@ -419,8 +410,6 @@ private constructor(
          *   detection.
          * - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
          *   (Parakeet-based).
-         * - `humain/realtime` is a streaming model with native Arabic and Arabic/English
-         *   code-switching support.
          * - `reson8/turns` is a turn-based streaming model covering 10 European languages with
          *   automatic language detection.
          * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that detects
@@ -586,8 +575,6 @@ private constructor(
      *   detection.
      * - `omi-health/omi-med-stt-v1` is an English-only medical transcription model
      *   (Parakeet-based).
-     * - `humain/realtime` is a streaming model with native Arabic and Arabic/English code-switching
-     *   support.
      * - `reson8/turns` is a turn-based streaming model covering 10 European languages with
      *   automatic language detection.
      * - `fish/transcribe-stream-2` is a vendor-hosted turn-based streaming model that detects the
@@ -647,8 +634,6 @@ private constructor(
 
             @JvmField val OMI_HEALTH_OMI_MED_STT_V1 = of("omi-health/omi-med-stt-v1")
 
-            @JvmField val HUMAIN_REALTIME = of("humain/realtime")
-
             @JvmField val RESON8_TURNS = of("reson8/turns")
 
             @JvmField val FISH_TRANSCRIBE_STREAM_2 = of("fish/transcribe-stream-2")
@@ -682,7 +667,6 @@ private constructor(
             SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
-            HUMAIN_REALTIME,
             RESON8_TURNS,
             FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
@@ -717,7 +701,6 @@ private constructor(
             SONIOX_STT_RT_V6,
             NVIDIA_PARAKEET_V3,
             OMI_HEALTH_OMI_MED_STT_V1,
-            HUMAIN_REALTIME,
             RESON8_TURNS,
             FISH_TRANSCRIBE_STREAM_2,
             COHERE_AR_STT,
@@ -753,7 +736,6 @@ private constructor(
                 SONIOX_STT_RT_V6 -> Value.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Value.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Value.OMI_HEALTH_OMI_MED_STT_V1
-                HUMAIN_REALTIME -> Value.HUMAIN_REALTIME
                 RESON8_TURNS -> Value.RESON8_TURNS
                 FISH_TRANSCRIBE_STREAM_2 -> Value.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Value.COHERE_AR_STT
@@ -790,7 +772,6 @@ private constructor(
                 SONIOX_STT_RT_V6 -> Known.SONIOX_STT_RT_V6
                 NVIDIA_PARAKEET_V3 -> Known.NVIDIA_PARAKEET_V3
                 OMI_HEALTH_OMI_MED_STT_V1 -> Known.OMI_HEALTH_OMI_MED_STT_V1
-                HUMAIN_REALTIME -> Known.HUMAIN_REALTIME
                 RESON8_TURNS -> Known.RESON8_TURNS
                 FISH_TRANSCRIBE_STREAM_2 -> Known.FISH_TRANSCRIBE_STREAM_2
                 COHERE_AR_STT -> Known.COHERE_AR_STT

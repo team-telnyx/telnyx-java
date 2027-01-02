@@ -20,7 +20,10 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Updates the conversational components configured for the specified WhatsApp phone number. */
+/**
+ * Update the conversational components configuration, such as welcome messages and commands, for a
+ * WhatsApp phone number.
+ */
 class ConversationalComponentPatchAllParams
 private constructor(
     private val phoneNumber: String?,

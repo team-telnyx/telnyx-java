@@ -16,6 +16,8 @@ import com.telnyx.sdk.services.async.AdvancedOrderServiceAsync
 import com.telnyx.sdk.services.async.AdvancedOrderServiceAsyncImpl
 import com.telnyx.sdk.services.async.AgentGatewayServiceAsync
 import com.telnyx.sdk.services.async.AgentGatewayServiceAsyncImpl
+import com.telnyx.sdk.services.async.AgentRepoServiceAsync
+import com.telnyx.sdk.services.async.AgentRepoServiceAsyncImpl
 import com.telnyx.sdk.services.async.AiServiceAsync
 import com.telnyx.sdk.services.async.AiServiceAsyncImpl
 import com.telnyx.sdk.services.async.AlphanumericSenderIdServiceAsync
@@ -180,6 +182,8 @@ import com.telnyx.sdk.services.async.ManagedAccountServiceAsync
 import com.telnyx.sdk.services.async.ManagedAccountServiceAsyncImpl
 import com.telnyx.sdk.services.async.MediaServiceAsync
 import com.telnyx.sdk.services.async.MediaServiceAsyncImpl
+import com.telnyx.sdk.services.async.MeetingBotLoginGroupServiceAsync
+import com.telnyx.sdk.services.async.MeetingBotLoginGroupServiceAsyncImpl
 import com.telnyx.sdk.services.async.MeetingBotServiceAsync
 import com.telnyx.sdk.services.async.MeetingBotServiceAsyncImpl
 import com.telnyx.sdk.services.async.MeetingSessionServiceAsync
@@ -388,6 +392,8 @@ import com.telnyx.sdk.services.async.VoiceCloneServiceAsync
 import com.telnyx.sdk.services.async.VoiceCloneServiceAsyncImpl
 import com.telnyx.sdk.services.async.VoiceDesignServiceAsync
 import com.telnyx.sdk.services.async.VoiceDesignServiceAsyncImpl
+import com.telnyx.sdk.services.async.VoiceSampleServiceAsync
+import com.telnyx.sdk.services.async.VoiceSampleServiceAsyncImpl
 import com.telnyx.sdk.services.async.VoiceSdkCallReportServiceAsync
 import com.telnyx.sdk.services.async.VoiceSdkCallReportServiceAsyncImpl
 import com.telnyx.sdk.services.async.WebSearchServiceAsync
@@ -433,802 +439,644 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
         WithRawResponseImpl(clientOptions)
     }
 
-    private val browserSessions: BrowserSessionServiceAsync by lazy {
-        BrowserSessionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val services = java.util.concurrent.ConcurrentHashMap<Class<*>, Any>()
 
-    private val legacy: LegacyServiceAsync by lazy {
-        LegacyServiceAsyncImpl(clientOptionsWithUserAgent)
+    private inline fun <reified T : Any> service(create: () -> T): T {
+        val key = T::class.java
+        services[key]?.let {
+            return key.cast(it)
+        }
+        synchronized(services) {
+            val value = services[key] ?: create().also { services[key] = it }
+            return key.cast(value)
+        }
     }
 
-    private val oauth: OAuthServiceAsync by lazy {
-        OAuthServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val browserSessions: BrowserSessionServiceAsync
+        get() = service { BrowserSessionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val oauthClients: OAuthClientServiceAsync by lazy {
-        OAuthClientServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val legacy: LegacyServiceAsync
+        get() = service { LegacyServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val oauthGrants: OAuthGrantServiceAsync by lazy {
-        OAuthGrantServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val oauth: OAuthServiceAsync
+        get() = service { OAuthServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val webhooks: WebhookServiceAsync by lazy {
-        WebhookServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val oauthClients: OAuthClientServiceAsync
+        get() = service { OAuthClientServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val accessIpAddress: AccessIpAddressServiceAsync by lazy {
-        AccessIpAddressServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val oauthGrants: OAuthGrantServiceAsync
+        get() = service { OAuthGrantServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val accessIpRanges: AccessIpRangeServiceAsync by lazy {
-        AccessIpRangeServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val webhooks: WebhookServiceAsync
+        get() = service { WebhookServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val actions: ActionServiceAsync by lazy {
-        ActionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val accessIpAddress: AccessIpAddressServiceAsync
+        get() = service { AccessIpAddressServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val addresses: AddressServiceAsync by lazy {
-        AddressServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val accessIpRanges: AccessIpRangeServiceAsync
+        get() = service { AccessIpRangeServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val advancedOrders: AdvancedOrderServiceAsync by lazy {
-        AdvancedOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val actions: ActionServiceAsync
+        get() = service { ActionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val ai: AiServiceAsync by lazy { AiServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val addresses: AddressServiceAsync
+        get() = service { AddressServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val auditEvents: AuditEventServiceAsync by lazy {
-        AuditEventServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val advancedOrders: AdvancedOrderServiceAsync
+        get() = service { AdvancedOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val authenticationProviders: AuthenticationProviderServiceAsync by lazy {
-        AuthenticationProviderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val ai: AiServiceAsync
+        get() = service { AiServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val availablePhoneNumberBlocks: AvailablePhoneNumberBlockServiceAsync by lazy {
-        AvailablePhoneNumberBlockServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val auditEvents: AuditEventServiceAsync
+        get() = service { AuditEventServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val availablePhoneNumbers: AvailablePhoneNumberServiceAsync by lazy {
-        AvailablePhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val authenticationProviders: AuthenticationProviderServiceAsync
+        get() = service { AuthenticationProviderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val balance: BalanceServiceAsync by lazy {
-        BalanceServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val availablePhoneNumberBlocks: AvailablePhoneNumberBlockServiceAsync
+        get() = service { AvailablePhoneNumberBlockServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val billingGroups: BillingGroupServiceAsync by lazy {
-        BillingGroupServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val availablePhoneNumbers: AvailablePhoneNumberServiceAsync
+        get() = service { AvailablePhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val bulkSimCardActions: BulkSimCardActionServiceAsync by lazy {
-        BulkSimCardActionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val balance: BalanceServiceAsync
+        get() = service { BalanceServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val bundlePricing: BundlePricingServiceAsync by lazy {
-        BundlePricingServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val billingGroups: BillingGroupServiceAsync
+        get() = service { BillingGroupServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val callControlApplications: CallControlApplicationServiceAsync by lazy {
-        CallControlApplicationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val bulkSimCardActions: BulkSimCardActionServiceAsync
+        get() = service { BulkSimCardActionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val callEvents: CallEventServiceAsync by lazy {
-        CallEventServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val bundlePricing: BundlePricingServiceAsync
+        get() = service { BundlePricingServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val calls: CallServiceAsync by lazy { CallServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val callControlApplications: CallControlApplicationServiceAsync
+        get() = service { CallControlApplicationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val channelZones: ChannelZoneServiceAsync by lazy {
-        ChannelZoneServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val callEvents: CallEventServiceAsync
+        get() = service { CallEventServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val chargesBreakdown: ChargesBreakdownServiceAsync by lazy {
-        ChargesBreakdownServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val calls: CallServiceAsync
+        get() = service { CallServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val chargesSummary: ChargesSummaryServiceAsync by lazy {
-        ChargesSummaryServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val channelZones: ChannelZoneServiceAsync
+        get() = service { ChannelZoneServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val comments: CommentServiceAsync by lazy {
-        CommentServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val chargesBreakdown: ChargesBreakdownServiceAsync
+        get() = service { ChargesBreakdownServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val conferences: ConferenceServiceAsync by lazy {
-        ConferenceServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val chargesSummary: ChargesSummaryServiceAsync
+        get() = service { ChargesSummaryServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val connections: ConnectionServiceAsync by lazy {
-        ConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val comments: CommentServiceAsync
+        get() = service { CommentServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val countryCoverage: CountryCoverageServiceAsync by lazy {
-        CountryCoverageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val conferences: ConferenceServiceAsync
+        get() = service { ConferenceServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val credentialConnections: CredentialConnectionServiceAsync by lazy {
-        CredentialConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val connections: ConnectionServiceAsync
+        get() = service { ConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val customStorageCredentials: CustomStorageCredentialServiceAsync by lazy {
-        CustomStorageCredentialServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val countryCoverage: CountryCoverageServiceAsync
+        get() = service { CountryCoverageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val customerServiceRecords: CustomerServiceRecordServiceAsync by lazy {
-        CustomerServiceRecordServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val credentialConnections: CredentialConnectionServiceAsync
+        get() = service { CredentialConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val detailRecords: DetailRecordServiceAsync by lazy {
-        DetailRecordServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val customStorageCredentials: CustomStorageCredentialServiceAsync
+        get() = service { CustomStorageCredentialServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val dialogflowConnections: DialogflowConnectionServiceAsync by lazy {
-        DialogflowConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val customerServiceRecords: CustomerServiceRecordServiceAsync
+        get() = service { CustomerServiceRecordServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val documentLinks: DocumentLinkServiceAsync by lazy {
-        DocumentLinkServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val detailRecords: DetailRecordServiceAsync
+        get() = service { DetailRecordServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val documents: DocumentServiceAsync by lazy {
-        DocumentServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val dialogflowConnections: DialogflowConnectionServiceAsync
+        get() = service { DialogflowConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val dynamicEmergencyAddresses: DynamicEmergencyAddressServiceAsync by lazy {
-        DynamicEmergencyAddressServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val documentLinks: DocumentLinkServiceAsync
+        get() = service { DocumentLinkServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val dynamicEmergencyEndpoints: DynamicEmergencyEndpointServiceAsync by lazy {
-        DynamicEmergencyEndpointServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val documents: DocumentServiceAsync
+        get() = service { DocumentServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val externalConnections: ExternalConnectionServiceAsync by lazy {
-        ExternalConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val dynamicEmergencyAddresses: DynamicEmergencyAddressServiceAsync
+        get() = service { DynamicEmergencyAddressServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val faxApplications: FaxApplicationServiceAsync by lazy {
-        FaxApplicationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val dynamicEmergencyEndpoints: DynamicEmergencyEndpointServiceAsync
+        get() = service { DynamicEmergencyEndpointServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val faxes: FaxServiceAsync by lazy { FaxServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val externalConnections: ExternalConnectionServiceAsync
+        get() = service { ExternalConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val fqdnConnections: FqdnConnectionServiceAsync by lazy {
-        FqdnConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val faxApplications: FaxApplicationServiceAsync
+        get() = service { FaxApplicationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val fqdns: FqdnServiceAsync by lazy { FqdnServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val faxes: FaxServiceAsync
+        get() = service { FaxServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIpAllowedPorts: GlobalIpAllowedPortServiceAsync by lazy {
-        GlobalIpAllowedPortServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val fqdnConnections: FqdnConnectionServiceAsync
+        get() = service { FqdnConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIpAssignments: GlobalIpAssignmentServiceAsync by lazy {
-        GlobalIpAssignmentServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val fqdns: FqdnServiceAsync
+        get() = service { FqdnServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIpAssignmentsUsage: GlobalIpAssignmentsUsageServiceAsync by lazy {
-        GlobalIpAssignmentsUsageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIpAllowedPorts: GlobalIpAllowedPortServiceAsync
+        get() = service { GlobalIpAllowedPortServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIpHealthCheckTypes: GlobalIpHealthCheckTypeServiceAsync by lazy {
-        GlobalIpHealthCheckTypeServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIpAssignments: GlobalIpAssignmentServiceAsync
+        get() = service { GlobalIpAssignmentServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIpHealthChecks: GlobalIpHealthCheckServiceAsync by lazy {
-        GlobalIpHealthCheckServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIpAssignmentsUsage: GlobalIpAssignmentsUsageServiceAsync
+        get() = service { GlobalIpAssignmentsUsageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIpLatency: GlobalIpLatencyServiceAsync by lazy {
-        GlobalIpLatencyServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIpHealthCheckTypes: GlobalIpHealthCheckTypeServiceAsync
+        get() = service { GlobalIpHealthCheckTypeServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIpProtocols: GlobalIpProtocolServiceAsync by lazy {
-        GlobalIpProtocolServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIpHealthChecks: GlobalIpHealthCheckServiceAsync
+        get() = service { GlobalIpHealthCheckServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val globalIps: GlobalIpServiceAsync by lazy {
-        GlobalIpServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIpLatency: GlobalIpLatencyServiceAsync
+        get() = service { GlobalIpLatencyServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val inboundChannels: InboundChannelServiceAsync by lazy {
-        InboundChannelServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIpProtocols: GlobalIpProtocolServiceAsync
+        get() = service { GlobalIpProtocolServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val integrationSecrets: IntegrationSecretServiceAsync by lazy {
-        IntegrationSecretServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val globalIps: GlobalIpServiceAsync
+        get() = service { GlobalIpServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val inventoryCoverage: InventoryCoverageServiceAsync by lazy {
-        InventoryCoverageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val inboundChannels: InboundChannelServiceAsync
+        get() = service { InboundChannelServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val invoices: InvoiceServiceAsync by lazy {
-        InvoiceServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val integrationSecrets: IntegrationSecretServiceAsync
+        get() = service { IntegrationSecretServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val ipConnections: IpConnectionServiceAsync by lazy {
-        IpConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val inventoryCoverage: InventoryCoverageServiceAsync
+        get() = service { InventoryCoverageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val ips: IpServiceAsync by lazy { IpServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val invoices: InvoiceServiceAsync
+        get() = service { InvoiceServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val ledgerBillingGroupReports: LedgerBillingGroupReportServiceAsync by lazy {
-        LedgerBillingGroupReportServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val ipConnections: IpConnectionServiceAsync
+        get() = service { IpConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val list: ListServiceAsync by lazy { ListServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val ips: IpServiceAsync
+        get() = service { IpServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val managedAccounts: ManagedAccountServiceAsync by lazy {
-        ManagedAccountServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val ledgerBillingGroupReports: LedgerBillingGroupReportServiceAsync
+        get() = service { LedgerBillingGroupReportServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val media: MediaServiceAsync by lazy {
-        MediaServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val list: ListServiceAsync
+        get() = service { ListServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messages: MessageServiceAsync by lazy {
-        MessageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val managedAccounts: ManagedAccountServiceAsync
+        get() = service { ManagedAccountServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messaging: MessagingServiceAsync by lazy {
-        MessagingServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val media: MediaServiceAsync
+        get() = service { MediaServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingHostedNumberOrders: MessagingHostedNumberOrderServiceAsync by lazy {
-        MessagingHostedNumberOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messages: MessageServiceAsync
+        get() = service { MessageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingHostedNumbers: MessagingHostedNumberServiceAsync by lazy {
-        MessagingHostedNumberServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messaging: MessagingServiceAsync
+        get() = service { MessagingServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingNumbersBulkUpdates: MessagingNumbersBulkUpdateServiceAsync by lazy {
-        MessagingNumbersBulkUpdateServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingHostedNumberOrders: MessagingHostedNumberOrderServiceAsync
+        get() = service { MessagingHostedNumberOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingOptouts: MessagingOptoutServiceAsync by lazy {
-        MessagingOptoutServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingHostedNumbers: MessagingHostedNumberServiceAsync
+        get() = service { MessagingHostedNumberServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingProfiles: MessagingProfileServiceAsync by lazy {
-        MessagingProfileServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingNumbersBulkUpdates: MessagingNumbersBulkUpdateServiceAsync
+        get() = service { MessagingNumbersBulkUpdateServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingTollfree: MessagingTollfreeServiceAsync by lazy {
-        MessagingTollfreeServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingOptouts: MessagingOptoutServiceAsync
+        get() = service { MessagingOptoutServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingUrlDomains: MessagingUrlDomainServiceAsync by lazy {
-        MessagingUrlDomainServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingProfiles: MessagingProfileServiceAsync
+        get() = service { MessagingProfileServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val mobileNetworkOperators: MobileNetworkOperatorServiceAsync by lazy {
-        MobileNetworkOperatorServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingTollfree: MessagingTollfreeServiceAsync
+        get() = service { MessagingTollfreeServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val mobilePushCredentials: MobilePushCredentialServiceAsync by lazy {
-        MobilePushCredentialServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingUrlDomains: MessagingUrlDomainServiceAsync
+        get() = service { MessagingUrlDomainServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val networkCoverage: NetworkCoverageServiceAsync by lazy {
-        NetworkCoverageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val mobileNetworkOperators: MobileNetworkOperatorServiceAsync
+        get() = service { MobileNetworkOperatorServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val networks: NetworkServiceAsync by lazy {
-        NetworkServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val mobilePushCredentials: MobilePushCredentialServiceAsync
+        get() = service { MobilePushCredentialServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val notificationChannels: NotificationChannelServiceAsync by lazy {
-        NotificationChannelServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val networkCoverage: NetworkCoverageServiceAsync
+        get() = service { NetworkCoverageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val notificationEventConditions: NotificationEventConditionServiceAsync by lazy {
-        NotificationEventConditionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val networks: NetworkServiceAsync
+        get() = service { NetworkServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val notificationEvents: NotificationEventServiceAsync by lazy {
-        NotificationEventServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val notificationChannels: NotificationChannelServiceAsync
+        get() = service { NotificationChannelServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val notificationProfiles: NotificationProfileServiceAsync by lazy {
-        NotificationProfileServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val notificationEventConditions: NotificationEventConditionServiceAsync
+        get() = service { NotificationEventConditionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val notificationSettings: NotificationSettingServiceAsync by lazy {
-        NotificationSettingServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val notificationEvents: NotificationEventServiceAsync
+        get() = service { NotificationEventServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val numberBlockOrders: NumberBlockOrderServiceAsync by lazy {
-        NumberBlockOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val notificationProfiles: NotificationProfileServiceAsync
+        get() = service { NotificationProfileServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val numberLookup: NumberLookupServiceAsync by lazy {
-        NumberLookupServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val notificationSettings: NotificationSettingServiceAsync
+        get() = service { NotificationSettingServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val numberOrderPhoneNumbers: NumberOrderPhoneNumberServiceAsync by lazy {
-        NumberOrderPhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val numberBlockOrders: NumberBlockOrderServiceAsync
+        get() = service { NumberBlockOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val numberOrders: NumberOrderServiceAsync by lazy {
-        NumberOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val numberLookup: NumberLookupServiceAsync
+        get() = service { NumberLookupServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val numberReservations: NumberReservationServiceAsync by lazy {
-        NumberReservationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val numberOrderPhoneNumbers: NumberOrderPhoneNumberServiceAsync
+        get() = service { NumberOrderPhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val numbersFeatures: NumbersFeatureServiceAsync by lazy {
-        NumbersFeatureServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val numberOrders: NumberOrderServiceAsync
+        get() = service { NumberOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val operatorConnect: OperatorConnectServiceAsync by lazy {
-        OperatorConnectServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val numberReservations: NumberReservationServiceAsync
+        get() = service { NumberReservationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val otaUpdates: OtaUpdateServiceAsync by lazy {
-        OtaUpdateServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val numbersFeatures: NumbersFeatureServiceAsync
+        get() = service { NumbersFeatureServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val outboundVoiceProfiles: OutboundVoiceProfileServiceAsync by lazy {
-        OutboundVoiceProfileServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val operatorConnect: OperatorConnectServiceAsync
+        get() = service { OperatorConnectServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val payment: PaymentServiceAsync by lazy {
-        PaymentServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val otaUpdates: OtaUpdateServiceAsync
+        get() = service { OtaUpdateServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val phoneNumberBlocks: PhoneNumberBlockServiceAsync by lazy {
-        PhoneNumberBlockServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val outboundVoiceProfiles: OutboundVoiceProfileServiceAsync
+        get() = service { OutboundVoiceProfileServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val phoneNumbers: PhoneNumberServiceAsync by lazy {
-        PhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val payment: PaymentServiceAsync
+        get() = service { PaymentServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val phoneNumbersRegulatoryRequirements:
-        PhoneNumbersRegulatoryRequirementServiceAsync by lazy {
-        PhoneNumbersRegulatoryRequirementServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val phoneNumberBlocks: PhoneNumberBlockServiceAsync
+        get() = service { PhoneNumberBlockServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val portabilityChecks: PortabilityCheckServiceAsync by lazy {
-        PortabilityCheckServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val phoneNumbers: PhoneNumberServiceAsync
+        get() = service { PhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val porting: PortingServiceAsync by lazy {
-        PortingServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val phoneNumbersRegulatoryRequirements: PhoneNumbersRegulatoryRequirementServiceAsync
+        get() = service {
+            PhoneNumbersRegulatoryRequirementServiceAsyncImpl(clientOptionsWithUserAgent)
+        }
 
-    private val portingOrders: PortingOrderServiceAsync by lazy {
-        PortingOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val portabilityChecks: PortabilityCheckServiceAsync
+        get() = service { PortabilityCheckServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val portingPhoneNumbers: PortingPhoneNumberServiceAsync by lazy {
-        PortingPhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val porting: PortingServiceAsync
+        get() = service { PortingServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val portouts: PortoutServiceAsync by lazy {
-        PortoutServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val portingOrders: PortingOrderServiceAsync
+        get() = service { PortingOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val privateWirelessGateways: PrivateWirelessGatewayServiceAsync by lazy {
-        PrivateWirelessGatewayServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val portingPhoneNumbers: PortingPhoneNumberServiceAsync
+        get() = service { PortingPhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val publicInternetGateways: PublicInternetGatewayServiceAsync by lazy {
-        PublicInternetGatewayServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val portouts: PortoutServiceAsync
+        get() = service { PortoutServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val queues: QueueServiceAsync by lazy {
-        QueueServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val privateWirelessGateways: PrivateWirelessGatewayServiceAsync
+        get() = service { PrivateWirelessGatewayServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val rcs: RcServiceAsync by lazy { RcServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val publicInternetGateways: PublicInternetGatewayServiceAsync
+        get() = service { PublicInternetGatewayServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val recordingTranscriptions: RecordingTranscriptionServiceAsync by lazy {
-        RecordingTranscriptionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val queues: QueueServiceAsync
+        get() = service { QueueServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val recordings: RecordingServiceAsync by lazy {
-        RecordingServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val rcs: RcServiceAsync
+        get() = service { RcServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val regions: RegionServiceAsync by lazy {
-        RegionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val recordingTranscriptions: RecordingTranscriptionServiceAsync
+        get() = service { RecordingTranscriptionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val regulatoryRequirements: RegulatoryRequirementServiceAsync by lazy {
-        RegulatoryRequirementServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val recordings: RecordingServiceAsync
+        get() = service { RecordingServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val reports: ReportServiceAsync by lazy {
-        ReportServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val regions: RegionServiceAsync
+        get() = service { RegionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val speechToText: SpeechToTextServiceAsync by lazy {
-        SpeechToTextServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val regulatoryRequirements: RegulatoryRequirementServiceAsync
+        get() = service { RegulatoryRequirementServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val requirementGroups: RequirementGroupServiceAsync by lazy {
-        RequirementGroupServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val reports: ReportServiceAsync
+        get() = service { ReportServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val requirementTypes: RequirementTypeServiceAsync by lazy {
-        RequirementTypeServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val speechToText: SpeechToTextServiceAsync
+        get() = service { SpeechToTextServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val requirements: RequirementServiceAsync by lazy {
-        RequirementServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val requirementGroups: RequirementGroupServiceAsync
+        get() = service { RequirementGroupServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val roomCompositions: RoomCompositionServiceAsync by lazy {
-        RoomCompositionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val requirementTypes: RequirementTypeServiceAsync
+        get() = service { RequirementTypeServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val roomParticipants: RoomParticipantServiceAsync by lazy {
-        RoomParticipantServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val requirements: RequirementServiceAsync
+        get() = service { RequirementServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val roomRecordings: RoomRecordingServiceAsync by lazy {
-        RoomRecordingServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val roomCompositions: RoomCompositionServiceAsync
+        get() = service { RoomCompositionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val rooms: RoomServiceAsync by lazy { RoomServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val roomParticipants: RoomParticipantServiceAsync
+        get() = service { RoomParticipantServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val seti: SetiServiceAsync by lazy { SetiServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val roomRecordings: RoomRecordingServiceAsync
+        get() = service { RoomRecordingServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val shortCodes: ShortCodeServiceAsync by lazy {
-        ShortCodeServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val rooms: RoomServiceAsync
+        get() = service { RoomServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val simCardDataUsageNotifications: SimCardDataUsageNotificationServiceAsync by lazy {
-        SimCardDataUsageNotificationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val seti: SetiServiceAsync
+        get() = service { SetiServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val simCardGroups: SimCardGroupServiceAsync by lazy {
-        SimCardGroupServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val shortCodes: ShortCodeServiceAsync
+        get() = service { ShortCodeServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val simCardOrderPreview: SimCardOrderPreviewServiceAsync by lazy {
-        SimCardOrderPreviewServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val simCardDataUsageNotifications: SimCardDataUsageNotificationServiceAsync
+        get() = service { SimCardDataUsageNotificationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val simCardOrders: SimCardOrderServiceAsync by lazy {
-        SimCardOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val simCardGroups: SimCardGroupServiceAsync
+        get() = service { SimCardGroupServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val simCards: SimCardServiceAsync by lazy {
-        SimCardServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val simCardOrderPreview: SimCardOrderPreviewServiceAsync
+        get() = service { SimCardOrderPreviewServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val siprecConnectors: SiprecConnectorServiceAsync by lazy {
-        SiprecConnectorServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val simCardOrders: SimCardOrderServiceAsync
+        get() = service { SimCardOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val storage: StorageServiceAsync by lazy {
-        StorageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val simCards: SimCardServiceAsync
+        get() = service { SimCardServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val subNumberOrders: SubNumberOrderServiceAsync by lazy {
-        SubNumberOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val siprecConnectors: SiprecConnectorServiceAsync
+        get() = service { SiprecConnectorServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val subNumberOrdersReport: SubNumberOrdersReportServiceAsync by lazy {
-        SubNumberOrdersReportServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val storage: StorageServiceAsync
+        get() = service { StorageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val telephonyCredentials: TelephonyCredentialServiceAsync by lazy {
-        TelephonyCredentialServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val subNumberOrders: SubNumberOrderServiceAsync
+        get() = service { SubNumberOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val texml: TexmlServiceAsync by lazy {
-        TexmlServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val subNumberOrdersReport: SubNumberOrdersReportServiceAsync
+        get() = service { SubNumberOrdersReportServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val texmlApplications: TexmlApplicationServiceAsync by lazy {
-        TexmlApplicationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val telephonyCredentials: TelephonyCredentialServiceAsync
+        get() = service { TelephonyCredentialServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val textToSpeech: TextToSpeechServiceAsync by lazy {
-        TextToSpeechServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val texml: TexmlServiceAsync
+        get() = service { TexmlServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val usageReports: UsageReportServiceAsync by lazy {
-        UsageReportServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val texmlApplications: TexmlApplicationServiceAsync
+        get() = service { TexmlApplicationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val userAddresses: UserAddressServiceAsync by lazy {
-        UserAddressServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val textToSpeech: TextToSpeechServiceAsync
+        get() = service { TextToSpeechServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val userTags: UserTagServiceAsync by lazy {
-        UserTagServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val usageReports: UsageReportServiceAsync
+        get() = service { UsageReportServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val verifications: VerificationServiceAsync by lazy {
-        VerificationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val userAddresses: UserAddressServiceAsync
+        get() = service { UserAddressServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val verifiedNumbers: VerifiedNumberServiceAsync by lazy {
-        VerifiedNumberServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val userTags: UserTagServiceAsync
+        get() = service { UserTagServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val verifyProfiles: VerifyProfileServiceAsync by lazy {
-        VerifyProfileServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val verifications: VerificationServiceAsync
+        get() = service { VerificationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val virtualCrossConnects: VirtualCrossConnectServiceAsync by lazy {
-        VirtualCrossConnectServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val verifiedNumbers: VerifiedNumberServiceAsync
+        get() = service { VerifiedNumberServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val virtualCrossConnectsCoverage: VirtualCrossConnectsCoverageServiceAsync by lazy {
-        VirtualCrossConnectsCoverageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val verifyProfiles: VerifyProfileServiceAsync
+        get() = service { VerifyProfileServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val webhookDeliveries: WebhookDeliveryServiceAsync by lazy {
-        WebhookDeliveryServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val virtualCrossConnects: VirtualCrossConnectServiceAsync
+        get() = service { VirtualCrossConnectServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val wireguardInterfaces: WireguardInterfaceServiceAsync by lazy {
-        WireguardInterfaceServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val virtualCrossConnectsCoverage: VirtualCrossConnectsCoverageServiceAsync
+        get() = service { VirtualCrossConnectsCoverageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val wireguardPeers: WireguardPeerServiceAsync by lazy {
-        WireguardPeerServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val webhookDeliveries: WebhookDeliveryServiceAsync
+        get() = service { WebhookDeliveryServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val wireless: WirelessServiceAsync by lazy {
-        WirelessServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val wireguardInterfaces: WireguardInterfaceServiceAsync
+        get() = service { WireguardInterfaceServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val wirelessBlocklistValues: WirelessBlocklistValueServiceAsync by lazy {
-        WirelessBlocklistValueServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val wireguardPeers: WireguardPeerServiceAsync
+        get() = service { WireguardPeerServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val wirelessBlocklists: WirelessBlocklistServiceAsync by lazy {
-        WirelessBlocklistServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val wireless: WirelessServiceAsync
+        get() = service { WirelessServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val wellKnown: WellKnownServiceAsync by lazy {
-        WellKnownServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val wirelessBlocklistValues: WirelessBlocklistValueServiceAsync
+        get() = service { WirelessBlocklistValueServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val inexplicitNumberOrders: InexplicitNumberOrderServiceAsync by lazy {
-        InexplicitNumberOrderServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val wirelessBlocklists: WirelessBlocklistServiceAsync
+        get() = service { WirelessBlocklistServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val mobilePhoneNumbers: MobilePhoneNumberServiceAsync by lazy {
-        MobilePhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val wellKnown: WellKnownServiceAsync
+        get() = service { WellKnownServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val mobileVoiceConnections: MobileVoiceConnectionServiceAsync by lazy {
-        MobileVoiceConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val inexplicitNumberOrders: InexplicitNumberOrderServiceAsync
+        get() = service { InexplicitNumberOrderServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messaging10dlc: Messaging10dlcServiceAsync by lazy {
-        Messaging10dlcServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val mobilePhoneNumbers: MobilePhoneNumberServiceAsync
+        get() = service { MobilePhoneNumberServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val organizations: OrganizationServiceAsync by lazy {
-        OrganizationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val mobileVoiceConnections: MobileVoiceConnectionServiceAsync
+        get() = service { MobileVoiceConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val alphanumericSenderIds: AlphanumericSenderIdServiceAsync by lazy {
-        AlphanumericSenderIdServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messaging10dlc: Messaging10dlcServiceAsync
+        get() = service { Messaging10dlcServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val messagingProfileMetrics: MessagingProfileMetricServiceAsync by lazy {
-        MessagingProfileMetricServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val organizations: OrganizationServiceAsync
+        get() = service { OrganizationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val sessionAnalysis: SessionAnalysisServiceAsync by lazy {
-        SessionAnalysisServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val alphanumericSenderIds: AlphanumericSenderIdServiceAsync
+        get() = service { AlphanumericSenderIdServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val whatsapp: WhatsappServiceAsync by lazy {
-        WhatsappServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val messagingProfileMetrics: MessagingProfileMetricServiceAsync
+        get() = service { MessagingProfileMetricServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val whatsappMessageTemplates: WhatsappMessageTemplateServiceAsync by lazy {
-        WhatsappMessageTemplateServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val sessionAnalysis: SessionAnalysisServiceAsync
+        get() = service { SessionAnalysisServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val x402: X402ServiceAsync by lazy { X402ServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val whatsapp: WhatsappServiceAsync
+        get() = service { WhatsappServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val voiceClones: VoiceCloneServiceAsync by lazy {
-        VoiceCloneServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val whatsappMessageTemplates: WhatsappMessageTemplateServiceAsync
+        get() = service { WhatsappMessageTemplateServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val voiceDesigns: VoiceDesignServiceAsync by lazy {
-        VoiceDesignServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val x402: X402ServiceAsync
+        get() = service { X402ServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val trafficPolicyProfiles: TrafficPolicyProfileServiceAsync by lazy {
-        TrafficPolicyProfileServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val voiceClones: VoiceCloneServiceAsync
+        get() = service { VoiceCloneServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val enterprises: EnterpriseServiceAsync by lazy {
-        EnterpriseServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val voiceDesigns: VoiceDesignServiceAsync
+        get() = service { VoiceDesignServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val reputation: ReputationServiceAsync by lazy {
-        ReputationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val trafficPolicyProfiles: TrafficPolicyProfileServiceAsync
+        get() = service { TrafficPolicyProfileServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val termsOfService: TermsOfServiceServiceAsync by lazy {
-        TermsOfServiceServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val enterprises: EnterpriseServiceAsync
+        get() = service { EnterpriseServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val pronunciationDicts: PronunciationDictServiceAsync by lazy {
-        PronunciationDictServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val reputation: ReputationServiceAsync
+        get() = service { ReputationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val uacConnections: UacConnectionServiceAsync by lazy {
-        UacConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val termsOfService: TermsOfServiceServiceAsync
+        get() = service { TermsOfServiceServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val voiceSdkCallReports: VoiceSdkCallReportServiceAsync by lazy {
-        VoiceSdkCallReportServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val pronunciationDicts: PronunciationDictServiceAsync
+        get() = service { PronunciationDictServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val callReasons: CallReasonServiceAsync by lazy {
-        CallReasonServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val uacConnections: UacConnectionServiceAsync
+        get() = service { UacConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val dir: DirServiceAsync by lazy { DirServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val voiceSdkCallReports: VoiceSdkCallReportServiceAsync
+        get() = service { VoiceSdkCallReportServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val infringementClaims: InfringementClaimServiceAsync by lazy {
-        InfringementClaimServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val callReasons: CallReasonServiceAsync
+        get() = service { CallReasonServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailBlocks: EmailBlockServiceAsync by lazy {
-        EmailBlockServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val dir: DirServiceAsync
+        get() = service { DirServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailDomains: EmailDomainServiceAsync by lazy {
-        EmailDomainServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val infringementClaims: InfringementClaimServiceAsync
+        get() = service { InfringementClaimServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailEvents: EmailEventServiceAsync by lazy {
-        EmailEventServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailBlocks: EmailBlockServiceAsync
+        get() = service { EmailBlockServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailInboxes: EmailInboxServiceAsync by lazy {
-        EmailInboxServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailDomains: EmailDomainServiceAsync
+        get() = service { EmailDomainServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailMessages: EmailMessageServiceAsync by lazy {
-        EmailMessageServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailEvents: EmailEventServiceAsync
+        get() = service { EmailEventServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailTemplates: EmailTemplateServiceAsync by lazy {
-        EmailTemplateServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailInboxes: EmailInboxServiceAsync
+        get() = service { EmailInboxServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailThreads: EmailThreadServiceAsync by lazy {
-        EmailThreadServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailMessages: EmailMessageServiceAsync
+        get() = service { EmailMessageServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailUnsubscribeGroups: EmailUnsubscribeGroupServiceAsync by lazy {
-        EmailUnsubscribeGroupServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailTemplates: EmailTemplateServiceAsync
+        get() = service { EmailTemplateServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val emailValidations: EmailValidationServiceAsync by lazy {
-        EmailValidationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailThreads: EmailThreadServiceAsync
+        get() = service { EmailThreadServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val pricing: PricingServiceAsync by lazy {
-        PricingServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailUnsubscribeGroups: EmailUnsubscribeGroupServiceAsync
+        get() = service { EmailUnsubscribeGroupServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val webSearch: WebSearchServiceAsync by lazy {
-        WebSearchServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val emailValidations: EmailValidationServiceAsync
+        get() = service { EmailValidationServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val meetingSessions: MeetingSessionServiceAsync by lazy {
-        MeetingSessionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val pricing: PricingServiceAsync
+        get() = service { PricingServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val externalRequirements: ExternalRequirementServiceAsync by lazy {
-        ExternalRequirementServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val webSearch: WebSearchServiceAsync
+        get() = service { WebSearchServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val compute: ComputeServiceAsync by lazy {
-        ComputeServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val meetingSessions: MeetingSessionServiceAsync
+        get() = service { MeetingSessionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val noiseSuppressionEngines: NoiseSuppressionEngineServiceAsync by lazy {
-        NoiseSuppressionEngineServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val externalRequirements: ExternalRequirementServiceAsync
+        get() = service { ExternalRequirementServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val botChallenge: BotChallengeServiceAsync by lazy {
-        BotChallengeServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val compute: ComputeServiceAsync
+        get() = service { ComputeServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val botSessions: BotSessionServiceAsync by lazy {
-        BotSessionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val noiseSuppressionEngines: NoiseSuppressionEngineServiceAsync
+        get() = service { NoiseSuppressionEngineServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val botSignup: BotSignupServiceAsync by lazy {
-        BotSignupServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val botChallenge: BotChallengeServiceAsync
+        get() = service { BotChallengeServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val machinePayments: MachinePaymentServiceAsync by lazy {
-        MachinePaymentServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val botSessions: BotSessionServiceAsync
+        get() = service { BotSessionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val spendLimits: SpendLimitServiceAsync by lazy {
-        SpendLimitServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val botSignup: BotSignupServiceAsync
+        get() = service { BotSignupServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val llmTokenGateway: LlmTokenGatewayServiceAsync by lazy {
-        LlmTokenGatewayServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val machinePayments: MachinePaymentServiceAsync
+        get() = service { MachinePaymentServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val sipRegistrationStatus: SipRegistrationStatusServiceAsync by lazy {
-        SipRegistrationStatusServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val spendLimits: SpendLimitServiceAsync
+        get() = service { SpendLimitServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val dialMetrics: DialMetricServiceAsync by lazy {
-        DialMetricServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val llmTokenGateway: LlmTokenGatewayServiceAsync
+        get() = service { LlmTokenGatewayServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val tailscaleSubnetRouters: TailscaleSubnetRouterServiceAsync by lazy {
-        TailscaleSubnetRouterServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val sipRegistrationStatus: SipRegistrationStatusServiceAsync
+        get() = service { SipRegistrationStatusServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val artifactDownloads: ArtifactDownloadServiceAsync by lazy {
-        ArtifactDownloadServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val dialMetrics: DialMetricServiceAsync
+        get() = service { DialMetricServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val email: EmailServiceAsync by lazy {
-        EmailServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val tailscaleSubnetRouters: TailscaleSubnetRouterServiceAsync
+        get() = service { TailscaleSubnetRouterServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val networkRoutes: NetworkRouteServiceAsync by lazy {
-        NetworkRouteServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val artifactDownloads: ArtifactDownloadServiceAsync
+        get() = service { ArtifactDownloadServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val payConnectors: PayConnectorServiceAsync by lazy {
-        PayConnectorServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val email: EmailServiceAsync
+        get() = service { EmailServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val tunnels: TunnelServiceAsync by lazy {
-        TunnelServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val networkRoutes: NetworkRouteServiceAsync
+        get() = service { NetworkRouteServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val userProfile: UserProfileServiceAsync by lazy {
-        UserProfileServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val payConnectors: PayConnectorServiceAsync
+        get() = service { PayConnectorServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val agentGateways: AgentGatewayServiceAsync by lazy {
-        AgentGatewayServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val tunnels: TunnelServiceAsync
+        get() = service { TunnelServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val calendarConnections: CalendarConnectionServiceAsync by lazy {
-        CalendarConnectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val userProfile: UserProfileServiceAsync
+        get() = service { UserProfileServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val meetingBot: MeetingBotServiceAsync by lazy {
-        MeetingBotServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val agentGateways: AgentGatewayServiceAsync
+        get() = service { AgentGatewayServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val dnsServers: DnsServerServiceAsync by lazy {
-        DnsServerServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val calendarConnections: CalendarConnectionServiceAsync
+        get() = service { CalendarConnectionServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val iam: IamServiceAsync by lazy { IamServiceAsyncImpl(clientOptionsWithUserAgent) }
+    private val meetingBot: MeetingBotServiceAsync
+        get() = service { MeetingBotServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val sttIntegrations: SttIntegrationServiceAsync by lazy {
-        SttIntegrationServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val dnsServers: DnsServerServiceAsync
+        get() = service { DnsServerServiceAsyncImpl(clientOptionsWithUserAgent) }
 
-    private val audioWatermarkDetections: AudioWatermarkDetectionServiceAsync by lazy {
-        AudioWatermarkDetectionServiceAsyncImpl(clientOptionsWithUserAgent)
-    }
+    private val iam: IamServiceAsync
+        get() = service { IamServiceAsyncImpl(clientOptionsWithUserAgent) }
+
+    private val sttIntegrations: SttIntegrationServiceAsync
+        get() = service { SttIntegrationServiceAsyncImpl(clientOptionsWithUserAgent) }
+
+    private val audioWatermarkDetections: AudioWatermarkDetectionServiceAsync
+        get() = service { AudioWatermarkDetectionServiceAsyncImpl(clientOptionsWithUserAgent) }
+
+    private val agentRepos: AgentRepoServiceAsync
+        get() = service { AgentRepoServiceAsyncImpl(clientOptionsWithUserAgent) }
+
+    private val meetingBotLoginGroups: MeetingBotLoginGroupServiceAsync
+        get() = service { MeetingBotLoginGroupServiceAsyncImpl(clientOptionsWithUserAgent) }
+
+    private val voiceSamples: VoiceSampleServiceAsync
+        get() = service { VoiceSampleServiceAsyncImpl(clientOptionsWithUserAgent) }
 
     override fun sync(): TelnyxClient = sync
 
@@ -1920,871 +1768,781 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
     override fun audioWatermarkDetections(): AudioWatermarkDetectionServiceAsync =
         audioWatermarkDetections
 
+    /** Push and import events, and their signed webhook delivery. */
+    override fun agentRepos(): AgentRepoServiceAsync = agentRepos
+
+    /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+    override fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync = meetingBotLoginGroups
+
+    /**
+     * Store reusable reference recordings and clone them with any voice clone provider and model.
+     */
+    override fun voiceSamples(): VoiceSampleServiceAsync = voiceSamples
+
     override fun close() = clientOptions.close()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
         TelnyxClientAsync.WithRawResponse {
 
-        private val browserSessions: BrowserSessionServiceAsync.WithRawResponse by lazy {
-            BrowserSessionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        private val services = java.util.concurrent.ConcurrentHashMap<Class<*>, Any>()
+
+        private inline fun <reified T : Any> service(create: () -> T): T {
+            val key = T::class.java
+            services[key]?.let {
+                return key.cast(it)
+            }
+            synchronized(services) {
+                val value = services[key] ?: create().also { services[key] = it }
+                return key.cast(value)
+            }
         }
 
-        private val legacy: LegacyServiceAsync.WithRawResponse by lazy {
-            LegacyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val browserSessions: BrowserSessionServiceAsync.WithRawResponse
+            get() = service { BrowserSessionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val oauth: OAuthServiceAsync.WithRawResponse by lazy {
-            OAuthServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val legacy: LegacyServiceAsync.WithRawResponse
+            get() = service { LegacyServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val oauthClients: OAuthClientServiceAsync.WithRawResponse by lazy {
-            OAuthClientServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val oauth: OAuthServiceAsync.WithRawResponse
+            get() = service { OAuthServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val oauthGrants: OAuthGrantServiceAsync.WithRawResponse by lazy {
-            OAuthGrantServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val oauthClients: OAuthClientServiceAsync.WithRawResponse
+            get() = service { OAuthClientServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val webhooks: WebhookServiceAsync.WithRawResponse by lazy {
-            WebhookServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val oauthGrants: OAuthGrantServiceAsync.WithRawResponse
+            get() = service { OAuthGrantServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val accessIpAddress: AccessIpAddressServiceAsync.WithRawResponse by lazy {
-            AccessIpAddressServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val webhooks: WebhookServiceAsync.WithRawResponse
+            get() = service { WebhookServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val accessIpRanges: AccessIpRangeServiceAsync.WithRawResponse by lazy {
-            AccessIpRangeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val accessIpAddress: AccessIpAddressServiceAsync.WithRawResponse
+            get() = service { AccessIpAddressServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val actions: ActionServiceAsync.WithRawResponse by lazy {
-            ActionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val accessIpRanges: AccessIpRangeServiceAsync.WithRawResponse
+            get() = service { AccessIpRangeServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val addresses: AddressServiceAsync.WithRawResponse by lazy {
-            AddressServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val actions: ActionServiceAsync.WithRawResponse
+            get() = service { ActionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val advancedOrders: AdvancedOrderServiceAsync.WithRawResponse by lazy {
-            AdvancedOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val addresses: AddressServiceAsync.WithRawResponse
+            get() = service { AddressServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val ai: AiServiceAsync.WithRawResponse by lazy {
-            AiServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val advancedOrders: AdvancedOrderServiceAsync.WithRawResponse
+            get() = service { AdvancedOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val auditEvents: AuditEventServiceAsync.WithRawResponse by lazy {
-            AuditEventServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val ai: AiServiceAsync.WithRawResponse
+            get() = service { AiServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val authenticationProviders:
-            AuthenticationProviderServiceAsync.WithRawResponse by lazy {
-            AuthenticationProviderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val auditEvents: AuditEventServiceAsync.WithRawResponse
+            get() = service { AuditEventServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val authenticationProviders: AuthenticationProviderServiceAsync.WithRawResponse
+            get() = service {
+                AuthenticationProviderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
         private val availablePhoneNumberBlocks:
-            AvailablePhoneNumberBlockServiceAsync.WithRawResponse by lazy {
-            AvailablePhoneNumberBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+            AvailablePhoneNumberBlockServiceAsync.WithRawResponse
+            get() = service {
+                AvailablePhoneNumberBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val availablePhoneNumbers:
-            AvailablePhoneNumberServiceAsync.WithRawResponse by lazy {
-            AvailablePhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val availablePhoneNumbers: AvailablePhoneNumberServiceAsync.WithRawResponse
+            get() = service {
+                AvailablePhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val balance: BalanceServiceAsync.WithRawResponse by lazy {
-            BalanceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val balance: BalanceServiceAsync.WithRawResponse
+            get() = service { BalanceServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val billingGroups: BillingGroupServiceAsync.WithRawResponse by lazy {
-            BillingGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val billingGroups: BillingGroupServiceAsync.WithRawResponse
+            get() = service { BillingGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val bulkSimCardActions: BulkSimCardActionServiceAsync.WithRawResponse by lazy {
-            BulkSimCardActionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val bulkSimCardActions: BulkSimCardActionServiceAsync.WithRawResponse
+            get() = service { BulkSimCardActionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val bundlePricing: BundlePricingServiceAsync.WithRawResponse by lazy {
-            BundlePricingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val bundlePricing: BundlePricingServiceAsync.WithRawResponse
+            get() = service { BundlePricingServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val callControlApplications:
-            CallControlApplicationServiceAsync.WithRawResponse by lazy {
-            CallControlApplicationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val callControlApplications: CallControlApplicationServiceAsync.WithRawResponse
+            get() = service {
+                CallControlApplicationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val callEvents: CallEventServiceAsync.WithRawResponse by lazy {
-            CallEventServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val callEvents: CallEventServiceAsync.WithRawResponse
+            get() = service { CallEventServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val calls: CallServiceAsync.WithRawResponse by lazy {
-            CallServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val calls: CallServiceAsync.WithRawResponse
+            get() = service { CallServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val channelZones: ChannelZoneServiceAsync.WithRawResponse by lazy {
-            ChannelZoneServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val channelZones: ChannelZoneServiceAsync.WithRawResponse
+            get() = service { ChannelZoneServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val chargesBreakdown: ChargesBreakdownServiceAsync.WithRawResponse by lazy {
-            ChargesBreakdownServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val chargesBreakdown: ChargesBreakdownServiceAsync.WithRawResponse
+            get() = service { ChargesBreakdownServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val chargesSummary: ChargesSummaryServiceAsync.WithRawResponse by lazy {
-            ChargesSummaryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val chargesSummary: ChargesSummaryServiceAsync.WithRawResponse
+            get() = service { ChargesSummaryServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val comments: CommentServiceAsync.WithRawResponse by lazy {
-            CommentServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val comments: CommentServiceAsync.WithRawResponse
+            get() = service { CommentServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val conferences: ConferenceServiceAsync.WithRawResponse by lazy {
-            ConferenceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val conferences: ConferenceServiceAsync.WithRawResponse
+            get() = service { ConferenceServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val connections: ConnectionServiceAsync.WithRawResponse by lazy {
-            ConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val connections: ConnectionServiceAsync.WithRawResponse
+            get() = service { ConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val countryCoverage: CountryCoverageServiceAsync.WithRawResponse by lazy {
-            CountryCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val countryCoverage: CountryCoverageServiceAsync.WithRawResponse
+            get() = service { CountryCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val credentialConnections:
-            CredentialConnectionServiceAsync.WithRawResponse by lazy {
-            CredentialConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val credentialConnections: CredentialConnectionServiceAsync.WithRawResponse
+            get() = service {
+                CredentialConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val customStorageCredentials:
-            CustomStorageCredentialServiceAsync.WithRawResponse by lazy {
-            CustomStorageCredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val customStorageCredentials: CustomStorageCredentialServiceAsync.WithRawResponse
+            get() = service {
+                CustomStorageCredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val customerServiceRecords:
-            CustomerServiceRecordServiceAsync.WithRawResponse by lazy {
-            CustomerServiceRecordServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val customerServiceRecords: CustomerServiceRecordServiceAsync.WithRawResponse
+            get() = service {
+                CustomerServiceRecordServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val detailRecords: DetailRecordServiceAsync.WithRawResponse by lazy {
-            DetailRecordServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val detailRecords: DetailRecordServiceAsync.WithRawResponse
+            get() = service { DetailRecordServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val dialogflowConnections:
-            DialogflowConnectionServiceAsync.WithRawResponse by lazy {
-            DialogflowConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val dialogflowConnections: DialogflowConnectionServiceAsync.WithRawResponse
+            get() = service {
+                DialogflowConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val documentLinks: DocumentLinkServiceAsync.WithRawResponse by lazy {
-            DocumentLinkServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val documentLinks: DocumentLinkServiceAsync.WithRawResponse
+            get() = service { DocumentLinkServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val documents: DocumentServiceAsync.WithRawResponse by lazy {
-            DocumentServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val documents: DocumentServiceAsync.WithRawResponse
+            get() = service { DocumentServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val dynamicEmergencyAddresses:
-            DynamicEmergencyAddressServiceAsync.WithRawResponse by lazy {
-            DynamicEmergencyAddressServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val dynamicEmergencyAddresses: DynamicEmergencyAddressServiceAsync.WithRawResponse
+            get() = service {
+                DynamicEmergencyAddressServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val dynamicEmergencyEndpoints:
-            DynamicEmergencyEndpointServiceAsync.WithRawResponse by lazy {
-            DynamicEmergencyEndpointServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val dynamicEmergencyEndpoints: DynamicEmergencyEndpointServiceAsync.WithRawResponse
+            get() = service {
+                DynamicEmergencyEndpointServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val externalConnections: ExternalConnectionServiceAsync.WithRawResponse by lazy {
-            ExternalConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val externalConnections: ExternalConnectionServiceAsync.WithRawResponse
+            get() = service {
+                ExternalConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val faxApplications: FaxApplicationServiceAsync.WithRawResponse by lazy {
-            FaxApplicationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val faxApplications: FaxApplicationServiceAsync.WithRawResponse
+            get() = service { FaxApplicationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val faxes: FaxServiceAsync.WithRawResponse by lazy {
-            FaxServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val faxes: FaxServiceAsync.WithRawResponse
+            get() = service { FaxServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val fqdnConnections: FqdnConnectionServiceAsync.WithRawResponse by lazy {
-            FqdnConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val fqdnConnections: FqdnConnectionServiceAsync.WithRawResponse
+            get() = service { FqdnConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val fqdns: FqdnServiceAsync.WithRawResponse by lazy {
-            FqdnServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val fqdns: FqdnServiceAsync.WithRawResponse
+            get() = service { FqdnServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val globalIpAllowedPorts: GlobalIpAllowedPortServiceAsync.WithRawResponse by lazy {
-            GlobalIpAllowedPortServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIpAllowedPorts: GlobalIpAllowedPortServiceAsync.WithRawResponse
+            get() = service {
+                GlobalIpAllowedPortServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val globalIpAssignments: GlobalIpAssignmentServiceAsync.WithRawResponse by lazy {
-            GlobalIpAssignmentServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIpAssignments: GlobalIpAssignmentServiceAsync.WithRawResponse
+            get() = service {
+                GlobalIpAssignmentServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val globalIpAssignmentsUsage:
-            GlobalIpAssignmentsUsageServiceAsync.WithRawResponse by lazy {
-            GlobalIpAssignmentsUsageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIpAssignmentsUsage: GlobalIpAssignmentsUsageServiceAsync.WithRawResponse
+            get() = service {
+                GlobalIpAssignmentsUsageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val globalIpHealthCheckTypes:
-            GlobalIpHealthCheckTypeServiceAsync.WithRawResponse by lazy {
-            GlobalIpHealthCheckTypeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIpHealthCheckTypes: GlobalIpHealthCheckTypeServiceAsync.WithRawResponse
+            get() = service {
+                GlobalIpHealthCheckTypeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val globalIpHealthChecks: GlobalIpHealthCheckServiceAsync.WithRawResponse by lazy {
-            GlobalIpHealthCheckServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIpHealthChecks: GlobalIpHealthCheckServiceAsync.WithRawResponse
+            get() = service {
+                GlobalIpHealthCheckServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val globalIpLatency: GlobalIpLatencyServiceAsync.WithRawResponse by lazy {
-            GlobalIpLatencyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIpLatency: GlobalIpLatencyServiceAsync.WithRawResponse
+            get() = service { GlobalIpLatencyServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val globalIpProtocols: GlobalIpProtocolServiceAsync.WithRawResponse by lazy {
-            GlobalIpProtocolServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIpProtocols: GlobalIpProtocolServiceAsync.WithRawResponse
+            get() = service { GlobalIpProtocolServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val globalIps: GlobalIpServiceAsync.WithRawResponse by lazy {
-            GlobalIpServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val globalIps: GlobalIpServiceAsync.WithRawResponse
+            get() = service { GlobalIpServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val inboundChannels: InboundChannelServiceAsync.WithRawResponse by lazy {
-            InboundChannelServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val inboundChannels: InboundChannelServiceAsync.WithRawResponse
+            get() = service { InboundChannelServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val integrationSecrets: IntegrationSecretServiceAsync.WithRawResponse by lazy {
-            IntegrationSecretServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val integrationSecrets: IntegrationSecretServiceAsync.WithRawResponse
+            get() = service { IntegrationSecretServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val inventoryCoverage: InventoryCoverageServiceAsync.WithRawResponse by lazy {
-            InventoryCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val inventoryCoverage: InventoryCoverageServiceAsync.WithRawResponse
+            get() = service { InventoryCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val invoices: InvoiceServiceAsync.WithRawResponse by lazy {
-            InvoiceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val invoices: InvoiceServiceAsync.WithRawResponse
+            get() = service { InvoiceServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val ipConnections: IpConnectionServiceAsync.WithRawResponse by lazy {
-            IpConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val ipConnections: IpConnectionServiceAsync.WithRawResponse
+            get() = service { IpConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val ips: IpServiceAsync.WithRawResponse by lazy {
-            IpServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val ips: IpServiceAsync.WithRawResponse
+            get() = service { IpServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val ledgerBillingGroupReports:
-            LedgerBillingGroupReportServiceAsync.WithRawResponse by lazy {
-            LedgerBillingGroupReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val ledgerBillingGroupReports: LedgerBillingGroupReportServiceAsync.WithRawResponse
+            get() = service {
+                LedgerBillingGroupReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val list: ListServiceAsync.WithRawResponse by lazy {
-            ListServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val list: ListServiceAsync.WithRawResponse
+            get() = service { ListServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val managedAccounts: ManagedAccountServiceAsync.WithRawResponse by lazy {
-            ManagedAccountServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val managedAccounts: ManagedAccountServiceAsync.WithRawResponse
+            get() = service { ManagedAccountServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val media: MediaServiceAsync.WithRawResponse by lazy {
-            MediaServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val media: MediaServiceAsync.WithRawResponse
+            get() = service { MediaServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val messages: MessageServiceAsync.WithRawResponse by lazy {
-            MessageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val messages: MessageServiceAsync.WithRawResponse
+            get() = service { MessageServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val messaging: MessagingServiceAsync.WithRawResponse by lazy {
-            MessagingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val messaging: MessagingServiceAsync.WithRawResponse
+            get() = service { MessagingServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
         private val messagingHostedNumberOrders:
-            MessagingHostedNumberOrderServiceAsync.WithRawResponse by lazy {
-            MessagingHostedNumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+            MessagingHostedNumberOrderServiceAsync.WithRawResponse
+            get() = service {
+                MessagingHostedNumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val messagingHostedNumbers:
-            MessagingHostedNumberServiceAsync.WithRawResponse by lazy {
-            MessagingHostedNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val messagingHostedNumbers: MessagingHostedNumberServiceAsync.WithRawResponse
+            get() = service {
+                MessagingHostedNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
         private val messagingNumbersBulkUpdates:
-            MessagingNumbersBulkUpdateServiceAsync.WithRawResponse by lazy {
-            MessagingNumbersBulkUpdateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+            MessagingNumbersBulkUpdateServiceAsync.WithRawResponse
+            get() = service {
+                MessagingNumbersBulkUpdateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val messagingOptouts: MessagingOptoutServiceAsync.WithRawResponse by lazy {
-            MessagingOptoutServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val messagingOptouts: MessagingOptoutServiceAsync.WithRawResponse
+            get() = service { MessagingOptoutServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val messagingProfiles: MessagingProfileServiceAsync.WithRawResponse by lazy {
-            MessagingProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val messagingProfiles: MessagingProfileServiceAsync.WithRawResponse
+            get() = service { MessagingProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val messagingTollfree: MessagingTollfreeServiceAsync.WithRawResponse by lazy {
-            MessagingTollfreeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val messagingTollfree: MessagingTollfreeServiceAsync.WithRawResponse
+            get() = service { MessagingTollfreeServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val messagingUrlDomains: MessagingUrlDomainServiceAsync.WithRawResponse by lazy {
-            MessagingUrlDomainServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val messagingUrlDomains: MessagingUrlDomainServiceAsync.WithRawResponse
+            get() = service {
+                MessagingUrlDomainServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val mobileNetworkOperators:
-            MobileNetworkOperatorServiceAsync.WithRawResponse by lazy {
-            MobileNetworkOperatorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val mobileNetworkOperators: MobileNetworkOperatorServiceAsync.WithRawResponse
+            get() = service {
+                MobileNetworkOperatorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val mobilePushCredentials:
-            MobilePushCredentialServiceAsync.WithRawResponse by lazy {
-            MobilePushCredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val mobilePushCredentials: MobilePushCredentialServiceAsync.WithRawResponse
+            get() = service {
+                MobilePushCredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val networkCoverage: NetworkCoverageServiceAsync.WithRawResponse by lazy {
-            NetworkCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val networkCoverage: NetworkCoverageServiceAsync.WithRawResponse
+            get() = service { NetworkCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val networks: NetworkServiceAsync.WithRawResponse by lazy {
-            NetworkServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val networks: NetworkServiceAsync.WithRawResponse
+            get() = service { NetworkServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val notificationChannels: NotificationChannelServiceAsync.WithRawResponse by lazy {
-            NotificationChannelServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val notificationChannels: NotificationChannelServiceAsync.WithRawResponse
+            get() = service {
+                NotificationChannelServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
         private val notificationEventConditions:
-            NotificationEventConditionServiceAsync.WithRawResponse by lazy {
-            NotificationEventConditionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+            NotificationEventConditionServiceAsync.WithRawResponse
+            get() = service {
+                NotificationEventConditionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val notificationEvents: NotificationEventServiceAsync.WithRawResponse by lazy {
-            NotificationEventServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val notificationEvents: NotificationEventServiceAsync.WithRawResponse
+            get() = service { NotificationEventServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val notificationProfiles: NotificationProfileServiceAsync.WithRawResponse by lazy {
-            NotificationProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val notificationProfiles: NotificationProfileServiceAsync.WithRawResponse
+            get() = service {
+                NotificationProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val notificationSettings: NotificationSettingServiceAsync.WithRawResponse by lazy {
-            NotificationSettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val notificationSettings: NotificationSettingServiceAsync.WithRawResponse
+            get() = service {
+                NotificationSettingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val numberBlockOrders: NumberBlockOrderServiceAsync.WithRawResponse by lazy {
-            NumberBlockOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val numberBlockOrders: NumberBlockOrderServiceAsync.WithRawResponse
+            get() = service { NumberBlockOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val numberLookup: NumberLookupServiceAsync.WithRawResponse by lazy {
-            NumberLookupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val numberLookup: NumberLookupServiceAsync.WithRawResponse
+            get() = service { NumberLookupServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val numberOrderPhoneNumbers:
-            NumberOrderPhoneNumberServiceAsync.WithRawResponse by lazy {
-            NumberOrderPhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val numberOrderPhoneNumbers: NumberOrderPhoneNumberServiceAsync.WithRawResponse
+            get() = service {
+                NumberOrderPhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val numberOrders: NumberOrderServiceAsync.WithRawResponse by lazy {
-            NumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val numberOrders: NumberOrderServiceAsync.WithRawResponse
+            get() = service { NumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val numberReservations: NumberReservationServiceAsync.WithRawResponse by lazy {
-            NumberReservationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val numberReservations: NumberReservationServiceAsync.WithRawResponse
+            get() = service { NumberReservationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val numbersFeatures: NumbersFeatureServiceAsync.WithRawResponse by lazy {
-            NumbersFeatureServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val numbersFeatures: NumbersFeatureServiceAsync.WithRawResponse
+            get() = service { NumbersFeatureServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val operatorConnect: OperatorConnectServiceAsync.WithRawResponse by lazy {
-            OperatorConnectServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val operatorConnect: OperatorConnectServiceAsync.WithRawResponse
+            get() = service { OperatorConnectServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val otaUpdates: OtaUpdateServiceAsync.WithRawResponse by lazy {
-            OtaUpdateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val otaUpdates: OtaUpdateServiceAsync.WithRawResponse
+            get() = service { OtaUpdateServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val outboundVoiceProfiles:
-            OutboundVoiceProfileServiceAsync.WithRawResponse by lazy {
-            OutboundVoiceProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val outboundVoiceProfiles: OutboundVoiceProfileServiceAsync.WithRawResponse
+            get() = service {
+                OutboundVoiceProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val payment: PaymentServiceAsync.WithRawResponse by lazy {
-            PaymentServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val payment: PaymentServiceAsync.WithRawResponse
+            get() = service { PaymentServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val phoneNumberBlocks: PhoneNumberBlockServiceAsync.WithRawResponse by lazy {
-            PhoneNumberBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val phoneNumberBlocks: PhoneNumberBlockServiceAsync.WithRawResponse
+            get() = service { PhoneNumberBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val phoneNumbers: PhoneNumberServiceAsync.WithRawResponse by lazy {
-            PhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val phoneNumbers: PhoneNumberServiceAsync.WithRawResponse
+            get() = service { PhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
         private val phoneNumbersRegulatoryRequirements:
-            PhoneNumbersRegulatoryRequirementServiceAsync.WithRawResponse by lazy {
-            PhoneNumbersRegulatoryRequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+            PhoneNumbersRegulatoryRequirementServiceAsync.WithRawResponse
+            get() = service {
+                PhoneNumbersRegulatoryRequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val portabilityChecks: PortabilityCheckServiceAsync.WithRawResponse by lazy {
-            PortabilityCheckServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val portabilityChecks: PortabilityCheckServiceAsync.WithRawResponse
+            get() = service { PortabilityCheckServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val porting: PortingServiceAsync.WithRawResponse by lazy {
-            PortingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val porting: PortingServiceAsync.WithRawResponse
+            get() = service { PortingServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val portingOrders: PortingOrderServiceAsync.WithRawResponse by lazy {
-            PortingOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val portingOrders: PortingOrderServiceAsync.WithRawResponse
+            get() = service { PortingOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val portingPhoneNumbers: PortingPhoneNumberServiceAsync.WithRawResponse by lazy {
-            PortingPhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val portingPhoneNumbers: PortingPhoneNumberServiceAsync.WithRawResponse
+            get() = service {
+                PortingPhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val portouts: PortoutServiceAsync.WithRawResponse by lazy {
-            PortoutServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val portouts: PortoutServiceAsync.WithRawResponse
+            get() = service { PortoutServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val privateWirelessGateways:
-            PrivateWirelessGatewayServiceAsync.WithRawResponse by lazy {
-            PrivateWirelessGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val privateWirelessGateways: PrivateWirelessGatewayServiceAsync.WithRawResponse
+            get() = service {
+                PrivateWirelessGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val publicInternetGateways:
-            PublicInternetGatewayServiceAsync.WithRawResponse by lazy {
-            PublicInternetGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val publicInternetGateways: PublicInternetGatewayServiceAsync.WithRawResponse
+            get() = service {
+                PublicInternetGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val queues: QueueServiceAsync.WithRawResponse by lazy {
-            QueueServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val queues: QueueServiceAsync.WithRawResponse
+            get() = service { QueueServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val rcs: RcServiceAsync.WithRawResponse by lazy {
-            RcServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val rcs: RcServiceAsync.WithRawResponse
+            get() = service { RcServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val recordingTranscriptions:
-            RecordingTranscriptionServiceAsync.WithRawResponse by lazy {
-            RecordingTranscriptionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val recordingTranscriptions: RecordingTranscriptionServiceAsync.WithRawResponse
+            get() = service {
+                RecordingTranscriptionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val recordings: RecordingServiceAsync.WithRawResponse by lazy {
-            RecordingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val recordings: RecordingServiceAsync.WithRawResponse
+            get() = service { RecordingServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val regions: RegionServiceAsync.WithRawResponse by lazy {
-            RegionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val regions: RegionServiceAsync.WithRawResponse
+            get() = service { RegionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val regulatoryRequirements:
-            RegulatoryRequirementServiceAsync.WithRawResponse by lazy {
-            RegulatoryRequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val regulatoryRequirements: RegulatoryRequirementServiceAsync.WithRawResponse
+            get() = service {
+                RegulatoryRequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val reports: ReportServiceAsync.WithRawResponse by lazy {
-            ReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val reports: ReportServiceAsync.WithRawResponse
+            get() = service { ReportServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val speechToText: SpeechToTextServiceAsync.WithRawResponse by lazy {
-            SpeechToTextServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val speechToText: SpeechToTextServiceAsync.WithRawResponse
+            get() = service { SpeechToTextServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val requirementGroups: RequirementGroupServiceAsync.WithRawResponse by lazy {
-            RequirementGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val requirementGroups: RequirementGroupServiceAsync.WithRawResponse
+            get() = service { RequirementGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val requirementTypes: RequirementTypeServiceAsync.WithRawResponse by lazy {
-            RequirementTypeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val requirementTypes: RequirementTypeServiceAsync.WithRawResponse
+            get() = service { RequirementTypeServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val requirements: RequirementServiceAsync.WithRawResponse by lazy {
-            RequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val requirements: RequirementServiceAsync.WithRawResponse
+            get() = service { RequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val roomCompositions: RoomCompositionServiceAsync.WithRawResponse by lazy {
-            RoomCompositionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val roomCompositions: RoomCompositionServiceAsync.WithRawResponse
+            get() = service { RoomCompositionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val roomParticipants: RoomParticipantServiceAsync.WithRawResponse by lazy {
-            RoomParticipantServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val roomParticipants: RoomParticipantServiceAsync.WithRawResponse
+            get() = service { RoomParticipantServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val roomRecordings: RoomRecordingServiceAsync.WithRawResponse by lazy {
-            RoomRecordingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val roomRecordings: RoomRecordingServiceAsync.WithRawResponse
+            get() = service { RoomRecordingServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val rooms: RoomServiceAsync.WithRawResponse by lazy {
-            RoomServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val rooms: RoomServiceAsync.WithRawResponse
+            get() = service { RoomServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val seti: SetiServiceAsync.WithRawResponse by lazy {
-            SetiServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val seti: SetiServiceAsync.WithRawResponse
+            get() = service { SetiServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val shortCodes: ShortCodeServiceAsync.WithRawResponse by lazy {
-            ShortCodeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val shortCodes: ShortCodeServiceAsync.WithRawResponse
+            get() = service { ShortCodeServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
         private val simCardDataUsageNotifications:
-            SimCardDataUsageNotificationServiceAsync.WithRawResponse by lazy {
-            SimCardDataUsageNotificationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+            SimCardDataUsageNotificationServiceAsync.WithRawResponse
+            get() = service {
+                SimCardDataUsageNotificationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val simCardGroups: SimCardGroupServiceAsync.WithRawResponse by lazy {
-            SimCardGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val simCardGroups: SimCardGroupServiceAsync.WithRawResponse
+            get() = service { SimCardGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val simCardOrderPreview: SimCardOrderPreviewServiceAsync.WithRawResponse by lazy {
-            SimCardOrderPreviewServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val simCardOrderPreview: SimCardOrderPreviewServiceAsync.WithRawResponse
+            get() = service {
+                SimCardOrderPreviewServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val simCardOrders: SimCardOrderServiceAsync.WithRawResponse by lazy {
-            SimCardOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val simCardOrders: SimCardOrderServiceAsync.WithRawResponse
+            get() = service { SimCardOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val simCards: SimCardServiceAsync.WithRawResponse by lazy {
-            SimCardServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val simCards: SimCardServiceAsync.WithRawResponse
+            get() = service { SimCardServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val siprecConnectors: SiprecConnectorServiceAsync.WithRawResponse by lazy {
-            SiprecConnectorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val siprecConnectors: SiprecConnectorServiceAsync.WithRawResponse
+            get() = service { SiprecConnectorServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val storage: StorageServiceAsync.WithRawResponse by lazy {
-            StorageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val storage: StorageServiceAsync.WithRawResponse
+            get() = service { StorageServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val subNumberOrders: SubNumberOrderServiceAsync.WithRawResponse by lazy {
-            SubNumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val subNumberOrders: SubNumberOrderServiceAsync.WithRawResponse
+            get() = service { SubNumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val subNumberOrdersReport:
-            SubNumberOrdersReportServiceAsync.WithRawResponse by lazy {
-            SubNumberOrdersReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val subNumberOrdersReport: SubNumberOrdersReportServiceAsync.WithRawResponse
+            get() = service {
+                SubNumberOrdersReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val telephonyCredentials: TelephonyCredentialServiceAsync.WithRawResponse by lazy {
-            TelephonyCredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val telephonyCredentials: TelephonyCredentialServiceAsync.WithRawResponse
+            get() = service {
+                TelephonyCredentialServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
-        private val texml: TexmlServiceAsync.WithRawResponse by lazy {
-            TexmlServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val texml: TexmlServiceAsync.WithRawResponse
+            get() = service { TexmlServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val texmlApplications: TexmlApplicationServiceAsync.WithRawResponse by lazy {
-            TexmlApplicationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val texmlApplications: TexmlApplicationServiceAsync.WithRawResponse
+            get() = service { TexmlApplicationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val textToSpeech: TextToSpeechServiceAsync.WithRawResponse by lazy {
-            TextToSpeechServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val textToSpeech: TextToSpeechServiceAsync.WithRawResponse
+            get() = service { TextToSpeechServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val usageReports: UsageReportServiceAsync.WithRawResponse by lazy {
-            UsageReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val usageReports: UsageReportServiceAsync.WithRawResponse
+            get() = service { UsageReportServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val userAddresses: UserAddressServiceAsync.WithRawResponse by lazy {
-            UserAddressServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val userAddresses: UserAddressServiceAsync.WithRawResponse
+            get() = service { UserAddressServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val userTags: UserTagServiceAsync.WithRawResponse by lazy {
-            UserTagServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val userTags: UserTagServiceAsync.WithRawResponse
+            get() = service { UserTagServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val verifications: VerificationServiceAsync.WithRawResponse by lazy {
-            VerificationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val verifications: VerificationServiceAsync.WithRawResponse
+            get() = service { VerificationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val verifiedNumbers: VerifiedNumberServiceAsync.WithRawResponse by lazy {
-            VerifiedNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val verifiedNumbers: VerifiedNumberServiceAsync.WithRawResponse
+            get() = service { VerifiedNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val verifyProfiles: VerifyProfileServiceAsync.WithRawResponse by lazy {
-            VerifyProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val verifyProfiles: VerifyProfileServiceAsync.WithRawResponse
+            get() = service { VerifyProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
-        private val virtualCrossConnects: VirtualCrossConnectServiceAsync.WithRawResponse by lazy {
-            VirtualCrossConnectServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+        private val virtualCrossConnects: VirtualCrossConnectServiceAsync.WithRawResponse
+            get() = service {
+                VirtualCrossConnectServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
 
         private val virtualCrossConnectsCoverage:
-            VirtualCrossConnectsCoverageServiceAsync.WithRawResponse by lazy {
-            VirtualCrossConnectsCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val webhookDeliveries: WebhookDeliveryServiceAsync.WithRawResponse by lazy {
-            WebhookDeliveryServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val wireguardInterfaces: WireguardInterfaceServiceAsync.WithRawResponse by lazy {
-            WireguardInterfaceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val wireguardPeers: WireguardPeerServiceAsync.WithRawResponse by lazy {
-            WireguardPeerServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val wireless: WirelessServiceAsync.WithRawResponse by lazy {
-            WirelessServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val wirelessBlocklistValues:
-            WirelessBlocklistValueServiceAsync.WithRawResponse by lazy {
-            WirelessBlocklistValueServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val wirelessBlocklists: WirelessBlocklistServiceAsync.WithRawResponse by lazy {
-            WirelessBlocklistServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val wellKnown: WellKnownServiceAsync.WithRawResponse by lazy {
-            WellKnownServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val inexplicitNumberOrders:
-            InexplicitNumberOrderServiceAsync.WithRawResponse by lazy {
-            InexplicitNumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val mobilePhoneNumbers: MobilePhoneNumberServiceAsync.WithRawResponse by lazy {
-            MobilePhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val mobileVoiceConnections:
-            MobileVoiceConnectionServiceAsync.WithRawResponse by lazy {
-            MobileVoiceConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val messaging10dlc: Messaging10dlcServiceAsync.WithRawResponse by lazy {
-            Messaging10dlcServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val organizations: OrganizationServiceAsync.WithRawResponse by lazy {
-            OrganizationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val alphanumericSenderIds:
-            AlphanumericSenderIdServiceAsync.WithRawResponse by lazy {
-            AlphanumericSenderIdServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val messagingProfileMetrics:
-            MessagingProfileMetricServiceAsync.WithRawResponse by lazy {
-            MessagingProfileMetricServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val sessionAnalysis: SessionAnalysisServiceAsync.WithRawResponse by lazy {
-            SessionAnalysisServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val whatsapp: WhatsappServiceAsync.WithRawResponse by lazy {
-            WhatsappServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val whatsappMessageTemplates:
-            WhatsappMessageTemplateServiceAsync.WithRawResponse by lazy {
-            WhatsappMessageTemplateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val x402: X402ServiceAsync.WithRawResponse by lazy {
-            X402ServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val voiceClones: VoiceCloneServiceAsync.WithRawResponse by lazy {
-            VoiceCloneServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val voiceDesigns: VoiceDesignServiceAsync.WithRawResponse by lazy {
-            VoiceDesignServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val trafficPolicyProfiles:
-            TrafficPolicyProfileServiceAsync.WithRawResponse by lazy {
-            TrafficPolicyProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val enterprises: EnterpriseServiceAsync.WithRawResponse by lazy {
-            EnterpriseServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val reputation: ReputationServiceAsync.WithRawResponse by lazy {
-            ReputationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val termsOfService: TermsOfServiceServiceAsync.WithRawResponse by lazy {
-            TermsOfServiceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val pronunciationDicts: PronunciationDictServiceAsync.WithRawResponse by lazy {
-            PronunciationDictServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val uacConnections: UacConnectionServiceAsync.WithRawResponse by lazy {
-            UacConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val voiceSdkCallReports: VoiceSdkCallReportServiceAsync.WithRawResponse by lazy {
-            VoiceSdkCallReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val callReasons: CallReasonServiceAsync.WithRawResponse by lazy {
-            CallReasonServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val dir: DirServiceAsync.WithRawResponse by lazy {
-            DirServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val infringementClaims: InfringementClaimServiceAsync.WithRawResponse by lazy {
-            InfringementClaimServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailBlocks: EmailBlockServiceAsync.WithRawResponse by lazy {
-            EmailBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailDomains: EmailDomainServiceAsync.WithRawResponse by lazy {
-            EmailDomainServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailEvents: EmailEventServiceAsync.WithRawResponse by lazy {
-            EmailEventServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailInboxes: EmailInboxServiceAsync.WithRawResponse by lazy {
-            EmailInboxServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailMessages: EmailMessageServiceAsync.WithRawResponse by lazy {
-            EmailMessageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailTemplates: EmailTemplateServiceAsync.WithRawResponse by lazy {
-            EmailTemplateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailThreads: EmailThreadServiceAsync.WithRawResponse by lazy {
-            EmailThreadServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailUnsubscribeGroups:
-            EmailUnsubscribeGroupServiceAsync.WithRawResponse by lazy {
-            EmailUnsubscribeGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val emailValidations: EmailValidationServiceAsync.WithRawResponse by lazy {
-            EmailValidationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val pricing: PricingServiceAsync.WithRawResponse by lazy {
-            PricingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val webSearch: WebSearchServiceAsync.WithRawResponse by lazy {
-            WebSearchServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val meetingSessions: MeetingSessionServiceAsync.WithRawResponse by lazy {
-            MeetingSessionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val externalRequirements: ExternalRequirementServiceAsync.WithRawResponse by lazy {
-            ExternalRequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val compute: ComputeServiceAsync.WithRawResponse by lazy {
-            ComputeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val noiseSuppressionEngines:
-            NoiseSuppressionEngineServiceAsync.WithRawResponse by lazy {
-            NoiseSuppressionEngineServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val botChallenge: BotChallengeServiceAsync.WithRawResponse by lazy {
-            BotChallengeServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val botSessions: BotSessionServiceAsync.WithRawResponse by lazy {
-            BotSessionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val botSignup: BotSignupServiceAsync.WithRawResponse by lazy {
-            BotSignupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val machinePayments: MachinePaymentServiceAsync.WithRawResponse by lazy {
-            MachinePaymentServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val spendLimits: SpendLimitServiceAsync.WithRawResponse by lazy {
-            SpendLimitServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val llmTokenGateway: LlmTokenGatewayServiceAsync.WithRawResponse by lazy {
-            LlmTokenGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val sipRegistrationStatus:
-            SipRegistrationStatusServiceAsync.WithRawResponse by lazy {
-            SipRegistrationStatusServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val dialMetrics: DialMetricServiceAsync.WithRawResponse by lazy {
-            DialMetricServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val tailscaleSubnetRouters:
-            TailscaleSubnetRouterServiceAsync.WithRawResponse by lazy {
-            TailscaleSubnetRouterServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val artifactDownloads: ArtifactDownloadServiceAsync.WithRawResponse by lazy {
-            ArtifactDownloadServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val email: EmailServiceAsync.WithRawResponse by lazy {
-            EmailServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val networkRoutes: NetworkRouteServiceAsync.WithRawResponse by lazy {
-            NetworkRouteServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val payConnectors: PayConnectorServiceAsync.WithRawResponse by lazy {
-            PayConnectorServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val tunnels: TunnelServiceAsync.WithRawResponse by lazy {
-            TunnelServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val userProfile: UserProfileServiceAsync.WithRawResponse by lazy {
-            UserProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val agentGateways: AgentGatewayServiceAsync.WithRawResponse by lazy {
-            AgentGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val calendarConnections: CalendarConnectionServiceAsync.WithRawResponse by lazy {
-            CalendarConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val meetingBot: MeetingBotServiceAsync.WithRawResponse by lazy {
-            MeetingBotServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val dnsServers: DnsServerServiceAsync.WithRawResponse by lazy {
-            DnsServerServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val iam: IamServiceAsync.WithRawResponse by lazy {
-            IamServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val sttIntegrations: SttIntegrationServiceAsync.WithRawResponse by lazy {
-            SttIntegrationServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val audioWatermarkDetections:
-            AudioWatermarkDetectionServiceAsync.WithRawResponse by lazy {
-            AudioWatermarkDetectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
-        }
+            VirtualCrossConnectsCoverageServiceAsync.WithRawResponse
+            get() = service {
+                VirtualCrossConnectsCoverageServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val webhookDeliveries: WebhookDeliveryServiceAsync.WithRawResponse
+            get() = service { WebhookDeliveryServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val wireguardInterfaces: WireguardInterfaceServiceAsync.WithRawResponse
+            get() = service {
+                WireguardInterfaceServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val wireguardPeers: WireguardPeerServiceAsync.WithRawResponse
+            get() = service { WireguardPeerServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val wireless: WirelessServiceAsync.WithRawResponse
+            get() = service { WirelessServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val wirelessBlocklistValues: WirelessBlocklistValueServiceAsync.WithRawResponse
+            get() = service {
+                WirelessBlocklistValueServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val wirelessBlocklists: WirelessBlocklistServiceAsync.WithRawResponse
+            get() = service { WirelessBlocklistServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val wellKnown: WellKnownServiceAsync.WithRawResponse
+            get() = service { WellKnownServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val inexplicitNumberOrders: InexplicitNumberOrderServiceAsync.WithRawResponse
+            get() = service {
+                InexplicitNumberOrderServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val mobilePhoneNumbers: MobilePhoneNumberServiceAsync.WithRawResponse
+            get() = service { MobilePhoneNumberServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val mobileVoiceConnections: MobileVoiceConnectionServiceAsync.WithRawResponse
+            get() = service {
+                MobileVoiceConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val messaging10dlc: Messaging10dlcServiceAsync.WithRawResponse
+            get() = service { Messaging10dlcServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val organizations: OrganizationServiceAsync.WithRawResponse
+            get() = service { OrganizationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val alphanumericSenderIds: AlphanumericSenderIdServiceAsync.WithRawResponse
+            get() = service {
+                AlphanumericSenderIdServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val messagingProfileMetrics: MessagingProfileMetricServiceAsync.WithRawResponse
+            get() = service {
+                MessagingProfileMetricServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val sessionAnalysis: SessionAnalysisServiceAsync.WithRawResponse
+            get() = service { SessionAnalysisServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val whatsapp: WhatsappServiceAsync.WithRawResponse
+            get() = service { WhatsappServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val whatsappMessageTemplates: WhatsappMessageTemplateServiceAsync.WithRawResponse
+            get() = service {
+                WhatsappMessageTemplateServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val x402: X402ServiceAsync.WithRawResponse
+            get() = service { X402ServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val voiceClones: VoiceCloneServiceAsync.WithRawResponse
+            get() = service { VoiceCloneServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val voiceDesigns: VoiceDesignServiceAsync.WithRawResponse
+            get() = service { VoiceDesignServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val trafficPolicyProfiles: TrafficPolicyProfileServiceAsync.WithRawResponse
+            get() = service {
+                TrafficPolicyProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val enterprises: EnterpriseServiceAsync.WithRawResponse
+            get() = service { EnterpriseServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val reputation: ReputationServiceAsync.WithRawResponse
+            get() = service { ReputationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val termsOfService: TermsOfServiceServiceAsync.WithRawResponse
+            get() = service { TermsOfServiceServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val pronunciationDicts: PronunciationDictServiceAsync.WithRawResponse
+            get() = service { PronunciationDictServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val uacConnections: UacConnectionServiceAsync.WithRawResponse
+            get() = service { UacConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val voiceSdkCallReports: VoiceSdkCallReportServiceAsync.WithRawResponse
+            get() = service {
+                VoiceSdkCallReportServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val callReasons: CallReasonServiceAsync.WithRawResponse
+            get() = service { CallReasonServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val dir: DirServiceAsync.WithRawResponse
+            get() = service { DirServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val infringementClaims: InfringementClaimServiceAsync.WithRawResponse
+            get() = service { InfringementClaimServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailBlocks: EmailBlockServiceAsync.WithRawResponse
+            get() = service { EmailBlockServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailDomains: EmailDomainServiceAsync.WithRawResponse
+            get() = service { EmailDomainServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailEvents: EmailEventServiceAsync.WithRawResponse
+            get() = service { EmailEventServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailInboxes: EmailInboxServiceAsync.WithRawResponse
+            get() = service { EmailInboxServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailMessages: EmailMessageServiceAsync.WithRawResponse
+            get() = service { EmailMessageServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailTemplates: EmailTemplateServiceAsync.WithRawResponse
+            get() = service { EmailTemplateServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailThreads: EmailThreadServiceAsync.WithRawResponse
+            get() = service { EmailThreadServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val emailUnsubscribeGroups: EmailUnsubscribeGroupServiceAsync.WithRawResponse
+            get() = service {
+                EmailUnsubscribeGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val emailValidations: EmailValidationServiceAsync.WithRawResponse
+            get() = service { EmailValidationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val pricing: PricingServiceAsync.WithRawResponse
+            get() = service { PricingServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val webSearch: WebSearchServiceAsync.WithRawResponse
+            get() = service { WebSearchServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val meetingSessions: MeetingSessionServiceAsync.WithRawResponse
+            get() = service { MeetingSessionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val externalRequirements: ExternalRequirementServiceAsync.WithRawResponse
+            get() = service {
+                ExternalRequirementServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val compute: ComputeServiceAsync.WithRawResponse
+            get() = service { ComputeServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val noiseSuppressionEngines: NoiseSuppressionEngineServiceAsync.WithRawResponse
+            get() = service {
+                NoiseSuppressionEngineServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val botChallenge: BotChallengeServiceAsync.WithRawResponse
+            get() = service { BotChallengeServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val botSessions: BotSessionServiceAsync.WithRawResponse
+            get() = service { BotSessionServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val botSignup: BotSignupServiceAsync.WithRawResponse
+            get() = service { BotSignupServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val machinePayments: MachinePaymentServiceAsync.WithRawResponse
+            get() = service { MachinePaymentServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val spendLimits: SpendLimitServiceAsync.WithRawResponse
+            get() = service { SpendLimitServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val llmTokenGateway: LlmTokenGatewayServiceAsync.WithRawResponse
+            get() = service { LlmTokenGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val sipRegistrationStatus: SipRegistrationStatusServiceAsync.WithRawResponse
+            get() = service {
+                SipRegistrationStatusServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val dialMetrics: DialMetricServiceAsync.WithRawResponse
+            get() = service { DialMetricServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val tailscaleSubnetRouters: TailscaleSubnetRouterServiceAsync.WithRawResponse
+            get() = service {
+                TailscaleSubnetRouterServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val artifactDownloads: ArtifactDownloadServiceAsync.WithRawResponse
+            get() = service { ArtifactDownloadServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val email: EmailServiceAsync.WithRawResponse
+            get() = service { EmailServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val networkRoutes: NetworkRouteServiceAsync.WithRawResponse
+            get() = service { NetworkRouteServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val payConnectors: PayConnectorServiceAsync.WithRawResponse
+            get() = service { PayConnectorServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val tunnels: TunnelServiceAsync.WithRawResponse
+            get() = service { TunnelServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val userProfile: UserProfileServiceAsync.WithRawResponse
+            get() = service { UserProfileServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val agentGateways: AgentGatewayServiceAsync.WithRawResponse
+            get() = service { AgentGatewayServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val calendarConnections: CalendarConnectionServiceAsync.WithRawResponse
+            get() = service {
+                CalendarConnectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val meetingBot: MeetingBotServiceAsync.WithRawResponse
+            get() = service { MeetingBotServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val dnsServers: DnsServerServiceAsync.WithRawResponse
+            get() = service { DnsServerServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val iam: IamServiceAsync.WithRawResponse
+            get() = service { IamServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val sttIntegrations: SttIntegrationServiceAsync.WithRawResponse
+            get() = service { SttIntegrationServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val audioWatermarkDetections: AudioWatermarkDetectionServiceAsync.WithRawResponse
+            get() = service {
+                AudioWatermarkDetectionServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val agentRepos: AgentRepoServiceAsync.WithRawResponse
+            get() = service { AgentRepoServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
+
+        private val meetingBotLoginGroups: MeetingBotLoginGroupServiceAsync.WithRawResponse
+            get() = service {
+                MeetingBotLoginGroupServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+            }
+
+        private val voiceSamples: VoiceSampleServiceAsync.WithRawResponse
+            get() = service { VoiceSampleServiceAsyncImpl.WithRawResponseImpl(clientOptions) }
 
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
@@ -3539,5 +3297,18 @@ class TelnyxClientAsyncImpl(private val clientOptions: ClientOptions) : TelnyxCl
         /** Detect the Telnyx text-to-speech watermark in audio. */
         override fun audioWatermarkDetections():
             AudioWatermarkDetectionServiceAsync.WithRawResponse = audioWatermarkDetections
+
+        /** Push and import events, and their signed webhook delivery. */
+        override fun agentRepos(): AgentRepoServiceAsync.WithRawResponse = agentRepos
+
+        /** Manage the customer-owned Google Meet and Teams accounts that signed-in bots join as. */
+        override fun meetingBotLoginGroups(): MeetingBotLoginGroupServiceAsync.WithRawResponse =
+            meetingBotLoginGroups
+
+        /**
+         * Store reusable reference recordings and clone them with any voice clone provider and
+         * model.
+         */
+        override fun voiceSamples(): VoiceSampleServiceAsync.WithRawResponse = voiceSamples
     }
 }

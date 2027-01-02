@@ -14,10 +14,31 @@ internal class TelnyxVoiceSettingsTest {
         val telnyxVoiceSettings =
             TelnyxVoiceSettings.builder()
                 .type(TelnyxVoiceSettings.Type.TELNYX)
+                .backgroundAudio(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
                 .voiceSpeed(1.0f)
                 .build()
 
         assertThat(telnyxVoiceSettings.type()).isEqualTo(TelnyxVoiceSettings.Type.TELNYX)
+        assertThat(telnyxVoiceSettings.backgroundAudio())
+            .contains(
+                ConversationRelayBackgroundAudio.ofPredefinedMedia(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
+            )
         assertThat(telnyxVoiceSettings.voiceSpeed()).contains(1.0f)
     }
 
@@ -27,6 +48,15 @@ internal class TelnyxVoiceSettingsTest {
         val telnyxVoiceSettings =
             TelnyxVoiceSettings.builder()
                 .type(TelnyxVoiceSettings.Type.TELNYX)
+                .backgroundAudio(
+                    ConversationRelayBackgroundAudio.PredefinedMedia.builder()
+                        .type(
+                            ConversationRelayBackgroundAudio.PredefinedMedia.Type.PREDEFINED_MEDIA
+                        )
+                        .value(ConversationRelayBackgroundAudio.PredefinedMedia.Value_.OFFICE)
+                        .volume(ConversationRelayBackgroundAudio.PredefinedMedia.Volume._0_5)
+                        .build()
+                )
                 .voiceSpeed(1.0f)
                 .build()
 

@@ -30,6 +30,7 @@ private constructor(
     private val androidPushCredentialId: JsonField<String>,
     private val bridgeGenerateComfortNoiseOnCn: JsonField<Boolean>,
     private val callCostInWebhooks: JsonField<Boolean>,
+    private val confirmBlindTransfer: JsonField<Boolean>,
     private val connectionName: JsonField<String>,
     private val conversationPersistence: JsonField<Boolean>,
     private val createdAt: JsonField<String>,
@@ -75,6 +76,9 @@ private constructor(
         @JsonProperty("call_cost_in_webhooks")
         @ExcludeMissing
         callCostInWebhooks: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("confirm_blind_transfer")
+        @ExcludeMissing
+        confirmBlindTransfer: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("connection_name")
         @ExcludeMissing
         connectionName: JsonField<String> = JsonMissing.of(),
@@ -148,6 +152,7 @@ private constructor(
         androidPushCredentialId,
         bridgeGenerateComfortNoiseOnCn,
         callCostInWebhooks,
+        confirmBlindTransfer,
         connectionName,
         conversationPersistence,
         createdAt,
@@ -235,6 +240,17 @@ private constructor(
      */
     fun callCostInWebhooks(): Optional<Boolean> =
         callCostInWebhooks.getOptional("call_cost_in_webhooks")
+
+    /**
+     * Whether confirmed blind-transfer handling is requested for this SIP connection. Returns the
+     * saved value. The preference defaults to false on creation. Call handling depends on runtime
+     * support.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun confirmBlindTransfer(): Optional<Boolean> =
+        confirmBlindTransfer.getOptional("confirm_blind_transfer")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -532,6 +548,16 @@ private constructor(
     fun _callCostInWebhooks(): JsonField<Boolean> = callCostInWebhooks
 
     /**
+     * Returns the raw JSON value of [confirmBlindTransfer].
+     *
+     * Unlike [confirmBlindTransfer], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("confirm_blind_transfer")
+    @ExcludeMissing
+    fun _confirmBlindTransfer(): JsonField<Boolean> = confirmBlindTransfer
+
+    /**
      * Returns the raw JSON value of [connectionName].
      *
      * Unlike [connectionName], this method doesn't throw if the JSON field has an unexpected type.
@@ -789,6 +815,7 @@ private constructor(
         private var androidPushCredentialId: JsonField<String> = JsonMissing.of()
         private var bridgeGenerateComfortNoiseOnCn: JsonField<Boolean> = JsonMissing.of()
         private var callCostInWebhooks: JsonField<Boolean> = JsonMissing.of()
+        private var confirmBlindTransfer: JsonField<Boolean> = JsonMissing.of()
         private var connectionName: JsonField<String> = JsonMissing.of()
         private var conversationPersistence: JsonField<Boolean> = JsonMissing.of()
         private var createdAt: JsonField<String> = JsonMissing.of()
@@ -826,6 +853,7 @@ private constructor(
             androidPushCredentialId = credentialConnection.androidPushCredentialId
             bridgeGenerateComfortNoiseOnCn = credentialConnection.bridgeGenerateComfortNoiseOnCn
             callCostInWebhooks = credentialConnection.callCostInWebhooks
+            confirmBlindTransfer = credentialConnection.confirmBlindTransfer
             connectionName = credentialConnection.connectionName
             conversationPersistence = credentialConnection.conversationPersistence
             createdAt = credentialConnection.createdAt
@@ -954,6 +982,25 @@ private constructor(
          */
         fun callCostInWebhooks(callCostInWebhooks: JsonField<Boolean>) = apply {
             this.callCostInWebhooks = callCostInWebhooks
+        }
+
+        /**
+         * Whether confirmed blind-transfer handling is requested for this SIP connection. Returns
+         * the saved value. The preference defaults to false on creation. Call handling depends on
+         * runtime support.
+         */
+        fun confirmBlindTransfer(confirmBlindTransfer: Boolean) =
+            confirmBlindTransfer(JsonField.of(confirmBlindTransfer))
+
+        /**
+         * Sets [Builder.confirmBlindTransfer] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.confirmBlindTransfer] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun confirmBlindTransfer(confirmBlindTransfer: JsonField<Boolean>) = apply {
+            this.confirmBlindTransfer = confirmBlindTransfer
         }
 
         fun connectionName(connectionName: String) = connectionName(JsonField.of(connectionName))
@@ -1449,6 +1496,7 @@ private constructor(
                 androidPushCredentialId,
                 bridgeGenerateComfortNoiseOnCn,
                 callCostInWebhooks,
+                confirmBlindTransfer,
                 connectionName,
                 conversationPersistence,
                 createdAt,
@@ -1500,6 +1548,7 @@ private constructor(
         androidPushCredentialId()
         bridgeGenerateComfortNoiseOnCn()
         callCostInWebhooks()
+        confirmBlindTransfer()
         connectionName()
         conversationPersistence()
         createdAt()
@@ -1550,6 +1599,7 @@ private constructor(
             (if (androidPushCredentialId.asKnown().isPresent) 1 else 0) +
             (if (bridgeGenerateComfortNoiseOnCn.asKnown().isPresent) 1 else 0) +
             (if (callCostInWebhooks.asKnown().isPresent) 1 else 0) +
+            (if (confirmBlindTransfer.asKnown().isPresent) 1 else 0) +
             (if (connectionName.asKnown().isPresent) 1 else 0) +
             (if (conversationPersistence.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
@@ -2026,6 +2076,7 @@ private constructor(
             androidPushCredentialId == other.androidPushCredentialId &&
             bridgeGenerateComfortNoiseOnCn == other.bridgeGenerateComfortNoiseOnCn &&
             callCostInWebhooks == other.callCostInWebhooks &&
+            confirmBlindTransfer == other.confirmBlindTransfer &&
             connectionName == other.connectionName &&
             conversationPersistence == other.conversationPersistence &&
             createdAt == other.createdAt &&
@@ -2063,6 +2114,7 @@ private constructor(
             androidPushCredentialId,
             bridgeGenerateComfortNoiseOnCn,
             callCostInWebhooks,
+            confirmBlindTransfer,
             connectionName,
             conversationPersistence,
             createdAt,
@@ -2096,5 +2148,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "CredentialConnection{id=$id, active=$active, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostInWebhooks=$callCostInWebhooks, connectionName=$connectionName, conversationPersistence=$conversationPersistence, createdAt=$createdAt, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, inbound=$inbound, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, password=$password, recordType=$recordType, rtcpSettings=$rtcpSettings, sipUriCallingPreference=$sipUriCallingPreference, tags=$tags, transferCallerId=$transferCallerId, updatedAt=$updatedAt, userName=$userName, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
+        "CredentialConnection{id=$id, active=$active, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostInWebhooks=$callCostInWebhooks, confirmBlindTransfer=$confirmBlindTransfer, connectionName=$connectionName, conversationPersistence=$conversationPersistence, createdAt=$createdAt, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, inbound=$inbound, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, password=$password, recordType=$recordType, rtcpSettings=$rtcpSettings, sipUriCallingPreference=$sipUriCallingPreference, tags=$tags, transferCallerId=$transferCallerId, updatedAt=$updatedAt, userName=$userName, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
 }

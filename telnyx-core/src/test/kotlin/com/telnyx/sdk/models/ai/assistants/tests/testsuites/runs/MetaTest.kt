@@ -11,20 +11,16 @@ internal class MetaTest {
 
     @Test
     fun create() {
-        val meta =
-            Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+        val meta = Meta.builder().nextCursor("next_cursor").pageSize(0L).build()
 
-        assertThat(meta.pageNumber()).isEqualTo(0L)
-        assertThat(meta.pageSize()).isEqualTo(0L)
-        assertThat(meta.totalPages()).isEqualTo(0L)
-        assertThat(meta.totalResults()).isEqualTo(0L)
+        assertThat(meta.nextCursor()).contains("next_cursor")
+        assertThat(meta.pageSize()).contains(0L)
     }
 
     @Test
     fun roundtrip() {
         val jsonMapper = jsonMapper()
-        val meta =
-            Meta.builder().pageNumber(0L).pageSize(0L).totalPages(0L).totalResults(0L).build()
+        val meta = Meta.builder().nextCursor("next_cursor").pageSize(0L).build()
 
         val roundtrippedMeta =
             jsonMapper.readValue(jsonMapper.writeValueAsString(meta), jacksonTypeRef<Meta>())

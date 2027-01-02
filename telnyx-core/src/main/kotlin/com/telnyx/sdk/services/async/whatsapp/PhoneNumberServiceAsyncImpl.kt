@@ -88,14 +88,14 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
         params: PhoneNumberListParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PhoneNumberListPageAsync> =
-        // get /v2/whatsapp/phone_numbers
+        // get /whatsapp/phone_numbers
         withRawResponse().list(params, requestOptions).mapCancellable { it.parse() }
 
     override fun delete(
         params: PhoneNumberDeleteParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
-        // delete /v2/whatsapp/phone_numbers/{phone_number}
+        // delete /whatsapp/phone_numbers/{phone_number}
         withRawResponse().delete(params, requestOptions).mapCancellable { null }
 
     override fun get(
@@ -109,14 +109,14 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
         params: PhoneNumberResendVerificationParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
-        // post /v2/whatsapp/phone_numbers/{phone_number}/resend_verification
+        // post /whatsapp/phone_numbers/{phone_number}/resend_verification
         withRawResponse().resendVerification(params, requestOptions).mapCancellable { null }
 
     override fun retrieveConversationWindow(
         params: PhoneNumberRetrieveConversationWindowParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<PhoneNumberRetrieveConversationWindowResponse> =
-        // get /v2/whatsapp/phone_numbers/{phone_number}/conversation_window
+        // get /whatsapp/phone_numbers/{phone_number}/conversation_window
         withRawResponse().retrieveConversationWindow(params, requestOptions).mapCancellable {
             it.parse()
         }
@@ -132,7 +132,7 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
         params: PhoneNumberVerifyParams,
         requestOptions: RequestOptions,
     ): CompletableFuture<Void?> =
-        // post /v2/whatsapp/phone_numbers/{phone_number}/verify
+        // post /whatsapp/phone_numbers/{phone_number}/verify
         withRawResponse().verify(params, requestOptions).mapCancellable { null }
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -189,7 +189,7 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "phone_numbers")
+                    .addPathSegments("whatsapp", "phone_numbers")
                     .build()
                     .prepareAsync(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -231,7 +231,7 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
                 HttpRequest.builder()
                     .method(HttpMethod.DELETE)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "phone_numbers", params._pathParam(0))
+                    .addPathSegments("whatsapp", "phone_numbers", params._pathParam(0))
                     .apply { params._body().ifPresent { body(json(clientOptions.jsonMapper, it)) } }
                     .build()
                     .prepareAsync(clientOptions, params)
@@ -293,7 +293,6 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -330,7 +329,6 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
                     .addPathSegments(
-                        "v2",
                         "whatsapp",
                         "phone_numbers",
                         params._pathParam(0),
@@ -404,13 +402,7 @@ class PhoneNumberServiceAsyncImpl internal constructor(private val clientOptions
                 HttpRequest.builder()
                     .method(HttpMethod.POST)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments(
-                        "v2",
-                        "whatsapp",
-                        "phone_numbers",
-                        params._pathParam(0),
-                        "verify",
-                    )
+                    .addPathSegments("whatsapp", "phone_numbers", params._pathParam(0), "verify")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepareAsync(clientOptions, params)

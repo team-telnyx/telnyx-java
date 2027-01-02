@@ -42,6 +42,7 @@ private constructor(
     private val authentication: JsonField<Authentication>,
     private val bridgeGenerateComfortNoiseOnCn: JsonField<Boolean>,
     private val callCostInWebhooks: JsonField<Boolean>,
+    private val confirmBlindTransfer: JsonField<Boolean>,
     private val connectionName: JsonField<String>,
     private val createdAt: JsonField<String>,
     private val defaultOnHoldComfortNoiseEnabled: JsonField<Boolean>,
@@ -95,6 +96,9 @@ private constructor(
         @JsonProperty("call_cost_in_webhooks")
         @ExcludeMissing
         callCostInWebhooks: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("confirm_blind_transfer")
+        @ExcludeMissing
+        confirmBlindTransfer: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("connection_name")
         @ExcludeMissing
         connectionName: JsonField<String> = JsonMissing.of(),
@@ -178,6 +182,7 @@ private constructor(
         authentication,
         bridgeGenerateComfortNoiseOnCn,
         callCostInWebhooks,
+        confirmBlindTransfer,
         connectionName,
         createdAt,
         defaultOnHoldComfortNoiseEnabled,
@@ -278,6 +283,17 @@ private constructor(
      */
     fun callCostInWebhooks(): Optional<Boolean> =
         callCostInWebhooks.getOptional("call_cost_in_webhooks")
+
+    /**
+     * Whether confirmed blind-transfer handling is requested for this SIP connection. Returns the
+     * saved value. The preference defaults to false on creation. Call handling depends on runtime
+     * support.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun confirmBlindTransfer(): Optional<Boolean> =
+        confirmBlindTransfer.getOptional("confirm_blind_transfer")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -623,6 +639,16 @@ private constructor(
     fun _callCostInWebhooks(): JsonField<Boolean> = callCostInWebhooks
 
     /**
+     * Returns the raw JSON value of [confirmBlindTransfer].
+     *
+     * Unlike [confirmBlindTransfer], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("confirm_blind_transfer")
+    @ExcludeMissing
+    fun _confirmBlindTransfer(): JsonField<Boolean> = confirmBlindTransfer
+
+    /**
      * Returns the raw JSON value of [connectionName].
      *
      * Unlike [connectionName], this method doesn't throw if the JSON field has an unexpected type.
@@ -924,6 +950,7 @@ private constructor(
         private var authentication: JsonField<Authentication> = JsonMissing.of()
         private var bridgeGenerateComfortNoiseOnCn: JsonField<Boolean> = JsonMissing.of()
         private var callCostInWebhooks: JsonField<Boolean> = JsonMissing.of()
+        private var confirmBlindTransfer: JsonField<Boolean> = JsonMissing.of()
         private var connectionName: JsonField<String> = JsonMissing.of()
         private var createdAt: JsonField<String> = JsonMissing.of()
         private var defaultOnHoldComfortNoiseEnabled: JsonField<Boolean> = JsonMissing.of()
@@ -968,6 +995,7 @@ private constructor(
             authentication = uacConnection.authentication
             bridgeGenerateComfortNoiseOnCn = uacConnection.bridgeGenerateComfortNoiseOnCn
             callCostInWebhooks = uacConnection.callCostInWebhooks
+            confirmBlindTransfer = uacConnection.confirmBlindTransfer
             connectionName = uacConnection.connectionName
             createdAt = uacConnection.createdAt
             defaultOnHoldComfortNoiseEnabled = uacConnection.defaultOnHoldComfortNoiseEnabled
@@ -1116,6 +1144,25 @@ private constructor(
          */
         fun callCostInWebhooks(callCostInWebhooks: JsonField<Boolean>) = apply {
             this.callCostInWebhooks = callCostInWebhooks
+        }
+
+        /**
+         * Whether confirmed blind-transfer handling is requested for this SIP connection. Returns
+         * the saved value. The preference defaults to false on creation. Call handling depends on
+         * runtime support.
+         */
+        fun confirmBlindTransfer(confirmBlindTransfer: Boolean) =
+            confirmBlindTransfer(JsonField.of(confirmBlindTransfer))
+
+        /**
+         * Sets [Builder.confirmBlindTransfer] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.confirmBlindTransfer] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun confirmBlindTransfer(confirmBlindTransfer: JsonField<Boolean>) = apply {
+            this.confirmBlindTransfer = confirmBlindTransfer
         }
 
         fun connectionName(connectionName: String) = connectionName(JsonField.of(connectionName))
@@ -1698,6 +1745,7 @@ private constructor(
                 authentication,
                 bridgeGenerateComfortNoiseOnCn,
                 callCostInWebhooks,
+                confirmBlindTransfer,
                 connectionName,
                 createdAt,
                 defaultOnHoldComfortNoiseEnabled,
@@ -1755,6 +1803,7 @@ private constructor(
         authentication().ifPresent { it.validate() }
         bridgeGenerateComfortNoiseOnCn()
         callCostInWebhooks()
+        confirmBlindTransfer()
         connectionName()
         createdAt()
         defaultOnHoldComfortNoiseEnabled()
@@ -1811,6 +1860,7 @@ private constructor(
             (authentication.asKnown().getOrNull()?.validity() ?: 0) +
             (if (bridgeGenerateComfortNoiseOnCn.asKnown().isPresent) 1 else 0) +
             (if (callCostInWebhooks.asKnown().isPresent) 1 else 0) +
+            (if (confirmBlindTransfer.asKnown().isPresent) 1 else 0) +
             (if (connectionName.asKnown().isPresent) 1 else 0) +
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (defaultOnHoldComfortNoiseEnabled.asKnown().isPresent) 1 else 0) +
@@ -2418,6 +2468,7 @@ private constructor(
             authentication == other.authentication &&
             bridgeGenerateComfortNoiseOnCn == other.bridgeGenerateComfortNoiseOnCn &&
             callCostInWebhooks == other.callCostInWebhooks &&
+            confirmBlindTransfer == other.confirmBlindTransfer &&
             connectionName == other.connectionName &&
             createdAt == other.createdAt &&
             defaultOnHoldComfortNoiseEnabled == other.defaultOnHoldComfortNoiseEnabled &&
@@ -2461,6 +2512,7 @@ private constructor(
             authentication,
             bridgeGenerateComfortNoiseOnCn,
             callCostInWebhooks,
+            confirmBlindTransfer,
             connectionName,
             createdAt,
             defaultOnHoldComfortNoiseEnabled,
@@ -2499,5 +2551,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "UacConnection{id=$id, active=$active, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, authentication=$authentication, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostInWebhooks=$callCostInWebhooks, connectionName=$connectionName, createdAt=$createdAt, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, externalUacSettings=$externalUacSettings, fqdn=$fqdn, fqdnOutboundAuthentication=$fqdnOutboundAuthentication, fqdns=$fqdns, inbound=$inbound, internalUacSettings=$internalUacSettings, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, password=$password, recordType=$recordType, registrationStatus=$registrationStatus, registrationStatusUpdatedAt=$registrationStatusUpdatedAt, rtcpSettings=$rtcpSettings, sipUriCallingPreference=$sipUriCallingPreference, tags=$tags, updatedAt=$updatedAt, userName=$userName, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
+        "UacConnection{id=$id, active=$active, anchorsiteOverride=$anchorsiteOverride, androidPushCredentialId=$androidPushCredentialId, authentication=$authentication, bridgeGenerateComfortNoiseOnCn=$bridgeGenerateComfortNoiseOnCn, callCostInWebhooks=$callCostInWebhooks, confirmBlindTransfer=$confirmBlindTransfer, connectionName=$connectionName, createdAt=$createdAt, defaultOnHoldComfortNoiseEnabled=$defaultOnHoldComfortNoiseEnabled, dtmfType=$dtmfType, encodeContactHeaderEnabled=$encodeContactHeaderEnabled, encryptedMedia=$encryptedMedia, externalUacSettings=$externalUacSettings, fqdn=$fqdn, fqdnOutboundAuthentication=$fqdnOutboundAuthentication, fqdns=$fqdns, inbound=$inbound, internalUacSettings=$internalUacSettings, iosPushCredentialId=$iosPushCredentialId, jitterBuffer=$jitterBuffer, noiseSuppression=$noiseSuppression, noiseSuppressionDetails=$noiseSuppressionDetails, onnetT38PassthroughEnabled=$onnetT38PassthroughEnabled, outbound=$outbound, password=$password, recordType=$recordType, registrationStatus=$registrationStatus, registrationStatusUpdatedAt=$registrationStatusUpdatedAt, rtcpSettings=$rtcpSettings, sipUriCallingPreference=$sipUriCallingPreference, tags=$tags, updatedAt=$updatedAt, userName=$userName, webhookApiVersion=$webhookApiVersion, webhookEventFailoverUrl=$webhookEventFailoverUrl, webhookEventUrl=$webhookEventUrl, webhookTimeoutSecs=$webhookTimeoutSecs, additionalProperties=$additionalProperties}"
 }

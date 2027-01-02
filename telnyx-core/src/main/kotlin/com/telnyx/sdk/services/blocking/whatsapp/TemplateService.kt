@@ -27,7 +27,10 @@ interface TemplateService {
      */
     fun withOptions(modifier: Consumer<ClientOptions.Builder>): TemplateService
 
-    /** Creates a WhatsApp message template for review and subsequent use in template messages. */
+    /**
+     * Create a new WhatsApp message template. Templates must be approved by WhatsApp before they
+     * can be used in messages.
+     */
     fun create(params: TemplateCreateParams): TemplateCreateResponse =
         create(params, RequestOptions.none())
 
@@ -37,10 +40,7 @@ interface TemplateService {
         requestOptions: RequestOptions = RequestOptions.none(),
     ): TemplateCreateResponse
 
-    /**
-     * Returns WhatsApp message templates owned by the authenticated account, including their
-     * current review state.
-     */
+    /** Retrieve the WhatsApp message templates for your WhatsApp Business Accounts. */
     fun list(): TemplateListPage = list(TemplateListParams.none())
 
     /** @see list */
@@ -68,8 +68,8 @@ interface TemplateService {
         fun withOptions(modifier: Consumer<ClientOptions.Builder>): TemplateService.WithRawResponse
 
         /**
-         * Returns a raw HTTP response for `post /v2/whatsapp/message_templates`, but is otherwise
-         * the same as [TemplateService.create].
+         * Returns a raw HTTP response for `post /whatsapp/message_templates`, but is otherwise the
+         * same as [TemplateService.create].
          */
         @MustBeClosed
         fun create(params: TemplateCreateParams): HttpResponseFor<TemplateCreateResponse> =
@@ -83,8 +83,8 @@ interface TemplateService {
         ): HttpResponseFor<TemplateCreateResponse>
 
         /**
-         * Returns a raw HTTP response for `get /v2/whatsapp/message_templates`, but is otherwise
-         * the same as [TemplateService.list].
+         * Returns a raw HTTP response for `get /whatsapp/message_templates`, but is otherwise the
+         * same as [TemplateService.list].
          */
         @MustBeClosed
         fun list(): HttpResponseFor<TemplateListPage> = list(TemplateListParams.none())

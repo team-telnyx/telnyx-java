@@ -18,7 +18,9 @@ internal class SqlDatabaseTest {
                 .createdAt(OffsetDateTime.parse("2026-06-18T14:48:17Z"))
                 .name("my-database")
                 .recordType("storage_sqldb")
+                .region("us-east-2")
                 .status(SqlDatabase.Status.PROVISION_OK)
+                .storageRegion("us-east-1")
                 .updatedAt(OffsetDateTime.parse("2026-06-18T14:48:17Z"))
                 .build()
 
@@ -26,7 +28,9 @@ internal class SqlDatabaseTest {
         assertThat(sqlDatabase.createdAt()).contains(OffsetDateTime.parse("2026-06-18T14:48:17Z"))
         assertThat(sqlDatabase.name()).contains("my-database")
         assertThat(sqlDatabase.recordType()).contains("storage_sqldb")
+        assertThat(sqlDatabase.region()).contains("us-east-2")
         assertThat(sqlDatabase.status()).contains(SqlDatabase.Status.PROVISION_OK)
+        assertThat(sqlDatabase.storageRegion()).contains("us-east-1")
         assertThat(sqlDatabase.updatedAt()).contains(OffsetDateTime.parse("2026-06-18T14:48:17Z"))
     }
 
@@ -39,7 +43,9 @@ internal class SqlDatabaseTest {
                 .createdAt(OffsetDateTime.parse("2026-06-18T14:48:17Z"))
                 .name("my-database")
                 .recordType("storage_sqldb")
+                .region("us-east-2")
                 .status(SqlDatabase.Status.PROVISION_OK)
+                .storageRegion("us-east-1")
                 .updatedAt(OffsetDateTime.parse("2026-06-18T14:48:17Z"))
                 .build()
 

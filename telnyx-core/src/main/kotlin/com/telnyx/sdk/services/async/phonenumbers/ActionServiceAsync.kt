@@ -9,6 +9,10 @@ import com.telnyx.sdk.models.phonenumbers.actions.ActionChangeBundleStatusParams
 import com.telnyx.sdk.models.phonenumbers.actions.ActionChangeBundleStatusResponse
 import com.telnyx.sdk.models.phonenumbers.actions.ActionEnableEmergencyParams
 import com.telnyx.sdk.models.phonenumbers.actions.ActionEnableEmergencyResponse
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateDisablePidfloMimeParams
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateDisablePidfloMimeResponse
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateEnablePidfloMimeParams
+import com.telnyx.sdk.models.phonenumbers.actions.ActionUpdateEnablePidfloMimeResponse
 import com.telnyx.sdk.models.phonenumbers.actions.ActionVerifyOwnershipParams
 import com.telnyx.sdk.models.phonenumbers.actions.ActionVerifyOwnershipResponse
 import java.util.concurrent.CompletableFuture
@@ -90,6 +94,96 @@ interface ActionServiceAsync {
         params: ActionEnableEmergencyParams,
         requestOptions: RequestOptions = RequestOptions.none(),
     ): CompletableFuture<ActionEnableEmergencyResponse>
+
+    /**
+     * Disable dynamic emergency calling with PIDF-LO MIME on this phone number. If standard
+     * emergency calling is active, its registered address and configuration stay in effect. Send
+     * the request without a body.
+     */
+    fun updateDisablePidfloMime(
+        id: String
+    ): CompletableFuture<ActionUpdateDisablePidfloMimeResponse> =
+        updateDisablePidfloMime(id, ActionUpdateDisablePidfloMimeParams.none())
+
+    /** @see updateDisablePidfloMime */
+    fun updateDisablePidfloMime(
+        id: String,
+        params: ActionUpdateDisablePidfloMimeParams = ActionUpdateDisablePidfloMimeParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<ActionUpdateDisablePidfloMimeResponse> =
+        updateDisablePidfloMime(params.toBuilder().id(id).build(), requestOptions)
+
+    /** @see updateDisablePidfloMime */
+    fun updateDisablePidfloMime(
+        id: String,
+        params: ActionUpdateDisablePidfloMimeParams = ActionUpdateDisablePidfloMimeParams.none(),
+    ): CompletableFuture<ActionUpdateDisablePidfloMimeResponse> =
+        updateDisablePidfloMime(id, params, RequestOptions.none())
+
+    /** @see updateDisablePidfloMime */
+    fun updateDisablePidfloMime(
+        params: ActionUpdateDisablePidfloMimeParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<ActionUpdateDisablePidfloMimeResponse>
+
+    /** @see updateDisablePidfloMime */
+    fun updateDisablePidfloMime(
+        params: ActionUpdateDisablePidfloMimeParams
+    ): CompletableFuture<ActionUpdateDisablePidfloMimeResponse> =
+        updateDisablePidfloMime(params, RequestOptions.none())
+
+    /** @see updateDisablePidfloMime */
+    fun updateDisablePidfloMime(
+        id: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ActionUpdateDisablePidfloMimeResponse> =
+        updateDisablePidfloMime(id, ActionUpdateDisablePidfloMimeParams.none(), requestOptions)
+
+    /**
+     * Enable dynamic emergency calling so the caller can supply a location in a PIDF-LO MIME
+     * attachment in the SIP INVITE. The account must have accepted the emergency calling terms, and
+     * the number must be eligible for updates. Numbers using Operator Connect dynamic emergency
+     * calling are ineligible. Standard emergency calling can remain active. Send the request
+     * without a body.
+     */
+    fun updateEnablePidfloMime(
+        id: String
+    ): CompletableFuture<ActionUpdateEnablePidfloMimeResponse> =
+        updateEnablePidfloMime(id, ActionUpdateEnablePidfloMimeParams.none())
+
+    /** @see updateEnablePidfloMime */
+    fun updateEnablePidfloMime(
+        id: String,
+        params: ActionUpdateEnablePidfloMimeParams = ActionUpdateEnablePidfloMimeParams.none(),
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<ActionUpdateEnablePidfloMimeResponse> =
+        updateEnablePidfloMime(params.toBuilder().id(id).build(), requestOptions)
+
+    /** @see updateEnablePidfloMime */
+    fun updateEnablePidfloMime(
+        id: String,
+        params: ActionUpdateEnablePidfloMimeParams = ActionUpdateEnablePidfloMimeParams.none(),
+    ): CompletableFuture<ActionUpdateEnablePidfloMimeResponse> =
+        updateEnablePidfloMime(id, params, RequestOptions.none())
+
+    /** @see updateEnablePidfloMime */
+    fun updateEnablePidfloMime(
+        params: ActionUpdateEnablePidfloMimeParams,
+        requestOptions: RequestOptions = RequestOptions.none(),
+    ): CompletableFuture<ActionUpdateEnablePidfloMimeResponse>
+
+    /** @see updateEnablePidfloMime */
+    fun updateEnablePidfloMime(
+        params: ActionUpdateEnablePidfloMimeParams
+    ): CompletableFuture<ActionUpdateEnablePidfloMimeResponse> =
+        updateEnablePidfloMime(params, RequestOptions.none())
+
+    /** @see updateEnablePidfloMime */
+    fun updateEnablePidfloMime(
+        id: String,
+        requestOptions: RequestOptions,
+    ): CompletableFuture<ActionUpdateEnablePidfloMimeResponse> =
+        updateEnablePidfloMime(id, ActionUpdateEnablePidfloMimeParams.none(), requestOptions)
 
     /**
      * Verifies ownership of the provided phone numbers and returns a mapping of numbers to their
@@ -179,6 +273,93 @@ interface ActionServiceAsync {
             params: ActionEnableEmergencyParams,
             requestOptions: RequestOptions = RequestOptions.none(),
         ): CompletableFuture<HttpResponseFor<ActionEnableEmergencyResponse>>
+
+        /**
+         * Returns a raw HTTP response for `patch /phone_numbers/{id}/actions/disable_pidflo_mime`,
+         * but is otherwise the same as [ActionServiceAsync.updateDisablePidfloMime].
+         */
+        fun updateDisablePidfloMime(
+            id: String
+        ): CompletableFuture<HttpResponseFor<ActionUpdateDisablePidfloMimeResponse>> =
+            updateDisablePidfloMime(id, ActionUpdateDisablePidfloMimeParams.none())
+
+        /** @see updateDisablePidfloMime */
+        fun updateDisablePidfloMime(
+            id: String,
+            params: ActionUpdateDisablePidfloMimeParams =
+                ActionUpdateDisablePidfloMimeParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<ActionUpdateDisablePidfloMimeResponse>> =
+            updateDisablePidfloMime(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see updateDisablePidfloMime */
+        fun updateDisablePidfloMime(
+            id: String,
+            params: ActionUpdateDisablePidfloMimeParams = ActionUpdateDisablePidfloMimeParams.none(),
+        ): CompletableFuture<HttpResponseFor<ActionUpdateDisablePidfloMimeResponse>> =
+            updateDisablePidfloMime(id, params, RequestOptions.none())
+
+        /** @see updateDisablePidfloMime */
+        fun updateDisablePidfloMime(
+            params: ActionUpdateDisablePidfloMimeParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<ActionUpdateDisablePidfloMimeResponse>>
+
+        /** @see updateDisablePidfloMime */
+        fun updateDisablePidfloMime(
+            params: ActionUpdateDisablePidfloMimeParams
+        ): CompletableFuture<HttpResponseFor<ActionUpdateDisablePidfloMimeResponse>> =
+            updateDisablePidfloMime(params, RequestOptions.none())
+
+        /** @see updateDisablePidfloMime */
+        fun updateDisablePidfloMime(
+            id: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ActionUpdateDisablePidfloMimeResponse>> =
+            updateDisablePidfloMime(id, ActionUpdateDisablePidfloMimeParams.none(), requestOptions)
+
+        /**
+         * Returns a raw HTTP response for `patch /phone_numbers/{id}/actions/enable_pidflo_mime`,
+         * but is otherwise the same as [ActionServiceAsync.updateEnablePidfloMime].
+         */
+        fun updateEnablePidfloMime(
+            id: String
+        ): CompletableFuture<HttpResponseFor<ActionUpdateEnablePidfloMimeResponse>> =
+            updateEnablePidfloMime(id, ActionUpdateEnablePidfloMimeParams.none())
+
+        /** @see updateEnablePidfloMime */
+        fun updateEnablePidfloMime(
+            id: String,
+            params: ActionUpdateEnablePidfloMimeParams = ActionUpdateEnablePidfloMimeParams.none(),
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<ActionUpdateEnablePidfloMimeResponse>> =
+            updateEnablePidfloMime(params.toBuilder().id(id).build(), requestOptions)
+
+        /** @see updateEnablePidfloMime */
+        fun updateEnablePidfloMime(
+            id: String,
+            params: ActionUpdateEnablePidfloMimeParams = ActionUpdateEnablePidfloMimeParams.none(),
+        ): CompletableFuture<HttpResponseFor<ActionUpdateEnablePidfloMimeResponse>> =
+            updateEnablePidfloMime(id, params, RequestOptions.none())
+
+        /** @see updateEnablePidfloMime */
+        fun updateEnablePidfloMime(
+            params: ActionUpdateEnablePidfloMimeParams,
+            requestOptions: RequestOptions = RequestOptions.none(),
+        ): CompletableFuture<HttpResponseFor<ActionUpdateEnablePidfloMimeResponse>>
+
+        /** @see updateEnablePidfloMime */
+        fun updateEnablePidfloMime(
+            params: ActionUpdateEnablePidfloMimeParams
+        ): CompletableFuture<HttpResponseFor<ActionUpdateEnablePidfloMimeResponse>> =
+            updateEnablePidfloMime(params, RequestOptions.none())
+
+        /** @see updateEnablePidfloMime */
+        fun updateEnablePidfloMime(
+            id: String,
+            requestOptions: RequestOptions,
+        ): CompletableFuture<HttpResponseFor<ActionUpdateEnablePidfloMimeResponse>> =
+            updateEnablePidfloMime(id, ActionUpdateEnablePidfloMimeParams.none(), requestOptions)
 
         /**
          * Returns a raw HTTP response for `post /phone_numbers/actions/verify_ownership`, but is

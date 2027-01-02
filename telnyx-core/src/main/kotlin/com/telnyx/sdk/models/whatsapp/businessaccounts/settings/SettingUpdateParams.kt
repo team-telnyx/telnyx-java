@@ -20,7 +20,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Updates the supplied account-level settings for the specified WhatsApp Business Account. */
+/** Update the settings of a WhatsApp Business Account. */
 class SettingUpdateParams
 private constructor(
     private val id: String?,

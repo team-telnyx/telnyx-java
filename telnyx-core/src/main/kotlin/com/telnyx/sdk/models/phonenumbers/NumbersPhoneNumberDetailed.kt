@@ -52,6 +52,7 @@ private constructor(
     private val messagingCampaignId: JsonField<String>,
     private val messagingProfileId: JsonField<String>,
     private val messagingProfileName: JsonField<String>,
+    private val pidfloMimeEnabled: JsonField<Boolean>,
     private val sourceType: JsonField<SourceType>,
     private val t38FaxGatewayEnabled: JsonField<Boolean>,
     private val updatedAt: JsonField<String>,
@@ -138,6 +139,9 @@ private constructor(
         @JsonProperty("messaging_profile_name")
         @ExcludeMissing
         messagingProfileName: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("pidflo_mime_enabled")
+        @ExcludeMissing
+        pidfloMimeEnabled: JsonField<Boolean> = JsonMissing.of(),
         @JsonProperty("source_type")
         @ExcludeMissing
         sourceType: JsonField<SourceType> = JsonMissing.of(),
@@ -174,6 +178,7 @@ private constructor(
         messagingCampaignId,
         messagingProfileId,
         messagingProfileName,
+        pidfloMimeEnabled,
         sourceType,
         t38FaxGatewayEnabled,
         updatedAt,
@@ -430,6 +435,16 @@ private constructor(
      */
     fun messagingProfileName(): Optional<String> =
         messagingProfileName.getOptional("messaging_profile_name")
+
+    /**
+     * Whether dynamic emergency calling with PIDF-LO MIME is enabled for this phone number. If the
+     * field is omitted, the response does not report this setting.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun pidfloMimeEnabled(): Optional<Boolean> =
+        pidfloMimeEnabled.getOptional("pidflo_mime_enabled")
 
     /**
      * Indicates if the phone number was purchased or ported in. For some numbers this information
@@ -715,6 +730,16 @@ private constructor(
     fun _messagingProfileName(): JsonField<String> = messagingProfileName
 
     /**
+     * Returns the raw JSON value of [pidfloMimeEnabled].
+     *
+     * Unlike [pidfloMimeEnabled], this method doesn't throw if the JSON field has an unexpected
+     * type.
+     */
+    @JsonProperty("pidflo_mime_enabled")
+    @ExcludeMissing
+    fun _pidfloMimeEnabled(): JsonField<Boolean> = pidfloMimeEnabled
+
+    /**
      * Returns the raw JSON value of [sourceType].
      *
      * Unlike [sourceType], this method doesn't throw if the JSON field has an unexpected type.
@@ -806,6 +831,7 @@ private constructor(
         private var messagingCampaignId: JsonField<String> = JsonMissing.of()
         private var messagingProfileId: JsonField<String> = JsonMissing.of()
         private var messagingProfileName: JsonField<String> = JsonMissing.of()
+        private var pidfloMimeEnabled: JsonField<Boolean> = JsonMissing.of()
         private var sourceType: JsonField<SourceType> = JsonMissing.of()
         private var t38FaxGatewayEnabled: JsonField<Boolean> = JsonMissing.of()
         private var updatedAt: JsonField<String> = JsonMissing.of()
@@ -841,6 +867,7 @@ private constructor(
             messagingCampaignId = numbersPhoneNumberDetailed.messagingCampaignId
             messagingProfileId = numbersPhoneNumberDetailed.messagingProfileId
             messagingProfileName = numbersPhoneNumberDetailed.messagingProfileName
+            pidfloMimeEnabled = numbersPhoneNumberDetailed.pidfloMimeEnabled
             sourceType = numbersPhoneNumberDetailed.sourceType
             t38FaxGatewayEnabled = numbersPhoneNumberDetailed.t38FaxGatewayEnabled
             updatedAt = numbersPhoneNumberDetailed.updatedAt
@@ -1338,6 +1365,24 @@ private constructor(
         }
 
         /**
+         * Whether dynamic emergency calling with PIDF-LO MIME is enabled for this phone number. If
+         * the field is omitted, the response does not report this setting.
+         */
+        fun pidfloMimeEnabled(pidfloMimeEnabled: Boolean) =
+            pidfloMimeEnabled(JsonField.of(pidfloMimeEnabled))
+
+        /**
+         * Sets [Builder.pidfloMimeEnabled] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.pidfloMimeEnabled] with a well-typed [Boolean] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun pidfloMimeEnabled(pidfloMimeEnabled: JsonField<Boolean>) = apply {
+            this.pidfloMimeEnabled = pidfloMimeEnabled
+        }
+
+        /**
          * Indicates if the phone number was purchased or ported in. For some numbers this
          * information may not be available.
          */
@@ -1453,6 +1498,7 @@ private constructor(
                 messagingCampaignId,
                 messagingProfileId,
                 messagingProfileName,
+                pidfloMimeEnabled,
                 sourceType,
                 t38FaxGatewayEnabled,
                 updatedAt,
@@ -1503,6 +1549,7 @@ private constructor(
         messagingCampaignId()
         messagingProfileId()
         messagingProfileName()
+        pidfloMimeEnabled()
         sourceType().ifPresent { it.validate() }
         t38FaxGatewayEnabled()
         updatedAt()
@@ -1552,6 +1599,7 @@ private constructor(
             (if (messagingCampaignId.asKnown().isPresent) 1 else 0) +
             (if (messagingProfileId.asKnown().isPresent) 1 else 0) +
             (if (messagingProfileName.asKnown().isPresent) 1 else 0) +
+            (if (pidfloMimeEnabled.asKnown().isPresent) 1 else 0) +
             (sourceType.asKnown().getOrNull()?.validity() ?: 0) +
             (if (t38FaxGatewayEnabled.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
@@ -2429,6 +2477,7 @@ private constructor(
             messagingCampaignId == other.messagingCampaignId &&
             messagingProfileId == other.messagingProfileId &&
             messagingProfileName == other.messagingProfileName &&
+            pidfloMimeEnabled == other.pidfloMimeEnabled &&
             sourceType == other.sourceType &&
             t38FaxGatewayEnabled == other.t38FaxGatewayEnabled &&
             updatedAt == other.updatedAt &&
@@ -2465,6 +2514,7 @@ private constructor(
             messagingCampaignId,
             messagingProfileId,
             messagingProfileName,
+            pidfloMimeEnabled,
             sourceType,
             t38FaxGatewayEnabled,
             updatedAt,
@@ -2475,5 +2525,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "NumbersPhoneNumberDetailed{id=$id, countryIsoAlpha2=$countryIsoAlpha2, createdAt=$createdAt, deletionLockEnabled=$deletionLockEnabled, externalPin=$externalPin, phoneNumber=$phoneNumber, phoneNumberType=$phoneNumberType, purchasedAt=$purchasedAt, recordType=$recordType, status=$status, tags=$tags, activatedAt=$activatedAt, billingGroupId=$billingGroupId, callForwardingEnabled=$callForwardingEnabled, callRecordingEnabled=$callRecordingEnabled, callerIdNameEnabled=$callerIdNameEnabled, cnamListingEnabled=$cnamListingEnabled, connectionId=$connectionId, connectionName=$connectionName, customerReference=$customerReference, emergencyAddressId=$emergencyAddressId, emergencyEnabled=$emergencyEnabled, emergencyStatus=$emergencyStatus, hdVoiceEnabled=$hdVoiceEnabled, inboundCallScreening=$inboundCallScreening, messagingCampaignId=$messagingCampaignId, messagingProfileId=$messagingProfileId, messagingProfileName=$messagingProfileName, sourceType=$sourceType, t38FaxGatewayEnabled=$t38FaxGatewayEnabled, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "NumbersPhoneNumberDetailed{id=$id, countryIsoAlpha2=$countryIsoAlpha2, createdAt=$createdAt, deletionLockEnabled=$deletionLockEnabled, externalPin=$externalPin, phoneNumber=$phoneNumber, phoneNumberType=$phoneNumberType, purchasedAt=$purchasedAt, recordType=$recordType, status=$status, tags=$tags, activatedAt=$activatedAt, billingGroupId=$billingGroupId, callForwardingEnabled=$callForwardingEnabled, callRecordingEnabled=$callRecordingEnabled, callerIdNameEnabled=$callerIdNameEnabled, cnamListingEnabled=$cnamListingEnabled, connectionId=$connectionId, connectionName=$connectionName, customerReference=$customerReference, emergencyAddressId=$emergencyAddressId, emergencyEnabled=$emergencyEnabled, emergencyStatus=$emergencyStatus, hdVoiceEnabled=$hdVoiceEnabled, inboundCallScreening=$inboundCallScreening, messagingCampaignId=$messagingCampaignId, messagingProfileId=$messagingProfileId, messagingProfileName=$messagingProfileName, pidfloMimeEnabled=$pidfloMimeEnabled, sourceType=$sourceType, t38FaxGatewayEnabled=$t38FaxGatewayEnabled, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

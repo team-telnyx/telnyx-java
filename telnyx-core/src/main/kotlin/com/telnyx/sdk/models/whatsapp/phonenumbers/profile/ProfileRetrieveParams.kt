@@ -8,7 +8,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Returns the business profile displayed for the specified WhatsApp phone number. */
+/** Retrieve the WhatsApp business profile associated with a phone number. */
 class ProfileRetrieveParams
 private constructor(
     private val phoneNumber: String?,

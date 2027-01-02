@@ -28,8 +28,8 @@ import kotlin.jvm.optionals.getOrNull
  * /ai/sandboxes/{sandbox_id}/wait`.
  *
  * Set `gpu` to a type and a count from its `allowed_counts`, as listed by `GET
- * /ai/sandbox-gpu-types`. Currently each type lists one count, its node's GPU count, so a sandbox
- * rents a whole GPU node. Its CPU, memory and disk come from the type.
+ * /ai/sandbox-gpu-types`: from one GPU up to the type's largest count, which is a whole GPU node.
+ * The sandbox's CPU, memory and disk are the type's per-GPU sizes × the count.
  *
  * Defaults: `timeout` 300 s (send `null` for no limit), `queue_timeout` 600 s, network mode
  * `public`.
@@ -37,6 +37,13 @@ import kotlin.jvm.optionals.getOrNull
  * When there's no capacity, the sandbox waits in the queue for up to `queue_timeout`; queued and
  * preparing time isn't billed. A create that would take your organization over its GPU limit for
  * the type fails at once with `quota_exceeded`; contact support to raise the limit.
+ *
+ * Each identifier in `secrets` names one of your organization's integration secrets and becomes an
+ * environment variable named by the identifier in upper case (`hf_token` → `HF_TOKEN`), holding the
+ * secret's value when the sandbox starts. Only `bearer` secrets whose identifiers are lowercase
+ * letters, digits and `_` (not starting with a digit) can be named; anything else fails at once
+ * with `invalid_env` or `unknown_secret`. A secret deleted before the sandbox starts ends it with
+ * `secret_not_found`.
  *
  * Send an `Idempotency-Key`: if the response is lost, a retry with the same key returns the same
  * sandbox instead of starting (and billing) a second one.
@@ -53,8 +60,8 @@ private constructor(
 
     /**
      * The GPU type and a count from its `allowed_counts`, as listed by `GET /ai/sandbox-gpu-types`.
-     * Currently that's the node's GPU count, so the sandbox gets a whole node of that type, with
-     * the type's CPU, memory and disk.
+     * The sandbox gets that many GPUs of the type, with the type's per-GPU CPU, memory and disk ×
+     * the count.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
      *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -103,7 +110,7 @@ private constructor(
     /**
      * Environment variables, on top of the image's. Names must be POSIX names and can't start with
      * `TELNYX_SANDBOX_`; at most 256 variables, 32 KiB each and 256 KiB in total (else
-     * `invalid_env`).
+     * `invalid_env`). A secret wins over a plain variable of the same name.
      *
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
      *   server responded with an unexpected value).
@@ -162,6 +169,20 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun readinessProbe(): Optional<ReadinessProbe> = body.readinessProbe()
+
+    /**
+     * Identifiers of integration secrets, each given to the sandbox as an environment variable
+     * named by the identifier in upper case (`hf_token` → `HF_TOKEN`), holding the secret's value
+     * when the sandbox starts. Identifiers must be lowercase letters, digits and `_`, not starting
+     * with a digit, at most 253 characters; at most 32 secrets, none twice (else `invalid_env`).
+     * Only `bearer` secrets of your organization can be named (else `unknown_secret`). A secret
+     * wins over an `env` variable of the same name. Values are never stored or returned. If a
+     * secret is deleted before the sandbox starts, the sandbox ends with `secret_not_found`.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun secrets(): Optional<List<String>> = body.secrets()
 
     /**
      * Your own key/value labels, e.g. `{"project": "llm-ft"}`. At most 20 tags; keys 1–63
@@ -269,6 +290,13 @@ private constructor(
     fun _readinessProbe(): JsonField<ReadinessProbe> = body._readinessProbe()
 
     /**
+     * Returns the raw JSON value of [secrets].
+     *
+     * Unlike [secrets], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _secrets(): JsonField<List<String>> = body._secrets()
+
+    /**
      * Returns the raw JSON value of [tags].
      *
      * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
@@ -352,8 +380,8 @@ private constructor(
 
         /**
          * The GPU type and a count from its `allowed_counts`, as listed by `GET
-         * /ai/sandbox-gpu-types`. Currently that's the node's GPU count, so the sandbox gets a
-         * whole node of that type, with the type's CPU, memory and disk.
+         * /ai/sandbox-gpu-types`. The sandbox gets that many GPUs of the type, with the type's
+         * per-GPU CPU, memory and disk × the count.
          */
         fun gpu(gpu: GpuSpec) = apply { body.gpu(gpu) }
 
@@ -457,7 +485,7 @@ private constructor(
         /**
          * Environment variables, on top of the image's. Names must be POSIX names and can't start
          * with `TELNYX_SANDBOX_`; at most 256 variables, 32 KiB each and 256 KiB in total (else
-         * `invalid_env`).
+         * `invalid_env`). A secret wins over a plain variable of the same name.
          */
         fun env(env: Env) = apply { body.env(env) }
 
@@ -583,6 +611,34 @@ private constructor(
 
         /** Alias for calling [readinessProbe] with `ReadinessProbe.ofExec(exec)`. */
         fun readinessProbe(exec: ReadinessProbe.ExecProbe) = apply { body.readinessProbe(exec) }
+
+        /**
+         * Identifiers of integration secrets, each given to the sandbox as an environment variable
+         * named by the identifier in upper case (`hf_token` → `HF_TOKEN`), holding the secret's
+         * value when the sandbox starts. Identifiers must be lowercase letters, digits and `_`, not
+         * starting with a digit, at most 253 characters; at most 32 secrets, none twice (else
+         * `invalid_env`). Only `bearer` secrets of your organization can be named (else
+         * `unknown_secret`). A secret wins over an `env` variable of the same name. Values are
+         * never stored or returned. If a secret is deleted before the sandbox starts, the sandbox
+         * ends with `secret_not_found`.
+         */
+        fun secrets(secrets: List<String>) = apply { body.secrets(secrets) }
+
+        /**
+         * Sets [Builder.secrets] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.secrets] with a well-typed `List<String>` value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun secrets(secrets: JsonField<List<String>>) = apply { body.secrets(secrets) }
+
+        /**
+         * Adds a single [String] to [secrets].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addSecret(secret: String) = apply { body.addSecret(secret) }
 
         /**
          * Your own key/value labels, e.g. `{"project": "llm-ft"}`. At most 20 tags; keys 1–63
@@ -807,6 +863,7 @@ private constructor(
         private val name: JsonField<String>,
         private val queueTimeout: JsonField<Long>,
         private val readinessProbe: JsonField<ReadinessProbe>,
+        private val secrets: JsonField<List<String>>,
         private val tags: JsonField<Tags>,
         private val timeout: JsonField<Long>,
         private val workdir: JsonField<String>,
@@ -840,6 +897,9 @@ private constructor(
             @JsonProperty("readiness_probe")
             @ExcludeMissing
             readinessProbe: JsonField<ReadinessProbe> = JsonMissing.of(),
+            @JsonProperty("secrets")
+            @ExcludeMissing
+            secrets: JsonField<List<String>> = JsonMissing.of(),
             @JsonProperty("tags") @ExcludeMissing tags: JsonField<Tags> = JsonMissing.of(),
             @JsonProperty("timeout") @ExcludeMissing timeout: JsonField<Long> = JsonMissing.of(),
             @JsonProperty("workdir") @ExcludeMissing workdir: JsonField<String> = JsonMissing.of(),
@@ -855,6 +915,7 @@ private constructor(
             name,
             queueTimeout,
             readinessProbe,
+            secrets,
             tags,
             timeout,
             workdir,
@@ -863,8 +924,8 @@ private constructor(
 
         /**
          * The GPU type and a count from its `allowed_counts`, as listed by `GET
-         * /ai/sandbox-gpu-types`. Currently that's the node's GPU count, so the sandbox gets a
-         * whole node of that type, with the type's CPU, memory and disk.
+         * /ai/sandbox-gpu-types`. The sandbox gets that many GPUs of the type, with the type's
+         * per-GPU CPU, memory and disk × the count.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type or is
          *   unexpectedly missing or null (e.g. if the server responded with an unexpected value).
@@ -913,7 +974,7 @@ private constructor(
         /**
          * Environment variables, on top of the image's. Names must be POSIX names and can't start
          * with `TELNYX_SANDBOX_`; at most 256 variables, 32 KiB each and 256 KiB in total (else
-         * `invalid_env`).
+         * `invalid_env`). A secret wins over a plain variable of the same name.
          *
          * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
          *   server responded with an unexpected value).
@@ -974,6 +1035,21 @@ private constructor(
          */
         fun readinessProbe(): Optional<ReadinessProbe> =
             readinessProbe.getOptional("readiness_probe")
+
+        /**
+         * Identifiers of integration secrets, each given to the sandbox as an environment variable
+         * named by the identifier in upper case (`hf_token` → `HF_TOKEN`), holding the secret's
+         * value when the sandbox starts. Identifiers must be lowercase letters, digits and `_`, not
+         * starting with a digit, at most 253 characters; at most 32 secrets, none twice (else
+         * `invalid_env`). Only `bearer` secrets of your organization can be named (else
+         * `unknown_secret`). A secret wins over an `env` variable of the same name. Values are
+         * never stored or returned. If a secret is deleted before the sandbox starts, the sandbox
+         * ends with `secret_not_found`.
+         *
+         * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun secrets(): Optional<List<String>> = secrets.getOptional("secrets")
 
         /**
          * Your own key/value labels, e.g. `{"project": "llm-ft"}`. At most 20 tags; keys 1–63
@@ -1095,6 +1171,13 @@ private constructor(
         fun _readinessProbe(): JsonField<ReadinessProbe> = readinessProbe
 
         /**
+         * Returns the raw JSON value of [secrets].
+         *
+         * Unlike [secrets], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("secrets") @ExcludeMissing fun _secrets(): JsonField<List<String>> = secrets
+
+        /**
          * Returns the raw JSON value of [tags].
          *
          * Unlike [tags], this method doesn't throw if the JSON field has an unexpected type.
@@ -1155,6 +1238,7 @@ private constructor(
             private var name: JsonField<String> = JsonMissing.of()
             private var queueTimeout: JsonField<Long> = JsonMissing.of()
             private var readinessProbe: JsonField<ReadinessProbe> = JsonMissing.of()
+            private var secrets: JsonField<MutableList<String>>? = null
             private var tags: JsonField<Tags> = JsonMissing.of()
             private var timeout: JsonField<Long> = JsonMissing.of()
             private var workdir: JsonField<String> = JsonMissing.of()
@@ -1173,6 +1257,7 @@ private constructor(
                 name = body.name
                 queueTimeout = body.queueTimeout
                 readinessProbe = body.readinessProbe
+                secrets = body.secrets.map { it.toMutableList() }
                 tags = body.tags
                 timeout = body.timeout
                 workdir = body.workdir
@@ -1181,8 +1266,8 @@ private constructor(
 
             /**
              * The GPU type and a count from its `allowed_counts`, as listed by `GET
-             * /ai/sandbox-gpu-types`. Currently that's the node's GPU count, so the sandbox gets a
-             * whole node of that type, with the type's CPU, memory and disk.
+             * /ai/sandbox-gpu-types`. The sandbox gets that many GPUs of the type, with the type's
+             * per-GPU CPU, memory and disk × the count.
              */
             fun gpu(gpu: GpuSpec) = gpu(JsonField.of(gpu))
 
@@ -1299,7 +1384,7 @@ private constructor(
             /**
              * Environment variables, on top of the image's. Names must be POSIX names and can't
              * start with `TELNYX_SANDBOX_`; at most 256 variables, 32 KiB each and 256 KiB in total
-             * (else `invalid_env`).
+             * (else `invalid_env`). A secret wins over a plain variable of the same name.
              */
             fun env(env: Env) = env(JsonField.of(env))
 
@@ -1430,6 +1515,41 @@ private constructor(
                 readinessProbe(ReadinessProbe.ofExec(exec))
 
             /**
+             * Identifiers of integration secrets, each given to the sandbox as an environment
+             * variable named by the identifier in upper case (`hf_token` → `HF_TOKEN`), holding the
+             * secret's value when the sandbox starts. Identifiers must be lowercase letters, digits
+             * and `_`, not starting with a digit, at most 253 characters; at most 32 secrets, none
+             * twice (else `invalid_env`). Only `bearer` secrets of your organization can be named
+             * (else `unknown_secret`). A secret wins over an `env` variable of the same name.
+             * Values are never stored or returned. If a secret is deleted before the sandbox
+             * starts, the sandbox ends with `secret_not_found`.
+             */
+            fun secrets(secrets: List<String>) = secrets(JsonField.of(secrets))
+
+            /**
+             * Sets [Builder.secrets] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.secrets] with a well-typed `List<String>` value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun secrets(secrets: JsonField<List<String>>) = apply {
+                this.secrets = secrets.map { it.toMutableList() }
+            }
+
+            /**
+             * Adds a single [String] to [secrets].
+             *
+             * @throws IllegalStateException if the field was previously set to a non-list.
+             */
+            fun addSecret(secret: String) = apply {
+                secrets =
+                    (secrets ?: JsonField.of(mutableListOf())).also {
+                        checkKnown("secrets", it).add(secret)
+                    }
+            }
+
+            /**
              * Your own key/value labels, e.g. `{"project": "llm-ft"}`. At most 20 tags; keys 1–63
              * characters, values up to 255. Filter on them with `GET
              * /ai/sandboxes?tag[<key>]=<value>`.
@@ -1534,6 +1654,7 @@ private constructor(
                     name,
                     queueTimeout,
                     readinessProbe,
+                    (secrets ?: JsonMissing.of()).map { it.toImmutable() },
                     tags,
                     timeout,
                     workdir,
@@ -1568,6 +1689,7 @@ private constructor(
             name()
             queueTimeout()
             readinessProbe().ifPresent { it.validate() }
+            secrets()
             tags().ifPresent { it.validate() }
             timeout()
             workdir()
@@ -1601,6 +1723,7 @@ private constructor(
                 (if (name.asKnown().isPresent) 1 else 0) +
                 (if (queueTimeout.asKnown().isPresent) 1 else 0) +
                 (readinessProbe.asKnown().getOrNull()?.validity() ?: 0) +
+                (secrets.asKnown().getOrNull()?.size ?: 0) +
                 (tags.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (timeout.asKnown().isPresent) 1 else 0) +
                 (if (workdir.asKnown().isPresent) 1 else 0)
@@ -1622,6 +1745,7 @@ private constructor(
                 name == other.name &&
                 queueTimeout == other.queueTimeout &&
                 readinessProbe == other.readinessProbe &&
+                secrets == other.secrets &&
                 tags == other.tags &&
                 timeout == other.timeout &&
                 workdir == other.workdir &&
@@ -1641,6 +1765,7 @@ private constructor(
                 name,
                 queueTimeout,
                 readinessProbe,
+                secrets,
                 tags,
                 timeout,
                 workdir,
@@ -1651,13 +1776,13 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{gpu=$gpu, image=$image, blockNetwork=$blockNetwork, cidrAllowlist=$cidrAllowlist, command=$command, env=$env, idleTimeout=$idleTimeout, logBucket=$logBucket, name=$name, queueTimeout=$queueTimeout, readinessProbe=$readinessProbe, tags=$tags, timeout=$timeout, workdir=$workdir, additionalProperties=$additionalProperties}"
+            "Body{gpu=$gpu, image=$image, blockNetwork=$blockNetwork, cidrAllowlist=$cidrAllowlist, command=$command, env=$env, idleTimeout=$idleTimeout, logBucket=$logBucket, name=$name, queueTimeout=$queueTimeout, readinessProbe=$readinessProbe, secrets=$secrets, tags=$tags, timeout=$timeout, workdir=$workdir, additionalProperties=$additionalProperties}"
     }
 
     /**
      * Environment variables, on top of the image's. Names must be POSIX names and can't start with
      * `TELNYX_SANDBOX_`; at most 256 variables, 32 KiB each and 256 KiB in total (else
-     * `invalid_env`).
+     * `invalid_env`). A secret wins over a plain variable of the same name.
      */
     class Env
     @JsonCreator

@@ -12,6 +12,7 @@ internal class LoaUpdateParamsTest {
         LoaUpdateParams.builder()
             .enterpriseId("4a6192a4-573d-446d-b3ce-aff9117272a6")
             .loaDocumentId("2a7e8337-e803-4057-a4ae-26c40eb0bc6c")
+            .loaTemplateVersion("reputation_loa_v2")
             .build()
     }
 
@@ -30,6 +31,21 @@ internal class LoaUpdateParamsTest {
 
     @Test
     fun body() {
+        val params =
+            LoaUpdateParams.builder()
+                .enterpriseId("4a6192a4-573d-446d-b3ce-aff9117272a6")
+                .loaDocumentId("2a7e8337-e803-4057-a4ae-26c40eb0bc6c")
+                .loaTemplateVersion("reputation_loa_v2")
+                .build()
+
+        val body = params._body()
+
+        assertThat(body.loaDocumentId()).isEqualTo("2a7e8337-e803-4057-a4ae-26c40eb0bc6c")
+        assertThat(body.loaTemplateVersion()).contains("reputation_loa_v2")
+    }
+
+    @Test
+    fun bodyWithoutOptionalFields() {
         val params =
             LoaUpdateParams.builder()
                 .enterpriseId("4a6192a4-573d-446d-b3ce-aff9117272a6")

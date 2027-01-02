@@ -38,14 +38,14 @@ class UserDataServiceImpl internal constructor(private val clientOptions: Client
         params: UserDataRetrieveParams,
         requestOptions: RequestOptions,
     ): UserDataRetrieveResponse =
-        // get /v2/whatsapp/user_data
+        // get /whatsapp/user_data
         withRawResponse().retrieve(params, requestOptions).parse()
 
     override fun update(
         params: UserDataUpdateParams,
         requestOptions: RequestOptions,
     ): UserDataUpdateResponse =
-        // patch /v2/whatsapp/user_data
+        // patch /whatsapp/user_data
         withRawResponse().update(params, requestOptions).parse()
 
     class WithRawResponseImpl internal constructor(private val clientOptions: ClientOptions) :
@@ -72,7 +72,7 @@ class UserDataServiceImpl internal constructor(private val clientOptions: Client
                 HttpRequest.builder()
                     .method(HttpMethod.GET)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "user_data")
+                    .addPathSegments("whatsapp", "user_data")
                     .build()
                     .prepare(clientOptions, params)
             val requestOptions = requestOptions.applyDefaults(RequestOptions.from(clientOptions))
@@ -99,7 +99,7 @@ class UserDataServiceImpl internal constructor(private val clientOptions: Client
                 HttpRequest.builder()
                     .method(HttpMethod.PATCH)
                     .baseUrl(clientOptions.baseUrl())
-                    .addPathSegments("v2", "whatsapp", "user_data")
+                    .addPathSegments("whatsapp", "user_data")
                     .body(json(clientOptions.jsonMapper, params._body()))
                     .build()
                     .prepare(clientOptions, params)

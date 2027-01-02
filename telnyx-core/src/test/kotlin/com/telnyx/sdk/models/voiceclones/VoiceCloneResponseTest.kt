@@ -31,6 +31,7 @@ internal class VoiceCloneResponseTest {
                         .sourceVoiceDesignVersion(1L)
                         .status(VoiceCloneData.Status.ACTIVE)
                         .updatedAt(OffsetDateTime.parse("2024-01-01T00:00:00Z"))
+                        .voiceSampleId(null)
                         .build()
                 )
                 .build()
@@ -53,6 +54,7 @@ internal class VoiceCloneResponseTest {
                     .sourceVoiceDesignVersion(1L)
                     .status(VoiceCloneData.Status.ACTIVE)
                     .updatedAt(OffsetDateTime.parse("2024-01-01T00:00:00Z"))
+                    .voiceSampleId(null)
                     .build()
             )
     }
@@ -79,6 +81,7 @@ internal class VoiceCloneResponseTest {
                         .sourceVoiceDesignVersion(1L)
                         .status(VoiceCloneData.Status.ACTIVE)
                         .updatedAt(OffsetDateTime.parse("2024-01-01T00:00:00Z"))
+                        .voiceSampleId(null)
                         .build()
                 )
                 .build()

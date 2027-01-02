@@ -25,7 +25,9 @@ private constructor(
     private val createdAt: JsonField<OffsetDateTime>,
     private val name: JsonField<String>,
     private val recordType: JsonField<String>,
+    private val region: JsonField<String>,
     private val status: JsonField<Status>,
+    private val storageRegion: JsonField<String>,
     private val updatedAt: JsonField<OffsetDateTime>,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -40,11 +42,25 @@ private constructor(
         @JsonProperty("record_type")
         @ExcludeMissing
         recordType: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("region") @ExcludeMissing region: JsonField<String> = JsonMissing.of(),
         @JsonProperty("status") @ExcludeMissing status: JsonField<Status> = JsonMissing.of(),
+        @JsonProperty("storage_region")
+        @ExcludeMissing
+        storageRegion: JsonField<String> = JsonMissing.of(),
         @JsonProperty("updated_at")
         @ExcludeMissing
         updatedAt: JsonField<OffsetDateTime> = JsonMissing.of(),
-    ) : this(id, createdAt, name, recordType, status, updatedAt, mutableMapOf())
+    ) : this(
+        id,
+        createdAt,
+        name,
+        recordType,
+        region,
+        status,
+        storageRegion,
+        updatedAt,
+        mutableMapOf(),
+    )
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -71,6 +87,15 @@ private constructor(
     fun recordType(): Optional<String> = recordType.getOptional("record_type")
 
     /**
+     * Region hosting the database, set at creation. Absent for databases hosted in the platform's
+     * default region.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun region(): Optional<String> = region.getOptional("region")
+
+    /**
      * Provisioning status. A database is usable once `status` is `provision_ok`. Once deletion
      * completes, the database no longer appears in the API.
      *
@@ -78,6 +103,15 @@ private constructor(
      *   server responded with an unexpected value).
      */
     fun status(): Optional<Status> = status.getOptional("status")
+
+    /**
+     * Region holding the database's artifacts (export dumps and import upload slots), mapped from
+     * `region` at create. Present only when `region` is set.
+     *
+     * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun storageRegion(): Optional<String> = storageRegion.getOptional("storage_region")
 
     /**
      * @throws TelnyxInvalidDataException if the JSON field has an unexpected type (e.g. if the
@@ -116,11 +150,27 @@ private constructor(
     @JsonProperty("record_type") @ExcludeMissing fun _recordType(): JsonField<String> = recordType
 
     /**
+     * Returns the raw JSON value of [region].
+     *
+     * Unlike [region], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("region") @ExcludeMissing fun _region(): JsonField<String> = region
+
+    /**
      * Returns the raw JSON value of [status].
      *
      * Unlike [status], this method doesn't throw if the JSON field has an unexpected type.
      */
     @JsonProperty("status") @ExcludeMissing fun _status(): JsonField<Status> = status
+
+    /**
+     * Returns the raw JSON value of [storageRegion].
+     *
+     * Unlike [storageRegion], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("storage_region")
+    @ExcludeMissing
+    fun _storageRegion(): JsonField<String> = storageRegion
 
     /**
      * Returns the raw JSON value of [updatedAt].
@@ -156,7 +206,9 @@ private constructor(
         private var createdAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var name: JsonField<String> = JsonMissing.of()
         private var recordType: JsonField<String> = JsonMissing.of()
+        private var region: JsonField<String> = JsonMissing.of()
         private var status: JsonField<Status> = JsonMissing.of()
+        private var storageRegion: JsonField<String> = JsonMissing.of()
         private var updatedAt: JsonField<OffsetDateTime> = JsonMissing.of()
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
@@ -166,7 +218,9 @@ private constructor(
             createdAt = sqlDatabase.createdAt
             name = sqlDatabase.name
             recordType = sqlDatabase.recordType
+            region = sqlDatabase.region
             status = sqlDatabase.status
+            storageRegion = sqlDatabase.storageRegion
             updatedAt = sqlDatabase.updatedAt
             additionalProperties = sqlDatabase.additionalProperties.toMutableMap()
         }
@@ -214,6 +268,20 @@ private constructor(
         fun recordType(recordType: JsonField<String>) = apply { this.recordType = recordType }
 
         /**
+         * Region hosting the database, set at creation. Absent for databases hosted in the
+         * platform's default region.
+         */
+        fun region(region: String) = region(JsonField.of(region))
+
+        /**
+         * Sets [Builder.region] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.region] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun region(region: JsonField<String>) = apply { this.region = region }
+
+        /**
          * Provisioning status. A database is usable once `status` is `provision_ok`. Once deletion
          * completes, the database no longer appears in the API.
          */
@@ -226,6 +294,23 @@ private constructor(
          * method is primarily for setting the field to an undocumented or not yet supported value.
          */
         fun status(status: JsonField<Status>) = apply { this.status = status }
+
+        /**
+         * Region holding the database's artifacts (export dumps and import upload slots), mapped
+         * from `region` at create. Present only when `region` is set.
+         */
+        fun storageRegion(storageRegion: String) = storageRegion(JsonField.of(storageRegion))
+
+        /**
+         * Sets [Builder.storageRegion] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.storageRegion] with a well-typed [String] value instead.
+         * This method is primarily for setting the field to an undocumented or not yet supported
+         * value.
+         */
+        fun storageRegion(storageRegion: JsonField<String>) = apply {
+            this.storageRegion = storageRegion
+        }
 
         fun updatedAt(updatedAt: OffsetDateTime) = updatedAt(JsonField.of(updatedAt))
 
@@ -268,7 +353,9 @@ private constructor(
                 createdAt,
                 name,
                 recordType,
+                region,
                 status,
+                storageRegion,
                 updatedAt,
                 additionalProperties.toMutableMap(),
             )
@@ -293,7 +380,9 @@ private constructor(
         createdAt()
         name()
         recordType()
+        region()
         status().ifPresent { it.validate() }
+        storageRegion()
         updatedAt()
         validated = true
     }
@@ -317,7 +406,9 @@ private constructor(
             (if (createdAt.asKnown().isPresent) 1 else 0) +
             (if (name.asKnown().isPresent) 1 else 0) +
             (if (recordType.asKnown().isPresent) 1 else 0) +
+            (if (region.asKnown().isPresent) 1 else 0) +
             (status.asKnown().getOrNull()?.validity() ?: 0) +
+            (if (storageRegion.asKnown().isPresent) 1 else 0) +
             (if (updatedAt.asKnown().isPresent) 1 else 0)
 
     /**
@@ -486,17 +577,29 @@ private constructor(
             createdAt == other.createdAt &&
             name == other.name &&
             recordType == other.recordType &&
+            region == other.region &&
             status == other.status &&
+            storageRegion == other.storageRegion &&
             updatedAt == other.updatedAt &&
             additionalProperties == other.additionalProperties
     }
 
     private val hashCode: Int by lazy {
-        Objects.hash(id, createdAt, name, recordType, status, updatedAt, additionalProperties)
+        Objects.hash(
+            id,
+            createdAt,
+            name,
+            recordType,
+            region,
+            status,
+            storageRegion,
+            updatedAt,
+            additionalProperties,
+        )
     }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "SqlDatabase{id=$id, createdAt=$createdAt, name=$name, recordType=$recordType, status=$status, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
+        "SqlDatabase{id=$id, createdAt=$createdAt, name=$name, recordType=$recordType, region=$region, status=$status, storageRegion=$storageRegion, updatedAt=$updatedAt, additionalProperties=$additionalProperties}"
 }

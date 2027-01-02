@@ -5,7 +5,6 @@ package com.telnyx.sdk.models.ai.missions
 import com.telnyx.sdk.core.AutoPager
 import com.telnyx.sdk.core.Page
 import com.telnyx.sdk.core.checkRequired
-import com.telnyx.sdk.models.ai.assistants.tests.testsuites.runs.Meta
 import com.telnyx.sdk.models.ai.missions.runs.events.EventData
 import com.telnyx.sdk.services.blocking.ai.MissionService
 import java.util.Objects
@@ -33,7 +32,7 @@ private constructor(
      *
      * @see EventsListResponse.meta
      */
-    fun meta(): Optional<Meta> = response._meta().getOptional("meta")
+    fun meta(): Optional<InferenceMissionsMeta> = response._meta().getOptional("meta")
 
     override fun items(): List<EventData> = data()
 

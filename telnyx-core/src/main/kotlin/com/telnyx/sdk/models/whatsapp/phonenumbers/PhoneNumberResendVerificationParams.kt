@@ -19,7 +19,7 @@ import java.util.Objects
 import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
-/** Requests a new verification code for the specified WhatsApp phone number. */
+/** Resend the verification code for a phone number that is being registered with WhatsApp. */
 class PhoneNumberResendVerificationParams
 private constructor(
     private val phoneNumber: String?,
