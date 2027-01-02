@@ -31,6 +31,25 @@ jobs:
           - language: java-kotlin
             mode: manual
     steps: &scan
+      - if: github.job == 'benchmark' || github.job == 'experiment'
+        name: Record benchmark environment
+        id: start
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          # Match GitHub's case-insensitive branch and title comparisons.
+          shopt -s nocasematch
+          if [[ "$GITHUB_JOB" == benchmark && "$GITHUB_HEAD_REF" == ci/java-codeql-experiments ]]; then
+            [[ "$TITLE" =~ ^CodeQL[[:space:]]benchmark:[[:space:]]([a-z]+)$ ]] || exit 2
+            profile=$(printf '%s' "${BASH_REMATCH[1]}" | LC_ALL=C tr '[:upper:]' '[:lower:]')
+            case "$profile" in
+              runner|dependencies|kotlin|workers|memory|optimized) echo "profile=$profile" >> "$GITHUB_OUTPUT" ;;
+              *) exit 2 ;;
+            esac
+          fi
+          echo "epoch=$(date +%s)" >> "$GITHUB_OUTPUT"
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/benchmark-gradle" >> "$GITHUB_ENV"
+          echo "cpu=$(nproc) memory_kib=$(awk '/MemTotal/ {print $2}' /proc/meminfo)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
           persist-credentials: false
@@ -39,6 +58,40 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - if: github.job == 'experiment' && env.EXPERIMENT_PROFILE == 'dependencies'
+        name: Seed only Gradle dependencies before tracing
+        run: |
+          # Resolve dependencies outside the traced tree. Transfer only Gradle's module store.
+          set -euo pipefail
+          seed=$(mktemp -d "$RUNNER_TEMP/seed.XXXXXXXX")
+          trap 'rm -rf "$seed"' EXIT
+          mkdir "$seed/project"
+          git archive HEAD | tar -x -C "$seed/project"
+          cat > "$seed/resolve.gradle" <<'GRADLE'
+          gradle.projectsEvaluated {
+              // Gradle 9 requires each configuration to resolve under its own project lock.
+              rootProject.subprojects.each { module ->
+                  module.tasks.register("resolveBenchmarkDependencies") {
+                      doLast {
+                          ["compileClasspath", "testCompileClasspath"].each { name ->
+                              module.configurations.findByName(name)?.incoming?.artifactView {
+                                  componentFilter { it instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier }
+                              }?.files?.files
+                          }
+                      }
+                  }
+              }
+          }
+          GRADLE
+          GRADLE_USER_HOME="$seed/home" "$seed/project/gradlew" -p "$seed/project" \
+              --no-daemon --no-build-cache --no-configuration-cache --max-workers=2 \
+              -Dorg.gradle.jvmargs=-Xmx4g -I "$seed/resolve.gradle" resolveBenchmarkDependencies
+          store="$seed/home/caches/modules-2"
+          test -d "$store/files-2.1"
+          mkdir -p "$GRADLE_USER_HOME/caches"
+          test ! -e "$GRADLE_USER_HOME/caches/modules-2"
+          find "$store" -type f \( -name '*.lock' -o -name gc.properties \) -delete
+          mv "$store" "$GRADLE_USER_HOME/caches/"
       - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           db-location: ${{ runner.temp }}/codeql-db
@@ -50,18 +103,29 @@ jobs:
         name: Trace fresh JVM main and test compilation
         id: trace
         env:
-          PROFILE: ${{ github.job == 'benchmark' && 'baseline' || 'optimized' }}
+          PROFILE: ${{ github.job == 'benchmark' && 'baseline' || github.job == 'experiment' && env.EXPERIMENT_PROFILE || 'optimized' }}
         run: |
           options=()
           jvm="-Xmx12g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8"
-          if [[ "$PROFILE" == optimized ]]; then
-            options+=(--no-parallel --max-workers=2 -Pkotlin.incremental=false)
-            jvm+=" -XX:ActiveProcessorCount=2 -XX:+UseParallelGC -XX:TieredStopAtLevel=1"
-            jvm+=" -XX:ReservedCodeCacheSize=1G"
-          fi
+          compiler=-Pkotlin.compiler.execution.strategy=in-process
+          case "$PROFILE" in
+            baseline|runner|dependencies) ;;
+            kotlin)
+              compiler=-Pkotlin.compiler.execution.strategy=daemon
+              options+=(-Pkotlin.daemon.useFallbackStrategy=false)
+              ;;
+            workers) options+=(--max-workers=2) ;;
+            memory) jvm="${jvm/-Xmx12g/-Xmx8g}" ;;
+            optimized)
+              options+=(--no-parallel --max-workers=2 -Pkotlin.incremental=false)
+              jvm+=" -XX:ActiveProcessorCount=2 -XX:+UseParallelGC -XX:TieredStopAtLevel=1"
+              jvm+=" -XX:ReservedCodeCacheSize=1G"
+              ;;
+            *) exit 2 ;;
+          esac
           start=$(date +%s)
           ./gradlew --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks classes testClasses \
-            -Dorg.gradle.jvmargs="$jvm" -Pkotlin.compiler.execution.strategy=in-process "${options[@]}"
+            -Dorg.gradle.jvmargs="$jvm" "$compiler" "${options[@]}"
           end=$(date +%s)
           echo "end=$end" >> "$GITHUB_OUTPUT"
           echo "profile=$PROFILE sha=$GITHUB_SHA trace_seconds=$((end-start))" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -72,6 +136,7 @@ jobs:
           upload: ${{ github.job == 'analyze' && 'always' || 'never' }}
           upload-database: false
       - name: Measure JVM analysis and archived source coverage
+        id: coverage
         if: matrix.mode == 'manual' && github.job != 'analyze'
         shell: bash
         env:
@@ -90,12 +155,19 @@ jobs:
               covered = [p for p in paths if p in archived or str(root / p).lstrip('/') in archived]
               digest = hashlib.sha256('\0'.join(covered).encode()).hexdigest()
               print(f'{scope} archived={len(covered)}/{len(paths)} digest={digest}')
+              if os.getenv('GITHUB_OUTPUT'):
+                  with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                      print(f'{scope}={digest}', file=output)
               if not paths or covered != paths:
                   raise SystemExit('Incomplete JVM source archive')
           PY
       - name: Summarize preview without disclosing findings
-        if: github.job == 'preview' || github.job == 'benchmark'
+        id: evidence
+        if: github.job == 'preview' || github.job == 'benchmark' || github.job == 'experiment'
         env:
+          START: ${{ steps.start.outputs.epoch }}
+          MAIN: ${{ steps.coverage.outputs.main }}
+          TEST: ${{ steps.coverage.outputs.test }}
           SARIF_DIR: ${{ steps.analyze.outputs.sarif-output }}
         run: |
           python3 - <<'PY'
@@ -125,24 +197,62 @@ jobs:
               return hashlib.sha256(json.dumps(row).encode()).hexdigest()
           findings = sorted(identity(result) for result in run['results'])
           print(f'rules={len(rules)} digest={digest(rules)} findings={len(findings)} digest={digest(findings)}')
+          if os.getenv('GITHUB_JOB') in ('benchmark', 'experiment'):
+              import time
+              if any(invocation.get('executionSuccessful') is not True for invocation in run.get('invocations', [])):
+                  raise SystemExit('Unsuccessful CodeQL invocation')
+              fields = [os.environ[key] for key in ('GITHUB_SHA', 'GITHUB_RUN_ID', 'GITHUB_RUN_ATTEMPT', 'MAIN', 'TEST')]
+              if not all(fields):
+                  raise SystemExit('Missing benchmark evidence')
+              parity = hashlib.sha256(json.dumps([*fields, digest(rules), digest(findings)]).encode()).hexdigest()
+              if os.environ['GITHUB_JOB'] == 'experiment' and parity != os.environ['BASELINE']:
+                  raise SystemExit('Baseline mismatch: check SHA, attempt, sources, rules and findings')
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  print(f'parity={parity}', file=output)
+              elapsed = int(time.time()) - int(os.environ['START'])
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+                  print(f'benchmark_seconds={elapsed} under_30m={elapsed < 1800} parity={parity}', file=summary)
           for finding in findings:
               print(f'finding={finding}')
           PY
 
   benchmark:
     if: >-
-      vars.JAVA_CODEQL_BENCHMARK == 'true' &&
       vars.JAVA_CODEQL_ADVANCED != 'true' && github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.head_ref == 'ci/java-codeql-fleet-20261231'
+      ((github.head_ref == 'ci/java-codeql-fleet-20261231' && vars.JAVA_CODEQL_BENCHMARK == 'true') ||
+       (github.head_ref == 'ci/java-codeql-experiments' &&
+        (contains(fromJSON('["CodeQL benchmark: dependencies","CodeQL benchmark: kotlin","CodeQL benchmark: workers","CodeQL benchmark: memory","CodeQL benchmark: optimized"]'), github.event.pull_request.title) ||
+         (github.event.pull_request.title == 'CodeQL benchmark: runner' &&
+          contains(github.event.pull_request.labels.*.name, 'codeql-larger-runner')))))
+    outputs:
+      parity: ${{ steps.evidence.outputs.parity }}
+      profile: ${{ steps.start.outputs.profile }}
     name: Benchmark baseline (java-kotlin)
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    strategy:
+    strategy: &jvm
       matrix:
         include:
           - language: java-kotlin
             mode: manual
+    steps: *scan
+
+  experiment:
+    needs: benchmark
+    if: >-
+      needs.benchmark.result == 'success' && github.head_ref == 'ci/java-codeql-experiments' &&
+      contains(fromJSON('["runner","dependencies","kotlin","workers","memory","optimized"]'), needs.benchmark.outputs.profile)
+    env:
+      BASELINE: ${{ needs.benchmark.outputs.parity }}
+      EXPERIMENT_PROFILE: ${{ needs.benchmark.outputs.profile }}
+    name: Experiment (${{ needs.benchmark.outputs.profile }})
+    runs-on: >-
+      ${{ github.event.pull_request.title == 'CodeQL benchmark: runner' &&
+          contains(github.event.pull_request.labels.*.name, 'codeql-larger-runner') &&
+          'ubuntu-24.04-8core' || 'ubuntu-latest' }}
+    timeout-minutes: 150
+    strategy: *jvm
     steps: *scan
 
   analyze:
